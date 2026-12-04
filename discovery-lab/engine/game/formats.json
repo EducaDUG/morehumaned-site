@@ -1,0 +1,402 @@
+{
+  "_readme": "Registry of game-kit bonus formats. BEFORE building a bonus round, read this: pick a format that is not the most recent 3 entries sitewide and not already used in the same course. Add the new use here in the same commit. This is data, not memory.",
+  "formats": {
+    "obby": {
+      "module": "obby.js",
+      "name": "Question Climb (third-person parkour, answers are platforms)",
+      "needs": [
+        "controller"
+      ]
+    },
+    "hub-quest": {
+      "module": "quest-hub.js",
+      "name": "Village Quests (hub world, NPCs, carry answer blocks)",
+      "needs": [
+        "controller",
+        "interact"
+      ]
+    },
+    "crate-cannon": {
+      "module": "cannon-quiz.js",
+      "name": "Crate Cannon (aim and fire, real rigid-body physics, answers are crates)",
+      "needs": [
+        "physics"
+      ]
+    },
+    "tunnel-rush": {
+      "module": "../arcade.js",
+      "name": "Tunnel rush (older shared genre)"
+    },
+    "rover-quest": {
+      "module": "../quest3d.js",
+      "name": "Rover quest (older shared genre)"
+    },
+    "sorting-conveyor": {
+      "module": "../conveyor.js",
+      "name": "Sorting conveyor (older shared genre)"
+    },
+    "boss-quiz": {
+      "module": "boss-quiz.js",
+      "name": "Boss Quiz (arena boss, stand on the right pad, cost time never health)",
+      "needs": [
+        "controller",
+        "common"
+      ]
+    },
+    "door-runner": {
+      "module": "door-runner.js",
+      "name": "Door Runner (auto-run, steer lanes, answers are doors)",
+      "needs": [
+        "common"
+      ]
+    },
+    "treasure-hunt": {
+      "module": "hunt-quiz.js",
+      "name": "Treasure Hunt (orbit + tap hidden answer coins in scene clutter)",
+      "needs": [
+        "common"
+      ]
+    },
+    "mystery": {
+      "module": "mystery.js",
+      "name": "Mystery picker: random format per play, never one of the student's last 3, random sky per play"
+    },
+    "claw-machine": {
+      "module": "claw-quiz.js",
+      "name": "Claw Machine (one-button timing, answers are prizes)",
+      "needs": [
+        "common"
+      ]
+    },
+    "pop-up-garden": {
+      "module": "popup-quiz.js",
+      "name": "Pop-Up Garden (crates pop out of holes, tap the right one; hold-up toggle)",
+      "needs": [
+        "common"
+      ]
+    },
+    "marble-tilt": {
+      "module": "tilt-quiz.js",
+      "name": "Marble Tilt (tilt gravity, real cannon-es physics, answers are pockets)",
+      "needs": [
+        "common",
+        "physics"
+      ]
+    },
+    "balloon-shoot": {
+      "module": "balloon-quiz.js",
+      "name": "Balloon Shoot (aim crosshair, pop the right balloon)",
+      "needs": [
+        "common"
+      ]
+    },
+    "crate-push": {
+      "module": "push-quiz.js",
+      "name": "Crate Push (avatar pushes real physics crates into a goal ring)",
+      "needs": [
+        "controller",
+        "physics",
+        "common"
+      ]
+    },
+    "hopper-drop": {
+      "module": "hopper-quiz.js",
+      "name": "Hopper Drop (drag a crate into the machine; button + keyboard route)",
+      "needs": [
+        "common"
+      ]
+    },
+    "flashlight-night": {
+      "module": "flash-quiz.js",
+      "name": "Flashlight Night (dark island, torch beam reveals answer coins)",
+      "needs": [
+        "common"
+      ]
+    },
+    "prize-wheel": {
+      "module": "wheel-quiz.js",
+      "name": "Prize Wheel (slow wheel, brake timing, sector under pointer)",
+      "needs": [
+        "common"
+      ]
+    },
+    "basket-catch": {
+      "module": "basket-quiz.js",
+      "name": "Basket Catch (slide a basket under the falling right crate; crates loop)",
+      "needs": [
+        "common"
+      ]
+    },
+    "sky-glider": {
+      "module": "glider-quiz.js",
+      "name": "Sky Glider (auto-flight, steer through the right ring)",
+      "needs": [
+        "common"
+      ]
+    },
+    "maze-walk": {
+      "module": "maze-quiz.js",
+      "name": "Maze Walk (tile-step hedge maze, answer coin at the end of each corridor)",
+      "needs": [
+        "common"
+      ]
+    },
+    "elevator-express": {
+      "module": "lift-quiz.js",
+      "name": "Elevator Express (glass lift, each floor is an answer)",
+      "needs": [
+        "common"
+      ]
+    },
+    "sort-line": {
+      "module": "order-quiz.js",
+      "name": "Sort Line (REAL ordering: drag blocks into numbered slots, second try, keyboard 1-9)",
+      "needs": [
+        "common",
+        "items of type order"
+      ]
+    },
+    "match-board": {
+      "module": "match-quiz.js",
+      "name": "Match Board (REAL matching: tap a left crate then its right partner, ropes link pairs, keys A-E + 1-5)",
+      "needs": [
+        "common",
+        "items of type match"
+      ]
+    }
+  },
+  "ideas_not_built_yet": [
+    "escape-room (first-person hidden clues)",
+    "boss-quiz (dodge attacks, cost time never health)",
+    "tower-defence",
+    "cooking / time-management",
+    "flight or vehicle course",
+    "build-and-balance (stack real physics blocks)",
+    "turn-based concept-card duel"
+  ],
+  "log": [
+    {
+      "date": "2026-11-30",
+      "format": "obby",
+      "sim": "primary-2-science biology module-1-plants sim-plant-biology"
+    },
+    {
+      "date": "2026-11-30",
+      "format": "hub-quest",
+      "sim": "primary-1-science term-2 module-5 sim-nutrition-and-health"
+    },
+    {
+      "date": "2026-11-30",
+      "format": "crate-cannon",
+      "sim": "lower-secondary-stage-2 chemistry mixtures-and-solutions sim-separation-station"
+    },
+    {
+      "date": "2026-11-30",
+      "format": "mystery (boss/runner/hunt built; all sims' bonus 2 now mystery)",
+      "sim": "plant-biology, nutrition-and-health, separation-station"
+    },
+    {
+      "date": "2026-11-30",
+      "format": "mystery pool (9 formats)",
+      "sim": "five-kingdoms-sorter, solar-power-station, plant-highway-lab, seed-germination-lab (mysteryCard)"
+    },
+    {
+      "date": "2026-11-30",
+      "format": "mystery pool (12 formats)",
+      "sim": "fraction-training-camp (cannon excluded), orbit-architects, mission-blue-planet (mysteryCard)"
+    },
+    {
+      "date": "2026-11-30",
+      "format": "mystery pool (15 formats)",
+      "sim": "all 10 Mystery-card sims get the new games automatically"
+    },
+    {
+      "date": "2026-11-30",
+      "format": "mystery pool (18 formats)",
+      "sim": "all Mystery-card sims"
+    },
+    {
+      "date": "2026-11-30",
+      "format": "worlds (11) + pace setting + version stamp v=4",
+      "sim": "kit-wide; Mystery picks a random world per play, not one of the last 3"
+    },
+    {
+      "date": "2026-12-01",
+      "format": "excitement layer (speed-bonus clock, combo banners, twists) + shuffled questions/options + kit stamp v=5",
+      "sim": "kit-wide via Mystery"
+    },
+    {
+      "date": "2026-12-01",
+      "format": "set-dressing from 3 new CC0 packs + question shapes (tf/num/order/match) + kit stamp v=6",
+      "sim": "kit-wide; shapes demoed in plant-biology, orbit-architects, solar-power-station"
+    },
+    {
+      "date": "2026-12-01",
+      "format": "sort-line + match-board (real order/match interactions), Mystery eligibility by question type, kit stamp v=7",
+      "sim": "orbit-architects, separation-station, plant-highway-lab banks"
+    },
+    {
+      "date": "2026-12-01",
+      "format": "order/match items added to the other 7 sims' banks; pick-one order questions now show their topic; kit stamp v=8",
+      "sim": "plant-biology, nutrition, five-kingdoms, solar, fraction-camp, mission-blue, seed-germination, separation, plant-highway"
+    },
+    {
+      "date": "2026-12-01",
+      "format": "review pass: narrow-screen HUD + taller stage, claw button fix, kit stamp v=9/common v=10",
+      "sim": "(kit-wide)"
+    },
+    {
+      "date": "2026-12-01",
+      "format": "phone review of 17 games; kit stamp v=21",
+      "sim": "(kit-wide)"
+    },
+    {
+      "date": "2026-12-02",
+      "format": "Mystery hub (all kit formats, random each play, questions drawn from chosen units incl. order and match shapes)",
+      "sim": "year-7-cambridge-revision (Lower Secondary Stage 1, Term 2 revision site)"
+    }
+  ],
+  "_variety_system": "Hundreds of distinct games = mechanic x twist x world x theme x quiz-integration, not hundreds of codebases. Each game's DNA is logged as {mechanic, twist, world, theme, quizIn}. Two games are 'the same' only if mechanic AND twist match. Build a NEW mechanic when its (mechanic) list is thin; otherwise recombine. Every game is data (questions JSON + DNA), the mechanic is a module.",
+  "axes": {
+    "mechanic_built": [
+      "obby",
+      "hub-quest",
+      "crate-cannon",
+      "boss-quiz",
+      "door-runner",
+      "treasure-hunt",
+      "claw-machine",
+      "pop-up-garden",
+      "marble-tilt",
+      "balloon-shoot",
+      "crate-push",
+      "hopper-drop",
+      "flashlight-night",
+      "prize-wheel",
+      "basket-catch",
+      "sky-glider",
+      "maze-walk",
+      "elevator-express",
+      "sort-line",
+      "match-board"
+    ],
+    "mechanic_planned": [
+      "escape-room",
+      "tower-defence",
+      "cooking-timemanagement",
+      "flight-course",
+      "vehicle-race",
+      "build-and-balance",
+      "card-duel",
+      "fishing",
+      "bridge-builder",
+      "maze-runner",
+      "rhythm-lane",
+      "platform-collector",
+      "puzzle-sliding",
+      "lab-bench-precision",
+      "hidden-object-3d",
+      "tycoon-loop",
+      "stealth",
+      "rescue-mission",
+      "bubble-pop",
+      "pinball",
+      "golf-putt",
+      "slingshot",
+      "dance-moves",
+      "farming-plot",
+      "detective-board",
+      "trampoline",
+      "skate-line",
+      "drone-delivery",
+      "submarine-dive",
+      "space-docking",
+      "train-switching",
+      "word-forge",
+      "memory-match-3d",
+      "dig-and-excavate"
+    ],
+    "twist": [
+      "timed-clock (cost time never health)",
+      "moving-targets",
+      "wind/gravity changes",
+      "fog of war",
+      "day-night",
+      "two-player-hotseat",
+      "streak-boss",
+      "collect-then-answer",
+      "reverse (find the question)",
+      "ghost-replay of best run",
+      "weather",
+      "shrinking-arena",
+      "power-ups",
+      "chain-combos",
+      "co-op-with-NPC",
+      "narrative-chapters"
+    ],
+    "world": [
+      "island",
+      "jungle",
+      "ocean floor",
+      "space station",
+      "desert ruins",
+      "snow peaks",
+      "city rooftops",
+      "lab",
+      "farm",
+      "castle",
+      "volcano",
+      "clouds",
+      "cave",
+      "school",
+      "harbour",
+      "train station",
+      "moon base",
+      "pirate cove",
+      "candy land",
+      "robot factory"
+    ],
+    "quizIn": [
+      "answers are platforms",
+      "answers are carried items",
+      "answers are targets",
+      "answers are doors/lanes",
+      "answers are NPC choices",
+      "answers are levers/buttons",
+      "answers are ingredients",
+      "answers are routes",
+      "answers are cards"
+    ]
+  },
+  "dna_rule": "When logging a use, add dna:{mechanic,twist,world,theme,quizIn}. Pick the next game by choosing a DNA whose mechanic is not in the last 3 log entries sitewide and not used in that course; vary twist and world every time even when the mechanic repeats across courses.",
+  "_unpredictability": "Students must not detect a pattern. Sims offer the Mystery picker (mystery.js) instead of a fixed format; it draws from every format with the same question schema, never repeats a student's last 3, and changes the sky. Add formats to mystery.js FORMATS as they are built; the pool growing is what makes it feel endless.",
+  "known_weaknesses": [
+    "These 20 games are working PROTOTYPES of mechanics; gentle by design (no fail state).",
+    "Look: 11 worlds + floating islets of props from 4 CC0 Kenney packs; main play areas still reuse similar island/platform layouts.",
+    "Order/match items now exist in all 10 Mystery-card sims (nutrition has match only; orbit, plant-biology, fractions, mission-blue have both); keep adding them to every NEW sim's bonus bank.",
+    "Phone layout reviewed 2026-12-01 on 17 games (HUD stacks, taller stage, hint chips moved/hidden, Slow buttons raised, Match/Sort camera fits narrow screens). Not seen: obby, hub-quest, cannon (older shells), crate-cannon. Match Board labels are small on phones. Tablets and landscape untested."
+  ],
+  "worlds": [
+    "meadow",
+    "desert",
+    "snow",
+    "volcano",
+    "space",
+    "candy",
+    "night",
+    "sunset",
+    "forest",
+    "autumn",
+    "ocean"
+  ],
+  "pace": "Every shell-based game has a Pace button (Chill 0.75x / Normal 1.35x / Turbo 1.9x), remembered per device (dl-gk-pace). Chill exists for accessibility; Normal is deliberately faster than the first prototypes.",
+  "excitement": "Shell games (all except obby/hub-quest/cannon) have: a SPEED-BONUS CLOCK under the question (24 s / pace; a fast right answer earns up to +60 bonus points, a slow one earns less - it costs bonus points, never health), COMBO banners (COMBO x2/x3, ON FIRE x5, LIGHTNING for a very fast answer) and a TWIST per play chosen by Mystery (double points / speed round bonus x2 / combo fever), never the same twist twice in a row. Mystery also SHUFFLES question order and every question's options (answer index remapped) on every play.",
+  "model_packs": {
+    "kenney-platformer": "character, platforms, coins, flag, clouds (CC0)",
+    "kenney-city": "buildings, trees, lampposts, fountain (CC0)",
+    "kenney-racing": "tents, forest, trucks, motorcycle (CC0)",
+    "kenney-fps": "walls, flying critter (CC0)",
+    "world_to_pack": "night/meadow/snow/candy -> city; sunset/desert/forest/autumn/ocean -> camp (racing); volcano/space -> ruins (fps)"
+  },
+  "question_shapes": "Banks may contain {type:'order'|'match'|'tf'|'num'} items. tf/num/order/match are expanded into pick-one items for the 18 pick-one games; sort-line and match-board take the raw order/match items and are ONLY offered by Mystery when a sim's bank has at least one such item (order needs >=3 items, match needs >=3 pairs)."
+}
