@@ -217,6 +217,7 @@ def head_and_shell(lang, fname, title, desc, body, bodyclass=""):
 <link rel="stylesheet" href="../assets/brandplus.css?v=3">
 <link rel="stylesheet" href="../assets/a11y-site.css?v=1">
 <script>document.documentElement.classList.add('js');try{{var d=document.documentElement,p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{{}}');localStorage.setItem('dl-lang',d.lang==='es'?'es':'en');if(p.textSize)d.setAttribute('data-text-size',p.textSize);if(p.tint)d.setAttribute('data-tint',p.tint);if(p.spacing)d.setAttribute('data-spacing',p.spacing);if(p.plain)d.setAttribute('data-plainfont','on');if(p.dyslexia)d.setAttribute('data-dyslexia','on');if(p.motion==='on'||p.motion==='off')d.setAttribute('data-reduced-motion',p.motion)}}catch(e){{}}</script>
+<script data-goatcounter="https://morehumaned.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 {ld}
 </head>
 <body>
@@ -438,7 +439,7 @@ def privacy():
 <section><div class="shell prose">
 <ul class="tick reveal"><li>Examples are invented, and I say so. No learner, family or colleague information appears.</li><li>I use AI to help draft and organise, and I read, check and edit everything myself.</li><li>I try to cite sources, and to say what I'm unsure about.</li><li>The views here are my own.</li></ul>
 <h2 class="reveal">Privacy</h2>
-<p>This site uses no cookies, no tracking and no forms. The video player loads from YouTube, in its privacy-enhanced mode, only if you press play. Nothing is loaded from YouTube before that.</p>
+<p>This site uses no cookies and no forms. It counts visits with GoatCounter, a privacy-friendly service that sets no cookies and keeps no personal profiles. I see only totals such as which pages are read and roughly which country visitors come from. The video player loads from YouTube, in its privacy-enhanced mode, only if you press play. Nothing is loaded from YouTube before that.</p>
 <h2 class="reveal">Reading and listening settings</h2>
 <p>The round settings button at the bottom right lets you change text size, background colour, spacing, the typeface, a reading ruler and motion, and have text read aloud in English or Spanish, with a choice of accent and a female or male voice. These are reasonable adjustments to make reading more comfortable. They are not a treatment for anything.</p>
 <p>Your choices are saved on your own device only. Nothing about them is sent anywhere.</p>
