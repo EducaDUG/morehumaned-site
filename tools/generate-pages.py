@@ -56,18 +56,7 @@ def video_block(title, label, vid=WELCOME_ID, poster="welcome-poster.jpg"):
             f'<span class="yt__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></a>')
 
 # Published tutorials, newest first. Add each new video here (after it is public on YouTube).
-VIDEOS = [
-    dict(id="DT_bx6GEReA", poster="video3-poster.jpg",
-         title_en="Turn quick notes into feedback, a weekly planner and a reusable checklist",
-         title_es="Convierte notas rápidas en retroalimentación, una agenda semanal y una lista de verificación reutilizable",
-         desc_en="Three tips: turning quick marking notes into personal feedback, a weekly planner from a list of tasks, and a checklist from a course presentation.",
-         desc_es="Tres consejos: convertir notas rápidas de corrección en retroalimentación personal, una agenda semanal a partir de una lista de tareas y una lista de verificación a partir de una presentación del curso. El vídeo está en inglés."),
-    dict(id="0MwhBLxHPfQ", poster="video2-poster.jpg",
-         title_en="Email, differentiation and study guides in seconds: the real work is training your AI tools",
-         title_es="Correos, diferenciación y guías de estudio en segundos: el verdadero trabajo es entrenar tus herramientas de IA",
-         desc_en="Three tips: a warm email to families, one explanation adapted for three learners, and a study guide with quiz questions and a self-assessed activity.",
-         desc_es="Tres consejos: un correo cálido a las familias, una explicación adaptada para tres estudiantes y una guía de estudio con cuestionario y una actividad de autoevaluación. El vídeo está en inglés."),
-]
+VIDEOS = []  # Tip videos removed 2026-12-07 at Diego's request. Only education videos go here.
 def video_cards(lang, start=0):
     out = ""
     for i, v in enumerate([v for v in VIDEOS if v["id"] != "PENDING"]):
@@ -128,7 +117,7 @@ T = {
   skip="Ir al contenido", langname="EN", menu="Menú",
   tag="Ideas, consejos y reflexiones para mantener a las personas en el centro del aprendizaje.",
   foot_note="Por Diego Guevara, educador científico.",
-  foot_cols=[("Explorar",[("index.html#explorar","Ideas"),("index.html#tutorials","Vídeos"),("index.html#sobre","Sobre mí")]),
+  foot_cols=[("Explorar",[("index.html#explorar","Ideas"),("index.html#sobre","Sobre mí")]),
              ("En otros lugares",[("https://www.linkedin.com/in/diego-urrutia-guevara-150bb641/","LinkedIn"),("https://www.youtube.com/@morehumaned","YouTube"),("https://morehumaned.com/discovery-lab/","Discovery Lab"),("../en/privacy.html","Cómo funciona este sitio (en inglés)")])],
   labels=("Tiempo","Atención","Criterio","Cuidado"),
 ),
@@ -336,8 +325,13 @@ def home(lang):
     cards = "".join(f'<article {rv(i)}><div class="card"><span class="num">0{i+1}</span><h3>{t}</h3><p>{p}</p></div></article>' for i, (t, p) in enumerate(X["a_cards"]))
     ex = "".join(f'<article {rv(i)}><div class="card"><span class="num">0{i+1}</span><h3>{t}</h3><p>{d}</p></div></article>' for i, (t, d) in enumerate(X["ex_cards"]))
     tut = video_cards(lang)
+    lib = (f'''<section class="tint library" id="tutorials"><div class="shell">
+<div class="section-head reveal"><span class="eyebrow">{X["t_eyebrow"]}</span><span class="rule"></span><h2>{X["t_h"]}</h2><p>{X["t_p"]}</p></div>
+<div class="grid-3 bento">{tut}</div>{{T_ALL}}</div></section>
+''') if tut else ""
     t_all = f'<p style="margin-top:2rem"><a href="{F["tut"]}">{X["t_all"]} &rarr;</a></p>' if F["tut"] and X["t_all"] else ""
     s_a = f'<p style="margin-top:1rem"><a href="{F["priv"]}">{X["s_a"]} &rarr;</a></p>' if X["s_a"] else (f'<p style="margin-top:1rem"><a href="{F["priv"]}">Sobre este sitio (en inglés) &rarr;</a></p>' if lang == "es" else "")
+    lib = lib.replace("{T_ALL}", t_all)
     ab_a = f'<p><a href="{F["about"]}">{X["ab_a"]} &rarr;</a></p>' if F["about"] else ""
     abp = "".join(f"<p>{p}</p>" for p in X["ab_p"])
     return f'''
@@ -377,9 +371,7 @@ def home(lang):
 
 {BRK2}
 
-<section class="tint library" id="tutorials"><div class="shell">
-<div class="section-head reveal"><span class="eyebrow">{X["t_eyebrow"]}</span><span class="rule"></span><h2>{X["t_h"]}</h2><p>{X["t_p"]}</p></div>
-<div class="grid-3 bento">{tut}</div>{t_all}</div></section>
+{lib}
 
 <section id="notes"><div class="shell">
 <div class="section-head reveal"><span class="eyebrow">{X["n_eyebrow"]}</span><span class="rule"></span><h2>{X["n_h"]}</h2><p>{X["n_p"]}</p>
@@ -413,8 +405,7 @@ def tutorials():
 <div class="reveal from-left">{video_block("Welcome to MoreHuman Ed", "Play video")}</div>
 <div class="reveal from-right" style="--d:120ms"><span class="eyebrow">Start here</span><span class="rule"></span><h2>Welcome to MoreHuman Ed</h2><p>A six-minute hello: why I'm sharing this, and what you will find here.</p><p class="welcome__note">Plays from YouTube only when you press play.</p></div>
 </div></section>
-<section class="tint library"><div class="shell"><div class="section-head reveal"><span class="eyebrow">Library</span><span class="rule"></span><h2>All videos</h2><p>Something that works for you? Share it in the comments on any video.</p></div>
-<div class="grid-3 bento">{video_cards("en")}</div></div></section>
+{('<section class="tint library"><div class="shell"><div class="section-head reveal"><span class="eyebrow">Library</span><span class="rule"></span><h2>All videos</h2><p>Something that works for you? Share it in the comments on any video.</p></div><div class="grid-3 bento">' + video_cards("en") + '</div></div></section>') if VIDEOS else ""}
 '''
 
 def about():
