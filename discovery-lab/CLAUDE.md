@@ -2180,11 +2180,11 @@ plus `config.trailer`; the shared button is `engine/trailer.js`. YouTube (MoreHu
 %APPDATA%\discovery-lab, outside the repo; Claude's sandbox cannot read it, so Diego runs one line).
 **Standing rule (Diego, 2026-12-07): every new Discovery Lab ships as ONE package, without being asked:**
 (1) the sim; (2) EN+ES trailers in the activity folder, sent to Diego with SendUserFile to download; (3)
-`tools/trailer/meta/<sim>-en.txt`/`-es.txt` descriptions + `tools/trailer/upload-<sim>.ps1` (UTF-8 with BOM, private
-uploads; pattern: `upload-circuit-old-house.ps1`), and Diego gets the single line
-`powershell -ExecutionPolicy Bypass -File tools\trailer\upload-<sim>.ps1` to run in Windows PowerShell from the repo;
-(4) when he pastes the two links, fill `youtube_en`/`youtube_es` in config, push and sync, so the sim's Trailer button
-works. Uploads default to Public (Diego, 2026-12-07); YouTube may force them Private until the Google project passes its API audit. Sign-in may need redoing
+`tools/trailer/meta/<sim>-en.txt`/`-es.txt` descriptions + `tools/trailer/upload-<sim>.ps1` (UTF-8 with BOM, starts
+with `Set-Location` to the repo so it runs from any folder; pattern: `upload-circuit-workshop.ps1`); (4) **Claude runs the
+upload itself** (PowerShell tool, sandbox disabled, which can read the saved token; Diego 2026-12-07: no manual step), fills
+`youtube_en`/`youtube_es` in config, pushes, syncs and gives Diego the YouTube links; (5) Diego posts the LinkedIn draft
+himself with the MP4 attached (Claude does not post to LinkedIn). Ask Diego only if the Google sign-in has expired. Uploads default to Public (Diego, 2026-12-07); YouTube may force them Private until the Google project passes its API audit. Sign-in may need redoing
 about every 7 days (app in Testing mode).
 **Trailer quality checklist (all of Diego's trailer feedback, 2026-12-07; details in `tools/trailer/README.md`):**
 narrated in Diego's own ElevenLabs cloned voice (`el.py`, EN + ES voice IDs, "fuller" settings + microphone-puff filter, chosen 2026-12-07), never the free voices unless ElevenLabs
@@ -2193,7 +2193,7 @@ close, top-down), never the same angle twice, cold-open footage different from m
 speed-up, never zoompan, no vibration); voice exactly in sync with what is on screen (numbered sync markers, mark after
 the action); headline per clip labelled with the scientific-method step, sliding in; xfade transitions + whooshes;
 music ducked under the voice; quiz shown being scrolled/answered; elegant scroll through the real generated PDF;
-end card only ~2 s, "<Sim name> · Discovery Lab" + "by Diego Urrutia Guevara"; ~35-45 s; premium and exciting. **Credit budget (2026-12-07): narration at most ~350 characters per language (~700 per EN+ES pair)** so ~43 trailers a month fit the ElevenLabs Starter plan (40,000 credits); check with len() before calling ElevenLabs, and never regenerate audio that has not changed. ElevenLabs is for trailers only; in-sim read-aloud stays on the free Piper voices (CLAUDE.md 22). Then:
+every voice file passes through `tools/trailer/debreath.py` (removes breaths/mic blows and harsh 's'; automatic in `el.py` and the build scripts, student feedback 2026-12-07); final trailer at 0.95x speed (`SLOW` in the build scripts, student feedback: cuts felt too fast); end card only ~2 s, "<Sim name> · Discovery Lab" + "by Diego Urrutia Guevara"; ~35-45 s; premium and exciting. **Credit budget (2026-12-07): narration at most ~350 characters per language (~700 per EN+ES pair)** so ~43 trailers a month fit the ElevenLabs Starter plan (40,000 credits); check with len() before calling ElevenLabs, and never regenerate audio that has not changed. ElevenLabs is for trailers only; in-sim read-aloud stays on the free Piper voices (CLAUDE.md 22). Then:
 MP4s in the activity folder, Trailer button (`config.trailer`), YouTube upload, short link in the description.
 **Ask Mr Guevara (built 2026-12-07, every activity type):** `engine/ask-guevara.js`, called from `engine/engine.js`
 ("full") and `engine/external-activity.js` ("simulation-only"/"external"). A button opens a panel: "Start here" steps
