@@ -2178,8 +2178,26 @@ plus `config.trailer`; the shared button is `engine/trailer.js`. YouTube (MoreHu
 uploads; pattern: `upload-circuit-old-house.ps1`), and Diego gets the single line
 `powershell -ExecutionPolicy Bypass -File tools\trailer\upload-<sim>.ps1` to run in Windows PowerShell from the repo;
 (4) when he pastes the two links, fill `youtube_en`/`youtube_es` in config, push and sync, so the sim's Trailer button
-works. Uploads arrive Private (unverified Google app); Diego sets them Public in Studio. Sign-in may need redoing
+works. Uploads default to Public (Diego, 2026-12-07); YouTube may force them Private until the Google project passes its API audit. Sign-in may need redoing
 about every 7 days (app in Testing mode).
+**Trailer quality checklist (all of Diego's trailer feedback, 2026-12-07; details in `tools/trailer/README.md`):**
+narrated in Diego's own ElevenLabs cloned voice (`el.py`, EN + ES voice IDs, "fuller" settings + microphone-puff filter, chosen 2026-12-07), never the free voices unless ElevenLabs
+fails; cold open of rapid 3D cuts, no static title/home shot; the 3D scene full-screen from VARIED angles (high, low,
+close, top-down), never the same angle twice, cold-open footage different from main shots; smooth (GPU recording,
+speed-up, never zoompan, no vibration); voice exactly in sync with what is on screen (numbered sync markers, mark after
+the action); headline per clip labelled with the scientific-method step, sliding in; xfade transitions + whooshes;
+music ducked under the voice; quiz shown being scrolled/answered; elegant scroll through the real generated PDF;
+end card only ~2 s, "<Sim name> · Discovery Lab" + "by Diego Urrutia Guevara"; ~35-45 s; premium and exciting. **Credit budget (2026-12-07): narration at most ~350 characters per language (~700 per EN+ES pair)** so ~43 trailers a month fit the ElevenLabs Starter plan (40,000 credits); check with len() before calling ElevenLabs, and never regenerate audio that has not changed. ElevenLabs is for trailers only; in-sim read-aloud stays on the free Piper voices (CLAUDE.md 22). Then:
+MP4s in the activity folder, Trailer button (`config.trailer`), YouTube upload, short link in the description.
+**Ask Mr Guevara (built 2026-12-07, every activity type):** `engine/ask-guevara.js`, called from `engine/engine.js`
+("full") and `engine/external-activity.js` ("simulation-only"/"external"). A button opens a panel: "Start here" steps
+(`config.startHere.steps`, else `config.whatToDo`) read by the free voices, a "Show me where to start" glow on
+`config.startHere.target` (a CSS selector), and 4 answers in Diego's recorded voice (`engine/ask/<id>-<lang>.mp3`,
+texts in `engine/ask/clips.json`, recorded ONCE with `tools/trailer/make-ask-clips.py`; new activities cost 0
+credits). **For every new activity set `startHere` (3-4 short steps in `whatToDo` or `startHere.steps`, plus `target`
+= its first control), in `es` too.** Full labs also now show the Trailer button.
+**LinkedIn draft (2026-12-07, part of the same package):** every new sim also gets a LinkedIn post draft,
+`docs/linkedin/<sim>.md`, written to `docs/linkedin/STYLE.md`, pasted to Diego in chat (he posts it himself).
 **Short links (2026-12-07):** YouTube shows only ~42 characters of a link, so descriptions use
 `https://morehumaned.com/dl/<slug>` (slug max 14 chars). Run `python tools/make-short-links.py` after adding a sim: it
 assigns a stable slug in `data/short-links.json` (rename an unclear one by hand before sharing; never after) and writes

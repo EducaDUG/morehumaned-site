@@ -27,6 +27,10 @@ def service():
     if creds and creds.expired and creds.refresh_token:
         try: creds.refresh(Request())
         except Exception: creds = None
+    if creds:
+        granted = set(json.load(open(TOKEN, encoding="utf8")).get("scopes") or [])
+        if not set(SCOPES) <= granted:
+            creds = None   # new permission needed (e.g. editing descriptions): sign in again once
     if not creds or not creds.valid:
         if not os.path.exists(SECRET):
             sys.exit(f"Missing {SECRET}. Download the OAuth Desktop client JSON from Google Cloud and save it there.")
@@ -38,7 +42,7 @@ def service():
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("video", nargs="?"); a.add_argument("--title"); a.add_argument("--desc-file")
-    a.add_argument("--tags", default=""); a.add_argument("--lang", default="en"); a.add_argument("--privacy", default="private")
+    a.add_argument("--tags", default=""); a.add_argument("--lang", default="en"); a.add_argument("--privacy", default="public")
     a.add_argument("--whoami", action="store_true"); a.add_argument("--update", help="video id: replace its description with --desc-file")
     o = a.parse_args()
     yt = service()
