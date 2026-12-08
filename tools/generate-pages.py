@@ -277,6 +277,8 @@ VIZ_JS = '<script src="../assets/viz/explorers.js?v=1" defer></script><script sr
 
 # ---------- Duration: narrated items show real narration length in seconds ----------
 def narr_secs(it, lang="en"):
+    tj = os.path.join(ROOT, "media", "audio", it["slug"], f"{lang}.json")
+    if os.path.exists(tj): return round(json.load(open(tj, encoding="utf-8"))["end"])
     wps = 2.5 if lang == "en" else 2.8
     return round(0.6 + sum(len(t.split()) / wps + 0.45 for t, _, _ in it["narr"][lang]))
 def dur(it, lang):
@@ -309,6 +311,13 @@ def narration(it, lang, target):
         segs.append({"t": round(t, 2), "text": text}); cues.append({"t": round(t, 2), "on": on})
         t += len(text.split()) / wps + 0.45
     cues.append({"t": round(t, 2), "on": []})
+    tj = os.path.join(ROOT, "media", "audio", it["slug"], f"{lang}.json")
+    if os.path.exists(tj):  # real recorded timings replace the estimate
+        real = json.load(open(tj, encoding="utf-8")); st = real["starts"]
+        if len(st) == len(segs):
+            m = {segs[i]["t"]: st[i] for i in range(len(st))}; m[cues[-1]["t"]] = real["end"]
+            for x in segs + cues + chaps: x["t"] = m.get(x["t"], x["t"])
+            t = real["end"] - 1
     if not chaps: chaps = [{"t": 0, "title": "1"}]
     audio = f"../media/audio/{it['slug']}/{lang}.mp3"
     has_audio = os.path.exists(os.path.join(ROOT, "media", "audio", it["slug"], f"{lang}.mp3"))
