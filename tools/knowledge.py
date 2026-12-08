@@ -88,6 +88,7 @@ def star(center, ring, cx=310, cy=235, R=180):
 def S(text, on=(), chap=None):
     return (text, list(on), chap)
 
+ECO = ["sun", "plants", "herb", "pred", "decomp", "soil", "sun-plants", "soil-plants", "plants-herb", "herb-pred", "plants-decomp", "herb-decomp", "pred-decomp", "decomp-soil"]
 ITEMS = [
 # ================================================================= LEARNING
 {"slug": "developing-people", "type": "visual", "themes": ["learning"], "concepts": ["learning", "growth", "relationships"], "minutes": 5, "published": "2026-12-08",
@@ -346,17 +347,17 @@ ITEMS = [
    "L": {"en": {"aria": "A network connecting curiosity, previous knowledge, confidence, opportunities, feedback, relationships, motivation and experience", "hint": "Select a factor to see how it might influence others. These are possible relationships, which vary between people."},
          "es": {"aria": "Una red que conecta curiosidad, conocimientos previos, confianza, oportunidades, retroalimentación, relaciones, motivación y experiencia", "hint": "Selecciona un factor para ver cómo podría influir en otros. Son relaciones posibles, que varían entre personas."}}},
   {"kind": "observe", "title": {"en": "Try it: bring back the wolves", "es": "Pruébalo: devuelve los lobos"}, "L": {"en": {}, "es": {}}, "lab": {"en": {"mode": "cascade", "q": "Wolves returned to Yellowstone in 1995. What happened to the riverside trees?", "opts": ["Many began to recover", "Nothing much changed"], "fb": ["That is what many studies reported. Slide the wolves and follow the chain.", "Surprisingly, many studies reported a recovery. Slide the wolves and follow the chain."], "wolves": "Wolves:", "rows": ["Wolves", "Elk grazing by rivers", "Young willow and aspen", "Stable riverbanks"], "aria": "Bars showing how wolves, elk grazing, young trees and riverbanks change together", "low": "Without wolves, elk graze riverbanks freely and young trees rarely survive.", "mid": "Elk start avoiding open riverbanks. Some young trees get a chance.", "high": "More trees hold the soil, shade the water and give beavers material to build with.", "lesson": "One change can ripple through a whole system. Scientists still debate how big the Yellowstone effect was, and that debate is part of science.", "model": "Illustrative model of a trophic cascade, not measured data."}, "es": {"mode": "cascade", "q": "Los lobos volvieron a Yellowstone en 1995. ¿Qué pasó con los árboles junto a los ríos?", "opts": ["Muchos se recuperaron", "Apenas cambió nada"], "fb": ["Es lo que muchos estudios observaron. Mueve los lobos y sigue la cadena.", "Sorprendentemente, muchos estudios observaron una recuperación. Mueve los lobos y sigue la cadena."], "wolves": "Lobos:", "rows": ["Lobos", "Ciervos junto a ríos", "Sauces y álamos jóvenes", "Orillas estables"], "aria": "Barras que muestran cómo cambian juntos los lobos, los ciervos, los árboles jóvenes y las orillas", "low": "Sin lobos, los ciervos comen libremente en las orillas y pocos árboles jóvenes sobreviven.", "mid": "Los ciervos empiezan a evitar las orillas abiertas. Algunos árboles jóvenes tienen una oportunidad.", "high": "Más árboles sujetan el suelo, dan sombra al agua y dan material a los castores.", "lesson": "Un cambio puede propagarse por todo un sistema. Los científicos aún debaten cuán grande fue el efecto en Yellowstone, y ese debate también es ciencia.", "model": "Modelo ilustrativo de una cascada trófica, no datos medidos."}}}],
- "narr_on": 1,
- "narr": {"en": [S("My background in ecology has taught me to look beyond isolated events.", [], "Ecology"),
-                 S("In nature, relationships influence how entire systems behave.", []),
+ "narr_on": 0, "narr_all": True,
+ "narr": {"en": [S("My background in ecology has taught me to look beyond isolated events.", ["plants"], "Ecology"),
+                 S("In nature, relationships influence how entire systems behave.", ECO),
                  S("Learning and human development also involve interacting factors,", ["exp"], "Learning"),
                  S("including knowledge,", ["exp", "prev", "prev-exp"]),
                  S("confidence,", ["exp", "conf", "conf-exp", "rel-conf", "feed-conf"]),
                  S("experiences", ["exp", "cur", "opp", "cur-exp", "opp-exp"]),
                  S("and relationships.", ["exp", "rel", "rel-exp", "rel-mot", "rel-conf"]),
                  S("Understanding complexity often begins when we stop looking at things independently and start examining the connections between them.", ["cur", "prev", "conf", "opp", "feed", "rel", "mot", "exp"], "Connections")],
-          "es": [S("Mi formación en ecología me ha enseñado a mirar más allá de los hechos aislados.", [], "Ecología"),
-                 S("En la naturaleza, las relaciones influyen en cómo se comportan sistemas enteros.", []),
+          "es": [S("Mi formación en ecología me ha enseñado a mirar más allá de los hechos aislados.", ["plants"], "Ecología"),
+                 S("En la naturaleza, las relaciones influyen en cómo se comportan sistemas enteros.", ECO),
                  S("El aprendizaje y el desarrollo humano también dependen de factores que interactúan,", ["exp"], "Aprendizaje"),
                  S("como el conocimiento,", ["exp", "prev", "prev-exp"]),
                  S("la confianza,", ["exp", "conf", "conf-exp", "rel-conf", "feed-conf"]),
