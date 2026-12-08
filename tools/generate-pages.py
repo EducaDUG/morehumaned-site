@@ -354,6 +354,20 @@ def viz_block(it, lang, v, idx, with_narr):
     h3 = f'<h3>{E(v["title"][lang])}</h3>' if v.get("title") and kind != "concept" else ""
     return f'<div class="viz" data-viz="{kind}">{h3}<script type="application/json">{js}</script>{np}{noscript}</div>'
 
+PHOTO_IDS = {"glass": "glass", "dew": "dew", "breath": "breath", "air": "air", "cold": "cold", "sun": "sun", "plants": "plants", "herb": "herb", "pred": "wolf", "decomp": "decomp", "soil": "soil"}
+def photo_credits(it, lang):
+    cf = os.path.join(ROOT, "assets", "photos", "credits.json")
+    if not os.path.exists(cf): return ""
+    cr = json.load(open(cf, encoding="utf-8")); used = []
+    for v in it["viz"]:
+        for n in v.get("nodes", []):
+            if n["id"] in PHOTO_IDS: used.append(PHOTO_IDS[n["id"]])
+        if v.get("lab") and v["lab"]["en"].get("photo"): used.append(v["lab"]["en"]["photo"])
+    used = [u for i, u in enumerate(used) if u in cr and u not in used[:i]]
+    if not used: return ""
+    parts = [f'<a href="{E(cr[u]["source"])}" rel="noopener">{E(cr[u]["title"].rsplit(".", 1)[0][:48])}</a> by {E(cr[u]["artist"][:60])}, ' + (f'<a href="{E(cr[u]["license_url"])}" rel="noopener">{E(cr[u]["license"])}</a>' if cr[u]["license_url"] else E(cr[u]["license"])) for u in used]
+    return '<p class="kn-credits">' + ("Photos from Wikimedia Commons: " if lang == "en" else "Fotos de Wikimedia Commons: ") + "; ".join(parts) + ".</p>"
+
 def item_page(it, lang):
     c = UI[lang]
     tops = "".join(f'<a class="kn-tag" href="theme-{t}.html">{THEMES[t][lang]}</a>' for t in it["themes"])
@@ -379,7 +393,7 @@ def item_page(it, lang):
 <div class="meta">{tops}<span class="kn-tag kn-dur">{dur(it, lang)}</span></div></div></section>
 <section><div class="shell kn-body"><div class="prose">{intro}</div>
 {vz}
-<div class="prose">{body}{script}{refs}</div></div></section>
+<div class="prose">{body}{script}{refs}{photo_credits(it, lang)}</div></div></section>
 {dl}
 <section class="kn-more"><div class="shell"><div class="section-head"><span class="eyebrow">{c["related"]}</span></div><div class="related">{rel}</div>
 <p style="margin-top:1rem;font-size:.9rem"><a href="atlas.html">{c["atlas_link"]} &rarr;</a></p></div></section>

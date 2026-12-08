@@ -153,3 +153,13 @@ section.kn-more{padding-block:2rem}
 .mlab__piece{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:reduce){.mlab__play,.mlab__piece{animation:none}.kn-deep details{transition:none}}
 .mlab__board{max-width:170px}
+/* Phones: the SVG shrinks to ~55%, so labels grow to stay readable */
+@media (max-width:600px){.node text{font-size:21px;stroke-width:5px}.node.is-center text{font-size:22px}.mlab__t{font-size:13px}.mlab__pc{font-size:13px}}
+/* Real photos inside nodes and labs */
+.node.has-photo .core{fill:#fff;stroke:var(--c,#587361);stroke-width:3}
+.node.has-photo .photo{pointer-events:none;filter:saturate(.85);transition:filter .45s}
+.node.has-photo.is-on .core{fill:var(--c,#587361)}
+.node.has-photo.is-on .photo,.node.has-photo:hover .photo{filter:saturate(1.15) brightness(1.05)}
+.mlab__photo{float:right;width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 0 .5rem .9rem;border:3px solid #fff;box-shadow:0 6px 16px rgba(20,43,61,.18)}
+.kn-credits{font-size:.72rem;color:#5b6670;margin:.6rem 0 0;line-height:1.5}.kn-credits a{color:inherit}
+@media(max-width:600px){.mlab__photo{width:72px;height:72px}}
