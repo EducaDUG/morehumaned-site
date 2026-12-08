@@ -93,6 +93,12 @@
       g.addEventListener("click", pick); g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
       nodes[n.id] = { g: g, c: c, t: t };
     });
+    // Grow the viewBox so labels under the circles are never cut off
+    requestAnimationFrame(function () { try {
+      var b = svg.getBBox(), vb = (svg.getAttribute("viewBox") || "0 0 620 460").split(/\s+/).map(Number), pad = 6;
+      var x0 = Math.min(vb[0], b.x - pad), y0 = Math.min(vb[1], b.y - pad), x1 = Math.max(vb[0] + vb[2], b.x + b.width + pad), y1 = Math.max(vb[1] + vb[3], b.y + b.height + pad);
+      svg.setAttribute("viewBox", [x0, y0, x1 - x0, y1 - y0].join(" "));
+    } catch (e) {} });
     return nodes;
   }
   function infoBox(box, n) { box.innerHTML = "<h3>" + n.label + "</h3><p>" + n.info + "</p>"; }

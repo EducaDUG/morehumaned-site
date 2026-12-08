@@ -24,7 +24,7 @@
 
   function init(cfgEl) {
     var C = JSON.parse(cfgEl.textContent), L = C.L;
-    var host = cfgEl.parentElement, target = document.getElementById(C.target);
+    var host = cfgEl.parentElement, tids = [].concat(C.target), lastTg = null, targets = tids.map(function (i) { return document.getElementById(i); }).filter(Boolean), target = targets[0];
     var media;
     if (C.audio) { media = new Audio(C.audio); media.preload = "metadata"; }
     else media = new SilentClock(C.duration);
@@ -64,12 +64,16 @@
       if (document.activeElement !== seek) seek.value = t;
       if (free || !target) return;
       var on = cue ? cue.on : [];
-      target.querySelectorAll("[data-id]").forEach(function (n) { n.classList.toggle("is-on", on.indexOf(n.getAttribute("data-id")) > -1); });
-      target.classList.toggle("dim", on.length > 0);
-      if (cue && cue.state && window.MHE_STATE && window.MHE_STATE[C.target]) window.MHE_STATE[C.target](cue.state);
+      targets.forEach(function (tg) {
+        var hit = 0;
+        tg.querySelectorAll("[data-id]").forEach(function (n) { var o = on.indexOf(n.getAttribute("data-id")) > -1; hit += o; n.classList.toggle("is-on", o); });
+        tg.classList.toggle("dim", hit > 0);
+        if (hit && targets.length > 1 && lastTg !== tg && !media.paused) { lastTg = tg; tg.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+      });
+      if (cue && cue.state && window.MHE_STATE && window.MHE_STATE[tids[0]]) window.MHE_STATE[tids[0]](cue.state);
     }
     function go(t) { media.currentTime = Math.max(0, Math.min(dur(), t)); apply(media.currentTime); }
-    function setFree(v) { free = v; q('[data-a=free]').setAttribute("aria-pressed", String(v)); if (v) { media.pause(); if (target) { target.classList.remove("dim"); target.querySelectorAll(".is-on").forEach(function (n) { n.classList.remove("is-on"); }); } } else apply(media.currentTime); }
+    function setFree(v) { free = v; q('[data-a=free]').setAttribute("aria-pressed", String(v)); if (v) { media.pause(); targets.forEach(function (tg) { tg.classList.remove("dim"); tg.querySelectorAll(".is-on").forEach(function (n) { n.classList.remove("is-on"); }); }); } else apply(media.currentTime); }
     function syncBtn() { var p = media.paused; playBtn.innerHTML = (p ? "&#9654; <span>" + L.play : "&#10074;&#10074; <span>" + L.pause) + "</span>"; playBtn.setAttribute("aria-label", p ? L.play : L.pause); }
 
     playBtn.onclick = function () { if (media.paused) { if (free) setFree(false); media.play(); } else media.pause(); };
@@ -83,7 +87,7 @@
     media.addEventListener("timeupdate", function () { apply(media.currentTime); });
     media.addEventListener("play", syncBtn); media.addEventListener("pause", syncBtn); media.addEventListener("ended", syncBtn);
     media.addEventListener("loadedmetadata", function () { seek.max = dur(); apply(media.currentTime); });
-    if (target) target.addEventListener("click", function () { if (!media.paused) media.pause(); if (!free) setFree(true); });
+    targets.forEach(function (tg) { tg.addEventListener("click", function () { if (!media.paused) media.pause(); if (!free) setFree(true); }); });
     ui.addEventListener("keydown", function (e) {
       if (e.target.tagName === "SELECT" || e.target.type === "range") return;
       if (e.key === "k" || (e.key === " " && e.target === ui)) { e.preventDefault(); playBtn.click(); }

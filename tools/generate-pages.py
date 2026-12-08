@@ -184,6 +184,10 @@ def lang_switch(lang, sw):
           else f'<a class="flag" href="{sw}" hreflang="es" lang="es" aria-label="Español" title="Español">{FLAG_ES}</a>')
     return f'<span class="lang-switch" role="group" aria-label="Language">{en}{es}</span>'
 
+import hashlib
+def AV(rel):
+    return hashlib.sha1(open(os.path.join(ROOT, "assets", rel), "rb").read()).hexdigest()[:8]
+
 def head_and_shell(lang, fname, title, desc, body, scripts=""):
     c = UI[lang]
     other = "es" if lang == "en" else "en"
@@ -240,7 +244,7 @@ def head_and_shell(lang, fname, title, desc, body, scripts=""):
 <link rel="stylesheet" href="../assets/motion.css?v=3">
 <link rel="stylesheet" href="../assets/brandplus.css?v=3">
 <link rel="stylesheet" href="../assets/a11y-site.css?v=1">
-<link rel="stylesheet" href="../assets/viz/viz.css?v=1">
+<link rel="stylesheet" href="../assets/viz/viz.css?v={AV("viz/viz.css")}">
 <script>document.documentElement.classList.add('js');try{{var d=document.documentElement,p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{{}}');localStorage.setItem('dl-lang',d.lang==='es'?'es':'en');if(p.textSize)d.setAttribute('data-text-size',p.textSize);if(p.tint)d.setAttribute('data-tint',p.tint);if(p.spacing)d.setAttribute('data-spacing',p.spacing);if(p.plain)d.setAttribute('data-plainfont','on');if(p.dyslexia)d.setAttribute('data-dyslexia','on');if(p.motion==='on'||p.motion==='off')d.setAttribute('data-reduced-motion',p.motion)}}catch(e){{}}</script>
 <script data-goatcounter="https://morehumaned.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 {ld}
@@ -273,7 +277,7 @@ def head_and_shell(lang, fname, title, desc, body, scripts=""):
 def rv(i, extra=""):
     return f'class="reveal {extra}" style="--d:{i*90}ms"'.replace('  ', ' ')
 E = H.escape
-VIZ_JS = '<script src="../assets/viz/explorers.js?v=1" defer></script><script src="../assets/viz/narrated.js?v=1" defer></script>'
+VIZ_JS = f'<script src="../assets/viz/explorers.js?v={AV("viz/explorers.js")}" defer></script><script src="../assets/viz/narrated.js?v={AV("viz/narrated.js")}" defer></script>'
 
 # ---------- Duration: narrated items show real narration length in seconds ----------
 def narr_secs(it, lang="en"):
@@ -343,7 +347,8 @@ def viz_block(it, lang, v, idx, with_narr):
     if "lab" in v: cfg["lab"] = dict(v["lab"][lang], lang=lang)
     np = ""
     if with_narr:
-        np = '<script type="application/json" data-np>' + json.dumps(narration(it, lang, sid), ensure_ascii=False).replace("</", "<\\/") + '</script>'
+        tgt = [f"viz-{it['slug']}-{i}" for i, w in enumerate(it["viz"]) if "nodes" in w] if it.get("narr_all") else sid
+        np = '<script type="application/json" data-np>' + json.dumps(narration(it, lang, tgt), ensure_ascii=False).replace("</", "<\\/") + '</script>'
     js = json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
     noscript = "<noscript><p>" + ("This interactive needs JavaScript. The explanation below works without it." if lang == "en" else "Este interactivo necesita JavaScript. La explicación de abajo funciona sin él.") + "</p></noscript>"
     h3 = f'<h3>{E(v["title"][lang])}</h3>' if v.get("title") and kind != "concept" else ""
