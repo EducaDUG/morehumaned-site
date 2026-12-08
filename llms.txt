@@ -1,14 +1,31 @@
 # MoreHuman Ed
 
-> Tips, ideas and reflections on keeping people at the centre of learning, by Diego Guevara, a science educator. Bilingual (English and Spanish). The site uses no cookies or tracking.
+> An independent educational project by Diego Urrutia Guevara exploring how we learn, think, communicate, develop and contribute throughout life in a rapidly changing world. Interactive experiences, narrated diagrams and reflections. Bilingual (English and Spanish). No cookies.
 
 ## Pages
-- [Home](https://morehumaned.com/): what I'm exploring, videos and where to follow along
-- [Videos](https://morehumaned.com/en/tutorials.html): short videos with tips
-- [About](https://morehumaned.com/en/about.html): about Diego Guevara
-- [How this site works](https://morehumaned.com/en/privacy.html): how AI is used, sources, privacy
+- [Home](https://morehumaned.com/): mission and featured explorations
+- [Themes](https://morehumaned.com/en/explore.html): six themes and every publication
+- [Conceptual atlas](https://morehumaned.com/en/atlas.html): a map of the ideas on the site
+- [Watch & Listen](https://morehumaned.com/en/tutorials.html): narrated diagrams and videos
+- [About](https://morehumaned.com/en/about.html): about the project and its author
+- [How this site works](https://morehumaned.com/en/privacy.html): AI use, sources, privacy
 - [Inicio (Spanish)](https://morehumaned.com/es/index.html): the site in Spanish
 
+## Explorations
+- [Education Is About Developing People](https://morehumaned.com/en/developing-people.html): A subject provides the context. The person learning matters most.
+- [From Information to Understanding](https://morehumaned.com/en/information-to-understanding.html): Finding an answer is not the same as understanding it.
+- [How Knowledge Connects in the Mind](https://morehumaned.com/en/knowledge-connects.html): New knowledge rarely exists in isolation.
+- [The Architecture of Curiosity](https://morehumaned.com/en/architecture-of-curiosity.html): One observation, many questions, and no subject boundaries.
+- [The Human Value of Efficiency](https://morehumaned.com/en/value-of-time.html): What happens to the hours we recover?
+- [Everything Is Connected](https://morehumaned.com/en/everything-is-connected.html): Thinking beyond isolated events.
+- [Thinking Like a Scientist in Everyday Life](https://morehumaned.com/en/thinking-like-a-scientist.html): Curiosity, evidence, uncertainty and the willingness to change your mind.
+- [What Probability Teaches Us About Intuition](https://morehumaned.com/en/probability-and-intuition.html): Toss a fair coin ten times. You will get exactly five heads only about one time in four.
+- [Values and Everyday Decisions](https://morehumaned.com/en/values-and-decisions.html): What matters to us, and where our attention actually goes.
+- [Listening to Understand](https://morehumaned.com/en/listening-to-understand.html): Sometimes a thoughtful question reveals more than an immediate response.
+- [Learning Never Ends](https://morehumaned.com/en/learning-never-ends.html): Lifelong learning is not about knowing everything.
+- [Knowledge, Capabilities and Contribution](https://morehumaned.com/en/knowledge-capabilities-contribution.html): What we know becomes meaningful through what we can do and share.
+
 ## Elsewhere
-- [LinkedIn](https://www.linkedin.com/in/diego-urrutia-guevara-150bb641/): tips, projects and reflections
-- [Discovery Lab](https://morehumaned.com/discovery-lab/): a free collection of interactive science simulations built for my students
+- [Discovery Lab](https://morehumaned.com/discovery-lab/): Discovery Lab is a collection of interactive educational experiences designed to encourage curiosity, scientific investigation, problem-solving and understanding.
+- [YouTube](https://www.youtube.com/@morehumaned): MoreHuman Ed videos
+- [LinkedIn](https://www.linkedin.com/in/diego-urrutia-guevara-150bb641/): Diego Urrutia Guevara

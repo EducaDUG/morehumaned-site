@@ -13,7 +13,6 @@ import os, re, shutil, html as H
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = "https://morehumaned.com"
-CAL = "https://cal.com/morehumaned/talk"
 GENERATED = os.path.join(ROOT, ".shortlinks-manifest")  # list of folders this script owns, so a re-run can clean up
 
 PAGE = '''<!doctype html>
