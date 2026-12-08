@@ -1,26 +1,24 @@
 # MoreHuman Ed: purpose and shape
 
-MoreHuman Ed is a personal, independent place where Diego shares tips, ideas and reflections about learning, technology and keeping people at the centre of education.
+Mission: helping people learn, think, connect and grow.
+
+MoreHuman Ed is an independent educational project by Diego Urrutia Guevara exploring science, learning, technology and human development through interactive explorers, narrated diagrams, films, audio essays and articles. It is for curious people of all ages. English and Spanish.
 
 ## What it is
-- A calm home for short notes, videos and reading reflections.
-- Written in a humble, curious voice: "I'm exploring", "what I'm noticing", "something I've been learning".
-- English first, with Spanish alongside.
+- A growing public library of useful knowledge, where each item helps a visitor understand something new.
+- Connected: every item links to related items and, where useful, to Discovery Lab activities.
 
 ## What it is not
-- Not a business, a consultancy or a training provider.
-- Nothing is sold or offered. No booking, no enquiries, no sign-ups, no tracking.
+- Not a business, an online school or a training provider. Nothing is sold or offered. No booking, enquiries or sign-ups.
 
-## Themes
-AI and human intelligence in education; human connection and learning; evidence and research; teacher wellbeing and workload; student independence and critical thinking; systems thinking and improvement.
-
-## Publishing
-About one useful piece a month. No deadlines, no pressure to publish often.
+## Collections
+Science and Nature, Learning and Education, Critical Thinking, Systems Thinking, Human Development, Everyday Mathematics, Communication and Connection, Technology and Society (held for review).
 
 ## Rules for any content
 - Invented or public examples only, and say so. No real learner, family or colleague information.
 - Nothing taken from anyone else's systems, materials or branding.
-- No claims about outcomes or hours saved without a source.
-- Anything uncertain waits for review.
+- Distinguish established knowledge, research findings, personal philosophy and illustrative models. Label models.
+- Real references only. No claims about outcomes without a source.
+- AI-voice narration carries the disclosure line.
 
 See DESIGN-SYSTEM.md for the look and AGENTS.md for how changes are made.

@@ -4,9 +4,7 @@ import os, json, html as H
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = "https://morehumaned.com"
-CAL = "https://cal.com/morehumaned/talk"
 DL = "https://morehumaned.com/discovery-lab/"
-MAIL = "mailto:hello@morehumaned.com"  # no longer used on the site
 YT = "https://www.youtube.com/@morehumaned"
 LI = "https://www.linkedin.com/in/diego-urrutia-guevara-150bb641/"
 
@@ -101,30 +99,73 @@ def thumb_icon(kind):
     }
     return f'<div class="thumb">{icons[kind]}</div>'
 
-# ---------- Copy ----------
-T = {
-"en": dict(
-  nav=[("index.html#explore","Ideas"),("https://morehumaned.com/discovery-lab/","Discovery Lab"),("about.html","About")],
-  skip="Skip to content", langname="ES", menu="Menu",
-  tag="Tips, ideas and reflections on keeping people at the centre of learning.",
-  foot_note="By Diego Guevara, science educator.",
-  foot_cols=[("Explore",[("index.html#explore","Ideas"),("tutorials.html","Videos"),("about.html","About"),("privacy.html","How this site works")]),
-             ("Elsewhere",[("https://www.linkedin.com/in/diego-urrutia-guevara-150bb641/","LinkedIn"),("https://www.youtube.com/@morehumaned","YouTube"),("https://morehumaned.com/discovery-lab/","Discovery Lab")])],
-  labels=("Time","Attention","Judgement","Care"),
-),
-"es": dict(
-  nav=[("index.html#explorar","Ideas"),("https://morehumaned.com/discovery-lab/","Discovery Lab"),("index.html#sobre","Sobre mí")],
-  skip="Ir al contenido", langname="EN", menu="Menú",
-  tag="Ideas, consejos y reflexiones para mantener a las personas en el centro del aprendizaje.",
-  foot_note="Por Diego Guevara, educador científico.",
-  foot_cols=[("Explorar",[("index.html#explorar","Ideas"),("index.html#sobre","Sobre mí")]),
-             ("En otros lugares",[("https://www.linkedin.com/in/diego-urrutia-guevara-150bb641/","LinkedIn"),("https://www.youtube.com/@morehumaned","YouTube"),("https://morehumaned.com/discovery-lab/","Discovery Lab"),("../en/privacy.html","Cómo funciona este sitio (en inglés)")])],
-  labels=("Tiempo","Atención","Criterio","Cuidado"),
-),
-}
+# ---------- Knowledge registry and Discovery Lab index ----------
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from knowledge import ITEMS, THEMES, TYPES, LABELS, ATLAS
+BY = {it["slug"]: it for it in ITEMS}
 
-SWITCH = {("en","index.html"):"../es/index.html", ("es","index.html"):"../en/index.html"}
-ALT = {("en","index.html"):("es","index.html"), ("es","index.html"):("en","index.html")}
+def _dl_index():
+    """Map sim id -> (url, name_en, name_es), read from Discovery Lab's own data. Never edits Discovery Lab."""
+    names = {}
+    def walk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("id"), str) and o["id"].startswith("sim-") and o.get("name"):
+                names[o["id"]] = (o["name"], o.get("name_es") or o["name"])
+            for v in o.values(): walk(v)
+        elif isinstance(o, list):
+            for v in o: walk(v)
+    with open(os.path.join(ROOT, "discovery-lab", "data", "subjects.json"), encoding="utf-8") as fh:
+        walk(json.load(fh))
+    out = {}
+    base = os.path.join(ROOT, "discovery-lab")
+    for dp, dns, fns in os.walk(base):
+        name = os.path.basename(dp)
+        if name in names and name not in out:
+            rel = os.path.relpath(dp, base).replace("\\", "/")
+            page = "" if "index.html" in fns else ("activity.html" if "activity.html" in fns else None)
+            if page is not None:
+                out[name] = (f"{DL}{rel}/{page}",) + names[name]
+    return out
+DLX = _dl_index()
+for it in ITEMS:
+    for sid, _ in it["dl"]:
+        assert sid in DLX, f"Discovery Lab activity not found: {sid}"
+
+# ---------- Copy ----------
+UI = {
+"en": dict(home="Home", explore="Themes", ideas="Ideas", watch="Watch & Listen", about="About", dl="Discovery Lab",
+  skip="Skip to content", menu="Menu",
+  tag="Helping people learn, think, connect and grow.",
+  foot_note="An independent educational project by Diego Urrutia Guevara.",
+  how="How this site works", min="min", try_dl="Try it in Discovery Lab", refs="References", related="Keep exploring",
+  open_dl="Open in Discovery Lab", theme="Theme", pubs="publications", other_themes="Other themes", dl_why="Discovery Lab offers practical experiences of these ideas: you predict, decide and investigate.", atlas="Atlas", atlas_link="See how this connects in the conceptual atlas", atlas_h1="A map of ideas.", atlas_lede="Human development at the centre, and the ideas this site explores around it. Select a concept to see its meaning, related ideas and where to explore it. This is a map of ideas, not a map of the brain.", atlas_center="Human development", atlas_center_info="<p>The centre of everything on this site: how we learn, think, communicate, develop and contribute throughout life.</p>", atlas_related="Related ideas", atlas_soon="Publications on this idea are in preparation.", atlas_aria="Conceptual atlas with human development at the centre and thirteen related concepts", atlas_hint="Select a concept. The lines show which ideas appear together in publications.", atlas_label="The atlas grows as new publications are added.", atlas_list="Every concept, as a list", search="Search everything", all="All", narr_script="Narration script",
+  labels=("Learning", "Thinking", "Connection", "Growth"),
+  np=dict(player="Narrated diagram player", play="Play", pause="Pause", back="Back 15 seconds", fwd="Forward 15 seconds", seek="Position", speed="Speed", volume="Volume", captions="Captions", explore="Explore freely", chapters="Chapters", transcript="Full transcript",
+          disclosure="Narration generated using an authorised AI model of the author's voice.",
+          readalong="Read-along mode: the narration audio is in production, so the captions and diagram advance at speaking pace. Use the controls exactly as you would with audio.")),
+"es": dict(home="Inicio", explore="Temas", ideas="Ideas", watch="Ver y escuchar", about="Sobre MoreHuman Ed", dl="Discovery Lab",
+  skip="Ir al contenido", menu="Menú",
+  tag="Ayudar a las personas a aprender, pensar, conectar y crecer.",
+  foot_note="Un proyecto educativo independiente de Diego Urrutia Guevara.",
+  how="Cómo funciona este sitio (en inglés)", min="min", try_dl="Pruébalo en Discovery Lab", refs="Referencias", related="Sigue explorando",
+  open_dl="Abrir en Discovery Lab", theme="Tema", pubs="publicaciones", other_themes="Otros temas", dl_why="Discovery Lab ofrece experiencias prácticas de estas ideas: predices, decides e investigas.", atlas="Atlas", atlas_link="Mira cómo se conecta en el atlas conceptual", atlas_h1="Un mapa de ideas.", atlas_lede="El desarrollo humano en el centro, y alrededor las ideas que explora este sitio. Selecciona un concepto para ver su significado, las ideas relacionadas y dónde explorarlo. Es un mapa de ideas, no un mapa del cerebro.", atlas_center="Desarrollo humano", atlas_center_info="<p>El centro de todo este sitio: cómo aprendemos, pensamos, nos comunicamos, nos desarrollamos y contribuimos a lo largo de la vida.</p>", atlas_related="Ideas relacionadas", atlas_soon="Las publicaciones sobre esta idea están en preparación.", atlas_aria="Atlas conceptual con el desarrollo humano en el centro y trece conceptos relacionados", atlas_hint="Selecciona un concepto. Las líneas muestran qué ideas aparecen juntas en las publicaciones.", atlas_label="El atlas crece a medida que se añaden publicaciones.", atlas_list="Todos los conceptos, en forma de lista", search="Buscar en todo", all="Todo", narr_script="Guion de la narración",
+  labels=("Aprender", "Pensar", "Conexión", "Crecimiento"),
+  np=dict(player="Reproductor del diagrama narrado", play="Reproducir", pause="Pausa", back="Retroceder 15 segundos", fwd="Avanzar 15 segundos", seek="Posición", speed="Velocidad", volume="Volumen", captions="Subtítulos", explore="Explorar libremente", chapters="Capítulos", transcript="Transcripción completa",
+          disclosure="Narración generada mediante un modelo de inteligencia artificial autorizado de la voz del autor.",
+          readalong="Modo de lectura: el audio de la narración está en producción, así que los subtítulos y el diagrama avanzan al ritmo del habla. Usa los controles igual que con audio.")),
+}
+def nav_for(lang):
+    c = UI[lang]
+    return [("explore.html", c["explore"]), ("atlas.html", c["atlas"]), ("tutorials.html", c["watch"]), (DL, c["dl"]), ("about.html", c["about"])]
+def foot_for(lang):
+    c = UI[lang]
+    how = "privacy.html" if lang == "en" else "../en/privacy.html"
+    return [(c["explore"], [("explore.html", c["explore"])] + [(f"theme-{k}.html", THEMES[k][lang]) for k in THEMES if any(k in it["themes"] for it in ITEMS)] + [("atlas.html", c["atlas"]), ("tutorials.html", c["watch"]), ("about.html", c["about"]), (how, c["how"])]),
+            ("Elsewhere" if lang == "en" else "En otros lugares", [(LI, "LinkedIn"), (YT, "YouTube"), (DL, "Discovery Lab")])]
+
+# every page that exists in both languages, by filename
+PAIRED = {"index.html", "explore.html", "atlas.html", "tutorials.html", "about.html"} | {it["slug"] + ".html" for it in ITEMS} | {f"theme-{k}.html" for k in THEMES}
 
 # ---------- Language flags (as on Discovery Lab) ----------
 FLAG_UK = ('<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
@@ -137,44 +178,37 @@ FLAG_ES = ('<svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect 
            '<rect y="10" width="60" height="20" fill="#F1BF00"/></svg>')
 
 def lang_switch(lang, sw):
-    en_cls = "flag current" if lang == "en" else "flag"
-    es_cls = "flag current" if lang == "es" else "flag"
-    en_href = "#" if lang == "en" else sw
-    es_href = "#" if lang == "es" else sw
-    en = (f'<span class="{en_cls}" role="img" aria-label="English" lang="en" aria-current="true">{FLAG_UK}</span>' if lang == "en"
-          else f'<a class="{en_cls}" href="{en_href}" hreflang="en" lang="en" aria-label="English" title="English">{FLAG_UK}</a>')
-    es = (f'<span class="{es_cls}" role="img" aria-label="Español" lang="es" aria-current="true">{FLAG_ES}</span>' if lang == "es"
-          else f'<a class="{es_cls}" href="{es_href}" hreflang="es" lang="es" aria-label="Español" title="Español">{FLAG_ES}</a>')
+    en = (f'<span class="flag current" role="img" aria-label="English" lang="en" aria-current="true">{FLAG_UK}</span>' if lang == "en"
+          else f'<a class="flag" href="{sw}" hreflang="en" lang="en" aria-label="English" title="English">{FLAG_UK}</a>')
+    es = (f'<span class="flag current" role="img" aria-label="Español" lang="es" aria-current="true">{FLAG_ES}</span>' if lang == "es"
+          else f'<a class="flag" href="{sw}" hreflang="es" lang="es" aria-label="Español" title="Español">{FLAG_ES}</a>')
     return f'<span class="lang-switch" role="group" aria-label="Language">{en}{es}</span>'
 
-def head_and_shell(lang, fname, title, desc, body, bodyclass=""):
-    c = T[lang]
+def head_and_shell(lang, fname, title, desc, body, scripts=""):
+    c = UI[lang]
     other = "es" if lang == "en" else "en"
     canon = f"{DOMAIN}/{lang}/{fname}"
     if (lang, fname) == ("en", "index.html"):
         canon = f"{DOMAIN}/"
     alt = ""
-    if (lang, fname) in ALT:
-        al, af = ALT[(lang, fname)]
-        alt = (f'<link rel="alternate" hreflang="{lang}" href="{canon}">'
-               f'<link rel="alternate" hreflang="{al}" href="{DOMAIN}/{al}/{af}" >'.replace(f"{DOMAIN}/en/index.html", f"{DOMAIN}/") +
-               f'<link rel="alternate" hreflang="x-default" href="{DOMAIN}/">')
-    sw = SWITCH.get((lang, fname), f"../{other}/index.html")
-    nav = "".join(
-        f'<a href="{h}"{" aria-current=\"page\"" if h == fname else ""}>{t}</a>' for h, t in c["nav"])
+    if fname in PAIRED:
+        en_url = f"{DOMAIN}/" if fname == "index.html" else f"{DOMAIN}/en/{fname}"
+        alt = (f'<link rel="alternate" hreflang="en" href="{en_url}"><link rel="alternate" hreflang="es" href="{DOMAIN}/es/{fname}">'
+               f'<link rel="alternate" hreflang="x-default" href="{en_url}">')
+    sw = f"../{other}/{fname}" if fname in PAIRED else f"../{other}/index.html"
+    nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == fname else ""}>{t}</a>' for h, t in nav_for(lang))
     foot = ""
-    for ttl, links in c["foot_cols"]:
+    for ttl, links in foot_for(lang):
         foot += f'<div><h4>{ttl}</h4><ul>' + "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in links) + '</ul></div>'
-    ld = ""
     org = {"@type": "Organization", "name": "MoreHuman Ed", "url": DOMAIN, "logo": DOMAIN + "/assets/img/logo-mark-512.png",
-           "description": "Tips, ideas and reflections about learning.",
-           "founder": {"@type": "Person", "name": "Diego Guevara", "jobTitle": "Science educator"},
+           "description": "An independent educational project exploring science, learning, technology and human development.",
+           "founder": {"@type": "Person", "name": "Diego Urrutia Guevara"},
            "knowsLanguage": ["en", "es"], "sameAs": [YT, LI]}
-    graph = [dict(org, **{"@context": "https://schema.org"})]
-    graph.append({"@context": "https://schema.org", "@type": "WebSite", "name": "MoreHuman Ed", "url": DOMAIN, "inLanguage": lang})
-    graph.append({"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": canon,
-                  "inLanguage": lang, "isPartOf": {"@type": "WebSite", "url": DOMAIN},
-                  "accessibilityFeature": ["largePrint", "displayTransformability", "readingOrder", "highContrastDisplay"]})
+    graph = [dict(org, **{"@context": "https://schema.org"}),
+             {"@context": "https://schema.org", "@type": "WebSite", "name": "MoreHuman Ed", "url": DOMAIN, "inLanguage": lang},
+             {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": canon,
+              "inLanguage": lang, "isPartOf": {"@type": "WebSite", "url": DOMAIN},
+              "accessibilityFeature": ["largePrint", "displayTransformability", "readingOrder", "highContrastDisplay", "transcript", "captions"]}]
     ld = "".join('<script type="application/ld+json">' + json.dumps(g, ensure_ascii=False) + '</script>' for g in graph)
     locale = "en_NZ" if lang == "en" else "es_ES"
     return f'''<!doctype html>
@@ -184,6 +218,7 @@ def head_and_shell(lang, fname, title, desc, body, bodyclass=""):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{H.escape(title)}</title>
 <meta name="description" content="{H.escape(desc)}">
+<meta name="author" content="Diego Urrutia Guevara">
 <link rel="canonical" href="{canon}">
 {alt}
 <meta property="og:type" content="website">
@@ -205,6 +240,7 @@ def head_and_shell(lang, fname, title, desc, body, bodyclass=""):
 <link rel="stylesheet" href="../assets/motion.css?v=3">
 <link rel="stylesheet" href="../assets/brandplus.css?v=3">
 <link rel="stylesheet" href="../assets/a11y-site.css?v=1">
+<link rel="stylesheet" href="../assets/viz/viz.css?v=1">
 <script>document.documentElement.classList.add('js');try{{var d=document.documentElement,p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{{}}');localStorage.setItem('dl-lang',d.lang==='es'?'es':'en');if(p.textSize)d.setAttribute('data-text-size',p.textSize);if(p.tint)d.setAttribute('data-tint',p.tint);if(p.spacing)d.setAttribute('data-spacing',p.spacing);if(p.plain)d.setAttribute('data-plainfont','on');if(p.dyslexia)d.setAttribute('data-dyslexia','on');if(p.motion==='on'||p.motion==='off')d.setAttribute('data-reduced-motion',p.motion)}}catch(e){{}}</script>
 <script data-goatcounter="https://morehumaned.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 {ld}
@@ -227,6 +263,7 @@ def head_and_shell(lang, fname, title, desc, body, bodyclass=""):
 <script src="../assets/site.js?v=3" defer></script>
 <script src="../assets/motion.js?v=3" defer></script>
 <script src="../assets/brandplus.js?v=3" defer></script>
+{scripts}
 <script type="module" src="/discovery-lab/engine/accessibility.js"></script>
 <script type="module" src="../assets/a11y-read.js?v=1"></script>
 </body>
@@ -235,202 +272,330 @@ def head_and_shell(lang, fname, title, desc, body, bodyclass=""):
 
 def rv(i, extra=""):
     return f'class="reveal {extra}" style="--d:{i*90}ms"'.replace('  ', ' ')
+E = H.escape
+VIZ_JS = '<script src="../assets/viz/explorers.js?v=1" defer></script><script src="../assets/viz/narrated.js?v=1" defer></script>'
+
+# ---------- Duration: narrated items show real narration length in seconds ----------
+def narr_secs(it, lang="en"):
+    wps = 2.5 if lang == "en" else 2.8
+    return round(0.6 + sum(len(t.split()) / wps + 0.45 for t, _, _ in it["narr"][lang]))
+def dur(it, lang):
+    if it.get("narr"):
+        sec = narr_secs(it, lang)
+        return (f"{sec} s narrated" if lang == "en" else f"{sec} s de narración")
+    return f'{it["minutes"]} min'
+
+# ---------- Cards ----------
+def item_card(it, lang, i=0):
+    c = UI[lang]
+    th = " · ".join(THEMES[t][lang] for t in it["themes"])
+    return (f'<a class="rcard reveal" style="--d:{i*70}ms" href="{it["slug"]}.html" data-type="{it["type"]}" data-topics="{" ".join(it["themes"])}" '
+            f'data-text="{E((it["title"][lang] + " " + it["sub"][lang] + " " + th).lower())}">'
+            f'<small>{TYPES[it["type"]][lang]} · {dur(it, lang)}</small><h3>{E(it["title"][lang])}</h3><p>{E(it["sub"][lang])}</p></a>')
+def dl_card(sid, action, lang):
+    url, n_en, n_es = DLX[sid]
+    name = n_en if lang == "en" else n_es
+    return (f'<a class="rcard dl" href="{url}"><small>Discovery Lab</small><h3>{E(action[lang])}</h3>'
+            f'<p>{E(name)} &rarr;</p></a>')
+
+# ---------- Narration timing ----------
+def narration(it, lang, target):
+    """Segments are timed at speaking pace until real audio exists. When audio is produced, its aligned
+    timings replace these (see the private production guide). The cues stay attached to the sentences."""
+    wps = 2.5 if lang == "en" else 2.8
+    t, segs, cues, chaps = 0.6, [], [], []
+    for text, on, chap in it["narr"][lang]:
+        if chap: chaps.append({"t": round(t, 2), "title": chap})
+        segs.append({"t": round(t, 2), "text": text}); cues.append({"t": round(t, 2), "on": on})
+        t += len(text.split()) / wps + 0.45
+    cues.append({"t": round(t, 2), "on": []})
+    if not chaps: chaps = [{"t": 0, "title": "1"}]
+    audio = f"../media/audio/{it['slug']}/{lang}.mp3"
+    has_audio = os.path.exists(os.path.join(ROOT, "media", "audio", it["slug"], f"{lang}.mp3"))
+    return {"target": target, "audio": audio if has_audio else None, "duration": round(t + 1, 1),
+            "chapters": chaps, "segments": segs, "cues": cues, "L": UI[lang]["np"]}
+
+def L2(d, lang):
+    return d[lang] if isinstance(d, dict) and lang in d else d
+
+def viz_block(it, lang, v, idx, with_narr):
+    kind = v["kind"]; sid = f"viz-{it['slug']}-{idx}"
+    cfg = {"lang": lang, "svgId": sid, "L": dict(v["L"][lang])}
+    if v.get("label"):
+        cfg["L"]["label"] = LABELS[v["label"]][lang]; cfg["L"]["model"] = LABELS[v["label"]][lang]
+    if v.get("title"): cfg["title"] = v["title"][lang]
+    if "nodes" in v:
+        cfg["nodes"] = [{"id": n["id"], "x": n["x"], "y": n["y"], "r": n["r"], "label": n[lang][0], "info": n[lang][1]} for n in v["nodes"]]
+        cfg["links"] = v.get("links", []); cfg["flow"] = v.get("flow", False)
+        if v.get("viewBox"): cfg["viewBox"] = v["viewBox"]
+    if "steps" in v: cfg["steps"] = [{"links": s["links"], "text": s[lang]} for s in v["steps"]]
+    if "tree" in v: cfg["tree"] = v["tree"][lang]
+    if "S" in v: cfg["S"] = v["S"][lang]
+    if "lab" in v: cfg["lab"] = dict(v["lab"][lang], lang=lang)
+    np = ""
+    if with_narr:
+        np = '<script type="application/json" data-np>' + json.dumps(narration(it, lang, sid), ensure_ascii=False).replace("</", "<\\/") + '</script>'
+    js = json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
+    noscript = "<noscript><p>" + ("This interactive needs JavaScript. The explanation below works without it." if lang == "en" else "Este interactivo necesita JavaScript. La explicación de abajo funciona sin él.") + "</p></noscript>"
+    h3 = f'<h3>{E(v["title"][lang])}</h3>' if v.get("title") and kind != "concept" else ""
+    return f'<div class="viz" data-viz="{kind}">{h3}<script type="application/json">{js}</script>{np}{noscript}</div>'
+
+def item_page(it, lang):
+    c = UI[lang]
+    tops = "".join(f'<a class="kn-tag" href="theme-{t}.html">{THEMES[t][lang]}</a>' for t in it["themes"])
+    intro = "".join(f"<p>{E(p)}</p>" for p in it["intro"][lang])
+    body = '<div class="kn-deep">' + "".join(f'<details><summary>{E(h2)}</summary><p>{E(p)}</p></details>' for h2, p in it["body"][lang]) + '</div>'
+    on = it.get("narr_on", 0)
+    vz = "".join(viz_block(it, lang, v, i, bool(it.get("narr")) and i == on) for i, v in enumerate(it["viz"]))
+    script = ""
+    if it.get("narr"):
+        script = (f'<details class="reveal"><summary><strong>{c["narr_script"]}</strong></summary><p>' +
+                  E(" ".join(s[0] for s in it["narr"][lang])) + '</p></details>')
+    dl = ""
+    if it["dl"]:
+        dl = (f'<section class="tint kn-more"><div class="shell"><div class="section-head"><span class="eyebrow">{c["try_dl"]}</span></div>'
+              f'<div class="related">' + "".join(dl_card(s, a, lang) for s, a in it["dl"]) + '</div></div></section>')
+    refs = ""
+    if it["refs"]:
+        refs = f'<h2>{c["refs"]}</h2><ol class="refs">' + "".join(f"<li>{E(r)}</li>" for r in it["refs"]) + "</ol>"
+    rel = "".join(item_card(BY[s], lang, i) for i, s in enumerate(it["related"]) if s in BY)
+    return f'''
+<section class="page-hero kn-hero"><div class="shell"><span class="eyebrow">{TYPES[it["type"]][lang]}</span>
+<h1 class="reveal">{E(it["title"][lang])}</h1><p class="hero__lede">{E(it["sub"][lang])}</p>
+<div class="meta">{tops}<span class="kn-tag kn-dur">{dur(it, lang)}</span></div></div></section>
+<section><div class="shell kn-body"><div class="prose">{intro}</div>
+{vz}
+<div class="prose">{body}{script}{refs}</div></div></section>
+{dl}
+<section class="kn-more"><div class="shell"><div class="section-head"><span class="eyebrow">{c["related"]}</span></div><div class="related">{rel}</div>
+<p style="margin-top:1rem;font-size:.9rem"><a href="atlas.html">{c["atlas_link"]} &rarr;</a></p></div></section>
+'''
+
+# ---------- Explore (all items, search and filters) ----------
+FILTER_JS = '''<script>(function(){var q=document.getElementById("kq"),cards=[].slice.call(document.querySelectorAll(".kn-grid .rcard")),t="",y="";
+try{var u=new URLSearchParams(location.search);t=u.get("theme")||"";y=u.get("type")||""}catch(e){}
+function run(){var s=(q.value||"").toLowerCase().trim();cards.forEach(function(c){c.hidden=!((!t||c.dataset.topics.split(" ").indexOf(t)>-1)&&(!y||c.dataset.type===y)&&(!s||c.dataset.text.indexOf(s)>-1))});
+document.querySelectorAll("[data-f]").forEach(function(b){var k=b.dataset.f,v=b.dataset.v;b.setAttribute("aria-pressed",String(k==="theme"?v===t:v===y))})}
+document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){if(b.dataset.f==="theme")t=(t===b.dataset.v?"":b.dataset.v);else y=(y===b.dataset.v?"":b.dataset.v);run()}});
+q.addEventListener("input",run);run()})();</script>'''
+
+def theme_cards(lang):
+    out = ""
+    for i, (k, th) in enumerate(THEMES.items()):
+        n = sum(k in it["themes"] for it in ITEMS)
+        if not n: continue
+        out += (f'<a class="rcard reveal" style="--d:{i*60}ms" href="theme-{k}.html"><small>{n} {UI[lang]["pubs"]}</small>'
+                f'<h3>{th[lang]}</h3><p>{E(th["intro"][lang][0])}</p></a>')
+    return out
+
+def explore(lang):
+    c = UI[lang]
+    tb = "".join(f'<button class="vbtn" data-f="theme" data-v="{k}" aria-pressed="false">{THEMES[k][lang]}</button>' for k in THEMES if any(k in it["themes"] for it in ITEMS))
+    yb = "".join(f'<button class="vbtn" data-f="type" data-v="{k}" aria-pressed="false">{TYPES[k][lang]}</button>' for k in TYPES)
+    cards = "".join(item_card(it, lang, i) for i, it in enumerate(ITEMS))
+    h1, lede = (("Six themes, one question.", "How do we become better learners, thinkers, communicators and human beings in a rapidly changing world? Choose a theme, search, or browse every publication.")
+                if lang == "en" else
+                ("Seis temas, una pregunta.", "¿Cómo podemos ser mejores aprendices, pensadores, comunicadores y seres humanos en un mundo que cambia deprisa? Elige un tema, busca o recorre todas las publicaciones."))
+    return f'''
+<section class="page-hero"><div class="shell"><span class="eyebrow">{c["explore"]}</span><h1 class="reveal">{h1}</h1><p class="hero__lede">{lede}</p></div></section>
+<section class="tint"><div class="shell"><div class="related">{theme_cards(lang)}</div></div></section>
+<section><div class="shell">
+<div class="filters"><label class="visually-hidden" for="kq">{c["search"]}</label><input id="kq" type="search" placeholder="{c["search"]}"></div>
+<div class="filters" role="group" aria-label="Themes">{tb}</div><div class="filters" role="group" aria-label="Types">{yb}</div>
+<div class="related kn-grid">{cards}</div></div></section>
+{FILTER_JS}
+'''
+
+def theme_page(k, lang):
+    c = UI[lang]; th = THEMES[k]
+    items = [it for it in ITEMS if k in it["themes"]]
+    intro = "".join(f"<p>{E(p)}</p>" for p in th["intro"][lang][1:])
+    cards = "".join(item_card(it, lang, i) for i, it in enumerate(items))
+    dls = []
+    for it in items:
+        for s, a in it["dl"]:
+            if s not in [x[0] for x in dls]: dls.append((s, a))
+    dl = ""
+    if dls:
+        dl = (f'<section class="tint"><div class="shell"><div class="section-head reveal"><span class="eyebrow">{c["try_dl"]}</span><p>{c["dl_why"]}</p></div>'
+              f'<div class="related">' + "".join(dl_card(s, a, lang) for s, a in dls[:6]) + '</div></div></section>')
+    others = "".join(f'<a class="kn-tag" href="theme-{o}.html">{THEMES[o][lang]}</a> ' for o in THEMES if o != k and any(o in it["themes"] for it in ITEMS))
+    return f'''
+<section class="page-hero"><div class="shell"><span class="eyebrow">{c["theme"]}</span><h1 class="reveal">{th[lang]}</h1><p class="hero__lede">{E(th["intro"][lang][0])}</p></div></section>
+<section><div class="shell"><div class="prose">{intro}</div><div class="related" style="margin-top:2rem">{cards}</div></div></section>
+{dl}
+<section><div class="shell"><p><strong>{c["other_themes"]}</strong></p><div class="meta" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem">{others}</div></div></section>
+'''
+
+# ---------- Conceptual atlas ----------
+def atlas(lang):
+    c = UI[lang]
+    ids = [a[0] for a in ATLAS]
+    related = {}
+    for it in ITEMS:
+        for x in it["concepts"]:
+            related.setdefault(x, set()).update(y for y in it["concepts"] if y != x)
+    def links_html(cid):
+        its = [it for it in ITEMS if cid in it["concepts"]]
+        h = "".join(f'<li><a href="{it["slug"]}.html">{E(it["title"][lang])}</a> <small>({TYPES[it["type"]][lang]})</small></li>' for it in its)
+        dls = []
+        for it in its:
+            for s, a in it["dl"]:
+                if s not in dls: dls.append(s)
+        d = "".join(f'<li><a href="{DLX[s][0]}">{E(DLX[s][1] if lang == "en" else DLX[s][2])}</a> <small>(Discovery Lab)</small></li>' for s in dls[:3])
+        return h, d
+    import math
+    nodes = [{"id": "human", "x": 320, "y": 250, "r": 50, "label": c["atlas_center"], "info": c["atlas_center_info"]}]
+    links = []
+    lab = dict((a[0], a[1][lang]) for a in ATLAS)
+    for i, (cid, d) in enumerate(ATLAS):
+        ang = -math.pi / 2 + 2 * math.pi * i / len(ATLAS)
+        h, dl = links_html(cid)
+        rel = ", ".join(f'{lab[r][0]}' for r in ids if r in related.get(cid, set()))
+        info = (f'<p>{E(d[lang][1])}</p>' + (f'<p><b>{c["atlas_related"]}:</b> {E(rel)}</p>' if rel else "") +
+                (f'<ul class="refs" style="list-style:none">{h}{dl}</ul>' if h else f'<p class="note">{c["atlas_soon"]}</p>'))
+        nodes.append({"id": cid, "x": round(320 + 230 * math.cos(ang)), "y": round(250 + 200 * math.sin(ang)), "r": 28, "label": d[lang][0], "info": info})
+        links.append(["human", cid])
+    seen = set()
+    for x, ys in related.items():
+        for y in ys:
+            if (y, x) not in seen and x in ids and y in ids: links.append([x, y]); seen.add((x, y))
+    cfg = {"lang": lang, "svgId": "viz-atlas", "viewBox": "0 0 640 510", "nodes": nodes, "links": links, "flow": False,
+           "L": {"aria": c["atlas_aria"], "hint": c["atlas_hint"], "label": c["atlas_label"]}}
+    js = json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
+    lst = ""
+    for cid, d in ATLAS:
+        h, dl = links_html(cid)
+        lst += f'<div class="card"><h3>{E(d[lang][0])}</h3><p>{E(d[lang][1])}</p>' + (f'<ul class="refs" style="list-style:none;margin-top:.5rem">{h}{dl}</ul>' if h else "") + '</div>'
+    return f'''
+<section class="page-hero"><div class="shell"><span class="eyebrow">{c["atlas"]}</span><h1 class="reveal">{c["atlas_h1"]}</h1><p class="hero__lede">{c["atlas_lede"]}</p></div></section>
+<section><div class="shell"><div class="viz" data-viz="concept"><script type="application/json">{js}</script></div></div></section>
+<section class="tint"><div class="shell"><div class="section-head"><span class="eyebrow">{c["atlas_list"]}</span></div><div class="grid-3 bento">{lst}</div></div></section>
+'''
+
+def watch(lang):
+    c = UI[lang]
+    narrated = "".join(item_card(it, lang, i) for i, it in enumerate([it for it in ITEMS if it.get("narr")]))
+    if lang == "en":
+        h1, lede = "Watch and listen.", "Narrated diagrams you can listen to, pause and explore. Each has chapters, captions and a full transcript."
+        w_h, w_p, w_n = "Welcome to MoreHuman Ed", "A short hello from Diego about why this site exists.", "Plays from YouTube only when you press play."
+        n_h = "Narrated experiences"
+        y_p = f'Short films introducing these ideas will be published on the <a href="{YT}">MoreHuman Ed YouTube channel</a>. Each will link back to its full interactive page here.'
+    else:
+        h1, lede = "Ver y escuchar.", "Diagramas narrados que puedes escuchar, pausar y explorar. Cada uno tiene capítulos, subtítulos y transcripción completa."
+        w_h, w_p, w_n = "Te damos la bienvenida a MoreHuman Ed", "Un breve saludo de Diego sobre por qué existe este sitio. El vídeo está en inglés.", "Se reproduce desde YouTube solo cuando pulsas el botón."
+        n_h = "Experiencias narradas"
+        y_p = f'Los vídeos breves que presentan estas ideas se publicarán en el <a href="{YT}">canal de YouTube de MoreHuman Ed</a>. Cada uno enlazará con su página interactiva completa aquí.'
+    return f'''
+<section class="page-hero"><div class="shell"><span class="eyebrow">{c["watch"]}</span><h1 class="reveal">{h1}</h1><p class="hero__lede">{lede}</p></div></section>
+<section><div class="shell"><div class="section-head reveal"><span class="eyebrow">{n_h}</span><span class="rule"></span></div><div class="related">{narrated}</div></div></section>
+<section class="welcome tint"><div class="shell welcome__grid">
+<div class="reveal from-left">{video_block(w_h, "Play video" if lang == "en" else "Reproducir vídeo")}</div>
+<div class="reveal from-right"><h2>{w_h}</h2><p>{w_p}</p><p class="welcome__note">{w_n}</p><p style="margin-top:1rem">{y_p}</p></div>
+</div></section>
+'''
 
 # ---------- HOME ----------
 def home(lang):
+    c = UI[lang]
     if lang == "en":
-        X = dict(
-          h_eyebrow="Sharing what I'm learning",
-          h1='Tips, ideas and reflections on keeping <em>people</em> at the centre of learning.',
-          lede="I'm Diego, a teacher. I'm exploring how AI, research and human connection can help us rethink learning, and I share what I find because I enjoy it and I hope something here helps another teacher.",
-          b1="Read the ideas", b2="Watch the videos", by="By Diego Guevara, science educator.",
-          wl_eyebrow="Start here", wl_h="Welcome to MoreHuman Ed", wl_p="A six-minute hello: why I'm sharing this, and what you will find here.", wl_play="Play video", wl_title="Welcome to MoreHuman Ed", wl_note="Plays from YouTube only when you press play.",
-          pu_eyebrow="My purpose", pu_h="Let machines do the machine work, and let people do the human work.",
-          pu_p="Much of a teacher's day is forms, formatting and repetition, and none of it needs a human heart. Technology can help carry that weight. What it can't do is notice the quiet student, listen with patience, or make someone feel seen. I'm exploring how to give teachers back the energy and attention for exactly that. My purpose is simple: to help as many people as I can learn, connect and grow, and to share what I learn along the way.",
-          dl_eyebrow="A bigger project", dl_h="Discovery Lab", dl_p="Discovery Lab is one of my bigger projects: a free collection of interactive simulations in science, Spanish, maths and more, where students practise real skills such as critical thinking and problem solving, and finish each activity with a short check on what they understood.", dl_btn="Explore Discovery Lab",
-          ex_eyebrow="What I'm exploring", ex_h="Six questions I keep coming back to",
-          ex_cards=[("AI and human intelligence","Where technology helps, where it gets in the way, and what should always stay human."),
-                    ("Human connection and learning","Why feeling noticed is so often where learning begins."),
-                    ("Evidence and research","What the research says, how sure we can be, and what I'm still unsure about."),
-                    ("Teacher wellbeing and workload","How routine work crowds out the attention students deserve, and what might help."),
-                    ("Student independence","Critical thinking and ownership of learning in an age of instant answers."),
-                    ("Systems and improvement","Small, careful changes that make a working day a little calmer.")],
-          p_eyebrow="A question I keep asking", p_h="One approach for everyone fits no one.",
-          p_1="Every classroom holds people who learn in different ways. Noticing each of them is hard when teachers are tired and the day is full of routine work.",
-          p_2="I don't think the answer is asking teachers to do more. I'm exploring how to remove what does not need a human, so what does can have room.",
-          p_hint="Drag to compare the two approaches", p_l="The blanket approach", p_lc="Everyone receives the same thing. Differences go unseen.",
-          p_r="When teachers have room", p_rc="Each learner is noticed and supported in the way that fits them.",
-          a_eyebrow="Ideas I return to", a_h="Three ideas",
-          a_cards=[("Reduce routine work","Repetitive tasks crowd out attention. I'm curious about what can be simplified safely, and what should not be."),
-                   ("Protect professional judgement","Technology can draft. People review, decide and speak with learners and families."),
-                   ("Make room for each learner","Time and mental space are the real resource. I'm exploring how to give some back.")],
-          t_eyebrow="Videos", t_h="Short videos of tips", t_p="Things I've found useful, shared in the hope they help another teacher.", t_all="See all videos",
-          n_eyebrow="Follow along", n_h="Tips, projects and reflections on LinkedIn", n_p="Short posts about what I'm trying, the projects I'm working on, and where I think education is heading in the era of AI. Come and join the conversation.", n_b="Follow on LinkedIn",
-          s_eyebrow="", s_h="", s_p="", s_a="",
-          ab_eyebrow="About", ab_h="Diego Guevara",
-          ab_p=["I'm a science educator and I teach students of different ages and subjects. I'm curious about how AI, research and human connection can help us rethink learning.",
-                "This is a personal place where I think out loud: what I'm noticing, what I'm unsure about, and ideas I'm still testing.",
-                f'I also build <a href="{DL}">Discovery Lab</a>, a free collection of interactive science simulations for my students.'],
-          ab_a="More about me", ab_alt="Diego, a science educator",
-          f_eyebrow="Let's keep the chat going", f_h="What are you noticing?", f_p="Share a tip, a question or a disagreement in the comments on any video, or on LinkedIn. I read them, and I learn from them.", f_b1="Join on LinkedIn", f_b2="Watch on YouTube",
-          ids=dict(explore="explore", approach="approach", about="about"), files=dict(tut="tutorials.html", priv="privacy.html", about="about.html"))
+        X = dict(eyebrow="MoreHuman Ed", h1="More human in a <em>changing</em> world.",
+          lede="Exploring how we learn, think, connect and grow throughout life. MoreHuman Ed brings together interactive experiences, visual explanations, educational reflections and multimedia content to explore human development in a rapidly changing world.",
+          ctas=[("explore.html", "Explore an idea", True), ("theme-learning.html", "Understand how we learn", False), ("tutorials.html", "Watch and listen", False), ("values-and-decisions.html", "Reflect on what matters", False)],
+          ex=["Education does not end when we leave school.", "Throughout our lives, we develop new knowledge, question assumptions, encounter different perspectives and learn to understand ourselves and the world around us.", "Technology is changing the opportunities available to us. Yet curiosity, judgement, creativity, relationships and meaningful human experiences remain essential.", "MoreHuman Ed explores the connections between learning, technology and what makes us human."],
+          ph_e="Philosophy", ph_h="Technology should help us become more human, not simply more efficient.", ph_p="Leave to technology what technology does well, so humans have more time and energy to do what humans do best. And remember that education is about developing people, not simply transmitting knowledge.",
+          th_e="Six themes", th_h="One central question", th_p="How do we become better learners, thinkers, communicators and human beings in a rapidly changing world?",
+          f_e="Start here", f_h="Three ways in",
+          at_e="Conceptual atlas", at_h="Explore through connections between ideas", at_p="A map of the ideas on this site, with human development at the centre. Select a concept to see what connects to it.", at_b="Open the atlas",
+          dl_e="Interactive experiences", dl_p="Discovery Lab puts these ideas into practice. Its interactive experiences ask visitors to predict, decide, investigate and explain, rather than simply press buttons.", dl_b="Visit Discovery Lab",
+          cl_h="There is always something new to understand.", cl_p="Follow your curiosity, explore an unfamiliar idea and make connections between things you already know.", cl_b="Explore an idea")
     else:
-        X = dict(
-          h_eyebrow="Compartiendo lo que voy aprendiendo",
-          h1='Ideas, consejos y reflexiones para mantener a las <em>personas</em> en el centro del aprendizaje.',
-          lede="Soy Diego, docente. Exploro cómo la IA, la investigación y la conexión humana pueden ayudarnos a repensar el aprendizaje, y comparto lo que encuentro porque lo disfruto y espero que algo de esto ayude a otra persona que enseña.",
-          b1="Leer las ideas", b2="Ver los vídeos", by="Por Diego Guevara, educador científico.",
-          wl_eyebrow="Empieza aquí", wl_h="Te damos la bienvenida a MoreHuman Ed", wl_p="Un saludo de seis minutos: por qué comparto esto y qué vas a encontrar aquí. El vídeo está en inglés.", wl_play="Reproducir vídeo", wl_title="Welcome to MoreHuman Ed", wl_note="Se reproduce desde YouTube solo cuando pulsas el botón.",
-          pu_eyebrow="Mi propósito", pu_h="Que las máquinas hagan el trabajo de las máquinas, y que las personas hagan el trabajo humano.",
-          pu_p="Buena parte del día de un docente son formularios, formatos y repetición, y nada de eso necesita un corazón humano. La tecnología puede ayudar a llevar ese peso. Lo que no puede es fijarse en el estudiante callado, escuchar con paciencia o hacer que alguien se sienta visto. Exploro cómo devolverle al profesorado la energía y la atención para eso. Mi propósito es sencillo: ayudar a tantas personas como pueda a aprender, conectar y crecer, y compartir lo que voy aprendiendo.",
-          dl_eyebrow="Un proyecto más grande", dl_h="Discovery Lab", dl_p="Discovery Lab es uno de mis proyectos más grandes: una colección gratuita de simulaciones interactivas de ciencias, español, matemáticas y más, donde el estudiantado practica habilidades reales, como el pensamiento crítico y la resolución de problemas, y termina cada actividad con una breve comprobación de lo que ha entendido.", dl_btn="Explorar Discovery Lab",
-          ex_eyebrow="Lo que exploro", ex_h="Seis preguntas a las que vuelvo una y otra vez",
-          ex_cards=[("IA e inteligencia humana","Dónde ayuda la tecnología, dónde estorba y qué debería seguir siendo siempre humano."),
-                    ("Conexión humana y aprendizaje","Por qué sentirse visto es tantas veces el principio del aprendizaje."),
-                    ("Evidencia e investigación","Qué dice la investigación, con cuánta seguridad podemos decirlo y de qué sigo sin estar seguro."),
-                    ("Bienestar y carga docente","Cómo el trabajo rutinario le quita al estudiante la atención que merece, y qué podría ayudar."),
-                    ("Independencia del estudiante","Pensamiento crítico y responsabilidad sobre el propio aprendizaje en tiempos de respuestas instantáneas."),
-                    ("Sistemas y mejora","Cambios pequeños y cuidadosos que hacen la jornada un poco más tranquila.")],
-          p_eyebrow="Una pregunta que me repito", p_h="Un mismo enfoque para todos no sirve a nadie.",
-          p_1="En cada aula hay personas que aprenden de maneras distintas. Atender a cada una es difícil cuando el profesorado está cansado y el día está lleno de tareas rutinarias.",
-          p_2="No creo que la respuesta sea pedirle más al profesorado. Exploro cómo quitar lo que no necesita a una persona, para que lo que sí la necesita tenga espacio.",
-          p_hint="Arrastra para comparar los dos enfoques", p_l="El enfoque para todos", p_lc="Todos reciben lo mismo. Las diferencias pasan desapercibidas.",
-          p_r="Cuando el docente tiene espacio", p_rc="Cada persona que aprende es vista y acompañada de la manera que le conviene.",
-          a_eyebrow="Ideas a las que vuelvo", a_h="Tres ideas",
-          a_cards=[("Reducir el trabajo rutinario","Las tareas repetitivas le quitan atención al aula. Me interesa saber qué se puede simplificar con seguridad y qué no."),
-                   ("Proteger el criterio profesional","La tecnología puede proponer. Las personas revisan, deciden y hablan con quienes aprenden y con sus familias."),
-                   ("Dar espacio a cada persona que aprende","El tiempo y el espacio mental son el verdadero recurso. Exploro cómo devolver algo de ambos.")],
-          t_eyebrow="Vídeos", t_h="Vídeos breves con consejos", t_p="Cosas que me han resultado útiles, compartidas con la esperanza de que ayuden a otra persona que enseña. Los vídeos están en inglés.", t_all="",
-          n_eyebrow="Sígueme", n_h="Consejos, proyectos y reflexiones en LinkedIn", n_p="Publicaciones breves sobre lo que estoy probando, los proyectos en los que trabajo y hacia dónde creo que va la educación en la era de la IA. Únete a la conversación.", n_b="Seguir en LinkedIn",
-          s_eyebrow="", s_h="", s_p="", s_a="",
-          ab_eyebrow="Sobre mí", ab_h="Diego Guevara",
-          ab_p=["Soy educador científico y doy clase a estudiantes de distintas edades y materias. Me interesa cómo la IA, la investigación y la conexión humana pueden ayudarnos a repensar el aprendizaje.",
-                "Este es un lugar personal donde pienso en voz alta: lo que voy notando, de lo que no estoy seguro y las ideas que sigo poniendo a prueba.",
-                f'También creo <a href="{DL}">Discovery Lab</a>, una colección gratuita de simulaciones científicas interactivas para mis estudiantes.'],
-          ab_a="", ab_alt="Diego, educador científico",
-          f_eyebrow="Sigamos conversando", f_h="¿Qué estás notando?", f_p="Comparte un consejo, una duda o una discrepancia en los comentarios de cualquier vídeo, o en LinkedIn. Los leo y aprendo de ellos.", f_b1="Unirme en LinkedIn", f_b2="Ver en YouTube",
-          ids=dict(explore="explorar", approach="enfoque", about="sobre"), files=dict(tut=None, priv="../en/privacy.html", about=None))
-    I = X["ids"]; F = X["files"]
-    _bt = {"en": ["Every room holds someone who needs to be noticed.", "Technology drafts. People decide.", "Time to listen is the real resource."],
-           "es": ["En cada sala hay alguien que necesita ser visto.", "La tecnología propone. Las personas deciden.", "El tiempo para escuchar es el verdadero recurso."]}[lang]
-    _bi = [("room-1","A presenter speaking to a seated group beside a projector screen" if lang=="en" else "Una persona hablando a un grupo sentado junto a una pantalla","Quilia"),
-           ("room-2","A person talking with a small group at a flipchart" if lang=="en" else "Una persona conversando con un grupo pequeño junto a un rotafolios","Centre for Ageing Better"),
-           ("room-3","A teacher explaining an idea to a class" if lang=="en" else "Un docente explicando una idea a la clase","LexScope")]
-    def _pb(k):
-        n,alt,who=_bi[k]
-        return f'<div class="photo-break reveal"><img src="../assets/img/photos/{n}.jpg" width="1000" height="750" alt="{alt}" loading="lazy" data-parallax><div class="photo-break__text"><p>{_bt[k]}</p><small>Photo: {who} / Unsplash</small></div></div>'
-    BRK1, BRK2, BRK3 = _pb(0), _pb(1), _pb(2)
-    _tw = ["Notice","Listen","Wonder","Every learner","Time to think","More human"] if lang == "en" else ["Observar","Escuchar","Preguntarse","Cada persona","Tiempo para pensar","Más humano"]
-    TICK = "".join(f"<span>{w}</span>" for w in _tw)
-    cards = "".join(f'<article {rv(i)}><div class="card"><span class="num">0{i+1}</span><h3>{t}</h3><p>{p}</p></div></article>' for i, (t, p) in enumerate(X["a_cards"]))
-    ex = "".join(f'<article {rv(i)}><div class="card"><span class="num">0{i+1}</span><h3>{t}</h3><p>{d}</p></div></article>' for i, (t, d) in enumerate(X["ex_cards"]))
-    tut = video_cards(lang)
-    lib = (f'''<section class="tint library" id="tutorials"><div class="shell">
-<div class="section-head reveal"><span class="eyebrow">{X["t_eyebrow"]}</span><span class="rule"></span><h2>{X["t_h"]}</h2><p>{X["t_p"]}</p></div>
-<div class="grid-3 bento">{tut}</div>{{T_ALL}}</div></section>
-''') if tut else ""
-    t_all = f'<p style="margin-top:2rem"><a href="{F["tut"]}">{X["t_all"]} &rarr;</a></p>' if F["tut"] and X["t_all"] else ""
-    s_a = f'<p style="margin-top:1rem"><a href="{F["priv"]}">{X["s_a"]} &rarr;</a></p>' if X["s_a"] else (f'<p style="margin-top:1rem"><a href="{F["priv"]}">Sobre este sitio (en inglés) &rarr;</a></p>' if lang == "es" else "")
-    lib = lib.replace("{T_ALL}", t_all)
-    ab_a = f'<p><a href="{F["about"]}">{X["ab_a"]} &rarr;</a></p>' if F["about"] else ""
-    abp = "".join(f"<p>{p}</p>" for p in X["ab_p"])
+        X = dict(eyebrow="MoreHuman Ed", h1="Más humanos en un mundo <em>cambiante</em>.",
+          lede="Exploramos cómo aprendemos, pensamos, nos relacionamos y crecemos a lo largo de la vida. MoreHuman Ed reúne experiencias interactivas, explicaciones visuales y reflexiones educativas para explorar el desarrollo humano en un mundo en constante transformación.",
+          ctas=[("explore.html", "Explora una idea", True), ("theme-learning.html", "Entiende cómo aprendemos", False), ("tutorials.html", "Ver y escuchar", False), ("values-and-decisions.html", "Reflexiona sobre lo que importa", False)],
+          ex=["La educación no termina cuando salimos de la escuela.", "A lo largo de la vida desarrollamos conocimientos, cuestionamos suposiciones, encontramos otras perspectivas y aprendemos a comprendernos a nosotros mismos y al mundo que nos rodea.", "La tecnología está cambiando las oportunidades a nuestro alcance. Pero la curiosidad, el criterio, la creatividad, las relaciones y las experiencias humanas con sentido siguen siendo esenciales.", "MoreHuman Ed explora las conexiones entre el aprendizaje, la tecnología y lo que nos hace humanos."],
+          ph_e="Filosofía", ph_h="La tecnología debería ayudarnos a ser más humanos, no solo más eficientes.", ph_p="Dejar a la tecnología lo que la tecnología hace bien, para que las personas tengan más tiempo y energía para lo que mejor hacen las personas. Y recordar que educar es desarrollar personas, no solo transmitir conocimientos.",
+          th_e="Seis temas", th_h="Una pregunta central", th_p="¿Cómo podemos ser mejores aprendices, pensadores, comunicadores y seres humanos en un mundo que cambia deprisa?",
+          f_e="Empieza aquí", f_h="Tres puertas de entrada",
+          at_e="Atlas conceptual", at_h="Explora a través de las conexiones entre ideas", at_p="Un mapa de las ideas de este sitio, con el desarrollo humano en el centro. Selecciona un concepto para ver qué se conecta con él.", at_b="Abrir el atlas",
+          dl_e="Experiencias interactivas", dl_p="Discovery Lab pone estas ideas en práctica. Sus experiencias interactivas piden predecir, decidir, investigar y explicar, no solo pulsar botones.", dl_b="Visitar Discovery Lab",
+          cl_h="Siempre hay algo nuevo que comprender.", cl_p="Sigue tu curiosidad, explora una idea desconocida y conecta cosas que ya sabes.", cl_b="Explora una idea")
+    featured = "".join(item_card(BY[s], lang, i) for i, s in enumerate(["developing-people", "everything-is-connected", "value-of-time"]))
+    btns = "".join(f'<a class="btn{"" if p else " ghost"}" href="{h}"{" data-random" if p else ""}>{t}{" <span class=\"arrow\" aria-hidden=\"true\">&rarr;</span>" if p else ""}</a>' for h, t, p in X["ctas"])
+    slugs = json.dumps([it["slug"] for it in ITEMS])
+    rnd = f'<script>(function(){{var s={slugs};document.querySelectorAll("[data-random]").forEach(function(a){{a.addEventListener("click",function(e){{e.preventDefault();location.href=s[Math.floor(Math.random()*s.length)]+".html"}})}})}})();</script>'
+    ex = "".join(f"<p>{p}</p>" for p in X["ex"])
     return f'''
 <section class="hero"><span class="hero__blob b1" aria-hidden="true"></span><span class="hero__blob b2" aria-hidden="true"></span><div class="shell hero__grid">
-<div><span class="eyebrow">{X["h_eyebrow"]}</span>
+<div><span class="eyebrow">{X["eyebrow"]}</span>
 <h1>{X["h1"]}</h1>
 <p class="hero__lede">{X["lede"]}</p>
-<div class="btns"><a class="btn" href="#{I["explore"]}">{X["b1"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></div>
-<p class="hero__by" style="margin-top:2rem;font-family:var(--font-data);font-size:var(--step--1);color:var(--ink-3)">{X["by"]}</p></div>
-<div class="hero__visual" aria-hidden="false">{hero_visual(T[lang]["labels"])}</div>
+<div class="btns">{btns}</div></div>
+<div class="hero__visual">{hero_visual(c["labels"])}</div>
 </div></section>
 
-<div class="ticker" aria-hidden="true"><div class="ticker__track">{TICK}{TICK}</div></div>
+<section><div class="shell"><div class="prose reveal">{ex}</div></div></section>
 
-<section class="welcome" id="welcome"><div class="shell welcome__grid">
-<div class="reveal from-left">{video_block(X["wl_title"], X["wl_play"])}</div>
-<div class="reveal from-right" style="--d:120ms"><span class="eyebrow">{X["wl_eyebrow"]}</span><span class="rule"></span><h2>{X["wl_h"]}</h2><p>{X["wl_p"]}</p><p class="welcome__note">{X["wl_note"]}</p></div>
-</div></section>
+<section class="dark"><div class="shell"><div class="section-head reveal"><span class="eyebrow">{X["ph_e"]}</span><span class="rule"></span><h2>{X["ph_h"]}</h2><p>{X["ph_p"]}</p></div></div></section>
 
-<section class="tint purpose" id="purpose"><div class="shell">
-<div class="section-head reveal"><span class="eyebrow">{X["pu_eyebrow"]}</span><span class="rule"></span><h2>{X["pu_h"]}</h2><p>{X["pu_p"]}</p></div></div></section>
+<section><div class="shell"><div class="section-head reveal"><span class="eyebrow">{X["th_e"]}</span><span class="rule"></span><h2>{X["th_h"]}</h2><p>{X["th_p"]}</p></div><div class="related">{theme_cards(lang)}</div></div></section>
 
-<section id="{I["explore"]}"><div class="shell">
-<div class="section-head reveal"><span class="eyebrow">{X["ex_eyebrow"]}</span><span class="rule"></span><h2>{X["ex_h"]}</h2></div>
-<div class="grid-3 bento">{ex}</div></div></section>
+<section class="tint"><div class="shell"><div class="section-head reveal"><span class="eyebrow">{X["f_e"]}</span><span class="rule"></span><h2>{X["f_h"]}</h2></div><div class="related">{featured}</div></div></section>
 
-{BRK1}
+<section><div class="shell"><div class="section-head reveal"><span class="eyebrow">{X["at_e"]}</span><span class="rule"></span><h2>{X["at_h"]}</h2><p>{X["at_p"]}</p>
+<p style="margin-top:1.25rem"><a class="btn" href="atlas.html">{X["at_b"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></p></div></div></section>
 
-<section class="tint" id="problem"><div class="shell problem">
-<div class="problem__copy reveal from-left"><span class="eyebrow">{X["p_eyebrow"]}</span><span class="rule"></span><h2>{X["p_h"]}</h2><p>{X["p_1"]}</p><p>{X["p_2"]}</p></div>
-{ba_visual(X["p_l"], X["p_r"], X["p_lc"], X["p_rc"], X["p_hint"])}
-</div></div></section>
+<section id="discovery-lab"><div class="shell"><div class="dl-feature reveal zoom">
+<div><span class="eyebrow">{X["dl_e"]}</span><h2>Discovery Lab</h2><p>{X["dl_p"]}</p>
+<a class="btn" href="{DL}">{X["dl_b"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></div>{DL_MARK}</div></div></section>
 
-<section class="dark" id="{I["approach"]}"><div class="shell">
-<div class="section-head reveal"><span class="eyebrow">{X["a_eyebrow"]}</span><span class="rule"></span><h2>{X["a_h"]}</h2></div>
-<div class="grid-3 bento">{cards}</div></div></section>
-
-{BRK2}
-
-{lib}
-
-<section id="notes"><div class="shell">
-<div class="section-head reveal"><span class="eyebrow">{X["n_eyebrow"]}</span><span class="rule"></span><h2>{X["n_h"]}</h2><p>{X["n_p"]}</p>
-<p style="margin-top:1.25rem"><a class="btn" href="{LI}">{X["n_b"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></p></div></div></section>
-
-<section id="discovery-lab"><div class="shell">
-<div class="dl-feature reveal zoom">
-<div><span class="eyebrow">{X["dl_eyebrow"]}</span><h2>{X["dl_h"]}</h2><p>{X["dl_p"]}</p>
-<a class="btn" href="{DL}">{X["dl_btn"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></div>
-{DL_MARK}</div></div></section>
-
-{BRK3}
-
-<section id="{I["about"]}"><div class="shell about-grid">
-<img class="portrait reveal from-left" src="../assets/img/diego-portrait.jpg" width="340" height="340" alt="{X["ab_alt"]}" loading="lazy">
-<div class="prose reveal from-right" style="--d:100ms"><span class="eyebrow">{X["ab_eyebrow"]}</span><span class="rule"></span><h2>{X["ab_h"]}</h2>{abp}{ab_a}</div>
-</div></section>
-
-<section class="final"><div class="shell reveal">
-<span class="eyebrow">{X["f_eyebrow"]}</span><span class="rule"></span>
-<h2>{X["f_h"]}</h2><p>{X["f_p"]}</p>
-<div class="btns"><a class="btn on-dark" href="{LI}">{X["f_b1"]} <span class="arrow" aria-hidden="true">&rarr;</span></a><a class="btn ghost" style="color:var(--surface);border-color:#ffffff66" href="{YT}">{X["f_b2"]}</a></div>
-</div></section>
+<section class="final"><div class="shell reveal"><h2>{X["cl_h"]}</h2><p>{X["cl_p"]}</p>
+<div class="btns"><a class="btn on-dark" href="explore.html" data-random>{X["cl_b"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></div></div></section>
+{rnd}
 '''
 
-def tutorials():
+# ---------- ABOUT (biography verified by Diego before deploy, qualifications pending his exact titles) ----------
+def about(lang):
+    if lang == "en":
+        h1, lede = "An independent educational project.", "A space for curious minds of all ages."
+        ps = ["MoreHuman Ed is an independent educational project created by Diego Urrutia Guevara.",
+              "My background brings together science, ecology, education, consultancy and educational technology. These experiences have influenced how I understand learning, complexity, communication and human development.",
+              "Science has taught me to examine evidence, recognise relationships and remain open to changing my understanding.",
+              "Education has taught me that knowledge becomes particularly meaningful when people connect it to their own experiences and develop the confidence to use it independently.",
+              "Technology offers extraordinary opportunities to learn, create and communicate. Its greatest value, however, lies in what it allows us to understand, experience and contribute as human beings.",
+              "MoreHuman Ed brings these interests together through interactive experiences, visual explanations, educational films and thoughtful reflections. It is a space for curious minds of all ages. I work in English and Spanish.",
+              f'You can find me on <a href="{LI}">LinkedIn</a> and on the <a href="{YT}">MoreHuman Ed YouTube channel</a>.']
+        v_h = "Values"
+        vals = [("Curiosity", "Asking questions and remaining interested in the world."), ("Understanding", "Going beyond memorising information."), ("Connection", "Recognising relationships between ideas, people and systems."), ("Responsibility", "Using knowledge and technology thoughtfully."), ("Growth", "Remaining open to learning throughout life."), ("Contribution", "Sharing useful knowledge and experiences with others."), ("Humanity", "Preserving empathy, relationships, judgement and meaning in a changing world.")]
+    else:
+        h1, lede = "Un proyecto educativo independiente.", "Un espacio para mentes curiosas de todas las edades."
+        ps = ["MoreHuman Ed es un proyecto educativo independiente creado por Diego Urrutia Guevara.",
+              "Mi trayectoria une la ciencia, la ecología, la educación, la consultoría y la tecnología educativa. Estas experiencias han influido en cómo entiendo el aprendizaje, la complejidad, la comunicación y el desarrollo humano.",
+              "La ciencia me ha enseñado a examinar la evidencia, reconocer relaciones y estar dispuesto a cambiar lo que entiendo.",
+              "La educación me ha enseñado que el conocimiento cobra especial sentido cuando las personas lo conectan con su propia experiencia y desarrollan la confianza para usarlo con independencia.",
+              "La tecnología ofrece oportunidades extraordinarias para aprender, crear y comunicarse. Pero su mayor valor está en lo que nos permite comprender, vivir y aportar como seres humanos.",
+              "MoreHuman Ed reúne estos intereses mediante experiencias interactivas, explicaciones visuales, vídeos educativos y reflexiones. Es un espacio para mentes curiosas de todas las edades. Trabajo en inglés y en español.",
+              f'Puedes encontrarme en <a href="{LI}">LinkedIn</a> y en el <a href="{YT}">canal de YouTube de MoreHuman Ed</a>.']
+        v_h = "Valores"
+        vals = [("Curiosidad", "Hacer preguntas y mantener el interés por el mundo."), ("Comprensión", "Ir más allá de memorizar información."), ("Conexión", "Reconocer las relaciones entre ideas, personas y sistemas."), ("Responsabilidad", "Usar el conocimiento y la tecnología con cuidado."), ("Crecimiento", "Seguir abiertos a aprender toda la vida."), ("Contribución", "Compartir con otros conocimientos y experiencias útiles."), ("Humanidad", "Preservar la empatía, las relaciones, el criterio y el sentido en un mundo que cambia.")]
+    body = "".join(f"<p>{p}</p>" for p in ps)
+    v = "".join(f'<article {rv(i)}><div class="card"><h3>{t}</h3><p>{d}</p></div></article>' for i, (t, d) in enumerate(vals))
     return f'''
-<section class="page-hero"><div class="shell"><span class="eyebrow">Videos</span><h1 class="reveal">Tips, shared in the hope they help.</h1>
-<p class="hero__lede">Short videos with things I've found useful.</p></div></section>
-<section class="welcome"><div class="shell welcome__grid">
-<div class="reveal from-left">{video_block("Welcome to MoreHuman Ed", "Play video")}</div>
-<div class="reveal from-right" style="--d:120ms"><span class="eyebrow">Start here</span><span class="rule"></span><h2>Welcome to MoreHuman Ed</h2><p>A six-minute hello: why I'm sharing this, and what you will find here.</p><p class="welcome__note">Plays from YouTube only when you press play.</p></div>
-</div></section>
-{('<section class="tint library"><div class="shell"><div class="section-head reveal"><span class="eyebrow">Library</span><span class="rule"></span><h2>All videos</h2><p>Something that works for you? Share it in the comments on any video.</p></div><div class="grid-3 bento">' + video_cards("en") + '</div></div></section>') if VIDEOS else ""}
-'''
-
-def about():
-    return '''
-<section class="page-hero"><div class="shell"><span class="eyebrow">About</span><h1 class="reveal">A science educator, thinking out loud.</h1>
-<p class="hero__lede">I'm exploring how technology can strengthen the human side of education.</p></div></section>
+<section class="page-hero"><div class="shell"><span class="eyebrow">{UI[lang]["about"]}</span><h1 class="reveal">{h1}</h1><p class="hero__lede">{lede}</p></div></section>
 <section><div class="shell about-grid">
-<img class="portrait reveal from-left" src="../assets/img/diego-portrait.jpg" width="340" height="340" alt="Diego, a science educator" loading="lazy">
-<div class="prose reveal from-right" style="--d:100ms">
-<p>I'm a science educator. I teach students of different ages and subjects, and I'm fascinated by how the principles of learning connect across disciplines and generations.</p>
-<p>My background is in science and ecology, and I have worked in teaching, leadership and educational technology.</p>
-<p>What I keep noticing is that technology helps most when it protects time and attention for people. This site is where I explore that: what seems to work, what doesn't, and what the research says.</p>
-<p>I work in English and Spanish.</p>
-<p>I also build <a href="https://morehumaned.com/discovery-lab/">Discovery Lab</a>, a free collection of interactive science simulations for my students.</p>
-<p>You can find me on <a href="https://www.linkedin.com/in/diego-urrutia-guevara-150bb641/">LinkedIn</a>, where I share tips, projects and reflections on where education is heading in the era of AI. Come and say hello.</p>
-</div></div></section>
+<img class="portrait reveal from-left" src="../assets/img/diego-portrait.jpg" width="340" height="340" alt="Diego Urrutia Guevara" loading="lazy">
+<div class="prose reveal from-right" style="--d:100ms">{body}</div></div></section>
+<section class="tint"><div class="shell"><div class="section-head reveal"><span class="eyebrow">{v_h}</span><span class="rule"></span></div><div class="grid-3 bento">{v}</div></div></section>
 '''
 
 def privacy():
     return '''
 <section class="page-hero"><div class="shell"><span class="eyebrow">How this site works</span><h1 class="reveal">A few notes on how I work.</h1></div></section>
 <section><div class="shell prose">
-<ul class="tick reveal"><li>Examples are invented, and I say so. No learner, family or colleague information appears.</li><li>I use AI to help draft and organise, and I read, check and edit everything myself.</li><li>I try to cite sources, and to say what I'm unsure about.</li><li>The views here are my own.</li></ul>
+<ul class="tick reveal"><li>Examples are invented or public, and I say so. No learner, family or colleague information appears.</li><li>I use AI to help draft and organise, and I read, check and edit everything myself.</li><li>Models and simulations are labelled as illustrative where they simplify reality. References are listed on each page.</li><li>Where narration uses an AI model of my voice, the page says so.</li><li>The views here are my own. MoreHuman Ed is independent and is not endorsed by any employer or organisation.</li></ul>
 <h2 class="reveal">Privacy</h2>
 <p>This site uses no cookies and no forms. It counts visits with GoatCounter, a privacy-friendly service that sets no cookies and keeps no personal profiles. I see only totals such as which pages are read and roughly which country visitors come from. The video player loads from YouTube, in its privacy-enhanced mode, only if you press play. Nothing is loaded from YouTube before that.</p>
+<p>The interactive explorers and calculators run entirely in your browser. Nothing you type or choose in them is stored or sent anywhere.</p>
 <h2 class="reveal">Reading and listening settings</h2>
 <p>The round settings button at the bottom right lets you change text size, background colour, spacing, the typeface, a reading ruler and motion, and have text read aloud in English or Spanish, with a choice of accent and a female or male voice. These are reasonable adjustments to make reading more comfortable. They are not a treatment for anything.</p>
 <p>Your choices are saved on your own device only. Nothing about them is sent anywhere.</p>
@@ -438,22 +603,40 @@ def privacy():
 </div></section>
 '''
 
-pages = [
- ("en","index.html","MoreHuman Ed | Tips, ideas and reflections on learning","Tips, ideas and reflections on how AI, research and human connection can help us rethink learning, from a science educator.",home("en")),
- ("en","tutorials.html","Videos | MoreHuman Ed","Short videos with tips on teaching and technology, shared in the hope they help another teacher.",tutorials()),
- ("en","about.html","About | MoreHuman Ed","Diego Guevara, a science educator exploring how technology can strengthen the human side of learning.",about()),
- ("en","privacy.html","How this site works | MoreHuman Ed","How I use AI, how I handle examples and sources, and how this site treats your privacy.",privacy()),
- ("es","index.html","MoreHuman Ed | Ideas, consejos y reflexiones sobre el aprendizaje","Un espacio personal para explorar cómo la IA, la investigación y la conexión humana pueden ayudarnos a repensar el aprendizaje.",home("es")),
-]
-for lang, fname, title, desc, body in pages:
-    w(f"{lang}/{fname}", head_and_shell(lang, fname, title, desc, body))
+# ---------- Build ----------
+pages = []
+for lang in ("en", "es"):
+    es = lang == "es"
+    pages += [
+     (lang, "index.html", "MoreHuman Ed | " + ("Más humanos en un mundo cambiante" if es else "More human in a changing world"),
+      "Exploramos cómo aprendemos, pensamos, nos relacionamos y crecemos a lo largo de la vida." if es else
+      "Exploring how we learn, think, connect and grow throughout life, in a rapidly changing world.", home(lang), ""),
+     (lang, "explore.html", ("Temas" if es else "Themes") + " | MoreHuman Ed",
+      "Seis temas sobre aprender, pensar, comunicarse y crecer." if es else "Six themes on how we learn, think, communicate and grow.", explore(lang), ""),
+     (lang, "atlas.html", ("Atlas conceptual" if es else "Conceptual atlas") + " | MoreHuman Ed",
+      "Un mapa de las ideas de MoreHuman Ed." if es else "A map of the ideas explored on MoreHuman Ed.", atlas(lang), VIZ_JS),
+     (lang, "tutorials.html", ("Ver y escuchar" if es else "Watch & Listen") + " | MoreHuman Ed",
+      "Vídeos y diagramas narrados." if es else "Educational films and narrated diagrams with captions and transcripts.", watch(lang), ""),
+     (lang, "about.html", ("Sobre MoreHuman Ed" if es else "About") + " | MoreHuman Ed",
+      "Un proyecto educativo independiente de Diego Urrutia Guevara." if es else "MoreHuman Ed is an independent educational project by Diego Urrutia Guevara.", about(lang), ""),
+    ]
+    for k in THEMES:
+        if any(k in it["themes"] for it in ITEMS):
+            pages.append((lang, f"theme-{k}.html", THEMES[k][lang] + " | MoreHuman Ed", THEMES[k]["intro"][lang][0] + " " + THEMES[k]["intro"][lang][1], theme_page(k, lang), ""))
+    for it in ITEMS:
+        pages.append((lang, it["slug"] + ".html", it["title"][lang] + " | MoreHuman Ed", it["sub"][lang] + " " + it["intro"][lang][0], item_page(it, lang), VIZ_JS))
+pages.append(("en", "privacy.html", "How this site works | MoreHuman Ed", "How I use AI, how I handle examples and sources, and how this site treats your privacy.", privacy(), ""))
+
+for lang, fname, title, desc, body, scripts in pages:
+    w(f"{lang}/{fname}", head_and_shell(lang, fname, title, desc, body, scripts))
 
 # root page: the English home, served at / (Spanish browsers are sent to /es/)
 import re as _re
 _en = next(pg for pg in pages if pg[0] == "en" and pg[1] == "index.html")
 _html = head_and_shell("en", "index.html", _en[2], _en[3], _en[4])
 _html = _html.replace('../assets/', 'assets/').replace('../es/', 'es/')
-_html = _re.sub(r'href="(tutorials|about|privacy)\.html"', r'href="en/\1.html"', _html)
+_html = _re.sub(r'href="([a-z0-9-]+)\.html', lambda m: m.group(0) if m.group(1) == "index" else f'href="en/{m.group(1)}.html', _html)
+_html = _html.replace('location.href=s[', 'location.href="en/"+s[')
 _redirect = ('<script>try{if(/^es\\b/i.test(navigator.language||"")&&!/[?&]lang=en/.test(location.search))'
              '{location.replace("es/index.html")}}catch(e){}</script>\n</head>')
 _html = _html.replace('</head>', _redirect, 1)
@@ -465,11 +648,23 @@ w("404.html", '''<!doctype html>
 <link rel="stylesheet" href="/assets/tokens.css?v=3"><link rel="stylesheet" href="/assets/site.css?v=3"></head>
 <body><main id="main"><section class="hero"><div class="shell"><span class="eyebrow">404</span>
 <h1 style="margin-top:1rem">That page wandered off.</h1>
-<p class="hero__lede">Try the <a href="/">home page</a> or la <a href="/es/index.html">página en español</a>.</p></div></section></main></body></html>
+<p class="hero__lede">Try the <a href="/">home page</a>, <a href="/en/explore.html">explore something new</a>, or la <a href="/es/index.html">página en español</a>.</p></div></section></main></body></html>
 ''')
 
-urls = [f"{DOMAIN}/"] + [f"{DOMAIN}/{l}/{f}" for l, f, _, _, _ in pages if (l, f) != ("en", "index.html")]
+urls = [f"{DOMAIN}/"] + [f"{DOMAIN}/{l}/{f}" for l, f, *_ in pages if (l, f) != ("en", "index.html")] + [DL]
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 sm += [f"<url><loc>{u}</loc></url>" for u in urls] + ["</urlset>"]
 w("sitemap.xml", "\n".join(sm) + "\n")
+
+# llms.txt is generated too, so it always matches what is published
+_ll = ["# MoreHuman Ed", "",
+       "> An independent educational project by Diego Urrutia Guevara exploring how we learn, think, communicate, develop and contribute throughout life in a rapidly changing world. Interactive experiences, narrated diagrams and reflections. Bilingual (English and Spanish). No cookies.", "",
+       "## Pages", f"- [Home]({DOMAIN}/): mission and featured explorations", f"- [Themes]({DOMAIN}/en/explore.html): six themes and every publication",
+       f"- [Conceptual atlas]({DOMAIN}/en/atlas.html): a map of the ideas on the site", f"- [Watch & Listen]({DOMAIN}/en/tutorials.html): narrated diagrams and videos",
+       f"- [About]({DOMAIN}/en/about.html): about the project and its author", f"- [How this site works]({DOMAIN}/en/privacy.html): AI use, sources, privacy",
+       f"- [Inicio (Spanish)]({DOMAIN}/es/index.html): the site in Spanish", "", "## Explorations"]
+_ll += [f"- [{it['title']['en']}]({DOMAIN}/en/{it['slug']}.html): {it['sub']['en']}" for it in ITEMS]
+_ll += ["", "## Elsewhere", f"- [Discovery Lab]({DL}): Discovery Lab is a collection of interactive educational experiences designed to encourage curiosity, scientific investigation, problem-solving and understanding.",
+        f"- [YouTube]({YT}): MoreHuman Ed videos", f"- [LinkedIn]({LI}): Diego Urrutia Guevara"]
+w("llms.txt", "\n".join(_ll) + "\n")
 print("ok", len(pages), "pages")
