@@ -64,6 +64,8 @@
     und: "M4 4h6v2a2 2 0 1 0 4 0V4h6v6h-2a2 2 0 1 0 0 4h2v6H4z",
     work: "M3 7h18v13H3z M8 7V4h8v3 M3 13h18"
   };
+  var PHOTO = { glass: "glass", dew: "dew", breath: "breath", air: "air", cold: "cold", sun: "sun", plants: "plants", herb: "herb", pred: "wolf", decomp: "decomp", soil: "soil" };
+  var PBASE = (function () { var sc = document.currentScript; return sc ? sc.src.replace(/viz\/explorers\.js.*$/, "photos/") : "../assets/photos/"; })();
   IC.me = IC.person; IC.rels = IC.rel; IC.respons = IC.resp; IC.reflect = IC.refl;
 
   // Network diagram used by narrated pieces: nodes [{id,x,y,label,info}], links [[a,b]]
@@ -82,13 +84,18 @@
       el("circle", { "class": "halo", r: r + 9 }, g);
       var c = el("circle", { "class": "core", r: center ? r + 6 : r }, g);
       var s = (center ? 1.55 : 1.3);
-      el("path", { "class": "icon", d: IC[n.id] || "M12 12h.01", transform: "translate(" + (-12 * s) + " " + (-12 * s) + ") scale(" + s + ")" }, g);
+      if (PHOTO[n.id]) {
+        var cid = "clip-" + svg.id + "-" + n.id, cr = center ? r + 6 : r, defs = svg.querySelector("defs") || el("defs", {}, svg);
+        el("circle", { r: cr - 3 }, el("clipPath", { id: cid }, defs));
+        el("image", { href: PBASE + PHOTO[n.id] + ".jpg", x: -(cr - 3), y: -(cr - 3), width: 2 * (cr - 3), height: 2 * (cr - 3), "clip-path": "url(#" + cid + ")", preserveAspectRatio: "xMidYMid slice", "class": "photo" }, g);
+        g.classList.add("has-photo");
+      } else el("path", { "class": "icon", d: IC[n.id] || "M12 12h.01", transform: "translate(" + (-12 * s) + " " + (-12 * s) + ") scale(" + s + ")" }, g);
       var t = el("text", { "text-anchor": "middle" }, g);
       var words = n.label.split(" "), lines = [], cur = "";
       words.forEach(function (wd) { if ((cur + " " + wd).trim().length > 14 && cur) { lines.push(cur); cur = wd; } else cur = (cur + " " + wd).trim(); });
       lines.push(cur);
       var ly = (center ? r + 6 : r) + 18;
-      lines.forEach(function (ln, j) { var ts = el("tspan", { x: 0, y: ly + j * 14 }, t); ts.textContent = ln; });
+      lines.forEach(function (ln, j) { var ts = el("tspan", j ? { x: 0, dy: "1.1em" } : { x: 0, y: ly }, t); ts.textContent = ln; });
       var pick = function () { onPick && onPick(n); };
       g.addEventListener("click", pick); g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
       nodes[n.id] = { g: g, c: c, t: t };
@@ -314,7 +321,7 @@
   // Observation mini-labs: predict first (no wrong-answer penalty), then manipulate one variable.
   function miniLab(box, M) {
     var w = document.createElement("div"); w.className = "mlab"; box.appendChild(w);
-    w.innerHTML = '<p class="mlab__q">' + M.q + '</p><div class="vrow" role="group">' +
+    w.innerHTML = (M.photo ? '<img class="mlab__photo" src="' + PBASE + M.photo + '.jpg" alt="' + (M.photoAlt || "") + '">' : '') + '<p class="mlab__q">' + M.q + '</p><div class="vrow" role="group">' +
       (M.opts || []).map(function (o, i) { return '<button class="vbtn" data-p="' + i + '">' + o + '</button>'; }).join("") + '</div>' +
       '<p class="note" aria-live="polite" data-fb></p><div class="mlab__play" hidden></div>';
     var play = w.querySelector(".mlab__play");
