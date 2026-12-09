@@ -13,6 +13,18 @@
 
   // Original line pictograms (24x24 grid) so every node shows a picture, never an empty circle.
   var IC = {
+    educator: "M12 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5 M12 14.5l-1.5 6.5h3z",
+    nutr: "M12 7c-4-3-9 0-8 5 1 6 5 9 8 8 3 1 7-2 8-8 1-5-4-8-8-5z M12 7c0-2 1-4 3-4",
+    move: "M14 4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M6 22l4-6 3 2v4 M8 10l4-3 3 3 3 1 M12 7l-1 6 4 3",
+    sleep: "M20 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 11 11z M15 3h4l-4 4h4",
+    calm: "M3 12h3l2-5 3 10 3-8 2 3h5",
+    people: "M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20c0-3 2.5-5 6-5s6 2 6 5 M14 15.3c.6-.2 1.3-.3 2-.3 3.5 0 6 2 6 5",
+    life: "M12 2l8.7 5v10L12 22l-8.7-5V7z M12 8v8 M8 12h8",
+    health: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z M8 11h2l1-2 2 4 1-2h2",
+    money: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15 9c-.5-1-1.6-1.5-3-1.5-1.8 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.2 2.2-3 2.2-1.4 0-2.6-.6-3-1.6 M12 6v1.5 M12 16.5V18",
+    self: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16l-1.5-4.5L12 7l1.5 4.5z",
+    emo: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2 M9 9.5h.01 M15 9.5h.01",
+    trans: "M12 21v-7 M12 14c-3 0-6-2-6-6 3 0 6 2 6 6z M12 14c0-4 3-7 7-7 0 4-3 7-7 7z M4 3h.01 M20 3h.01 M17 2v.01 M7 6h.01",
     person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6",
     air: "M3 8h11a3 3 0 1 0-3-3 M3 12h16a3 3 0 1 1-3 3 M3 16h8",
     appl: "M14.5 5.5a4 4 0 0 0 5 5L11 19a2.1 2.1 0 0 1-3-3z M17 3l-2.5 2.5",
@@ -472,7 +484,57 @@
     }
     p.querySelectorAll("[data-a]").forEach(function (x) { x.onclick = function () { draw(+x.dataset.a); }; }); draw(0);
   }
-  var LABS = { plant: plantLab, mould: mouldLab, tilt: tiltLab, forget: forgetLab, cascade: cascadeLab, chunk: chunkLab, radar: radarLab };
+  function passLab(p, M) {
+    var N = M.axes.length, v = M.v.slice();
+    p.innerHTML = '<div class="mlab__row"><svg class="mlab__pent" viewBox="0 0 320 260" role="img" aria-label="' + M.aria + '"></svg><div style="flex:1;min-width:200px">' +
+      M.axes.map(function (a, i) { return '<div class="ctrl"><label for="pl-' + i + '-' + N + '">' + a + ' <output></output></label><input id="pl-' + i + '-' + N + '" type="range" min="0" max="10" step="1" value="' + v[i] + '" data-i="' + i + '"></div>'; }).join("") +
+      '</div></div><p class="note" aria-live="polite" data-s></p>';
+    var svg = p.querySelector("svg"), cx = 160, cy = 132, R = 92;
+    function pt(i, r) { var a = -Math.PI / 2 + i * 2 * Math.PI / N; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
+    function ring(f, attrs) { return el("polygon", Object.assign({ points: M.axes.map(function (_, i) { return pt(i, R * f).join(","); }).join(" ") }, attrs), svg); }
+    ring(1, { fill: "none", stroke: "#DDE2DA" }); ring(.5, { fill: "color-mix(in srgb,var(--forest) 10%,transparent)", stroke: "var(--forest)", "stroke-dasharray": "4 4", "stroke-width": 1.5 });
+    M.axes.forEach(function (a, i) { var q = pt(i, R + 22); el("text", { x: q[0], y: q[1] + 4, "text-anchor": "middle", "class": "mlab__t" }, svg).textContent = a; });
+    el("line", { x1: 8, y1: 252, x2: 30, y2: 252, stroke: "var(--forest)", "stroke-dasharray": "4 4", "stroke-width": 1.5 }, svg); el("text", { x: 36, y: 256, "class": "mlab__t" }, svg).textContent = M.pass;
+    var poly = el("polygon", { "stroke-width": 2.5, "stroke-linejoin": "round", "class": "mlab__radar" }, svg), dots = M.axes.map(function () { return el("circle", { r: 5 }, svg); });
+    function draw() {
+      var low = [];
+      p.querySelectorAll("input").forEach(function (x) { var i = +x.dataset.i; v[i] = +x.value; x.previousElementSibling.querySelector("output").textContent = v[i] + "/10"; if (v[i] < 5) low.push(i); });
+      var c = low.length ? "#B8892B" : "var(--forest)";
+      poly.setAttribute("points", v.map(function (x, i) { return pt(i, R * Math.max(x, .3) / 10).join(","); }).join(" "));
+      poly.setAttribute("fill", "color-mix(in srgb," + c + " 30%,transparent)"); poly.setAttribute("stroke", c);
+      dots.forEach(function (d, i) { var q = pt(i, R * Math.max(v[i], .3) / 10); d.setAttribute("cx", q[0]); d.setAttribute("cy", q[1]); d.setAttribute("fill", v[i] < 5 ? "#B8892B" : "var(--forest)"); });
+      var s = p.querySelector("[data-s]");
+      s.innerHTML = low.length ? M.low.replace("{a}", low.map(function (i) { return M.axes[i]; }).join(", ")) + "<br>" + low.map(function (i) { return "• " + M.tips[i]; }).join("<br>") : M.ok;
+    }
+    p.querySelectorAll("input").forEach(function (x) { x.addEventListener("input", draw); }); draw();
+  }
+  function budgetLab(p, M) {
+    var C = ["#4A5A6A", "#C0563B", "#2F7F7C", "#587361", "#B8892B", "#7A5C8E"], F = [.5, .1, .1, .1, .1, .1];
+    p.innerHTML = '<div class="ctrl"><label for="bl-i">' + M.inc + ' <output></output></label><input id="bl-i" type="range" min="1000" max="8000" step="100" value="3000"></div>' +
+      '<svg viewBox="0 0 390 60" style="width:100%;max-width:none" role="img" aria-label="' + M.aria + '"></svg><div class="mlab__legend" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.5rem;margin-top:.5rem"></div>';
+    var svg = p.querySelector("svg"), sl = p.querySelector("input"), lg = p.querySelector(".mlab__legend"), x = 0;
+    F.forEach(function (f, i) { el("rect", { x: x + 1, y: 6, width: 390 * f - 2, height: 48, rx: 6, fill: C[i], "class": "mlab__bar" }, svg); el("text", { x: x + 195 * f, y: 36, "text-anchor": "middle", fill: "#fff", "font-weight": 700, "font-size": 14 }, svg).textContent = f * 100 + "%"; x += 390 * f; });
+    function draw() {
+      var I = +sl.value; p.querySelector("output").textContent = M.cur + I.toLocaleString();
+      lg.innerHTML = M.parts.map(function (a, i) { return '<div style="border-left:5px solid ' + C[i] + ';padding:.2rem .6rem"><strong>' + a[0] + ' · ' + M.cur + Math.round(I * F[i]).toLocaleString() + '</strong><br><small>' + a[1] + '</small></div>'; }).join("");
+    }
+    sl.addEventListener("input", draw); draw();
+  }
+  function whysLab(p, M) {
+    p.innerHTML = '<div data-w></div><div class="vrow"><button class="vbtn" data-n>' + M.next + '</button><button class="vbtn" data-r>' + M.reset + '</button></div><p class="note" aria-live="polite" data-s></p>';
+    var w = p.querySelector("[data-w]"), n = 0;
+    function add(f) {
+      if (n >= 6) return;
+      var id = "wy-" + Math.random().toString(36).slice(2, 7), lab = n ? n + ". " + M.why : M.start;
+      w.insertAdjacentHTML("beforeend", '<div class="ctrl" style="margin-left:' + n * 0.9 + 'rem"><label for="' + id + '">' + lab + '</label><input id="' + id + '" type="text" maxlength="140" style="width:100%"></div>');
+      if (f) w.lastElementChild.querySelector("input").focus(); n++;
+      if (n === 6) { p.querySelector("[data-n]").disabled = true; p.querySelector("[data-s]").textContent = M.done; }
+    }
+    p.querySelector("[data-n]").onclick = function () { add(1); };
+    p.querySelector("[data-r]").onclick = function () { w.innerHTML = ""; n = 0; p.querySelector("[data-n]").disabled = false; p.querySelector("[data-s]").textContent = ""; add(1); };
+    add();
+  }
+  var LABS = { pass: passLab, budget: budgetLab, whys: whysLab, plant: plantLab, mould: mouldLab, tilt: tiltLab, forget: forgetLab, cascade: cascadeLab, chunk: chunkLab, radar: radarLab };
   V.observe = function (root, C) { miniLab(root, C.lab); };
 
   // 9. Values and attention: paired bars, chosen values only, no score
