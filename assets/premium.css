@@ -84,3 +84,8 @@ h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--terracotta); }
 .rcard:hover .thumb .n { animation: tpulse 1.2s calc(var(--i) * 1s) ease-in-out infinite alternate; }
 @keyframes tpulse { to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .rcard:hover .thumb .n { animation: none; } }
+
+/* Stop the hero jumping: every wheel panel shares one grid cell, so the panel is always as tall as the tallest one */
+.wpanel { display: grid; }
+.wpanel > * { grid-area: 1 / 1; align-self: start; }
+.wpanel > [hidden] { display: block !important; visibility: hidden; pointer-events: none; animation: none !important; }
