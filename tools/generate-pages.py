@@ -246,7 +246,7 @@ def head_and_shell(lang, fname, title, desc, body, scripts=""):
 <link rel="stylesheet" href="../assets/a11y-site.css?v=1">
 <link rel="stylesheet" href="../assets/viz/viz.css?v={AV("viz/viz.css")}">
 <link rel="stylesheet" href="../assets/premium.css?v={AV("premium.css")}">
-<link rel="preload" href="../assets/fonts/fraunces-latin-1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/young-serif-400.ttf" as="font" type="font/ttf" crossorigin>
 <script>document.documentElement.classList.add('js');try{{var d=document.documentElement,p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{{}}');localStorage.setItem('dl-lang',d.lang==='es'?'es':'en');if(p.textSize)d.setAttribute('data-text-size',p.textSize);if(p.tint)d.setAttribute('data-tint',p.tint);if(p.spacing)d.setAttribute('data-spacing',p.spacing);if(p.plain)d.setAttribute('data-plainfont','on');if(p.dyslexia)d.setAttribute('data-dyslexia','on');if(p.motion==='on'||p.motion==='off')d.setAttribute('data-reduced-motion',p.motion)}}catch(e){{}}</script>
 <script data-goatcounter="https://morehumaned.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 {ld}
@@ -457,7 +457,7 @@ def theme_wheel(lang):
           'pan.addEventListener("mouseenter",stop);show(S[0].dataset.k);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)t=setInterval(function(){if(!auto)return;i=(i+1)%S.length;show(S[i].dataset.k)},4500)})();</script>')
     return (f'<div class="wheel" data-wheel><svg viewBox="-10 -10 420 420" role="group" aria-label="{lab}">'
             f'<circle class="spin" cx="200" cy="200" r="203" fill="none" stroke="#E3B230" stroke-width="1.5" stroke-dasharray="2 10"/>{segs}'
-            f'<g class="hub"><circle cx="200" cy="200" r="72"/><text x="200" y="196" font-size="26">{hub1}</text><text x="200" y="224" font-size="26" font-style="italic">{hub2}</text></g></svg>'
+            f'<g class="hub"><circle cx="200" cy="200" r="72"/><text x="200" y="196" font-size="26">{hub1}</text><text x="200" y="224" font-size="26" fill="#C9791B">{hub2}</text></g></svg>'
             f'<div class="wpanel" aria-live="polite"><p class="hint">{hint}</p>{panels}</div></div>' + js)
 
 def mission(lang):
@@ -587,7 +587,7 @@ def watch(lang):
 def home(lang):
     c = UI[lang]
     if lang == "en":
-        X = dict(eyebrow="MoreHuman Ed", h1="More human education, <em>for humans</em>.",
+        X = dict(eyebrow="MoreHuman Ed", h1="More human <span style=\"white-space:nowrap\">education,</span> <em>for humans</em>.",
           lede="Exploring how we learn, think, connect and grow throughout life. MoreHuman Ed brings together interactive experiences, visual explanations, educational reflections and multimedia content to explore human development in a rapidly changing world.",
           ctas=[("explore.html", "Explore an idea", True), ("theme-learning.html", "Understand how we learn", False), ("tutorials.html", "Watch and listen", False), ("values-and-decisions.html", "Reflect on what matters", False)],
           ex=["Education does not end when we leave school.", "Throughout our lives, we develop new knowledge, question assumptions, encounter different perspectives and learn to understand ourselves and the world around us.", "Technology is changing the opportunities available to us. Yet curiosity, judgement, creativity, relationships and meaningful human experiences remain essential.", "MoreHuman Ed explores the connections between learning, technology and what makes us human."],
@@ -598,7 +598,7 @@ def home(lang):
           dl_e="Interactive experiences", dl_p="Discovery Lab puts these ideas into practice. Its interactive experiences ask visitors to predict, decide, investigate and explain, rather than simply press buttons.", dl_b="Visit Discovery Lab",
           cl_h="There is always something new to understand.", cl_p="Follow your curiosity, explore an unfamiliar idea and make connections between things you already know.", cl_b="Explore an idea")
     else:
-        X = dict(eyebrow="MoreHuman Ed", h1="Educación más humana, <em>para humanos</em>.",
+        X = dict(eyebrow="MoreHuman Ed", h1="Educación más <span style=\"white-space:nowrap\">humana,</span> <em>para humanos</em>.",
           lede="Exploramos cómo aprendemos, pensamos, nos relacionamos y crecemos a lo largo de la vida. MoreHuman Ed reúne experiencias interactivas, explicaciones visuales y reflexiones educativas para explorar el desarrollo humano en un mundo en constante transformación.",
           ctas=[("explore.html", "Explora una idea", True), ("theme-learning.html", "Entiende cómo aprendemos", False), ("tutorials.html", "Ver y escuchar", False), ("values-and-decisions.html", "Reflexiona sobre lo que importa", False)],
           ex=["La educación no termina cuando salimos de la escuela.", "A lo largo de la vida desarrollamos conocimientos, cuestionamos suposiciones, encontramos otras perspectivas y aprendemos a comprendernos a nosotros mismos y al mundo que nos rodea.", "La tecnología está cambiando las oportunidades a nuestro alcance. Pero la curiosidad, el criterio, la creatividad, las relaciones y las experiencias humanas con sentido siguen siendo esenciales.", "MoreHuman Ed explora las conexiones entre el aprendizaje, la tecnología y lo que nos hace humanos."],
