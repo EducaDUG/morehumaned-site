@@ -246,7 +246,7 @@ def head_and_shell(lang, fname, title, desc, body, scripts=""):
 <link rel="stylesheet" href="../assets/a11y-site.css?v=1">
 <link rel="stylesheet" href="../assets/viz/viz.css?v={AV("viz/viz.css")}">
 <link rel="stylesheet" href="../assets/premium.css?v={AV("premium.css")}">
-<link rel="preload" href="../assets/fonts/young-serif-400.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="../assets/fonts/fraunces-latin-1.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js');try{{var d=document.documentElement,p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{{}}');localStorage.setItem('dl-lang',d.lang==='es'?'es':'en');if(p.textSize)d.setAttribute('data-text-size',p.textSize);if(p.tint)d.setAttribute('data-tint',p.tint);if(p.spacing)d.setAttribute('data-spacing',p.spacing);if(p.plain)d.setAttribute('data-plainfont','on');if(p.dyslexia)d.setAttribute('data-dyslexia','on');if(p.motion==='on'||p.motion==='off')d.setAttribute('data-reduced-motion',p.motion)}}catch(e){{}}</script>
 <script data-goatcounter="https://morehumaned.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 {ld}
@@ -434,17 +434,18 @@ def theme_wheel(lang):
         R, r = 190, 82
         P = lambda rad, a: f"{200 + rad * math.cos(a):.1f} {200 + rad * math.sin(a):.1f}"
         d = f"M{P(R,a0)} A{R} {R} 0 0 1 {P(R,a1)} L{P(r,a1)} A{r} {r} 0 0 0 {P(r,a0)}Z"
-        am = (a0 + a1) / 2; tx, ty = 200 + 138 * math.cos(am), 200 + 138 * math.sin(am)
+        am = (a0 + a1) / 2; tx, ty = 200 + 134 * math.cos(am), 200 + 134 * math.sin(am)
         name = THEMES[k][lang].replace(" and ", " & ")
-        w = name.split(" ")
-        if len(w) <= 2: words = [name]
-        else:
-            h = (len(w) + 1) // 2; words = [" ".join(w[:h]), " ".join(w[h:])]
+        words, cur = [], ""
+        for wd in name.split(" "):
+            if cur and len(cur) + 1 + len(wd) > 13: words.append(cur); cur = wd
+            else: cur = (cur + " " + wd).strip()
+        words.append(cur)
         its = [it for it in ITEMS if k in it["themes"]]
-        tl = "".join(f'<tspan x="{tx:.0f}" dy="{0 if j == 0 else 15}">{E(wd)}</tspan>' for j, wd in enumerate(words))
+        tl = "".join(f'<tspan x="{tx:.0f}" dy="{0 if j == 0 else 14}">{E(wd)}</tspan>' for j, wd in enumerate(words))
         cnt = f'{len(its)} {"piezas" if es else "pieces"}' if len(its) != 1 else ("1 pieza" if es else "1 piece")
         segs += (f'<g class="seg" data-k="{k}" tabindex="0" role="button" aria-label="{E(THEMES[k][lang])}"><path d="{d}" fill="var(--t-{k})"/>'
-                 f'<text y="{ty - 7.5 * (len(words) - 1) - 3:.0f}">{tl}</text><text class="n" x="{tx:.0f}" y="{ty + 7.5 * (len(words) - 1) + 14:.0f}">{cnt}</text></g>')
+                 f'<text y="{ty - 7 * (len(words) - 1) - 3:.0f}">{tl}</text><text class="n" x="{tx:.0f}" y="{ty + 7 * (len(words) - 1) + 14:.0f}">{cnt}</text></g>')
         lis = "".join(f'<li><a href="{it["slug"]}.html">{E(it["title"][lang])} <span>{short_dur(it)}</span></a></li>' for it in its)
         panels += (f'<div class="wp" data-k="{k}" style="--tc:var(--t-{k})" hidden><small>{"Tema" if es else "Theme"} {i + 1}/{n}</small><h3>{THEMES[k][lang]}</h3>'
                    f'<p>{E(THEMES[k]["intro"][lang][0])}</p><ul>{lis}</ul><a class="go" href="theme-{k}.html">{"Entrar en el tema" if es else "Enter this theme"} &rarr;</a></div>')
@@ -457,7 +458,7 @@ def theme_wheel(lang):
           'pan.addEventListener("mouseenter",stop);show(S[0].dataset.k);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)t=setInterval(function(){if(!auto)return;i=(i+1)%S.length;show(S[i].dataset.k)},4500)})();</script>')
     return (f'<div class="wheel" data-wheel><svg viewBox="-10 -10 420 420" role="group" aria-label="{lab}">'
             f'<circle class="spin" cx="200" cy="200" r="203" fill="none" stroke="#E3B230" stroke-width="1.5" stroke-dasharray="2 10"/>{segs}'
-            f'<g class="hub"><circle cx="200" cy="200" r="72"/><text x="200" y="196" font-size="26">{hub1}</text><text x="200" y="224" font-size="26" fill="#C9791B">{hub2}</text></g></svg>'
+            f'<g class="hub"><circle cx="200" cy="200" r="72"/><text x="200" y="196" font-size="26">{hub1}</text><text x="200" y="224" font-size="26" font-style="italic" fill="#C9791B">{hub2}</text></g></svg>'
             f'<div class="wpanel" aria-live="polite"><p class="hint">{hint}</p>{panels}</div></div>' + js)
 
 def mission(lang):
