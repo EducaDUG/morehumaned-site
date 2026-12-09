@@ -60,3 +60,6 @@ h1 em, h2 em { font-style: normal; font-weight: 400; color: var(--terracotta); }
 .phero .shell{max-width:84rem}
 
 .wpanel h3, .mtile strong, .rcard h3, h3 { font-family: var(--font-head); font-weight: 400; font-synthesis: none; }
+.mlab input[type=text] { padding: .6rem .8rem; border: 1.5px solid #C9CFCD; border-radius: 10px; background: #fff; font-size: 1rem; transition: border-color var(--dur-fast); }
+.mlab input[type=text]:focus { border-color: var(--forest); outline: 3px solid color-mix(in srgb, var(--forest) 25%, transparent); }
+.mlab [data-s] { font-weight: 600; color: #2B3036; }
