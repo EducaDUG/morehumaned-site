@@ -1,9 +1,9 @@
 /* Premium layer (2026-12-09): editorial serif headlines, Discovery Lab dark hero and tri-stripe, colour-coded theme cards, theme wheel. */
-@font-face { font-family: "Young Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url(./fonts/young-serif-400.ttf) format("truetype"); }
-:root { --font-head: "Young Serif", Georgia, "Times New Roman", serif;
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 300 900; font-display: swap; src: url(./fonts/fraunces-latin-1.woff2) format("woff2"); }
+:root { --font-head: "Fraunces", Georgia, "Times New Roman", serif;
   --t-learning:#2F7F7C; --t-humanity:#2F5871; --t-thinking:#8A4FC0; --t-living:#C9791B; --t-connection:#C43A52; --t-growth:#2F9E4F; }
-h1, h2, .rcard h3, .section-head h2 { font-family: var(--font-head); font-weight: 400; letter-spacing: -0.01em; font-synthesis: none; }
-h1 em, h2 em { font-style: normal; font-weight: 400; color: var(--terracotta); }
+h1, h2, .rcard h3, .section-head h2 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.02em; font-variation-settings: "SOFT" 100, "opsz" 144; }
+h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--terracotta); }
 .stripe { height: 6px; background: linear-gradient(90deg, #E3B230 0 33.3%, #C43A52 33.3% 66.6%, #2F7F7C 66.6%); }
 
 /* Dark hero, as in Discovery Lab */
@@ -20,7 +20,7 @@ h1 em, h2 em { font-style: normal; font-weight: 400; color: var(--terracotta); }
 .wheel svg { width: 100%; max-width: 460px; margin-inline: auto; overflow: visible; }
 .wheel .seg { cursor: pointer; transition: transform var(--dur-mid) var(--ease), opacity var(--dur-mid); transform-origin: 200px 200px; outline: none; }
 .wheel .seg path { stroke: #2B3036; stroke-width: 3; }
-.wheel .seg text { fill: #fff; font: 700 13.5px var(--font-ui); text-anchor: middle; pointer-events: none; }
+.wheel .seg text { fill: #fff; font: 700 12px var(--font-ui); text-anchor: middle; pointer-events: none; }
 .wheel .seg .n { font: 600 11px var(--font-ui); opacity: .85; }
 .wheel.has-on .seg { opacity: .55; }
 .wheel .seg.on, .wheel .seg:hover, .wheel .seg:focus-visible { opacity: 1; transform: scale(1.06); }
@@ -30,16 +30,22 @@ h1 em, h2 em { font-style: normal; font-weight: 400; color: var(--terracotta); }
 .wheel .spin { transform-origin: 200px 200px; animation: wspin 60s linear infinite; }
 @keyframes wspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .wheel .spin { animation: none; } }
-.wpanel { background: #F3F4F2; color: #2B3036; border-radius: 14px; padding: 1.25rem 1.35rem; border-top: 6px solid var(--tc, #E3B230); box-shadow: 0 20px 48px -16px rgb(0 0 0 / .45); min-height: 300px; }
-.wpanel h3 { font-family: var(--font-head); font-size: 1.55rem; margin: .2rem 0 .4rem; color: #2B3036; }
-.wpanel small { font: 700 .72rem var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--tc); }
-.wpanel p { color: #48515A; margin: 0 0 .75rem; }
-.wpanel ul { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .35rem; }
-.wpanel li a { display: flex; justify-content: space-between; gap: .75rem; padding: .5rem .65rem; border-radius: 8px; background: #fff; text-decoration: none; color: #2B3036; font-weight: 600; border-left: 4px solid var(--tc); transition: transform var(--dur-fast); }
-.wpanel li a:hover { transform: translateX(4px); }
-.wpanel li a span { font-weight: 400; color: #636C75; white-space: nowrap; font-size: .85rem; }
-.wpanel .go { display: inline-flex; gap: .4rem; align-items: center; background: var(--tc); color: #fff; padding: .6rem 1rem; border-radius: 999px; font-weight: 700; text-decoration: none; }
-.wpanel .hint { font-size: .95rem; }
+.wpanel { position: relative; color: #F3F4F2; padding: .25rem 0 .25rem 1.5rem; min-height: 320px; }
+.wpanel::before { content: ""; position: absolute; left: 0; top: .4rem; bottom: .4rem; width: 3px; border-radius: 3px; background: var(--tc, #E3B230); transition: background var(--dur-mid); }
+.wpanel .wp:not([hidden]) { animation: wpin var(--dur-slow) var(--ease) both; }
+@keyframes wpin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.wpanel small { font: 700 .72rem var(--font-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--tc); filter: brightness(1.45); }
+.wpanel h3 { font-size: clamp(1.7rem, 1.2rem + 1.2vw, 2.3rem); line-height: 1.05; margin: .35rem 0 .5rem; color: #fff; }
+.wpanel p { color: #B9C0C3; margin: 0 0 1rem; font-style: italic; font-family: var(--font-head); font-size: 1.08rem; }
+.wpanel ul { list-style: none; padding: 0; margin: 0 0 1.25rem; counter-reset: wp; }
+.wpanel li { counter-increment: wp; }
+.wpanel li a { display: grid; grid-template-columns: 2.2rem 1fr auto; align-items: baseline; gap: .5rem; padding: .62rem 0; border-bottom: 1px solid rgb(255 255 255 / .1); text-decoration: none; color: #F3F4F2; font-weight: 500; transition: padding var(--dur-fast), color var(--dur-fast); }
+.wpanel li a::before { content: counter(wp, decimal-leading-zero); font-family: var(--font-head); font-style: italic; color: var(--tc); filter: brightness(1.45); font-size: 1.05rem; }
+.wpanel li a:hover { padding-left: .4rem; color: #fff; }
+.wpanel li a span { color: #8C969B; font-size: .8rem; white-space: nowrap; }
+.wpanel .go { display: inline-flex; gap: .5rem; align-items: center; color: #fff; font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--tc); padding-bottom: .15rem; }
+.wpanel .go:hover { gap: .8rem; }
+.wpanel .hint { color: #B9C0C3; }
 
 /* Mission */
 .mission { padding-block: clamp(3rem, 7vw, 5.5rem); }
@@ -59,7 +65,7 @@ h1 em, h2 em { font-style: normal; font-weight: 400; color: var(--terracotta); }
 .rcard h3 { font-size: 1.35rem; line-height: 1.15; }
 .phero .shell{max-width:84rem}
 
-.wpanel h3, .mtile strong, .rcard h3, h3 { font-family: var(--font-head); font-weight: 400; font-synthesis: none; }
+.wpanel h3, .mtile strong, .rcard h3 { font-family: var(--font-head); font-weight: 600; font-variation-settings: "SOFT" 100, "opsz" 72; }
 .mlab input[type=text] { padding: .6rem .8rem; border: 1.5px solid #C9CFCD; border-radius: 10px; background: #fff; font-size: 1rem; transition: border-color var(--dur-fast); }
 .mlab input[type=text]:focus { border-color: var(--forest); outline: 3px solid color-mix(in srgb, var(--forest) 25%, transparent); }
 .mlab [data-s] { font-weight: 600; color: #2B3036; }
