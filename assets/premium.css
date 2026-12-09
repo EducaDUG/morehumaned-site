@@ -1,0 +1,60 @@
+/* Premium layer (2026-12-09): editorial serif headlines, Discovery Lab dark hero and tri-stripe, colour-coded theme cards, theme wheel. */
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 300 900; font-display: swap; src: url(./fonts/fraunces-latin-1.woff2) format("woff2"); }
+:root { --font-head: "Fraunces", Georgia, "Times New Roman", serif;
+  --t-learning:#2F7F7C; --t-humanity:#2F5871; --t-thinking:#8A4FC0; --t-living:#C9791B; --t-connection:#C43A52; --t-growth:#2F9E4F; }
+h1, h2, .rcard h3, .section-head h2 { font-family: var(--font-head); font-weight: 650; letter-spacing: -0.015em; font-variation-settings: "SOFT" 50, "opsz" 96; }
+h1 em, h2 em { font-style: italic; font-weight: 500; color: var(--terracotta); }
+.stripe { height: 6px; background: linear-gradient(90deg, #E3B230 0 33.3%, #C43A52 33.3% 66.6%, #2F7F7C 66.6%); }
+
+/* Dark hero, as in Discovery Lab */
+.phero { background: radial-gradient(circle at 78% 30%, #3A424B 0, #2B3036 55%, #23282D 100%); color: #F3F4F2; padding-block: clamp(2.5rem, 6vw, 5rem); overflow: hidden; }
+.phero .eyebrow { color: #E3B230; }
+.phero h1 { color: #fff; font-size: clamp(2.4rem, 1.6rem + 3.4vw, 4.4rem); line-height: 1.02; margin: 1rem 0 1.25rem; max-width: 13ch; }
+.phero p.lede { color: #D5D9D8; font-size: 1.15rem; max-width: 34ch; line-height: 1.55; }
+.phero__grid { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.7fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+@media (max-width: 880px) { .phero__grid { grid-template-columns: 1fr; } .phero h1 { max-width: none; } }
+
+/* Theme wheel */
+.wheel { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 1.25rem; align-items: center; }
+@media (max-width: 1100px) { .wheel { grid-template-columns: 1fr; } }
+.wheel svg { width: 100%; max-width: 460px; margin-inline: auto; overflow: visible; }
+.wheel .seg { cursor: pointer; transition: transform var(--dur-mid) var(--ease), opacity var(--dur-mid); transform-origin: 200px 200px; outline: none; }
+.wheel .seg path { stroke: #2B3036; stroke-width: 3; }
+.wheel .seg text { fill: #fff; font: 700 13.5px var(--font-ui); text-anchor: middle; pointer-events: none; }
+.wheel .seg .n { font: 600 11px var(--font-ui); opacity: .85; }
+.wheel.has-on .seg { opacity: .55; }
+.wheel .seg.on, .wheel .seg:hover, .wheel .seg:focus-visible { opacity: 1; transform: scale(1.06); }
+.wheel .seg:focus-visible path { stroke: #fff; }
+.wheel .hub circle { fill: #F3F4F2; }
+.wheel .hub text { fill: #2B3036; text-anchor: middle; font-family: var(--font-head); font-weight: 650; }
+.wheel .spin { transform-origin: 200px 200px; animation: wspin 60s linear infinite; }
+@keyframes wspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wheel .spin { animation: none; } }
+.wpanel { background: #F3F4F2; color: #2B3036; border-radius: 14px; padding: 1.25rem 1.35rem; border-top: 6px solid var(--tc, #E3B230); box-shadow: 0 20px 48px -16px rgb(0 0 0 / .45); min-height: 300px; }
+.wpanel h3 { font-family: var(--font-head); font-size: 1.55rem; margin: .2rem 0 .4rem; color: #2B3036; }
+.wpanel small { font: 700 .72rem var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--tc); }
+.wpanel p { color: #48515A; margin: 0 0 .75rem; }
+.wpanel ul { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .35rem; }
+.wpanel li a { display: flex; justify-content: space-between; gap: .75rem; padding: .5rem .65rem; border-radius: 8px; background: #fff; text-decoration: none; color: #2B3036; font-weight: 600; border-left: 4px solid var(--tc); transition: transform var(--dur-fast); }
+.wpanel li a:hover { transform: translateX(4px); }
+.wpanel li a span { font-weight: 400; color: #636C75; white-space: nowrap; font-size: .85rem; }
+.wpanel .go { display: inline-flex; gap: .4rem; align-items: center; background: var(--tc); color: #fff; padding: .6rem 1rem; border-radius: 999px; font-weight: 700; text-decoration: none; }
+.wpanel .hint { font-size: .95rem; }
+
+/* Mission */
+.mission { padding-block: clamp(3rem, 7vw, 5.5rem); }
+.mission h2 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.2rem); max-width: 20ch; margin: .75rem 0 1rem; }
+.mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-top: 2rem; }
+.mtile { background: #fff; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 4px rgb(0 0 0 / .05), 0 8px 20px -8px rgb(0 0 0 / .12); border-top: 5px solid var(--tc); }
+.mtile s { display: block; text-decoration: none; font: 700 .72rem var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: #636C75; margin-bottom: .5rem; }
+.mtile s::before { content: "✕ "; color: #C43A52; }
+.mtile strong { display: block; font-family: var(--font-head); font-size: 1.3rem; line-height: 1.2; color: #2B3036; margin-bottom: .4rem; }
+.mtile p { margin: 0; color: #48515A; font-size: .95rem; }
+.mclose { margin-top: 2rem; font-family: var(--font-head); font-size: clamp(1.3rem, 1rem + 1vw, 1.7rem); font-style: italic; max-width: 40ch; color: #2B3036; }
+
+/* Colour-coded cards, as in Discovery Lab */
+.rcard { background: #fff !important; border-top: 5px solid var(--tc, var(--forest)) !important; border-radius: 14px !important; box-shadow: 0 2px 4px rgb(0 0 0 / .05), 0 8px 20px -8px rgb(0 0 0 / .12); transition: transform var(--dur-mid) var(--ease), box-shadow var(--dur-mid); }
+.rcard:hover { transform: translateY(-4px); box-shadow: 0 4px 8px rgb(0 0 0 / .06), 0 20px 48px -16px rgb(0 0 0 / .22); }
+.rcard small { color: var(--tc, var(--forest)) !important; font-weight: 700; }
+.rcard h3 { font-size: 1.35rem; line-height: 1.15; }
+.phero .shell{max-width:84rem}

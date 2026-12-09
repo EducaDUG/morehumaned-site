@@ -245,6 +245,8 @@ def head_and_shell(lang, fname, title, desc, body, scripts=""):
 <link rel="stylesheet" href="../assets/brandplus.css?v=3">
 <link rel="stylesheet" href="../assets/a11y-site.css?v=1">
 <link rel="stylesheet" href="../assets/viz/viz.css?v={AV("viz/viz.css")}">
+<link rel="stylesheet" href="../assets/premium.css?v={AV("premium.css")}">
+<link rel="preload" href="../assets/fonts/fraunces-latin-1.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js');try{{var d=document.documentElement,p=JSON.parse(localStorage.getItem('dl-a11y-v1')||'{{}}');localStorage.setItem('dl-lang',d.lang==='es'?'es':'en');if(p.textSize)d.setAttribute('data-text-size',p.textSize);if(p.tint)d.setAttribute('data-tint',p.tint);if(p.spacing)d.setAttribute('data-spacing',p.spacing);if(p.plain)d.setAttribute('data-plainfont','on');if(p.dyslexia)d.setAttribute('data-dyslexia','on');if(p.motion==='on'||p.motion==='off')d.setAttribute('data-reduced-motion',p.motion)}}catch(e){{}}</script>
 <script data-goatcounter="https://morehumaned.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 {ld}
@@ -291,13 +293,16 @@ def dur(it, lang):
         return (f"{sec} s narrated" if lang == "en" else f"{sec} s de narración")
     return f'{it["minutes"]} min'
 
+def short_dur(it):
+    return f"{narr_secs(it)} s" if it.get("narr") else f'{it["minutes"]} min'
+
 # ---------- Cards ----------
 def item_card(it, lang, i=0):
     c = UI[lang]
     th = " · ".join(THEMES[t][lang] for t in it["themes"])
-    return (f'<a class="rcard reveal" style="--d:{i*70}ms" href="{it["slug"]}.html" data-type="{it["type"]}" data-topics="{" ".join(it["themes"])}" '
+    return (f'<a class="rcard reveal" style="--d:{i*70}ms;--tc:var(--t-{it["themes"][0]})" href="{it["slug"]}.html" data-type="{it["type"]}" data-topics="{" ".join(it["themes"])}" '
             f'data-text="{E((it["title"][lang] + " " + it["sub"][lang] + " " + th).lower())}">'
-            f'<small>{TYPES[it["type"]][lang]} · {dur(it, lang)}</small><h3>{E(it["title"][lang])}</h3><p>{E(it["sub"][lang])}</p></a>')
+            f'<small>{TYPES[it["type"]][lang]} · {short_dur(it)}</small><h3>{E(it["title"][lang])}</h3><p>{E(it["sub"][lang])}</p></a>')
 def dl_card(sid, action, lang):
     url, n_en, n_es = DLX[sid]
     name = n_en if lang == "en" else n_es
@@ -412,9 +417,65 @@ def theme_cards(lang):
     for i, (k, th) in enumerate(THEMES.items()):
         n = sum(k in it["themes"] for it in ITEMS)
         if not n: continue
-        out += (f'<a class="rcard reveal" style="--d:{i*60}ms" href="theme-{k}.html"><small>{n} {UI[lang]["pubs"]}</small>'
+        out += (f'<a class="rcard reveal" style="--d:{i*60}ms;--tc:var(--t-{k})" href="theme-{k}.html"><small>{n} {UI[lang]["pubs"]}</small>'
                 f'<h3>{th[lang]}</h3><p>{E(th["intro"][lang][0])}</p></a>')
     return out
+
+
+# ---------- Theme wheel: six themes as an interactive circle ----------
+def theme_wheel(lang):
+    import math
+    ks = [k for k in THEMES if any(k in it["themes"] for it in ITEMS)]
+    n = len(ks); segs = ""; panels = ""
+    es = lang == "es"
+    hub1, hub2 = ("Más", "humanos") if es else ("More", "human")
+    for i, k in enumerate(ks):
+        a0 = math.radians(-90 + 360 * i / n + 1.2); a1 = math.radians(-90 + 360 * (i + 1) / n - 1.2)
+        R, r = 190, 82
+        P = lambda rad, a: f"{200 + rad * math.cos(a):.1f} {200 + rad * math.sin(a):.1f}"
+        d = f"M{P(R,a0)} A{R} {R} 0 0 1 {P(R,a1)} L{P(r,a1)} A{r} {r} 0 0 0 {P(r,a0)}Z"
+        am = (a0 + a1) / 2; tx, ty = 200 + 138 * math.cos(am), 200 + 138 * math.sin(am)
+        name = THEMES[k][lang].replace(" and ", " & ")
+        w = name.split(" ")
+        if len(w) <= 2: words = [name]
+        else:
+            h = (len(w) + 1) // 2; words = [" ".join(w[:h]), " ".join(w[h:])]
+        its = [it for it in ITEMS if k in it["themes"]]
+        tl = "".join(f'<tspan x="{tx:.0f}" dy="{0 if j == 0 else 15}">{E(wd)}</tspan>' for j, wd in enumerate(words))
+        cnt = f'{len(its)} {"piezas" if es else "pieces"}' if len(its) != 1 else ("1 pieza" if es else "1 piece")
+        segs += (f'<g class="seg" data-k="{k}" tabindex="0" role="button" aria-label="{E(THEMES[k][lang])}"><path d="{d}" fill="var(--t-{k})"/>'
+                 f'<text y="{ty - 7.5 * (len(words) - 1) - 3:.0f}">{tl}</text><text class="n" x="{tx:.0f}" y="{ty + 7.5 * (len(words) - 1) + 14:.0f}">{cnt}</text></g>')
+        lis = "".join(f'<li><a href="{it["slug"]}.html">{E(it["title"][lang])} <span>{short_dur(it)}</span></a></li>' for it in its)
+        panels += (f'<div class="wp" data-k="{k}" style="--tc:var(--t-{k})" hidden><small>{"Tema" if es else "Theme"} {i + 1}/{n}</small><h3>{THEMES[k][lang]}</h3>'
+                   f'<p>{E(THEMES[k]["intro"][lang][0])}</p><ul>{lis}</ul><a class="go" href="theme-{k}.html">{"Entrar en el tema" if es else "Enter this theme"} &rarr;</a></div>')
+    hint = "Toca un color de la rueda para explorar." if es else "Tap a colour on the wheel to explore."
+    lab = "Rueda de temas" if es else "Theme wheel"
+    js = ('<script>(function(){var w=document.querySelector("[data-wheel]");if(!w)return;var S=w.querySelectorAll(".seg"),P=w.querySelectorAll(".wp"),h=w.querySelector(".hint"),pan=w.querySelector(".wpanel"),i=0,auto=1,t;'
+          'function show(k){w.classList.add("has-on");S.forEach(function(s){s.classList.toggle("on",s.dataset.k===k);s.setAttribute("aria-pressed",s.dataset.k===k)});P.forEach(function(p){p.hidden=p.dataset.k!==k;if(!p.hidden)pan.style.setProperty("--tc","var(--t-"+k+")")});h.hidden=true}'
+          'function stop(){auto=0;clearInterval(t)}'
+          'S.forEach(function(s){s.addEventListener("click",function(){stop();show(s.dataset.k)});s.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();stop();show(s.dataset.k)}});s.addEventListener("mouseenter",function(){if(auto)show(s.dataset.k)})});'
+          'pan.addEventListener("mouseenter",stop);show(S[0].dataset.k);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)t=setInterval(function(){if(!auto)return;i=(i+1)%S.length;show(S[i].dataset.k)},4500)})();</script>')
+    return (f'<div class="wheel" data-wheel><svg viewBox="-10 -10 420 420" role="group" aria-label="{lab}">'
+            f'<circle class="spin" cx="200" cy="200" r="203" fill="none" stroke="#E3B230" stroke-width="1.5" stroke-dasharray="2 10"/>{segs}'
+            f'<g class="hub"><circle cx="200" cy="200" r="72"/><text x="200" y="196" font-size="26">{hub1}</text><text x="200" y="224" font-size="26" font-style="italic">{hub2}</text></g></svg>'
+            f'<div class="wpanel" aria-live="polite"><p class="hint">{hint}</p>{panels}</div></div>' + js)
+
+def mission(lang):
+    if lang == "es":
+        e, h, close = "Por qué MoreHuman Ed", "Educación más humana, en la era de los atajos.", "No hace falta más dinero para ofrecer lo mejor. Hace falta claridad, cuidado y buenas ideas compartidas."
+        tiles = [("learning", "Atención de pocos segundos", "Ideas en 30 segundos", "Cada pieza se entiende en medio minuto. La profundidad está ahí si la quieres."),
+          ("humanity", "IA por todas partes", "Más humanos, no solo más rápidos", "Deja a la tecnología lo que hace bien, y dedica tu energía a lo que hacen mejor las personas."),
+          ("thinking", "Malas noticias sin parar", "Comprender en lugar de alarmarse", "Curiosidad, evidencia y conexiones. Entender el mundo calma más que el titular."),
+          ("living", "Presupuestos y sueldos ajustados", "Lo mejor, gratis y abierto", "Sin anuncios, sin registro, sin muro de pago. Lo mejor no tiene que ser caro.")]
+    else:
+        e, h, close = "Why MoreHuman Ed", "More human education, in an age of shortcuts.", "You don't need more money to offer the best. You need clarity, care and good ideas, shared freely."
+        tiles = [("learning", "Seconds-long attention spans", "Ideas in 30 seconds", "Every piece makes sense in half a minute. The depth is there when you want it."),
+          ("humanity", "AI tools everywhere", "More human, not just faster", "Leave to technology what it does well, and spend your energy on what people do best."),
+          ("thinking", "Bad news on repeat", "Understanding over alarm", "Curiosity, evidence and connections. Understanding the world calms more than the headline."),
+          ("living", "Tight budgets and modest salaries", "The best, free and open", "No ads, no sign-up, no paywall. The best does not have to be expensive.")]
+    t = "".join(f'<div class="mtile reveal" style="--tc:var(--t-{k});--d:{j*80}ms"><s>{a}</s><strong>{b}</strong><p>{c}</p></div>' for j, (k, a, b, c) in enumerate(tiles))
+    return f'<section class="mission"><div class="shell"><span class="eyebrow">{e}</span><h2 class="reveal">{h}</h2><div class="mgrid">{t}</div><p class="mclose reveal">{close}</p></div></section>'
+
 
 def explore(lang):
     c = UI[lang]
@@ -425,8 +486,7 @@ def explore(lang):
                 if lang == "en" else
                 ("Seis temas, una pregunta.", "¿Cómo podemos ser mejores aprendices, pensadores, comunicadores y seres humanos en un mundo que cambia deprisa? Elige un tema, busca o recorre todas las publicaciones."))
     return f'''
-<section class="page-hero"><div class="shell"><span class="eyebrow">{c["explore"]}</span><h1 class="reveal">{h1}</h1><p class="hero__lede">{lede}</p></div></section>
-<section class="tint"><div class="shell"><div class="related">{theme_cards(lang)}</div></div></section>
+<section class="phero"><div class="shell"><span class="eyebrow">{c["explore"]}</span><h1 class="reveal" style="max-width:none">{h1}</h1><p class="lede" style="max-width:60ch">{lede}</p>{theme_wheel(lang)}</div></section><div class="stripe"></div>
 <section><div class="shell">
 <div class="filters"><label class="visually-hidden" for="kq">{c["search"]}</label><input id="kq" type="search" placeholder="{c["search"]}"></div>
 <div class="filters" role="group" aria-label="Themes">{tb}</div><div class="filters" role="group" aria-label="Types">{yb}</div>
@@ -527,7 +587,7 @@ def watch(lang):
 def home(lang):
     c = UI[lang]
     if lang == "en":
-        X = dict(eyebrow="MoreHuman Ed", h1="More human in a <em>changing</em> world.",
+        X = dict(eyebrow="MoreHuman Ed", h1="More human education, <em>for humans</em>.",
           lede="Exploring how we learn, think, connect and grow throughout life. MoreHuman Ed brings together interactive experiences, visual explanations, educational reflections and multimedia content to explore human development in a rapidly changing world.",
           ctas=[("explore.html", "Explore an idea", True), ("theme-learning.html", "Understand how we learn", False), ("tutorials.html", "Watch and listen", False), ("values-and-decisions.html", "Reflect on what matters", False)],
           ex=["Education does not end when we leave school.", "Throughout our lives, we develop new knowledge, question assumptions, encounter different perspectives and learn to understand ourselves and the world around us.", "Technology is changing the opportunities available to us. Yet curiosity, judgement, creativity, relationships and meaningful human experiences remain essential.", "MoreHuman Ed explores the connections between learning, technology and what makes us human."],
@@ -538,7 +598,7 @@ def home(lang):
           dl_e="Interactive experiences", dl_p="Discovery Lab puts these ideas into practice. Its interactive experiences ask visitors to predict, decide, investigate and explain, rather than simply press buttons.", dl_b="Visit Discovery Lab",
           cl_h="There is always something new to understand.", cl_p="Follow your curiosity, explore an unfamiliar idea and make connections between things you already know.", cl_b="Explore an idea")
     else:
-        X = dict(eyebrow="MoreHuman Ed", h1="Más humanos en un mundo <em>cambiante</em>.",
+        X = dict(eyebrow="MoreHuman Ed", h1="Educación más humana, <em>para humanos</em>.",
           lede="Exploramos cómo aprendemos, pensamos, nos relacionamos y crecemos a lo largo de la vida. MoreHuman Ed reúne experiencias interactivas, explicaciones visuales y reflexiones educativas para explorar el desarrollo humano en un mundo en constante transformación.",
           ctas=[("explore.html", "Explora una idea", True), ("theme-learning.html", "Entiende cómo aprendemos", False), ("tutorials.html", "Ver y escuchar", False), ("values-and-decisions.html", "Reflexiona sobre lo que importa", False)],
           ex=["La educación no termina cuando salimos de la escuela.", "A lo largo de la vida desarrollamos conocimientos, cuestionamos suposiciones, encontramos otras perspectivas y aprendemos a comprendernos a nosotros mismos y al mundo que nos rodea.", "La tecnología está cambiando las oportunidades a nuestro alcance. Pero la curiosidad, el criterio, la creatividad, las relaciones y las experiencias humanas con sentido siguen siendo esenciales.", "MoreHuman Ed explora las conexiones entre el aprendizaje, la tecnología y lo que nos hace humanos."],
@@ -554,19 +614,14 @@ def home(lang):
     rnd = f'<script>(function(){{var s={slugs};document.querySelectorAll("[data-random]").forEach(function(a){{a.addEventListener("click",function(e){{e.preventDefault();location.href=s[Math.floor(Math.random()*s.length)]+".html"}})}})}})();</script>'
     ex = "".join(f"<p>{p}</p>" for p in X["ex"])
     return f'''
-<section class="hero"><span class="hero__blob b1" aria-hidden="true"></span><span class="hero__blob b2" aria-hidden="true"></span><div class="shell hero__grid">
+<section class="phero"><div class="shell phero__grid">
 <div><span class="eyebrow">{X["eyebrow"]}</span>
 <h1>{X["h1"]}</h1>
-<p class="hero__lede">{X["lede"]}</p>
-<div class="btns">{btns}</div></div>
-<div class="hero__visual">{hero_visual(c["labels"])}</div>
-</div></section>
-
-<section><div class="shell"><div class="prose reveal">{ex}</div></div></section>
-
-<section class="dark"><div class="shell"><div class="section-head reveal"><span class="eyebrow">{X["ph_e"]}</span><span class="rule"></span><h2>{X["ph_h"]}</h2><p>{X["ph_p"]}</p></div></div></section>
-
-<section><div class="shell"><div class="section-head reveal"><span class="eyebrow">{X["th_e"]}</span><span class="rule"></span><h2>{X["th_h"]}</h2><p>{X["th_p"]}</p></div><div class="related">{theme_cards(lang)}</div></div></section>
+<p class="lede">{X["ph_h"]}</p>
+<div class="btns" style="margin-top:1.5rem"><a class="btn on-dark" href="explore.html" data-random>{X["cl_b"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></div></div>
+{theme_wheel(lang)}
+</div></section><div class="stripe"></div>
+{mission(lang)}
 
 <section class="tint"><div class="shell"><div class="section-head reveal"><span class="eyebrow">{X["f_e"]}</span><span class="rule"></span><h2>{X["f_h"]}</h2></div><div class="related">{featured}</div></div></section>
 
