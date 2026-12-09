@@ -69,3 +69,18 @@ h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--terracotta); }
 .mlab input[type=text] { padding: .6rem .8rem; border: 1.5px solid #C9CFCD; border-radius: 10px; background: #fff; font-size: 1rem; transition: border-color var(--dur-fast); }
 .mlab input[type=text]:focus { border-color: var(--forest); outline: 3px solid color-mix(in srgb, var(--forest) 25%, transparent); }
 .mlab [data-s] { font-weight: 600; color: #2B3036; }
+/* Card thumbnails: each piece's own diagram, white on its theme colour */
+.rcard:has(.thumb) { padding-top: 0 !important; overflow: hidden; border-top: 0 !important; }
+.rcard .thumb { display: block; width: calc(100% + 2 * var(--cpad, 1.2rem)); max-width: none; height: 132px; margin: 0 calc(-1 * var(--cpad, 1.2rem)) 1rem; }
+.thumb .bg { fill: var(--tc); }
+.thumb .art { stroke: rgb(255 255 255 / .55); stroke-width: 2; transition: transform var(--dur-slow) var(--ease); transform-origin: 50% 50%; }
+.thumb .n { fill: #fff; stroke: none; }
+.thumb .c { fill: #fff; stroke: rgb(255 255 255 / .35); stroke-width: 8; }
+.thumb .bar, .thumb .bub { fill: #fff; stroke: none; }
+.thumb path:not(.bub) { stroke: #fff; }
+.thumb .play circle { fill: rgb(0 0 0 / .25); }
+.thumb .play path { fill: #fff; }
+.rcard:hover .thumb .art { transform: scale(1.06); }
+.rcard:hover .thumb .n { animation: tpulse 1.2s calc(var(--i) * 1s) ease-in-out infinite alternate; }
+@keyframes tpulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .rcard:hover .thumb .n { animation: none; } }

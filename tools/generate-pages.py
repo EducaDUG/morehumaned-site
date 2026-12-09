@@ -296,13 +296,59 @@ def dur(it, lang):
 def short_dur(it):
     return f"{narr_secs(it)} s" if it.get("narr") else f'{it["minutes"]} min'
 
+def card_thumb(it):
+    """A small white-on-colour picture of the piece's own diagram (or a motif for its interactive)."""
+    import math, random
+    rnd = random.Random(it["slug"])
+    W, Hh = 320, 132
+    g = ""
+    v = next((x for x in it.get("viz", []) if x.get("nodes")), None)
+    if v:
+        ns = v["nodes"]; xs = [n["x"] for n in ns]; ys = [n["y"] for n in ns]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        sc = min((W - 80) / max(x1 - x0, 1), (Hh - 40) / max(y1 - y0, 1))
+        ox = (W - (x1 - x0) * sc) / 2; oy = (Hh - (y1 - y0) * sc) / 2
+        P = {n["id"]: (ox + (n["x"] - x0) * sc, oy + (n["y"] - y0) * sc, n["r"]) for n in ns}
+        for l in v.get("links", []):
+            a, b = P.get(l[0]), P.get(l[1])
+            if a and b: g += f'<line x1="{a[0]:.0f}" y1="{a[1]:.0f}" x2="{b[0]:.0f}" y2="{b[1]:.0f}"/>'
+        for k, (x, y, r) in P.items():
+            rr = 13 if r > 40 else 7.5
+            g += f'<circle class="{"c" if r > 40 else "n"}" cx="{x:.0f}" cy="{y:.0f}" r="{rr}" style="--i:{rnd.random():.2f}"/>'
+    else:
+        k = next((x["kind"] for x in it.get("viz", [])), "")
+        if k == "branch":
+            def br(x, y, a, d, n):
+                nonlocal g
+                if n == 0: g += f'<circle class="n" cx="{x:.0f}" cy="{y:.0f}" r="5"/>'; return
+                for s in (-1, 1):
+                    a2 = a + s * (0.45 + rnd.random() * .2); x2, y2 = x + d * math.cos(a2), y + d * math.sin(a2)
+                    g += f'<line x1="{x:.0f}" y1="{y:.0f}" x2="{x2:.0f}" y2="{y2:.0f}"/>'; br(x2, y2, a2, d * .72, n - 1)
+            br(40, 66, 0, 62, 4); g += '<circle class="c" cx="40" cy="66" r="12"/>'
+        elif k == "time":
+            for i in range(5):
+                r = 18 + i * 12; e = 1 - i * .16
+                g += f'<path d="M{160 + r * math.cos(-1.57):.0f} {66 + r * math.sin(-1.57):.0f} A{r} {r} 0 {1 if e > .5 else 0} 1 {160 + r * math.cos(-1.57 + 6.28 * e):.0f} {66 + r * math.sin(-1.57 + 6.28 * e):.0f}" fill="none" stroke-width="5" stroke-linecap="round"/>'
+            g += '<circle class="c" cx="160" cy="66" r="7"/>'
+        elif k in ("coin", "probability"):
+            for i in range(11):
+                h = [1, 10, 45, 120, 210, 252, 210, 120, 45, 10, 1][i] / 252 * 90
+                g += f'<rect class="bar" x="{58 + i * 19}" y="{112 - h:.0f}" width="13" height="{h:.0f}" rx="3"/>'
+        elif k == "values":
+            for i, w in enumerate([.9, .55, .75, .35]):
+                g += f'<rect class="bar" x="70" y="{24 + i * 24}" width="{180 * w:.0f}" height="12" rx="6"/><circle class="n" cx="56" cy="{30 + i * 24}" r="5"/>'
+        else:
+            g += '<path class="bub" d="M70 30h110a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12H100l-16 14V80H70a12 12 0 0 1-12-12V42a12 12 0 0 1 12-12z"/><path class="bub" d="M150 64h100a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12h-12v14l-16-14h-72a12 12 0 0 1-12-12V76a12 12 0 0 1 12-12z" opacity=".65"/>'
+    play = '<g class="play"><circle cx="26" cy="26" r="15"/><path d="M21 19v14l12-7z"/></g>' if it.get("narr") else ""
+    return f'<svg class="thumb" viewBox="0 0 {W} {Hh}" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="{W}" height="{Hh}" class="bg"/><g class="art">{g}</g>{play}</svg>'
+
 # ---------- Cards ----------
 def item_card(it, lang, i=0):
     c = UI[lang]
     th = " · ".join(THEMES[t][lang] for t in it["themes"])
     return (f'<a class="rcard reveal" style="--d:{i*70}ms;--tc:var(--t-{it["themes"][0]})" href="{it["slug"]}.html" data-type="{it["type"]}" data-topics="{" ".join(it["themes"])}" '
             f'data-text="{E((it["title"][lang] + " " + it["sub"][lang] + " " + th).lower())}">'
-            f'<small>{TYPES[it["type"]][lang]} · {short_dur(it)}</small><h3>{E(it["title"][lang])}</h3><p>{E(it["sub"][lang])}</p></a>')
+            f'{card_thumb(it)}<small>{TYPES[it["type"]][lang]} · {short_dur(it)}</small><h3>{E(it["title"][lang])}</h3><p>{E(it["sub"][lang])}</p></a>')
 def dl_card(sid, action, lang):
     url, n_en, n_es = DLX[sid]
     name = n_en if lang == "en" else n_es
