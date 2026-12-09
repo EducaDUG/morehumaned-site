@@ -688,23 +688,35 @@ def home(lang):
 def about(lang):
     if lang == "en":
         h1, lede = "An independent educational project.", "A space for curious minds of all ages."
-        ps = ["MoreHuman Ed is an independent educational project created by Diego Urrutia Guevara.",
-              "My background brings together science, ecology, education, consultancy and educational technology. These experiences have influenced how I understand learning, complexity, communication and human development.",
+        ps = ["MoreHuman Ed is an independent educational project that I develop in my personal time, bringing together interests, knowledge and experiences accumulated throughout my life.",
+              "My name is Diego Urrutia Guevara. I'm an educator, a father and a lifelong learner with a multidisciplinary background in science, ecology, scientific research, international consultancy, education and learning design.",
+              "My professional journey has taken me across different countries, industries, educational institutions and cultures. Working with children, adults and multidisciplinary teams has shaped my understanding of learning, complexity, communication and human development.",
               "Science has taught me to examine evidence, recognise relationships and remain open to changing my understanding.",
-              "Education has taught me that knowledge becomes particularly meaningful when people connect it to their own experiences and develop the confidence to use it independently.",
-              "Technology offers extraordinary opportunities to learn, create and communicate. Its greatest value, however, lies in what it allows us to understand, experience and contribute as human beings.",
-              "MoreHuman Ed brings these interests together through interactive experiences, visual explanations, educational films and thoughtful reflections. It is a space for curious minds of all ages. I work in English and Spanish.",
+              "Consultancy has taught me to listen, understand complex problems, connect different perspectives and develop practical solutions.",
+              "Education has taught me that knowledge becomes meaningful when people connect it to their own experiences and develop the confidence to use it independently.",
+              "Technology offers extraordinary opportunities to learn, create and communicate. I believe we should leave to technology what technology does well, so people have more time and energy to do what people do best: think, create, listen, exercise judgement and connect with one another.",
+              "MoreHuman Ed is where I bring these interests together through educational research, visual explanations, interactive experiences, educational films and personal reflections.",
+              f'Through <a href="{DL}">Discovery Lab</a>, I also explore how these ideas translate into practical learning experiences, scientific investigations, simulations and educational games.',
+              "My purpose is to help people of all ages understand the world around them, connect ideas, develop their potential and enjoy the process of learning.",
+              "MoreHuman Ed is a space for curious minds. It is also part of my own journey as a lifelong learner, where I continue to explore, experiment and share what I learn along the way.",
+              "I work in English and Spanish.",
               f'You can find me on <a href="{LI}">LinkedIn</a> and on the <a href="{YT}">MoreHuman Ed YouTube channel</a>.']
         v_h = "Values"
         vals = [("Curiosity", "Asking questions and remaining interested in the world."), ("Understanding", "Going beyond memorising information."), ("Connection", "Recognising relationships between ideas, people and systems."), ("Responsibility", "Using knowledge and technology thoughtfully."), ("Growth", "Remaining open to learning throughout life."), ("Contribution", "Sharing useful knowledge and experiences with others."), ("Humanity", "Preserving empathy, relationships, judgement and meaning in a changing world.")]
     else:
         h1, lede = "Un proyecto educativo independiente.", "Un espacio para mentes curiosas de todas las edades."
-        ps = ["MoreHuman Ed es un proyecto educativo independiente creado por Diego Urrutia Guevara.",
-              "Mi trayectoria une la ciencia, la ecología, la educación, la consultoría y la tecnología educativa. Estas experiencias han influido en cómo entiendo el aprendizaje, la complejidad, la comunicación y el desarrollo humano.",
+        ps = ["MoreHuman Ed es un proyecto educativo independiente que desarrollo en mi tiempo personal y que reúne intereses, conocimientos y experiencias acumulados a lo largo de mi vida.",
+              "Me llamo Diego Urrutia Guevara. Soy educador, padre y aprendiz de por vida, con una formación multidisciplinar en ciencia, ecología, investigación científica, consultoría internacional, educación y diseño del aprendizaje.",
+              "Mi trayectoria profesional me ha llevado por distintos países, sectores, instituciones educativas y culturas. Trabajar con niños, adultos y equipos multidisciplinares ha dado forma a cómo entiendo el aprendizaje, la complejidad, la comunicación y el desarrollo humano.",
               "La ciencia me ha enseñado a examinar la evidencia, reconocer relaciones y estar dispuesto a cambiar lo que entiendo.",
-              "La educación me ha enseñado que el conocimiento cobra especial sentido cuando las personas lo conectan con su propia experiencia y desarrollan la confianza para usarlo con independencia.",
-              "La tecnología ofrece oportunidades extraordinarias para aprender, crear y comunicarse. Pero su mayor valor está en lo que nos permite comprender, vivir y aportar como seres humanos.",
-              "MoreHuman Ed reúne estos intereses mediante experiencias interactivas, explicaciones visuales, vídeos educativos y reflexiones. Es un espacio para mentes curiosas de todas las edades. Trabajo en inglés y en español.",
+              "La consultoría me ha enseñado a escuchar, comprender problemas complejos, conectar perspectivas distintas y desarrollar soluciones prácticas.",
+              "La educación me ha enseñado que el conocimiento cobra sentido cuando las personas lo conectan con su propia experiencia y desarrollan la confianza para usarlo con independencia.",
+              "La tecnología ofrece oportunidades extraordinarias para aprender, crear y comunicarse. Creo que deberíamos dejar a la tecnología lo que la tecnología hace bien, para que las personas tengan más tiempo y energía para hacer lo que mejor hacen las personas: pensar, crear, escuchar, ejercer su criterio y conectar unas con otras.",
+              "MoreHuman Ed es donde reúno estos intereses mediante investigación educativa, explicaciones visuales, experiencias interactivas, vídeos educativos y reflexiones personales.",
+              f'A través de <a href="{DL}">Discovery Lab</a>, también exploro cómo estas ideas se convierten en experiencias de aprendizaje prácticas, investigaciones científicas, simulaciones y juegos educativos.',
+              "Mi propósito es ayudar a personas de todas las edades a comprender el mundo que las rodea, conectar ideas, desarrollar su potencial y disfrutar del proceso de aprender.",
+              "MoreHuman Ed es un espacio para mentes curiosas. También forma parte de mi propio camino como aprendiz de por vida, donde sigo explorando, experimentando y compartiendo lo que aprendo por el camino.",
+              "Trabajo en inglés y en español.",
               f'Puedes encontrarme en <a href="{LI}">LinkedIn</a> y en el <a href="{YT}">canal de YouTube de MoreHuman Ed</a>.']
         v_h = "Valores"
         vals = [("Curiosidad", "Hacer preguntas y mantener el interés por el mundo."), ("Comprensión", "Ir más allá de memorizar información."), ("Conexión", "Reconocer las relaciones entre ideas, personas y sistemas."), ("Responsabilidad", "Usar el conocimiento y la tecnología con cuidado."), ("Crecimiento", "Seguir abiertos a aprender toda la vida."), ("Contribución", "Compartir con otros conocimientos y experiencias útiles."), ("Humanidad", "Preservar la empatía, las relaciones, el criterio y el sentido en un mundo que cambia.")]
