@@ -414,6 +414,7 @@ def photo_credits(it, lang):
         for n in v.get("nodes", []):
             if n["id"] in PHOTO_IDS: used.append(PHOTO_IDS[n["id"]])
         if v.get("lab") and v["lab"]["en"].get("photo"): used.append(v["lab"]["en"]["photo"])
+    if it.get("figure"): used.append(it["figure"]["photo"])
     used = [u for i, u in enumerate(used) if u in cr and u not in used[:i]]
     if not used: return ""
     parts = [f'<a href="{E(cr[u]["source"])}" rel="noopener">{E(cr[u]["title"].rsplit(".", 1)[0][:48])}</a> by {E(cr[u]["artist"][:60])}, ' + (f'<a href="{E(cr[u]["license_url"])}" rel="noopener">{E(cr[u]["license"])}</a>' if cr[u]["license_url"] else E(cr[u]["license"])) for u in used]
@@ -438,11 +439,16 @@ def item_page(it, lang):
     if it["refs"]:
         refs = f'<h2>{c["refs"]}</h2><ol class="refs">' + "".join(f"<li>{E(r)}</li>" for r in it["refs"]) + "</ol>"
     rel = "".join(item_card(BY[s], lang, i) for i, s in enumerate(it["related"]) if s in BY)
+    fig = ""
+    if it.get("figure"):
+        f_ = it["figure"]; fig = (f'<figure class="kn-figure reveal"><img src="../assets/photos/{f_["photo"]}.jpg" alt="{E(f_["alt"][lang])}" width="1280" height="853" loading="lazy" decoding="async">'
+                                 f'<figcaption>{E(f_["cap"][lang])}</figcaption></figure>')
     return f'''
 <section class="page-hero kn-hero"><div class="shell"><span class="eyebrow">{TYPES[it["type"]][lang]}</span>
 <h1 class="reveal">{E(it["title"][lang])}</h1><p class="hero__lede">{E(it["sub"][lang])}</p>
 <div class="meta">{tops}<span class="kn-tag kn-dur">{dur(it, lang)}</span></div></div></section>
 <section><div class="shell kn-body"><div class="prose">{intro}</div>
+{fig}
 {vz}
 <div class="prose">{body}{script}{refs}{photo_credits(it, lang)}</div></div></section>
 {dl}
