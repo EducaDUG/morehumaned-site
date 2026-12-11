@@ -718,3 +718,24 @@ ITEMS = [
  "refs": [], "dl": [],
  "related": ["learning-never-ends", "developing-people", "value-of-time"]},
 ]
+
+
+# ---------- inspiring photo for every piece (files in assets/photos, credits in credits.json) ----------
+FIGS = {
+ "developing-people": ("A classroom of students learning together", "Un aula de estudiantes aprendiendo juntos", "Education is people, before it is content.", "La educación son las personas, antes que los contenidos."),
+ "information-to-understanding": ("A student reading in a sunlit library", "Un estudiante leyendo en una biblioteca iluminada por el sol", "Understanding is built slowly, one connection at a time.", "Comprender se construye despacio, conexión a conexión."),
+ "knowledge-connects": ("Dew drops on the threads of a spider web", "Gotas de rocío sobre los hilos de una telaraña", "Ideas, like threads, hold each other up.", "Las ideas, como los hilos, se sostienen unas a otras."),
+ "everything-is-connected": ("Sunbeams filtering through a forest canopy", "Rayos de sol atravesando el dosel de un bosque", "Every system is a web of relationships.", "Cada sistema es una red de relaciones."),
+ "thinking-like-a-scientist": ("A scientist working at her microscope", "Una científica trabajando con su microscopio", "Curiosity, evidence and the courage to revise.", "Curiosidad, evidencia y valentía para revisar."),
+ "probability-and-intuition": ("A murmuration of starlings forming a pattern at sunset", "Una bandada de estorninos formando un patrón al atardecer", "Chance can still draw beautiful patterns.", "El azar también dibuja patrones hermosos."),
+ "educator-wellbeing": ("A person doing yoga on a beach at sunrise", "Una persona haciendo yoga en una playa al amanecer", "Looking after ourselves is part of looking after others.", "Cuidarnos es parte de cuidar a los demás."),
+ "values-and-decisions": ("A fork in a track across open hills", "Una bifurcación de un camino entre colinas abiertas", "Every day, we choose a path.", "Cada día elegimos un camino."),
+ "listening-to-understand": ("A mother and daughter talking together", "Una madre y su hija conversando", "To listen well is to give someone your full attention.", "Escuchar bien es regalar tu atención completa."),
+ "learning-never-ends": ("A woman reading a book on a couch", "Una mujer leyendo un libro en un sofá", "There is always another page.", "Siempre hay otra página."),
+ "knowledge-capabilities-contribution": ("Volunteers planting trees together", "Voluntarios plantando árboles juntos", "Knowledge becomes meaningful when we share it.", "El conocimiento cobra sentido cuando lo compartimos."),
+}
+for _it in ITEMS:
+    if _it["slug"] in FIGS and not _it.get("figure"):
+        _a, _b, _c, _d = FIGS[_it["slug"]]
+        _it["figure"] = {"photo": _it["slug"], "alt": {"en": _a, "es": _b}, "cap": {"en": _c, "es": _d}}
+THEME_PHOTO = {"learning": "developing-people", "thinking": "thinking-like-a-scientist", "humanity": "bd-mountain", "living": "educator-wellbeing", "growth": "knowledge-capabilities-contribution", "connection": "listening-to-understand"}
