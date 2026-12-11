@@ -213,6 +213,19 @@
       root.querySelector("[data-o=left]").textContent = tot === 100 ? L.full : tot < 100 ? L.under.replace("{n}", 100 - tot) : L.over.replace("{n}", tot - 100);
     }
     root.querySelectorAll("input").forEach(function (i) { i.addEventListener("input", calc); }); calc();
+    // the allocation cannot exceed the time available: a slider stops at whatever is left
+    var capT;
+    pri.forEach(function (_, i) {
+      root.querySelector("#t-a" + i).addEventListener("input", function () {
+        var others = 0; pri.forEach(function (_, j) { if (j !== i) others += +root.querySelector("#t-a" + j).value; });
+        var room = Math.max(0, 100 - others);
+        if (+this.value > room) {
+          this.value = room; var n = root.querySelector("[data-o=left]"); calc(); n.textContent = L.cap || L.over; n.classList.add("is-cap");
+          clearTimeout(capT); capT = setTimeout(calc, 2600); return;
+        }
+        root.querySelector("[data-o=left]").classList.remove("is-cap");
+      });
+    });
   };
 
   // 5. Geological time: Earth's history mapped onto one calendar year or 24 hours

@@ -89,3 +89,9 @@ h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--terracotta); }
 .wpanel { display: grid; }
 .wpanel > * { grid-area: 1 / 1; align-self: start; }
 .wpanel > [hidden] { display: block !important; visibility: hidden; pointer-events: none; animation: none !important; }
+
+/* inspiring photo under an item's introduction */
+.kn-figure { margin: 1.5rem 0 2rem; border-radius: 18px; overflow: hidden; position: relative; background: #2B3036; }
+.kn-figure img { display: block; width: 100%; height: clamp(220px, 38vw, 420px); object-fit: cover; }
+.kn-figure figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2rem 1.4rem 1rem; color: #fff; font-family: var(--font-head); font-style: italic; font-size: 1.15rem; background: linear-gradient(to top, rgb(20 24 28 / .75), transparent); }
+[data-o=left].is-cap { color: #A33A3A; font-weight: 700; }

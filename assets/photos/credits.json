@@ -82,5 +82,19 @@
   "license": "Public domain",
   "license_url": "",
   "source": "https://commons.wikimedia.org/wiki/File:Soil_Survey09_(39041768842).jpg"
+ },
+ "sunrise": {
+  "title": "Sunrise (11407259985).jpg",
+  "artist": "Bureau of Land Management Oregon and Washington",
+  "license": "Public domain",
+  "license_url": "",
+  "source": "https://commons.wikimedia.org/wiki/File%3ASunrise_%2811407259985%29.jpg"
+ },
+ "amazed": {
+  "title": "Amazed (Unsplash).jpg",
+  "artist": "Maarten van den Heuvel mvdheuvel",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File%3AAmazed_%28Unsplash%29.jpg"
  }
 }
