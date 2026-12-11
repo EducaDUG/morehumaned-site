@@ -109,3 +109,11 @@ h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--terracotta); }
 .pband--final { background-position: center 40%; }
 .kn-figure img { transition: transform 1.2s var(--ease); }
 .kn-figure:hover img { transform: scale(1.03); }
+
+/* Photo thumbnails on cards */
+.thumb--photo { position: relative; overflow: hidden; background: var(--tc, #2f7f7b); }
+.thumb--photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--dur-slow) var(--ease); }
+.thumb--photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgb(0 0 0 / .28)); pointer-events: none; }
+.rcard:hover .thumb--photo img { transform: scale(1.06); }
+.thumb__play { position: absolute; left: .6rem; top: .6rem; width: 32px; height: 32px; z-index: 1; }
+.thumb__play circle { fill: rgb(0 0 0 / .45); } .thumb__play path { fill: #fff; }
