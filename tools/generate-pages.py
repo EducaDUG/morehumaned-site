@@ -296,7 +296,12 @@ def dur(it, lang):
 def short_dur(it):
     return f"{narr_secs(it)} s" if it.get("narr") else f'{it["minutes"]} min'
 
+def photo_thumb(photo, play=False):
+    pl = '<span class="thumb__play" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15"/><path d="M13 9v14l11-7z"/></svg></span>' if play else ""
+    return f'<div class="thumb thumb--photo"><img src="../assets/photos/{photo}.jpg" alt="" loading="lazy" decoding="async">{pl}</div>'
+
 def card_thumb(it):
+    if it.get("figure"): return photo_thumb(it["figure"]["photo"], bool(it.get("narr")))
     """A small white-on-colour picture of the piece's own diagram (or a motif for its interactive)."""
     import math, random
     rnd = random.Random(it["slug"])
@@ -352,7 +357,7 @@ def item_card(it, lang, i=0):
 def dl_card(sid, action, lang):
     url, n_en, n_es = DLX[sid]
     name = n_en if lang == "en" else n_es
-    return (f'<a class="rcard dl" href="{url}"><small>Discovery Lab</small><h3>{E(action[lang])}</h3>'
+    return (f'<a class="rcard dl" href="{url}">{photo_thumb("bd-orbit")}<small>Discovery Lab</small><h3>{E(action[lang])}</h3>'
             f'<p>{E(name)} &rarr;</p></a>')
 
 # ---------- Narration timing ----------
@@ -415,6 +420,7 @@ def photo_credits(it, lang):
             if n["id"] in PHOTO_IDS: used.append(PHOTO_IDS[n["id"]])
         if v.get("lab") and v["lab"]["en"].get("photo"): used.append(v["lab"]["en"]["photo"])
     if it.get("figure"): used.append(it["figure"]["photo"])
+    if it.get("dl"): used.append("bd-orbit")
     used = [u for i, u in enumerate(used) if u in cr and u not in used[:i]]
     if not used: return ""
     parts = [f'<a href="{E(cr[u]["source"])}" rel="noopener">{E(cr[u]["title"].rsplit(".", 1)[0][:48])}</a> by {E(cr[u]["artist"][:60])}, ' + (f'<a href="{E(cr[u]["license_url"])}" rel="noopener">{E(cr[u]["license"])}</a>' if cr[u]["license_url"] else E(cr[u]["license"])) for u in used]
@@ -488,7 +494,7 @@ def theme_cards(lang):
     for i, (k, th) in enumerate(THEMES.items()):
         n = sum(k in it["themes"] for it in ITEMS)
         if not n: continue
-        out += (f'<a class="rcard reveal" style="--d:{i*60}ms;--tc:var(--t-{k})" href="theme-{k}.html"><small>{n} {UI[lang]["pubs"]}</small>'
+        out += (f'<a class="rcard reveal" style="--d:{i*60}ms;--tc:var(--t-{k})" href="theme-{k}.html">{photo_thumb(THEME_PHOTO[k]) if k in THEME_PHOTO else ""}<small>{n} {UI[lang]["pubs"]}</small>'
                 f'<h3>{th[lang]}</h3><p>{E(th["intro"][lang][0])}</p></a>')
     return out
 
