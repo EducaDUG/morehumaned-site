@@ -102,7 +102,7 @@ def thumb_icon(kind):
 # ---------- Knowledge registry and Discovery Lab index ----------
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from knowledge import ITEMS, THEMES, TYPES, LABELS, ATLAS
+from knowledge import ITEMS, THEMES, TYPES, LABELS, ATLAS, THEME_PHOTO
 BY = {it["slug"]: it for it in ITEMS}
 
 def _dl_index():
@@ -420,6 +420,25 @@ def photo_credits(it, lang):
     parts = [f'<a href="{E(cr[u]["source"])}" rel="noopener">{E(cr[u]["title"].rsplit(".", 1)[0][:48])}</a> by {E(cr[u]["artist"][:60])}, ' + (f'<a href="{E(cr[u]["license_url"])}" rel="noopener">{E(cr[u]["license"])}</a>' if cr[u]["license_url"] else E(cr[u]["license"])) for u in used]
     return '<p class="kn-credits">' + ("Photos from Wikimedia Commons: " if lang == "en" else "Fotos de Wikimedia Commons: ") + "; ".join(parts) + ".</p>"
 
+def credit_line(slugs, lang, cls="kn-credits"):
+    cf = os.path.join(ROOT, "assets", "photos", "credits.json"); cr = json.load(open(cf, encoding="utf-8")); parts = []
+    for u in dict.fromkeys(slugs):
+        if u not in cr: continue
+        c_ = cr[u]; lic = (f'<a href="{E(c_["license_url"])}" rel="noopener">{E(c_["license"])}</a>' if c_["license_url"] else E(c_["license"]))
+        parts.append(f'<a href="{E(c_["source"])}" rel="noopener">{E(c_["title"].rsplit(".", 1)[0][:48])}</a> by {E(c_["artist"][:60])}, {lic}')
+    return f'<p class="{cls}">' + ("Photo: " if lang == "en" else "Foto: ") + "; ".join(parts) + ".</p>" if parts else ""
+
+def theme_figure(k, lang):
+    s = THEME_PHOTO.get(k)
+    if not s: return ""
+    alts = {"bd-mountain": ("Mountain lake at sunrise, reflected in still water", "Un lago de montaña al amanecer, reflejado en el agua en calma")}
+    it = BY.get(s); alt = it["figure"]["alt"][lang] if it and it.get("figure") else alts[s][0 if lang == "en" else 1]
+    return f'<figure class="kn-figure reveal"><img src="../assets/photos/{s}.jpg" alt="{E(alt)}" loading="lazy" decoding="async"></figure>'
+
+def photo_band(slug, lang, h, p="", cls="", alt=""):
+    return (f'<section class="pband {cls}" style="--bg:url(../assets/photos/{slug}.jpg)" role="img" aria-label="{E(alt)}"><div class="shell"><div class="pband__in reveal"><h2>{h}</h2>' + (f'<p>{p}</p>' if p else "") + '</div>'
+            + credit_line([slug], lang, "pband__credit") + '</div></section>')
+
 def item_page(it, lang):
     c = UI[lang]
     tops = "".join(f'<a class="kn-tag" href="theme-{t}.html">{THEMES[t][lang]}</a>' for t in it["themes"])
@@ -441,7 +460,7 @@ def item_page(it, lang):
     rel = "".join(item_card(BY[s], lang, i) for i, s in enumerate(it["related"]) if s in BY)
     fig = ""
     if it.get("figure"):
-        f_ = it["figure"]; fig = (f'<figure class="kn-figure reveal"><img src="../assets/photos/{f_["photo"]}.jpg" alt="{E(f_["alt"][lang])}" width="1280" height="853" loading="lazy" decoding="async">'
+        f_ = it["figure"]; fig = (f'<figure class="kn-figure reveal"><img src="../assets/photos/{f_["photo"]}.jpg" alt="{E(f_["alt"][lang])}" loading="lazy" decoding="async">'
                                  f'<figcaption>{E(f_["cap"][lang])}</figcaption></figure>')
     return f'''
 <section class="page-hero kn-hero"><div class="shell"><span class="eyebrow">{TYPES[it["type"]][lang]}</span>
@@ -563,7 +582,7 @@ def theme_page(k, lang):
     others = "".join(f'<a class="kn-tag" href="theme-{o}.html">{THEMES[o][lang]}</a> ' for o in THEMES if o != k and any(o in it["themes"] for it in ITEMS))
     return f'''
 <section class="page-hero"><div class="shell"><span class="eyebrow">{c["theme"]}</span><h1 class="reveal">{th[lang]}</h1><p class="hero__lede">{E(th["intro"][lang][0])}</p></div></section>
-<section><div class="shell"><div class="prose">{intro}</div><div class="related" style="margin-top:2rem">{cards}</div></div></section>
+<section><div class="shell">{theme_figure(k, lang)}<div class="prose">{intro}</div><div class="related" style="margin-top:2rem">{cards}</div>{credit_line([THEME_PHOTO.get(k)], lang)}</div></section>
 {dl}
 <section><div class="shell"><p><strong>{c["other_themes"]}</strong></p><div class="meta" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem">{others}</div></div></section>
 '''
@@ -675,6 +694,7 @@ def home(lang):
 {theme_wheel(lang)}
 </div></section><div class="stripe"></div>
 {mission(lang)}
+{photo_band("bd-lake", lang, X["ph_p"], "", "pband--quote", "Calm lake at dusk with a wooden boardwalk")}
 
 <section class="tint"><div class="shell"><div class="section-head reveal"><span class="eyebrow">{X["f_e"]}</span><span class="rule"></span><h2>{X["f_h"]}</h2></div><div class="related">{featured}</div></div></section>
 
@@ -685,8 +705,8 @@ def home(lang):
 <div><span class="eyebrow">{X["dl_e"]}</span><h2>Discovery Lab</h2><p>{X["dl_p"]}</p>
 <a class="btn" href="{DL}">{X["dl_b"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></div>{DL_MARK}</div></div></section>
 
-<section class="final"><div class="shell reveal"><h2>{X["cl_h"]}</h2><p>{X["cl_p"]}</p>
-<div class="btns"><a class="btn on-dark" href="explore.html" data-random>{X["cl_b"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></div></div></section>
+<section class="pband pband--final" style="--bg:url(../assets/photos/bd-night.jpg)" role="img" aria-label="Starry night sky over mountains"><div class="shell"><div class="pband__in reveal"><h2>{X["cl_h"]}</h2><p>{X["cl_p"]}</p>
+<div class="btns"><a class="btn on-dark" href="explore.html" data-random>{X["cl_b"]} <span class="arrow" aria-hidden="true">&rarr;</span></a></div></div>{credit_line(["bd-night"], lang, "pband__credit")}</div></section>
 {rnd}
 '''
 
