@@ -354,10 +354,13 @@ def item_card(it, lang, i=0):
     return (f'<a class="rcard reveal" style="--d:{i*70}ms;--tc:var(--t-{it["themes"][0]})" href="{it["slug"]}.html" data-type="{it["type"]}" data-topics="{" ".join(it["themes"])}" '
             f'data-text="{E((it["title"][lang] + " " + it["sub"][lang] + " " + th).lower())}">'
             f'{card_thumb(it)}<small>{TYPES[it["type"]][lang]} · {short_dur(it)}</small><h3>{E(it["title"][lang])}</h3><p>{E(it["sub"][lang])}</p></a>')
+DL_PHOTO = {"sim-detective-academy": "thinking-like-a-scientist", "sim-sun-seasons-tides": "sun", "sim-dew-point-chasers": "dew",
+    "sim-seed-germination-lab": "plants", "sim-stellar-forge": "bd-night", "sim-ecosystem-ranger": "wolf", "sim-marisma-wetland": "bd-lake",
+    "sim-escuela-ser-estar": "listening-to-understand", "sim-viaje-transatlantico": "bd-mountain"}
 def dl_card(sid, action, lang):
     url, n_en, n_es = DLX[sid]
     name = n_en if lang == "en" else n_es
-    return (f'<a class="rcard dl" href="{url}">{photo_thumb("bd-orbit")}<small>Discovery Lab</small><h3>{E(action[lang])}</h3>'
+    return (f'<a class="rcard dl" href="{url}">{photo_thumb(DL_PHOTO.get(sid, "bd-orbit"))}<small>Discovery Lab</small><h3>{E(action[lang])}</h3>'
             f'<p>{E(name)} &rarr;</p></a>')
 
 # ---------- Narration timing ----------
@@ -420,7 +423,7 @@ def photo_credits(it, lang):
             if n["id"] in PHOTO_IDS: used.append(PHOTO_IDS[n["id"]])
         if v.get("lab") and v["lab"]["en"].get("photo"): used.append(v["lab"]["en"]["photo"])
     if it.get("figure"): used.append(it["figure"]["photo"])
-    if it.get("dl"): used.append("bd-orbit")
+    used += [DL_PHOTO[s_] for s_, _ in it.get("dl", []) if s_ in DL_PHOTO]
     used = [u for i, u in enumerate(used) if u in cr and u not in used[:i]]
     if not used: return ""
     parts = [f'<a href="{E(cr[u]["source"])}" rel="noopener">{E(cr[u]["title"].rsplit(".", 1)[0][:48])}</a> by {E(cr[u]["artist"][:60])}, ' + (f'<a href="{E(cr[u]["license_url"])}" rel="noopener">{E(cr[u]["license"])}</a>' if cr[u]["license_url"] else E(cr[u]["license"])) for u in used]
