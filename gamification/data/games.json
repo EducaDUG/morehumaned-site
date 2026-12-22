@@ -1,0 +1,133 @@
+{
+  "_readme": "Single source of truth for the Play Lab catalogue. The hub (index.html) and the installable app both read this file, so adding a game means adding ONE entry here plus the game's own folder under games/. Run python tools/check-registry.py after every edit. Every value in genres, subjects, ageBands and pathways must exist in this file's taxonomy.",
+  "taxonomy": {
+    "genres": {
+      "driving": { "en": "Driving and racing", "es": "Conducción y carreras" },
+      "flying": { "en": "Flying", "es": "Vuelo" },
+      "sea": { "en": "Ocean and swimming", "es": "Océano y natación" },
+      "collecting": { "en": "Collecting", "es": "Coleccionar" },
+      "management": { "en": "Time management", "es": "Gestión del tiempo" },
+      "puzzle": { "en": "Puzzle", "es": "Rompecabezas" },
+      "adventure": { "en": "Adventure", "es": "Aventura" },
+      "defence": { "en": "Defence and strategy", "es": "Defensa y estrategia" }
+    },
+    "subjects": {
+      "science": { "en": "Science", "es": "Ciencias" },
+      "biology": { "en": "Biology", "es": "Biología" },
+      "chemistry": { "en": "Chemistry", "es": "Química" },
+      "physics": { "en": "Physics", "es": "Física" },
+      "maths": { "en": "Maths", "es": "Matemáticas" },
+      "spanish": { "en": "Spanish", "es": "Español" },
+      "english": { "en": "English", "es": "Inglés" },
+      "computing": { "en": "Computing", "es": "Informática" },
+      "humanities": { "en": "Humanities", "es": "Humanidades" }
+    },
+    "ageBands": {
+      "primary": { "en": "Primary, ages 7 to 11", "es": "Primaria, 7 a 11 años" },
+      "lower-secondary": { "en": "Lower secondary, ages 11 to 14", "es": "Secundaria inicial, 11 a 14 años" },
+      "secondary": { "en": "Secondary, ages 14 to 16", "es": "Secundaria, 14 a 16 años" },
+      "advanced": { "en": "Advanced, ages 16 to 18", "es": "Avanzado, 16 a 18 años" }
+    },
+    "pathways": {
+      "any": { "en": "Any pathway", "es": "Cualquier itinerario" },
+      "us": { "en": "US pathway", "es": "Itinerario de EE. UU." },
+      "british": { "en": "British pathway", "es": "Itinerario británico" }
+    },
+    "mechanics": [
+      "scaffolded-run", "fuel-gauge-driving", "route-planner", "collect-and-sort", "time-management-loop",
+      "precision-flight", "dive-and-explore", "balance-and-build", "tower-defence", "card-duel", "rhythm-catch", "escape-room"
+    ]
+  },
+  "games": [
+    {
+      "id": "fuel-run",
+      "name": { "en": "Fuel Run", "es": "Ruta de combustible" },
+      "blurb": { "en": "Drive across a growing map. Every answer you know tops up the tank, and the road gets trickier as you learn.", "es": "Conduce por un mapa cada vez más grande. Cada respuesta que sabes llena el depósito y el camino se complica a medida que aprendes." },
+      "status": "coming-soon",
+      "genre": "driving",
+      "vehicle": "car",
+      "subjects": ["science", "physics"],
+      "ageBands": ["primary", "lower-secondary"],
+      "pathways": ["any"],
+      "mechanic": "fuel-gauge-driving",
+      "minutes": 12,
+      "devices": ["phone", "tablet", "computer"],
+      "logo": "fuel-run"
+    },
+    {
+      "id": "whale-song",
+      "name": { "en": "Whale Song", "es": "Canto de ballena" },
+      "blurb": { "en": "Swim a whale through the ocean zones. Meet new creatures, answer to find the way and dive deeper each level.", "es": "Nada con una ballena por las zonas del océano. Conoce criaturas nuevas, responde para encontrar el camino y baja más hondo en cada nivel." },
+      "status": "coming-soon",
+      "genre": "sea",
+      "vehicle": "whale",
+      "subjects": ["biology", "science"],
+      "ageBands": ["primary", "lower-secondary"],
+      "pathways": ["any"],
+      "mechanic": "dive-and-explore",
+      "minutes": 12,
+      "devices": ["phone", "tablet", "computer"],
+      "logo": "whale-song"
+    },
+    {
+      "id": "sky-courier",
+      "name": { "en": "Sky Courier", "es": "Mensajero del cielo" },
+      "blurb": { "en": "Fly a small plane, deliver parcels and pick the right gate. Weather and wind arrive as you learn more.", "es": "Pilota una avioneta, entrega paquetes y elige la puerta correcta. El tiempo y el viento llegan a medida que aprendes." },
+      "status": "coming-soon",
+      "genre": "flying",
+      "vehicle": "plane",
+      "subjects": ["physics", "maths"],
+      "ageBands": ["lower-secondary", "secondary"],
+      "pathways": ["any"],
+      "mechanic": "precision-flight",
+      "minutes": 12,
+      "devices": ["phone", "tablet", "computer"],
+      "logo": "sky-courier"
+    },
+    {
+      "id": "trail-rider",
+      "name": { "en": "Trail Rider", "es": "Rutas en moto" },
+      "blurb": { "en": "Ride a motorbike over hills and jumps. Words and rules earn boosts, and every trail adds a new idea.", "es": "Monta en moto por colinas y saltos. Las palabras y las reglas dan impulso y cada ruta suma una idea nueva." },
+      "status": "coming-soon",
+      "genre": "driving",
+      "vehicle": "motorbike",
+      "subjects": ["spanish", "english"],
+      "ageBands": ["primary", "lower-secondary"],
+      "pathways": ["any"],
+      "mechanic": "scaffolded-run",
+      "minutes": 10,
+      "devices": ["phone", "tablet", "computer"],
+      "logo": "trail-rider"
+    },
+    {
+      "id": "volt-courier",
+      "name": { "en": "Volt Courier", "es": "Repartidor eléctrico" },
+      "blurb": { "en": "Deliver around a city on an electric bike. Plan the route, manage the battery and learn how energy flows.", "es": "Reparte por una ciudad en bici eléctrica. Planifica la ruta, gestiona la batería y descubre cómo fluye la energía." },
+      "status": "coming-soon",
+      "genre": "management",
+      "vehicle": "e-bike",
+      "subjects": ["physics", "chemistry"],
+      "ageBands": ["secondary", "advanced"],
+      "pathways": ["any"],
+      "mechanic": "route-planner",
+      "minutes": 15,
+      "devices": ["phone", "tablet", "computer"],
+      "logo": "volt-courier"
+    },
+    {
+      "id": "gather-grove",
+      "name": { "en": "Gather Grove", "es": "Bosque de recolección" },
+      "blurb": { "en": "Collect the right things before the timer fills the basket. New kinds of item appear as your knowledge grows.", "es": "Recoge lo correcto antes de que el temporizador llene la cesta. Aparecen objetos nuevos a medida que crece tu conocimiento." },
+      "status": "coming-soon",
+      "genre": "collecting",
+      "vehicle": "on-foot",
+      "subjects": ["biology", "maths"],
+      "ageBands": ["primary", "lower-secondary", "secondary"],
+      "pathways": ["any"],
+      "mechanic": "collect-and-sort",
+      "minutes": 10,
+      "devices": ["phone", "tablet", "computer"],
+      "logo": "gather-grove"
+    }
+  ]
+}
