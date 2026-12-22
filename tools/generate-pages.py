@@ -5,6 +5,7 @@ import os, json, html as H
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOMAIN = "https://morehumaned.com"
 DL = "https://morehumaned.com/discovery-lab/"
+GAM = "https://morehumaned.com/gamification/"
 YT = "https://www.youtube.com/@morehumaned"
 LI = "https://www.linkedin.com/in/diego-urrutia-guevara-150bb641/"
 
@@ -157,12 +158,12 @@ UI = {
 }
 def nav_for(lang):
     c = UI[lang]
-    return [("explore.html", c["explore"]), ("atlas.html", c["atlas"]), ("tutorials.html", c["watch"]), (DL, c["dl"]), ("about.html", c["about"])]
+    return [("explore.html", c["explore"]), ("atlas.html", c["atlas"]), ("tutorials.html", c["watch"]), (DL, c["dl"]), (GAM + ("" if lang == "en" else "es/"), "Gamification" if lang == "en" else "Gamificación"), ("about.html", c["about"])]
 def foot_for(lang):
     c = UI[lang]
     how = "privacy.html" if lang == "en" else "../en/privacy.html"
     return [(c["explore"], [("explore.html", c["explore"])] + [(f"theme-{k}.html", THEMES[k][lang]) for k in THEMES if any(k in it["themes"] for it in ITEMS)] + [("atlas.html", c["atlas"]), ("tutorials.html", c["watch"]), ("about.html", c["about"]), (how, c["how"])]),
-            ("Elsewhere" if lang == "en" else "En otros lugares", [(LI, "LinkedIn"), (YT, "YouTube"), (DL, "Discovery Lab")])]
+            ("Elsewhere" if lang == "en" else "En otros lugares", [(LI, "LinkedIn"), (YT, "YouTube"), (DL, "Discovery Lab"), (GAM + ("" if lang == "en" else "es/"), "Gamification" if lang == "en" else "Gamificación")])]
 
 # every page that exists in both languages, by filename
 PAIRED = {"index.html", "explore.html", "atlas.html", "tutorials.html", "about.html"} | {it["slug"] + ".html" for it in ITEMS} | {f"theme-{k}.html" for k in THEMES}
