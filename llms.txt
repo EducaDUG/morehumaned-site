@@ -25,6 +25,7 @@
 - [Listening to Understand](https://morehumaned.com/en/listening-to-understand.html): Sometimes a thoughtful question reveals more than an immediate response.
 - [Learning Never Ends](https://morehumaned.com/en/learning-never-ends.html): Lifelong learning is not about knowing everything.
 - [Knowledge, Capabilities and Contribution](https://morehumaned.com/en/knowledge-capabilities-contribution.html): What we know becomes meaningful through what we can do and share.
+- [The Double Burger Method: Working With AI](https://morehumaned.com/en/double-burger-method.html): AI might do 80% of the work. You are still 100% responsible for the outcome.
 
 ## Elsewhere
 - [Discovery Lab](https://morehumaned.com/discovery-lab/): Discovery Lab is a collection of interactive educational experiences designed to encourage curiosity, scientific investigation, problem-solving and understanding.

@@ -592,6 +592,35 @@
     build();
   };
 
+
+  // 12. The Double Burger Method: five layers, who leads each one, and the loop between questioning and revising
+  V.burger = function (root, C) {
+    var L = C.L, cur = 4, loops = 0;
+    var order = [4, 3, 2, 1, 0]; // top bun first
+    var html = '<div class="burger"><ol class="burger__stack" role="list">' + order.map(function (i) {
+      var s = L.layers[i];
+      return '<li><button class="burger__layer burger__layer--' + s.k + ' ' + s.who + '" data-i="' + i + '" aria-pressed="false"><span class="burger__n">' + (i + 1) + '</span><span><b>' + s.name + '</b><small>' + s.short + '</small></span><em>' + (s.who === "me" ? L.me : L.ai) + '</em></button></li>';
+    }).join("") + '</ol><div class="burger__side"><div class="info" aria-live="polite" data-o="info"></div>' +
+      '<div class="vrow"><button class="vbtn primary" data-loop>' + L.loop + '</button></div><p class="kn-label" data-o="loops"></p></div></div>' +
+      '<p class="burger__rule"><b>' + L.rule + '</b></p><p class="kn-label">' + L.label + '</p>';
+    root.insertAdjacentHTML("beforeend", html);
+    var info = root.querySelector("[data-o=info]"), btns = root.querySelectorAll(".burger__layer");
+    function show(i) {
+      cur = i; var s = L.layers[i];
+      btns.forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.i === i)); });
+      info.innerHTML = '<h4>' + (i + 1) + '. ' + s.name + ' <span class="burger__tag ' + s.who + '">' + (s.who === "me" ? L.me : L.ai) + '</span></h4><p>' + s.text + '</p>' +
+        (s.qs ? '<ul>' + s.qs.map(function (q) { return '<li>' + q + '</li>'; }).join("") + '</ul>' : "");
+    }
+    btns.forEach(function (b) { b.onclick = function () { show(+b.dataset.i); }; });
+    root.querySelector("[data-loop]").onclick = function () {
+      loops++; show(2);
+      btns[1].classList.add("is-loop"); btns[2].classList.add("is-loop");
+      setTimeout(function () { btns[1].classList.remove("is-loop"); btns[2].classList.remove("is-loop"); }, 1400);
+      root.querySelector("[data-o=loops]").textContent = L.loops.replace("{n}", loops);
+    };
+    show(0);
+  };
+
   // 10. Conversation scenario: first interpretation, questions, reconsideration
   V.scenario = function (root, C) {
     var S = C.S, L = C.L, first = null, asked = [];
