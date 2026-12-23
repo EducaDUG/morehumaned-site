@@ -140,3 +140,6 @@ h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--terracotta); }
 .burger__banner { background: #17382f; color: #fcc944; font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: clamp(1.4rem, 4vw, 2.3rem); text-align: center; padding: 1.1rem 1rem; margin: 0 -1.4rem; }
 .burger__strip { background: #fcc944; color: #17382f; font-weight: 700; text-align: center; padding: .7rem 1rem; margin: 0 -1.4rem; }
 @media (prefers-reduced-motion: reduce) { .burger__art g.is-loop { animation: none; } }
+.dim .burger__art g[data-id]:not(.is-on) { opacity: .3; }
+.burger__art g.is-on .shape { filter: drop-shadow(0 0 8px rgb(194 59 34 / .8)); }
+.burger__art g { transition: opacity .3s; }

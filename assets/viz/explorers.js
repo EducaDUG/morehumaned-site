@@ -604,11 +604,11 @@
       '<path d="M-132 8c0-16 60-24 132-24s132 8 132 24c0 14-12 18-24 18-12 0-14 8-38 8s-26-8-70-8-46 8-70 8-26-8-38-8c-12 0-24-4-24-18z" fill="#7a4526" stroke="#4a2410" stroke-width="4"/><path d="M-128 -2c40-10 70 2 128 2s88-12 128-2" fill="none" stroke="#fcc944" stroke-width="11" stroke-linecap="round"/>',
       '<path d="M-136 22c0-52 60-68 136-68s136 16 136 68c0 8-40 12-136 12S-136 30-136 22z" fill="#f4b04c" stroke="#5a2e12" stroke-width="4"/><g fill="#fff3d0"><ellipse cx="-60" cy="-16" rx="8" ry="4" transform="rotate(-20 -60 -16)"/><ellipse cx="0" cy="-28" rx="8" ry="4"/><ellipse cx="60" cy="-14" rx="8" ry="4" transform="rotate(20 60 -14)"/><ellipse cx="-30" cy="5" rx="8" ry="4"/><ellipse cx="35" cy="6" rx="8" ry="4"/></g>'];
     var ys = [452, 362, 272, 182, 78];
-    var svg = '<svg class="burger__art" viewBox="0 0 780 520" role="group" aria-label="' + L.aria + '">' +
+    var svg = '<svg id="' + C.svgId + '" class="burger__art" viewBox="0 0 780 520" role="group" aria-label="' + L.aria + '">' +
       '<ellipse cx="190" cy="500" rx="150" ry="10" fill="#ecdcb4"/>';
     [4, 3, 2, 1, 0].forEach(function (i) {
       var d = L.layers[i], ai = d.who === "ai", y = ys[i], c = ai ? "#c23b22" : "#17382f";
-      svg += '<g data-i="' + i + '" tabindex="-1"><g class="shape" transform="translate(190 ' + y + ')">' + shapes[i] + '</g>' +
+      svg += '<g data-i="' + i + '" data-id="l' + i + '" tabindex="-1"><g class="shape" transform="translate(190 ' + y + ')">' + shapes[i] + '</g>' +
         '<path d="M345 ' + y + 'H405" stroke="#17382f" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>' +
         '<circle cx="438" cy="' + y + '" r="24" fill="' + c + '"/><text x="438" y="' + (y + 9) + '" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">' + (i + 1) + '</text>' +
         '<text class="burger__t" x="480" y="' + (y - 2) + '" font-size="30" font-weight="800" fill="' + c + '">' + d.name + '</text>' +
