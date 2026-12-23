@@ -143,3 +143,6 @@ h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--terracotta); }
 .dim .burger__art g[data-id]:not(.is-on) { opacity: .3; }
 .burger__art g.is-on .shape { filter: drop-shadow(0 0 8px rgb(194 59 34 / .8)); }
 .burger__art g { transition: opacity .3s; }
+
+.viz[data-viz=burger] > .np { position: sticky; bottom: .6rem; z-index: 6; order: -1; margin: 0 0 1.2rem; box-shadow: 0 8px 28px rgb(0 0 0 / .18); }
+.viz[data-viz=burger] .burger--info { scroll-margin-top: 72px; }

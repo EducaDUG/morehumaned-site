@@ -47,7 +47,8 @@
       '<p class="np__cap" aria-live="polite"></p>' +
       (C.audio ? '<p class="np__note">' + L.disclosure + '</p>' : '<p class="np__note">' + L.readalong + '</p>') +
       '<details><summary>' + L.transcript + '</summary><div class="np__tx"></div></details>';
-    host.appendChild(ui);
+    var lead = host.getAttribute("data-viz") === "burger";
+    if (lead) host.insertBefore(ui, host.firstChild); else host.appendChild(ui);
     var q = function (s) { return ui.querySelector(s); };
     var seek = q(".np__seek"), time = q(".np__time"), cap = q(".np__cap"), chap = q(".np__chapters"), tx = q(".np__tx"), playBtn = q('[data-a=play]');
     seek.max = dur();
@@ -85,6 +86,11 @@
     q('[data-a=cc]').onclick = function (e) { ccOn = !ccOn; e.currentTarget.setAttribute("aria-pressed", String(ccOn)); apply(media.currentTime); };
     q('[data-a=free]').onclick = function () { setFree(!free); };
     media.addEventListener("timeupdate", function () { apply(media.currentTime); });
+    if (lead) media.addEventListener("play", function () {
+      var el = host.querySelector(".burger--info") || target; if (!el || free) return;
+      var r = el.getBoundingClientRect();
+      if (r.top < 60 || r.top > innerHeight * .5) el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
     media.addEventListener("play", syncBtn); media.addEventListener("pause", syncBtn); media.addEventListener("ended", syncBtn);
     media.addEventListener("loadedmetadata", function () { seek.max = dur(); apply(media.currentTime); });
     targets.forEach(function (tg) { tg.addEventListener("click", function () { if (!media.paused) media.pause(); if (!free) setFree(true); }); });
