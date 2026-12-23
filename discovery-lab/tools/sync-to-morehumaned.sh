@@ -17,7 +17,7 @@ mkdir -p discovery-lab
 ( cd discovery-lab
   git rm -r -q --cached --ignore-unmatch .claude docs/policy robots.txt sitemap.xml .nojekyll 2>/dev/null || true
   rm -rf .claude docs/policy; rm -f robots.txt sitemap.xml .nojekyll
-  grep -rlI "morehumaned.com/discovery-lab" . | xargs -r sed -i 's#morehumaned.com/discovery-lab#morehumaned.com/discovery-lab#g' )
+  grep -rlI "educadug.github.io/discovery-lab" . | xargs -r sed -i 's#educadug.github.io/discovery-lab#morehumaned.com/discovery-lab#g' )
 # Short links live at the site root as /dl/<slug> (Diego approved this one folder, 2026-12-07; tools/make-short-links.py)
 if [ -d discovery-lab/dl ]; then mv discovery-lab/dl dl; fi
 git add -A 2>&1 | grep -v '^warning' || true
@@ -27,4 +27,4 @@ git -c user.name="Diego Urrutia Guevara" -c user.email=duguevara@gmail.com commi
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 git push -q origin main
-echo "Published Discovery Lab @ $SHA to morehumaned.com/discovery-lab/"
+echo "Published Discovery Lab @ $SHA 
