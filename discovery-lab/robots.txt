@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /primary/primary-enrichment/admin/
-
-Sitemap: https://educadug.github.io/discovery-lab/sitemap.xml

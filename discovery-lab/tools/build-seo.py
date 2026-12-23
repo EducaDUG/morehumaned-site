@@ -14,7 +14,7 @@ URLs use SITE_URL; tools/sync-to-morehumaned.sh rewrites that host on publish.
 import json, pathlib, re, html
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-SITE_URL = "https://educadug.github.io/discovery-lab/"
+SITE_URL = "https://morehumaned.com/discovery-lab/"
 START, END = "<!-- seo:start -->", "<!-- seo:end -->"
 AGE = {"primary": "Primary (ages 7-11)", "lower-secondary": "Lower secondary (ages 11-14)",
        "secondary": "Secondary (ages 14-18)", "advanced": "Advanced secondary / A-Level (ages 16-18)"}
@@ -130,4 +130,5 @@ if "<noscript><nav" in text:
     text = re.sub(r"<noscript><nav.*?</noscript>", lambda m: ns, text, flags=re.S)
 else:
     text = text.replace('<div id="nav-root"', ns + '\n    <div id="nav-root"', 1)
-home
+home.write_text(text, encoding="utf-8", newline="")
+print(f"SEO block written to {count} activities; llms.txt and llms-full.txt updated.")
