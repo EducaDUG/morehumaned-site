@@ -719,7 +719,7 @@ ITEMS = [
  "related": ["learning-never-ends", "developing-people", "value-of-time"]},
 
 # ================================================================= WORKING WITH AI
-{"slug": "double-burger-method", "type": "explorer", "themes": ["humanity", "thinking"], "concepts": ["technology", "judgement", "responsibility"], "minutes": 5, "published": "2026-12-23",
+{"slug": "double-burger-method", "lead_viz": True, "type": "explorer", "themes": ["humanity", "thinking"], "concepts": ["technology", "judgement", "responsibility"], "minutes": 5, "published": "2026-12-23",
  "title": {"en": "The Double Burger Method: Working With AI", "es": "El método de la doble hamburguesa: trabajar con la IA"},
  "sub": {"en": "AI might do 80% of the work. You are still 100% responsible for the outcome.", "es": "La IA puede hacer el 80% del trabajo. Tú sigues siendo 100% responsable del resultado."},
  "figure": {"photo": "bd-orbit", "alt": {"en": "Sunrise seen from orbit above the Earth", "es": "Un amanecer visto desde la órbita sobre la Tierra"}, "cap": {"en": "Technology can take us far. We choose where to go.", "es": "La tecnología puede llevarnos lejos. Nosotros elegimos adónde ir."}},

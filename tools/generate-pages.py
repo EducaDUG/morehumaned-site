@@ -476,9 +476,7 @@ def item_page(it, lang):
 <section class="page-hero kn-hero"><div class="shell"><span class="eyebrow">{TYPES[it["type"]][lang]}</span>
 <h1 class="reveal">{E(it["title"][lang])}</h1><p class="hero__lede">{E(it["sub"][lang])}</p>
 <div class="meta">{tops}<span class="kn-tag kn-dur">{dur(it, lang)}</span></div></div></section>
-<section><div class="shell kn-body"><div class="prose">{intro}</div>
-{fig}
-{vz}
+<section><div class="shell kn-body">{"" if it.get("lead_viz") else f'<div class="prose">{intro}</div>{chr(10)}{fig}{chr(10)}'}{vz}{f'<div class="prose">{intro}</div>{chr(10)}{fig}{chr(10)}' if it.get("lead_viz") else ""}
 <div class="prose">{body}{script}{refs}{photo_credits(it, lang)}</div></div></section>
 {dl}
 <section class="kn-more"><div class="shell"><div class="section-head"><span class="eyebrow">{c["related"]}</span></div><div class="related">{rel}</div>
