@@ -597,10 +597,17 @@
   V.burger = function (root, C) {
     var L = C.L, cur = 4, loops = 0;
     var order = [4, 3, 2, 1, 0]; // top bun first
-    var html = '<div class="burger"><ol class="burger__stack" role="list">' + order.map(function (i) {
+    var art = '<svg class="burger__art" viewBox="0 0 360 250" aria-hidden="true">' +
+      '<ellipse cx="180" cy="236" rx="140" ry="9" fill="#e9d9b0"/>' +
+      '<g data-i="0"><path d="M40 205c0-14 60-22 140-22s140 8 140 22c0 14-8 24-30 24H70c-22 0-30-10-30-24z" fill="#e58f2c" stroke="#5a2e12" stroke-width="3"/></g>' +
+      '<g data-i="1"><path d="M48 168c0-16 60-24 132-24s132 8 132 24c0 14-12 18-24 18-12 0-14 8-38 8s-26-8-70-8-46 8-70 8-26-8-38-8c-12 0-24-4-24-18z" fill="#7a4526" stroke="#4a2410" stroke-width="3"/><path d="M52 160c40-10 70 2 128 2s88-12 128-2" fill="none" stroke="#fcc944" stroke-width="9" stroke-linecap="round"/></g>' +
+      '<g data-i="2"><ellipse cx="180" cy="130" rx="140" ry="17" fill="#f7e3a8" stroke="#c9822f" stroke-width="3"/></g>' +
+      '<g data-i="3"><path d="M48 104c0-16 60-24 132-24s132 8 132 24c0 14-12 18-24 18-12 0-14 8-38 8s-26-8-70-8-46 8-70 8-26-8-38-8c-12 0-24-4-24-18z" fill="#7a4526" stroke="#4a2410" stroke-width="3"/><path d="M52 96c40-10 70 2 128 2s88-12 128-2" fill="none" stroke="#fcc944" stroke-width="9" stroke-linecap="round"/></g>' +
+      '<g data-i="4"><path d="M44 72c0-52 60-68 136-68s136 16 136 68c0 8-40 12-136 12S44 80 44 72z" fill="#f4b04c" stroke="#5a2e12" stroke-width="3"/><g fill="#fff3d0"><ellipse cx="120" cy="34" rx="7" ry="3.5" transform="rotate(-20 120 34)"/><ellipse cx="180" cy="22" rx="7" ry="3.5"/><ellipse cx="240" cy="36" rx="7" ry="3.5" transform="rotate(20 240 36)"/><ellipse cx="150" cy="55" rx="7" ry="3.5"/><ellipse cx="215" cy="56" rx="7" ry="3.5"/></g></g></svg>';
+    var html = '<div class="burger"><div class="burger__left">' + art + '<ol class="burger__stack" role="list">' + order.map(function (i) {
       var s = L.layers[i];
       return '<li><button class="burger__layer burger__layer--' + s.k + ' ' + s.who + '" data-i="' + i + '" aria-pressed="false"><span class="burger__n">' + (i + 1) + '</span><span><b>' + s.name + '</b><small>' + s.short + '</small></span><em>' + (s.who === "me" ? L.me : L.ai) + '</em></button></li>';
-    }).join("") + '</ol><div class="burger__side"><div class="info" aria-live="polite" data-o="info"></div>' +
+    }).join("") + '</ol></div><div class="burger__side"><div class="info" aria-live="polite" data-o="info"></div>' +
       '<div class="vrow"><button class="vbtn primary" data-loop>' + L.loop + '</button></div><p class="kn-label" data-o="loops"></p></div></div>' +
       '<p class="burger__rule"><b>' + L.rule + '</b></p><p class="kn-label">' + L.label + '</p>';
     root.insertAdjacentHTML("beforeend", html);
@@ -608,10 +615,13 @@
     function show(i) {
       cur = i; var s = L.layers[i];
       btns.forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.i === i)); });
+      root.querySelectorAll(".burger__art g[data-i]").forEach(function (g) { g.classList.toggle("on", +g.dataset.i === i); });
       info.innerHTML = '<h4>' + (i + 1) + '. ' + s.name + ' <span class="burger__tag ' + s.who + '">' + (s.who === "me" ? L.me : L.ai) + '</span></h4><p>' + s.text + '</p>' +
         (s.qs ? '<ul>' + s.qs.map(function (q) { return '<li>' + q + '</li>'; }).join("") + '</ul>' : "");
     }
     btns.forEach(function (b) { b.onclick = function () { show(+b.dataset.i); }; });
+    var parts = root.querySelectorAll(".burger__art g[data-i]");
+    parts.forEach(function (g) { g.onclick = function () { show(+g.dataset.i); }; });
     root.querySelector("[data-loop]").onclick = function () {
       loops++; show(2);
       btns[1].classList.add("is-loop"); btns[2].classList.add("is-loop");

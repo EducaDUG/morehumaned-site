@@ -1,103 +1,51 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gamificación: aprender jugando | MoreHuman Ed</title>
-<meta name="description" content="Qué dice la investigación sobre aprender con juegos, una pequeña simulación de cómo el juego refuerza la memoria y la colección de videojuegos Play Lab para estudiantes.">
-<meta name="theme-color" content="#142B3D">
-<link rel="icon" href="../app/icon-192.png">
-<link rel="stylesheet" href="../engine/style.css?v=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gamificación: ¿leerlo o jugarlo? | MoreHuman Ed</title>
+<meta name="description" content="Un experimento corto: aprende una idea leyéndola o jugándola y comprueba cuál recuerdas mañana. Más la colección de videojuegos Play Lab.">
+<link rel="canonical" href="https://morehumaned.com/gamification/es/">
+<meta name="theme-color" content="#F3F4F2">
+<link rel="manifest" href="../app/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="../engine/site/img/favicon-64.png">
+<link rel="apple-touch-icon" href="../engine/site/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../engine/site/tokens.css?v=3"><link rel="stylesheet" href="../engine/site/site.css?v=3"><link rel="stylesheet" href="../engine/site/motion.css?v=3">
+<link rel="stylesheet" href="../engine/site/brandplus.css?v=3"><link rel="stylesheet" href="../engine/site/a11y-site.css?v=1"><link rel="stylesheet" href="../engine/site/premium.css?v=3">
+<link rel="stylesheet" href="../engine/style.css?v=2">
 </head>
 <body>
-<a class="skip" href="#main">Saltar al contenido</a>
-<header class="top"><div class="shell">
-  <a class="brand" href="https://morehumaned.com/es/">MoreHuman Ed</a>
-  <nav aria-label="Principal">
-    <a href="https://morehumaned.com/es/explore.html">Temas</a>
-    <a href="https://morehumaned.com/discovery-lab/">Discovery Lab</a>
-    <a href="./" aria-current="page">Gamificación</a>
-    <a href="#games">Juegos</a>
-    <a href="../">English</a>
-  </nav>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<header class="site-head"><div class="shell site-head__inner">
+<a class="wordmark" href="https://morehumaned.com/es/index.html"><img class="mark-img" src="../engine/site/img/logo-mark-128.png" width="54" height="54" alt=""><span class="wordmark__text">MoreHuman&nbsp;Ed</span></a>
+<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menú"><span></span></button>
+<nav class="nav" id="site-nav" aria-label="Main"><a href="https://morehumaned.com/es/explore.html">Temas</a><a href="https://morehumaned.com/es/atlas.html">Atlas</a><a href="https://morehumaned.com/es/tutorials.html">Ver y escuchar</a><a href="https://morehumaned.com/discovery-lab/">Discovery Lab</a><a href="./" aria-current="page">Gamificación</a><a href="https://morehumaned.com/es/about.html">Sobre MoreHuman Ed</a><span class="lang-switch" role="group" aria-label="Language"><a class="flag" href="../" hreflang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg></a><span class="flag current" role="img" aria-label="Español" aria-current="true"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/></svg></span></span></nav>
 </div></header>
-
 <main id="main">
-<section class="hero"><div class="shell">
-  <span class="eyebrow">Gamificación</span>
-  <h1>Por qué jugar ayuda a aprender.</h1>
-  <p class="lede">Los buenos juegos enseñan sin parecer clases. Empiezan con suavidad, nos piden usar lo que acabamos de conocer y se vuelven más difíciles a medida que mejoramos. Esta página explica qué dice la investigación, te deja sentirlo en una pequeña simulación y luego abre la puerta a los juegos.</p>
-  <p><a class="btn" href="#simulation">Probar la simulación</a> <a class="btn ghost" href="#games">Ir a los juegos</a></p>
-</div></section>
+<section class="phero"><div class="shell"><span class="eyebrow">Gamificación</span>
+<h1 style="max-width:18ch">¿Leerlo o <em>jugarlo?</em></h1><p class="lede">Aprende una idea de dos formas. Luego mira cuál recuerdas mañana.</p>
+<div class="btns" style="margin-top:1.5rem"><a class="btn on-dark" href="#experiment">Empezar el experimento <span class="arrow" aria-hidden="true">&rarr;</span></a></div></div></section>
 
-<section class="block" id="what"><div class="shell">
-  <span class="eyebrow">Qué es</span>
-  <h2>La gamificación, en palabras sencillas.</h2>
-  <p>Los investigadores definen la gamificación como el uso de elementos de diseño de juegos en lugares que no son juegos, como un aula (Deterding y colaboradores, 2011). Play Lab va un paso más allá. Son videojuegos de verdad en los que lo que practicas es lo que hace avanzar la partida. El combustible del coche sale de las respuestas que sabes. Una inmersión más profunda de la ballena sale de una idea que acabas de entender.</p>
-  <div class="cards">
-    <div class="card"><h3>Empieza sin saber</h3><p>El primer minuto muestra una idea, dentro de la acción, con la respuesta a la vista. Como el primer cliente de un juego de cocina, es un primer paso amable.</p></div>
-    <div class="card"><h3>Úsalo enseguida</h3><p>Después aplicas la idea con una pista y luego sin ella. Sacar una idea de la memoria es lo que hace que se quede.</p></div>
-    <div class="card"><h3>Crece contigo</h3><p>Las ideas nuevas llegan de una en una y las antiguas vuelven mezcladas. El juego se vuelve más difícil porque tú mejoraste.</p></div>
-  </div>
-</div></section>
+<section id="experiment"><div class="shell"><div class="section-head"><span class="eyebrow">El experimento</span><h2>El experimento</h2><p>La misma idea, de dos formas. Una prueba rápida enseguida y otra de memoria más tarde.</p></div>
+<div id="exp"></div></div></section>
 
-<section class="block alt" id="research"><div class="shell">
-  <span class="eyebrow">Qué sugiere la investigación</span>
-  <h2>Cinco ideas que conviene conocer.</h2>
-  <div class="cards">
-    <div class="card"><h3>1. Recordar supera a releer</h3><p>Quienes practican recuperar la información suelen recordarla más tiempo que quienes la releen (Roediger y Karpicke, 2006). Cada pregunta dentro de un juego es un pequeño acto de recuperación.</p></div>
-    <div class="card"><h3>2. Un reto a tu medida</h3><p>El aprendizaje es más fuerte justo por encima de lo que ya sabes hacer, con una ayuda que se retira a medida que mejoras (Wood, Bruner y Ross, 1976). La sensación de estar totalmente absorto suele llamarse flujo (Csikszentmihalyi, 1990).</p></div>
-    <div class="card"><h3>3. Retroalimentación y sorpresa</h3><p>Las neuronas que señalan recompensa responden más cuando el resultado es mejor de lo esperado (Schultz y colaboradores, 1997). Una retroalimentación clara y amable y un poco de sorpresa ayudan a la atención y la memoria. Es una imagen simplificada.</p></div>
-    <div class="card"><h3>4. Elección, dominio y pertenencia</h3><p>La teoría de la autodeterminación dice que las personas se mantienen motivadas cuando sienten algo de control, una habilidad que crece y conexión con otros (Ryan y Deci, 2000).</p></div>
-    <div class="card"><h3>5. Cuidado con los extras</h3><p>Una gran revisión halló efectos positivos de pequeños a moderados de la gamificación en el aprendizaje (Sailer y Homner, 2020). Otro estudio halló que puntos, insignias y clasificaciones redujeron la motivación en un curso universitario (Hanus y Fox, 2015). Por eso Play Lab mantiene las recompensas cosméticas, no tiene vidas que perder ni clasificación pública.</p></div>
-    <div class="card"><h3>Los juegos como maestros</h3><p>Gee (2003) describe cómo los buenos juegos presentan las habilidades justo a tiempo, dejan probar sin riesgo y elevan el reto paso a paso. Ese es el patrón en el que nos basamos.</p></div>
-  </div>
-</div></section>
+<section class="tint"><div class="shell"><div class="section-head"><h2>Por qué importa</h2></div><div class="pl-why"><div class="card"><h3>Recordar gana a releer</h3><p>Sacar una idea de la memoria la hace durar más que volver a leerla (Roediger y Karpicke, 2006).</p></div><div class="card"><h3>Un reto a tu medida</h3><p>El aprendizaje es más fuerte justo por encima de lo que ya sabes hacer, con ayuda que se retira (Wood, Bruner y Ross, 1976).</p></div><div class="card"><h3>Cuidado con los extras</h3><p>La gamificación ayuda un poco de media (Sailer y Homner, 2020), pero los puntos y las clasificaciones pueden salir mal (Hanus y Fox, 2015). Play Lab mantiene las recompensas estéticas, sin vidas y sin ranking público.</p></div></div></div></section>
 
-<section class="block" id="simulation"><div class="shell">
-  <span class="eyebrow">Una pequeña simulación</span>
-  <h2>Mira crecer los enlaces de la memoria.</h2>
-  <p>Cada punto brillante representa una idea y cada línea un enlace entre ideas. Elige <strong>Leerlo</strong> para ver pasar datos y luego <strong>Jugarlo</strong> para responder preguntas cada vez más difíciles. Compara los dos medidores de la derecha.</p>
-  <div class="sim" id="brain" aria-label="Simulación de cómo aprende el cerebro">
-    <div class="modes" role="group" aria-label="Modo">
-      <button type="button" data-mode="read" aria-pressed="true">Leerlo</button>
-      <button type="button" data-mode="play" aria-pressed="false">Jugarlo</button>
-    </div>
-    <div class="sim-grid">
-      <canvas width="640" height="360" role="img" aria-label="Una red de puntos enlazados. Los enlaces se vuelven más gruesos y brillantes al responder bien."></canvas>
-      <div>
-        <div class="qbox" aria-live="polite"></div>
-        <div class="meters">
-          <div class="meter"><span>Memoria tras una semana, si solo lees <b id="m-read-v">0%</b></span><div class="bar"><i id="m-read"></i></div></div>
-          <div class="meter"><span>Memoria tras una semana, si juegas <b id="m-play-v">0%</b></span><div class="bar"><i id="m-play"></i></div></div>
-          <div class="meter" id="xp" aria-live="polite">XP 0  |  racha 0</div>
-        </div>
-      </div>
-    </div>
-    <p class="note">Es una ilustración de ideas de la investigación, no una imagen del cerebro ni mediciones reales. Los números muestran un patrón, no una promesa. Las preguntas de esta demostración están en inglés.</p>
-  </div>
-</div></section>
-
-<section class="block alt" id="games"><div class="shell">
-  <span class="eyebrow">Play Lab</span>
-  <h2>Los juegos.</h2>
-  <p>Cada juego empieza con una idea que aún no conoces, luego te pide usarla y después se vuelve más difícil. Elige un tipo de juego, una materia, un nivel de edad o un itinerario. Los juegos funcionan primero en el móvil y también en tabletas y ordenadores. Las aplicaciones instalables para Android, Windows, Mac e iPhone llegarán con los primeros juegos.</p>
-  <div id="catalogue"></div>
-  <p class="note">Nada de lo que haces se envía a ningún sitio. El progreso se queda en tu dispositivo.</p>
-</div></section>
+<section id="games"><div class="shell"><div class="section-head"><span class="eyebrow">Play Lab</span><h2>Los juegos</h2><p>Filtra por tipo, materia, nivel de edad o itinerario. Pensados primero para el móvil.</p></div>
+<div id="catalogue"></div><p class="note">Nada de lo que haces se envía a ningún sitio. Los resultados se quedan en tu dispositivo.</p></div></section>
 </main>
-
-<footer><div class="shell">
-  <h3>Referencias</h3>
-  <p class="cite">Las referencias completas están en la <a href="../#references">versión en inglés</a>.</p>
-  <p><a href="https://morehumaned.com/es/">MoreHuman Ed</a> &middot; <a href="https://morehumaned.com/discovery-lab/">Discovery Lab</a></p>
+<footer class="site-foot"><div class="shell site-foot__inner">
+<div><a class="wordmark" href="https://morehumaned.com/"><img class="mark-img" src="../engine/site/img/logo-mark-128.png" width="54" height="54" alt=""><span class="wordmark__text">MoreHuman&nbsp;Ed</span></a>
+<p style="margin-top:1rem">Ayudar a las personas a aprender, pensar, conectar y crecer.</p><p style="margin-top:.5rem;font-size:.85rem">Un proyecto educativo independiente de Diego Urrutia Guevara.</p></div>
+<div><details class="pl-refs"><summary>Referencias</summary><ol><li>Hanus, M. D., and Fox, J. (2015). Assessing the effects of gamification in the classroom. Computers and Education, 80, 152 to 161.</li><li>Roediger, H. L., and Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science, 17(3), 249 to 255.</li><li>Sailer, M., and Homner, L. (2020). The gamification of learning: a meta-analysis. Educational Psychology Review, 32, 77 to 112.</li><li>Wood, D., Bruner, J. S., and Ross, G. (1976). The role of tutoring in problem solving. Journal of Child Psychology and Psychiatry, 17, 89 to 100.</li></ol></details></div>
+<div><ul><li><a href="https://morehumaned.com/es/index.html">Volver a MoreHuman Ed</a></li><li><a href="https://morehumaned.com/discovery-lab/">Discovery Lab</a></li></ul></div>
 </div></footer>
-
+<script src="../engine/site/site.js?v=3" defer></script>
 <script type="module">
-  import { mountBrainSim } from "../engine/brain-sim.js?v=1";
-  import { mountCatalogue } from "../engine/hub.js?v=1";
-  mountBrainSim(document.getElementById("brain"));
+  import { mountExperiment } from "./../engine/experiment.js?v=3";
+  import { mountCatalogue } from "./../engine/hub.js?v=2";
+  mountExperiment(document.getElementById("exp"), { lang: "es", audioBase: "../audio/" });
   mountCatalogue(document.getElementById("catalogue"), { lang: "es", dataUrl: "../data/games.json", gameBase: "../games/" });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("../app/sw.js").catch(() => {});
 </script>
 </body>
 </html>

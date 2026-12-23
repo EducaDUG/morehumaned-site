@@ -139,3 +139,8 @@ h1 em, h2 em { font-style: italic; font-weight: 400; color: var(--terracotta); }
 .burger__tag.ai { background: #c23b22; }
 .burger__rule { margin-top: 1.2rem; padding: 1rem 1.2rem; background: #17382f; color: #f8c63a; border-radius: 14px; font-size: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .burger__layer.is-loop { animation: none; } .burger__layer:hover { transform: none; } }
+
+.burger__art { width: 100%; max-width: 420px; display: block; margin: 0 auto 1rem; overflow: visible; }
+.burger__art g[data-i] { cursor: pointer; transition: transform .25s, filter .25s; transform-box: fill-box; transform-origin: center; }
+.burger__art g[data-i]:hover { transform: translateY(-3px); }
+.burger__art g[data-i].on { filter: drop-shadow(0 0 7px rgb(194 59 34 / .75)); transform: translateY(-4px); }
