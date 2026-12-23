@@ -141,58 +141,54 @@ def _motif(name, pool):
     return steps, notes
 
 
-def _mel(M, inst, m, d):
-    if inst == "glock": return M.glock(m, max(d, .5))
-    if inst == "marimba": return M.marimba(m, max(d, .3))
-    if inst == "vib": return mm.vib(M, m, max(d, .2))
-    if inst == "whistle": return mm.vib(M, m, max(d, .2), 6.0, 0.01, 0.1)
-    if inst == "toy": return mm.toy(M, m, max(d, .3))
-    if inst == "steel": return mm.steel(M, m, max(d, .4))
-    if inst == "chip": return mm.chip(M, m, max(d, .15), 0.25, 5)
-    if inst == "epiano": return mm.epiano(M, m, max(d, .6))
-    return M.pluck(m, max(d, .2), 12)
+LEADS = {"glock": "arp", "marimba": "arp", "toy": "arp", "steel": "arp", "pluck": "arp", "chip": "square",
+         "vib": "saw", "whistle": "saw", "epiano": "saw"}
+DANCE = ("fourfloor",)
+FLOOR_UP = ("backbeat", "skip", "march", "shuffle", "gentle", "boombap", "breaky")
 
 
 def build(name, M, total, key):
+    """Festival-electro production (Avicii / David Guetta feel): plucky pumped chords, rolling sub, 4-on-the-floor,
+    snare-roll builds into drops carried by a bright supersaw lead. Cycle: intro, build, DROP, DROP, verse, build..."""
+    import music_electro as E
     desc, bpm, scale, prog, groove, bass, ci, cp, mi, swing = R[name]
+    bpm = max(bpm, 118) if bpm < 118 else min(bpm, 128)
     beat, bar, nb = 60 / bpm, 240 / bpm, int(total / (240 / bpm)) + 2
     q = beat / 4; r0 = key + 12
     sc, pent = _scale_notes(name, scale); pool = [r0 + 12 + o + s for o in (0, 12) for s in (pent or sc)]
     steps, notes = _motif(name, pool)
-    k, s, h = GROOVES[groove]; sw = lambda j: (swing * q if j % 2 else 0.0)
+    R_ = E.Rig(M, bpm)
     for i in range(nb):
         t0 = i * bar; deg = PROGS[prog][i % 4]
         ch = [r0 + sc[deg % 7], r0 + sc[(deg + 2) % 7] + (12 if deg + 2 >= 7 else 0), r0 + sc[(deg + 4) % 7] + (12 if deg + 4 >= 7 else 0)]
-        root = ch[0]
-        # drums (fade in over the first bar)
+        root = ch[0]; p = (i + 2) % 4; intro = i == 0
+        drop, verse, build_up = p in (0, 1) and i >= 2, p == 2, p == 3
+        # chords: syncopated plucky stabs (3+3+2), big held supersaw under the drop
+        if intro:
+            for j in (0, 3, 6, 8, 11, 14): R_.stab(t0 + j * q, [m + 12 for m in ch], q * 2, 0.05)
+        else:
+            for j in (0, 3, 6, 8, 11, 14): R_.stab(t0 + j * q, [m + 12 for m in ch], q * 2.2, 0.07 if not drop else 0.05)
+            if drop: R_.supersaw(t0, [m + 12 for m in ch], bar, 0.05, cut=4200, voices=7)
+        # sub bass on the off-beat, pumped by the kick
+        if not intro:
+            for j in (2, 6, 10, 14):
+                if build_up and j >= 10: continue
+                R_.sub(t0 + j * q, root - 12, q * 1.8, 0.22)
+        # drums: 4-on-the-floor, claps on 2 and 4, off-beat open hats; build thins the kick at the end
         for j in range(16):
-            tt = t0 + j * q + sw(j)
-            if k[j] == "x" and (i >= 1 or j == 0): M.add(tt, M.kick(0.3, 48, 75), 0.22)
-            if s[j] == "x" and i >= 1:
-                M.add(tt, M.clap() if groove in ("fourfloor", "dembow", "twostep") else M.snare(0.14, 210), 0.1)
-            if h[j] in "xo": M.add(tt, M.hat(0.3 if h[j] == "o" else 0.03, h[j] == "o"), 0.05 if h[j] == "x" else 0.06)
-        # bass
-        for j in range(16):
-            if BASS[bass][j] == "x":
-                n = root - 12 + (7 if (j // 4) % 4 == 2 and bass in ("bounce", "walk", "sync") else 0)
-                M.add(t0 + j * q + sw(j), M.bass(n, beat * (1.6 if bass == "long" else .42), 1.6), 0.15)
-        # chords
-        for j in range(16):
-            if CHORDP[cp][j] != "x": continue
-            tt = t0 + j * q + sw(j)
-            if ci == "pad": M.add(tt, M.pad(ch, bar * (1 if cp == "sustain" else .45), 0.4), 0.05)
-            elif ci == "strings": M.add(tt, mm.strings(M, ch, bar * (1 if cp == "sustain" else .5)), 0.07)
-            elif ci == "uke": M.add(tt, M.uke([m - 12 for m in ch], 0.3), 0.09)
-            elif ci == "epiano": mm.ep_chord(M, tt, ch + [ch[0] + 12], beat * 1.2, 0.13, True)
-            elif ci == "stabs": M.add(tt, mm.stab(M, [m + 12 for m in ch], 0.18, 14), 0.1)
-            elif ci == "steel": [M.add(tt, mm.steel(M, m + 12, 0.4), 0.04) for m in ch]
-            elif ci == "marimba": [M.add(tt, M.marimba(m + 12, 0.3), 0.045) for m in ch]
-            else: M.add(tt, M.pluck(ch[(j // 2) % 3] + 12, 0.15, 14), 0.08)
-        # tune: enters bar 1, answers with a variation every other bar
-        if i >= 1:
-            for st, n in zip(steps, notes):
-                shift = 0 if i % 2 == 0 else (2 if scale != "pent" else 0)
-                M.add(t0 + st * q + sw(st), _mel(M, mi, n + (12 if i % 4 == 3 and st > 8 else 0), q * 3), 0.09)
-        if i >= 3 and i % 2: M.add(t0 + 3.5 * beat, M.glock(root + 36, 0.7), 0.06)
-        if i % 4 == 3:
-            for n_ in range(6): M.add(t0 + 3 * beat + n_ * beat / 6, M.snare(0.05, 260), 0.02 + 0.008 * n_)
+            tt = t0 + j * q
+            if not intro and j % 4 == 0 and not (build_up and j >= 12): R_.kick(tt)
+            if not intro and j in (4, 12) and not (build_up and j == 12): R_.clap(tt)
+            if not intro and j % 4 == 2: R_.hat(tt, True, 0.045)
+            if not intro and j % 2 == 1 and not build_up: R_.hat(tt, False, 0.03)
+        # tune
+        if drop:
+            for st, n in zip(steps, notes): R_.lead(t0 + st * q, n + 12, q * 2.5, 0.075)
+            for st, n in zip(steps, notes): R_.lead(t0 + st * q, n, q * 2.5, 0.03)
+        elif verse or i == 1:
+            for j in range(0, 16, 2): R_.pluck(t0 + j * q, ch[(j // 2) % 3] + 24, 0.18, 0.05, echo=(j % 8 == 0))
+        if build_up:
+            R_.riser(t0, bar, 0.17)
+            for n_ in range(16): R_.snare(t0 + (n_ if n_ < 8 else 8 + (n_ - 8) * .5) * beat / 2 * (1 if n_ < 8 else 1), 0.02 + 0.012 * n_) if n_ < 8 else R_.snare(t0 + 2 * beat + (n_ - 8) * beat / 4, 0.05 + 0.012 * (n_ - 8))
+        if drop and p == 0: R_.crash(t0, 0.15)
+    R_.mix()
