@@ -593,42 +593,54 @@
   };
 
 
-  // 12. The Double Burger Method: five layers, who leads each one, and the loop between questioning and revising
+  // 12. The Double Burger Method: infographic-style, five layers, loop between questioning and revising
   V.burger = function (root, C) {
-    var L = C.L, cur = 4, loops = 0;
-    var order = [4, 3, 2, 1, 0]; // top bun first
-    var art = '<svg class="burger__art" viewBox="0 0 360 250" aria-hidden="true">' +
-      '<ellipse cx="180" cy="236" rx="140" ry="9" fill="#e9d9b0"/>' +
-      '<g data-i="0"><path d="M40 205c0-14 60-22 140-22s140 8 140 22c0 14-8 24-30 24H70c-22 0-30-10-30-24z" fill="#e58f2c" stroke="#5a2e12" stroke-width="3"/></g>' +
-      '<g data-i="1"><path d="M48 168c0-16 60-24 132-24s132 8 132 24c0 14-12 18-24 18-12 0-14 8-38 8s-26-8-70-8-46 8-70 8-26-8-38-8c-12 0-24-4-24-18z" fill="#7a4526" stroke="#4a2410" stroke-width="3"/><path d="M52 160c40-10 70 2 128 2s88-12 128-2" fill="none" stroke="#fcc944" stroke-width="9" stroke-linecap="round"/></g>' +
-      '<g data-i="2"><ellipse cx="180" cy="130" rx="140" ry="17" fill="#f7e3a8" stroke="#c9822f" stroke-width="3"/></g>' +
-      '<g data-i="3"><path d="M48 104c0-16 60-24 132-24s132 8 132 24c0 14-12 18-24 18-12 0-14 8-38 8s-26-8-70-8-46 8-70 8-26-8-38-8c-12 0-24-4-24-18z" fill="#7a4526" stroke="#4a2410" stroke-width="3"/><path d="M52 96c40-10 70 2 128 2s88-12 128-2" fill="none" stroke="#fcc944" stroke-width="9" stroke-linecap="round"/></g>' +
-      '<g data-i="4"><path d="M44 72c0-52 60-68 136-68s136 16 136 68c0 8-40 12-136 12S44 80 44 72z" fill="#f4b04c" stroke="#5a2e12" stroke-width="3"/><g fill="#fff3d0"><ellipse cx="120" cy="34" rx="7" ry="3.5" transform="rotate(-20 120 34)"/><ellipse cx="180" cy="22" rx="7" ry="3.5"/><ellipse cx="240" cy="36" rx="7" ry="3.5" transform="rotate(20 240 36)"/><ellipse cx="150" cy="55" rx="7" ry="3.5"/><ellipse cx="215" cy="56" rx="7" ry="3.5"/></g></g></svg>';
-    var html = '<div class="burger"><div class="burger__left">' + art + '<ol class="burger__stack" role="list">' + order.map(function (i) {
+    var L = C.L, loops = 0;
+    // shapes drawn around their own centre (0,0); placed per layer
+    var shapes = [
+      '<path d="M-140 14c0-14 60-22 140-22s140 8 140 22c0 14-8 24-30 24h-220c-22 0-30-10-30-24z" fill="#e58f2c" stroke="#5a2e12" stroke-width="4"/>',
+      '<path d="M-132 8c0-16 60-24 132-24s132 8 132 24c0 14-12 18-24 18-12 0-14 8-38 8s-26-8-70-8-46 8-70 8-26-8-38-8c-12 0-24-4-24-18z" fill="#7a4526" stroke="#4a2410" stroke-width="4"/><path d="M-128 -2c40-10 70 2 128 2s88-12 128-2" fill="none" stroke="#fcc944" stroke-width="11" stroke-linecap="round"/>',
+      '<ellipse cx="0" cy="0" rx="140" ry="17" fill="#f7e3a8" stroke="#c9822f" stroke-width="4"/><g fill="#e6a23c"><ellipse cx="-60" cy="-2" rx="9" ry="3"/><ellipse cx="20" cy="3" rx="8" ry="3"/><ellipse cx="80" cy="-3" rx="7" ry="2.5"/></g>',
+      '<path d="M-132 8c0-16 60-24 132-24s132 8 132 24c0 14-12 18-24 18-12 0-14 8-38 8s-26-8-70-8-46 8-70 8-26-8-38-8c-12 0-24-4-24-18z" fill="#7a4526" stroke="#4a2410" stroke-width="4"/><path d="M-128 -2c40-10 70 2 128 2s88-12 128-2" fill="none" stroke="#fcc944" stroke-width="11" stroke-linecap="round"/>',
+      '<path d="M-136 22c0-52 60-68 136-68s136 16 136 68c0 8-40 12-136 12S-136 30-136 22z" fill="#f4b04c" stroke="#5a2e12" stroke-width="4"/><g fill="#fff3d0"><ellipse cx="-60" cy="-16" rx="8" ry="4" transform="rotate(-20 -60 -16)"/><ellipse cx="0" cy="-28" rx="8" ry="4"/><ellipse cx="60" cy="-14" rx="8" ry="4" transform="rotate(20 60 -14)"/><ellipse cx="-30" cy="5" rx="8" ry="4"/><ellipse cx="35" cy="6" rx="8" ry="4"/></g>'];
+    var ys = [452, 362, 272, 182, 78];
+    var svg = '<svg class="burger__art" viewBox="0 0 780 520" role="group" aria-label="' + L.aria + '">' +
+      '<ellipse cx="190" cy="500" rx="150" ry="10" fill="#ecdcb4"/>';
+    [4, 3, 2, 1, 0].forEach(function (i) {
+      var d = L.layers[i], ai = d.who === "ai", y = ys[i], c = ai ? "#c23b22" : "#17382f";
+      svg += '<g data-i="' + i + '" tabindex="-1"><g class="shape" transform="translate(190 ' + y + ')">' + shapes[i] + '</g>' +
+        '<path d="M345 ' + y + 'H405" stroke="#17382f" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>' +
+        '<circle cx="438" cy="' + y + '" r="24" fill="' + c + '"/><text x="438" y="' + (y + 9) + '" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">' + (i + 1) + '</text>' +
+        '<text class="burger__t" x="480" y="' + (y - 2) + '" font-size="30" font-weight="800" fill="' + c + '">' + d.name + '</text>' +
+        '<text x="480" y="' + (y + 28) + '" font-size="20" fill="#17382f">' + d.short + '</text></g>';
+    });
+    svg += '<path d="M392 232C372 252 372 292 392 312" fill="none" stroke="#17382f" stroke-width="3" stroke-linecap="round" display="none"/></svg>';
+    var pills = '<ol class="burger__stack burger__sr" role="list">' + [4, 3, 2, 1, 0].map(function (i) {
       var s = L.layers[i];
-      return '<li><button class="burger__layer burger__layer--' + s.k + ' ' + s.who + '" data-i="' + i + '" aria-pressed="false"><span class="burger__n">' + (i + 1) + '</span><span><b>' + s.name + '</b><small>' + s.short + '</small></span><em>' + (s.who === "me" ? L.me : L.ai) + '</em></button></li>';
-    }).join("") + '</ol></div><div class="burger__side"><div class="info" aria-live="polite" data-o="info"></div>' +
-      '<div class="vrow"><button class="vbtn primary" data-loop>' + L.loop + '</button></div><p class="kn-label" data-o="loops"></p></div></div>' +
-      '<p class="burger__rule"><b>' + L.rule + '</b></p><p class="kn-label">' + L.label + '</p>';
-    root.insertAdjacentHTML("beforeend", html);
-    var info = root.querySelector("[data-o=info]"), btns = root.querySelectorAll(".burger__layer");
+      return '<li><button class="burger__layer ' + s.who + '" data-i="' + i + '" aria-pressed="false"><b>' + (i + 1) + '. ' + s.name + '</b> ' + s.short + '</button></li>';
+    }).join("") + '</ol>';
+    root.insertAdjacentHTML("beforeend",
+      '<div class="burger burger--info"><div class="burger__head"><span class="burger__chk"></span><span class="burger__kick">' + L.kicker + '</span><span class="burger__chk"></span></div>' +
+      '<h3 class="burger__h">' + L.heading + '</h3>' + svg + pills +
+      '<div class="burger__side"><div class="info" aria-live="polite" data-o="info"></div><div class="vrow"><button class="vbtn primary" data-loop>' + L.loop + '</button></div><p class="kn-label" data-o="loops"></p></div>' +
+      '<div class="burger__banner">' + L.banner + '</div><div class="burger__strip">' + L.strip + '</div></div><p class="kn-label">' + L.label + '</p>');
+    var info = root.querySelector("[data-o=info]"), btns = root.querySelectorAll(".burger__layer"), parts = root.querySelectorAll(".burger__art g[data-i]");
     function show(i) {
-      cur = i; var s = L.layers[i];
+      var s = L.layers[i];
       btns.forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.i === i)); });
-      root.querySelectorAll(".burger__art g[data-i]").forEach(function (g) { g.classList.toggle("on", +g.dataset.i === i); });
+      parts.forEach(function (g) { g.classList.toggle("on", +g.dataset.i === i); });
       info.innerHTML = '<h4>' + (i + 1) + '. ' + s.name + ' <span class="burger__tag ' + s.who + '">' + (s.who === "me" ? L.me : L.ai) + '</span></h4><p>' + s.text + '</p>' +
         (s.qs ? '<ul>' + s.qs.map(function (q) { return '<li>' + q + '</li>'; }).join("") + '</ul>' : "");
     }
     btns.forEach(function (b) { b.onclick = function () { show(+b.dataset.i); }; });
-    var parts = root.querySelectorAll(".burger__art g[data-i]");
     parts.forEach(function (g) { g.onclick = function () { show(+g.dataset.i); }; });
     root.querySelector("[data-loop]").onclick = function () {
       loops++; show(2);
-      btns[1].classList.add("is-loop"); btns[2].classList.add("is-loop");
-      setTimeout(function () { btns[1].classList.remove("is-loop"); btns[2].classList.remove("is-loop"); }, 1400);
+      [1, 2].forEach(function (i) { parts[4 - i].classList.add("is-loop"); });
+      setTimeout(function () { parts.forEach(function (g) { g.classList.remove("is-loop"); }); }, 1500);
       root.querySelector("[data-o=loops]").textContent = L.loops.replace("{n}", loops);
     };
-    show(0);
+    show(4);
   };
 
   // 10. Conversation scenario: first interpretation, questions, reconsideration
