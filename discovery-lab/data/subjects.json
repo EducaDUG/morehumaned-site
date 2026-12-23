@@ -180,6 +180,18 @@
                   "linkTotal": 1
                 },
                 {
+                  "id": "module-6-how-matter-changes",
+                  "name": "How Matter Changes",
+                  "name_es": "Cómo cambia la materia",
+                  "type": "module",
+                  "theme": "physics",
+                  "ageBand": "primary",
+                  "url": "../../leap-science/module-6-how-matter-changes/",
+                  "linkLive": true,
+                  "linkCount": 1,
+                  "linkTotal": 1
+                },
+                {
                   "id": "module-18-cold-blooded-animals",
                   "name": "Cold-Blooded Animals",
                   "name_es": "Animales de sangre fría",
@@ -283,6 +295,18 @@
                   "theme": "biology",
                   "ageBand": "primary",
                   "url": "../../leap-science/module-24-how-animals-work-together/",
+                  "linkLive": true,
+                  "linkCount": 1,
+                  "linkTotal": 1
+                },
+                {
+                  "id": "module-25-follow-the-food-chain",
+                  "name": "Follow the Food Chain",
+                  "name_es": "Sigue la cadena alimentaria",
+                  "type": "module",
+                  "theme": "biology",
+                  "ageBand": "primary",
+                  "url": "../../leap-science/module-25-follow-the-food-chain/",
                   "linkLive": true,
                   "linkCount": 1,
                   "linkTotal": 1
@@ -1036,6 +1060,44 @@
               ]
             },
             {
+              "id": "module-6-how-matter-changes",
+              "name": "How Matter Changes",
+              "name_es": "Cómo cambia la materia",
+              "type": "module",
+              "keywords": [
+                "states of matter",
+                "melting and freezing",
+                "boiling",
+                "heating and cooling",
+                "reversible changes"
+              ],
+              "keywords_es": [
+                "estados de la materia",
+                "derretir y congelar",
+                "hervir",
+                "calentar y enfriar",
+                "cambios reversibles"
+              ],
+              "children": [
+                {
+                  "id": "sim-pip-heat-wand",
+                  "name": "Pip's Heat Wand",
+                  "name_es": "La varita de calor de Pip",
+                  "type": "simulation",
+                  "kind": "simulation-only",
+                  "theme": "physics",
+                  "ageBand": "primary",
+                  "mechanic": "thermal-sandbox-wand",
+                  "activityId": "PRI-LEAP-SA-M06-SIM01",
+                  "version": "1.0",
+                  "questionCount": 10,
+                  "minutes": 15,
+                  "status": "live",
+                  "thumbnail": "thumbnail.jpg"
+                }
+              ]
+            },
+            {
               "id": "module-4-engineering-design",
               "name": "Engineering Design",
               "name_es": "Diseño de ingeniería",
@@ -1429,6 +1491,31 @@
                   "theme": "biology",
                   "ageBand": "primary",
                   "activityId": "PRI-LEAP-M24B-SIM01",
+                  "version": "1.0",
+                  "questionCount": 10,
+                  "minutes": 12,
+                  "status": "live",
+                  "thumbnail": "thumbnail.jpg"
+                }
+              ]
+            },
+            {
+              "id": "module-25-follow-the-food-chain",
+              "name": "Follow the Food Chain",
+              "name_es": "Sigue la cadena alimentaria",
+              "type": "module",
+              "keywords": ["food chains", "carnivores", "herbivores", "birds of prey"],
+              "keywords_es": ["cadenas alimentarias", "carnívoros", "herbívoros", "aves rapaces"],
+              "children": [
+                {
+                  "id": "sim-meadow-chain",
+                  "name": "Meadow Chain",
+                  "name_es": "Cadena del prado",
+                  "type": "simulation",
+                  "kind": "simulation-only",
+                  "theme": "biology",
+                  "ageBand": "primary",
+                  "activityId": "PRI-LEAP-M25-SIM01",
                   "version": "1.0",
                   "questionCount": 10,
                   "minutes": 12,
