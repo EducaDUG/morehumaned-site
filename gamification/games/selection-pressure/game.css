@@ -1,0 +1,36 @@
+/* Selection Pressure: field-station look (dark instrument panel around a living map). Own art direction, distinct from the bright 3D games. */
+[hidden] { display: none !important; }
+:root { --bg: #161c21; --panel: #1f282f; --panel2: #263139; --ink: #eef2ee; --mute: #9fb0b6; --sig: #E3B230; --teal: #3fb6a8; --red: #e5654d; --line: rgba(255,255,255,.1); }
+* { box-sizing: border-box; } html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui, "Public Sans", system-ui, sans-serif); }
+body { min-height: 100vh; }
+.sp-top { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #10151a; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.sp-top h1 { margin: 0; font: 700 1.05rem var(--font-display, system-ui); letter-spacing: .02em; flex: 1; text-align: center; }
+.sp-back { color: var(--sig); text-decoration: none; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+.sp-tools { display: flex; gap: 8px; align-items: center; } .sp-tools button { background: transparent; color: var(--ink); border: 2px solid var(--line); border-radius: 999px; min-height: 40px; min-width: 44px; font-weight: 800; cursor: pointer; }
+.sp-main { display: grid; gap: 14px; padding: 14px; max-width: 1280px; margin: 0 auto; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); align-items: start; }
+@media (max-width: 900px) { .sp-main { grid-template-columns: 1fr; padding: 8px; } }
+.sp-stage { position: relative; border-radius: 16px; overflow: hidden; background: #0c1014; box-shadow: 0 10px 40px rgba(0,0,0,.5); aspect-ratio: 10/7; }
+#world { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.sp-hud { position: absolute; left: 10px; top: 10px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+.sp-hud span { background: rgba(12,16,20,.72); backdrop-filter: blur(4px); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; font: 700 12px system-ui; }
+.sp-time { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.sp-time button { min-width: 44px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: rgba(12,16,20,.78); color: var(--ink); font-weight: 800; cursor: pointer; }
+.sp-time button[aria-pressed="true"] { background: var(--sig); color: #1a1a1a; }
+.sp-tip { position: absolute; z-index: 6; background: rgba(12,16,20,.92); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; max-width: 220px; pointer-events: none; }
+.sp-tip .sw { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 1px solid #fff4; }
+.sp-intro { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(22,28,33,.55), rgba(10,14,18,.93)); display: flex; align-items: center; justify-content: center; text-align: center; padding: 18px; z-index: 8; }
+.sp-intro h2 { margin: 0 0 8px; font: 800 clamp(1.4rem, 4vw, 2.2rem) var(--font-display, system-ui); } .sp-intro p { max-width: 36rem; margin: 0 auto 16px; color: #d4dee0; line-height: 1.5; }
+.sp-go { background: var(--sig); color: #1a1a1a; border: 0; border-radius: 14px; min-height: 52px; padding: 0 28px; font: 800 1.1rem system-ui; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.35); }
+.sp-panel { display: grid; gap: 12px; } .sp-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; } .sp-card h2 { margin: 0 0 8px; font: 700 .8rem system-ui; letter-spacing: .1em; text-transform: uppercase; color: var(--sig); }
+.sp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: .92rem; } .sp-row input[type=range] { width: 52%; accent-color: var(--sig); }
+.sp-chips { display: flex; gap: 8px; } .sp-chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel2); color: var(--ink); font-weight: 700; cursor: pointer; }
+.sp-chips button i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff6; } .sp-chips button[aria-pressed="true"] { border-color: var(--sig); box-shadow: 0 0 0 2px #E3B23044; }
+.sp-step { display: flex; align-items: center; gap: 10px; } .sp-step button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel2); color: var(--ink); font: 800 1.3rem system-ui; cursor: pointer; } .sp-step b { min-width: 1.4em; text-align: center; font-size: 1.2rem; }
+.sp-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--teal); color: #08211e; font-weight: 800; cursor: pointer; } .sp-btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+.sp-card canvas { width: 100%; height: 110px; display: block; margin-bottom: 6px; background: #151c21; border-radius: 8px; }
+.sp-note { color: var(--mute); font-size: .85rem; margin: 4px 0 0; } .sp-note.big { color: var(--ink); font-size: 1rem; line-height: 1.45; min-height: 3em; }
+.sp-log { margin: 8px 0 0; padding-left: 18px; font-size: .82rem; color: var(--mute); max-height: 130px; overflow: auto; } .sp-log li { margin: 4px 0; }
+.sp-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .sp-goals li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: var(--panel2); font-size: .9rem; } .sp-goals li.done { background: #1c3a34; } .sp-goals li b { color: var(--sig); }
+.sp-pred { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .sp-pred button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel2); color: var(--ink); font-weight: 700; cursor: pointer; }
+button:focus-visible, input:focus-visible, a:focus-visible, canvas:focus-visible { outline: 3px solid var(--sig); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

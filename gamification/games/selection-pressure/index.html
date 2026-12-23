@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Selection Pressure | Play Lab</title>
+<meta name="description" content="Shape a habitat and watch a colony of beetles evolve by natural selection. A living-system sandbox from MoreHuman Ed.">
+<meta name="theme-color" content="#1b2229">
+<link rel="icon" href="../../engine/site/img/favicon-64.png">
+<link rel="stylesheet" href="../../engine/site/tokens.css?v=3">
+<link rel="stylesheet" href="game.css?v=2">
+</head>
+<body>
+<header class="sp-top">
+  <a class="sp-back" id="back" href="../../">&larr; <span data-t="back">Play Lab</span></a>
+  <h1>Selection Pressure</h1>
+  <div class="sp-tools"><button type="button" id="lang" aria-label="Language">ES</button><span id="mute"></span></div>
+</header>
+<main class="sp-main">
+  <section class="sp-stage" aria-label="Habitat">
+    <canvas id="world" aria-label="Top-down view of a beetle habitat. Drag to paint the ground."></canvas>
+    <div class="sp-hud" aria-live="polite"><span id="hud-gen"></span><span id="hud-n"></span><span id="hud-t"></span></div>
+    <div class="sp-time" role="group" aria-label="Time"><button type="button" data-speed="0" aria-label="Pause">&#10074;&#10074;</button><button type="button" data-speed="1" aria-pressed="true" aria-label="Normal speed">&#9654;</button><button type="button" data-speed="4" aria-label="Fast">&#9654;&#9654;</button><button type="button" data-speed="10" aria-label="Very fast">&#9654;&#9654;&#9654;</button></div>
+    <div class="sp-tip" id="tip" hidden></div>
+    <div class="sp-intro" id="intro"><div><h2 data-t="introTitle"></h2><p data-t="introBody"></p><button type="button" class="sp-go" id="go" data-t="start"></button></div></div>
+  </section>
+  <aside class="sp-panel">
+    <div class="sp-card" id="tools">
+      <h2 data-t="habitat">Habitat</h2>
+      <div class="sp-row"><span data-t="paint">Paint the ground</span>
+        <div class="sp-chips" id="brush"><button type="button" data-tone="0.08" aria-pressed="true"><i style="background:#3a2a22"></i><span data-t="dark">Dark</span></button><button type="button" data-tone="0.92" aria-pressed="false"><i style="background:#d8bd96"></i><span data-t="light">Light</span></button></div></div>
+      <div class="sp-row"><span data-t="size">Brush size</span><input type="range" id="bsize" min="2" max="9" value="4" aria-label="Brush size"></div>
+      <div class="sp-row"><span data-t="hawks">Hawks</span><div class="sp-step"><button type="button" id="hless" aria-label="Fewer hawks">&minus;</button><b id="hn">1</b><button type="button" id="hmore" aria-label="More hawks">+</button></div></div>
+      <div class="sp-row"><span data-t="food">Food</span><input type="range" id="food" min="0" max="100" value="55" aria-label="Food"></div>
+      <div class="sp-row"><button type="button" class="sp-btn" id="drought" data-t="drought">Drought</button><button type="button" class="sp-btn ghost" id="reset" data-t="reset">New colony</button></div>
+    </div>
+    <div class="sp-card"><h2 data-t="colour">Colour of the colony</h2><canvas id="hist" height="110"></canvas><canvas id="trend" height="110"></canvas><p class="sp-note" data-t="chartNote"></p></div>
+    <div class="sp-card" id="notes"><h2 data-t="notebook">Field notebook</h2><p id="note" class="sp-note big"></p><div id="predict"></div><ol id="log" class="sp-log"></ol></div>
+    <div class="sp-card"><h2 data-t="goals">Challenges</h2><ul id="goals" class="sp-goals"></ul></div>
+  </aside>
+</main>
+<script type="module" src="game.js?v=5"></script>
+</body>
+</html>
