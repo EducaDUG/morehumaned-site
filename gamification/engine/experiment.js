@@ -1,6 +1,6 @@
 /* "Same idea, two ways": read it vs play it, then a quick check now and again later.
    Everything stays on the device (localStorage pl-exp-v1). EN and ES. Game = Storm Chaser (storm-game.js). */
-import { mountStormGame } from "./storm-game.js?v=2";
+import { mountStormChaser } from "./storm-chaser.js?v=9";
 
 const TXT = {
   en: {
@@ -121,7 +121,10 @@ export function mountExperiment(root, { lang = "en", audioBase = "audio/" } = {}
     } else {
       root.innerHTML = `<div class="pl-card pl-playbox"><span class="pl-chip play">${t.play}</span><div id="pl-game"></div><p>${listenBtn("game")}</p></div>`;
       wire();
-      mountStormGame(root.querySelector("#pl-game"), { lang, onFinish: () => quiz({ route: "play", t: Date.now() }, false) });
+      mountStormChaser(root.querySelector("#pl-game"), { lang, onFinish: () => {
+        if (root.querySelector("#pl-next")) return;
+        const b = document.createElement("button"); b.type = "button"; b.id = "pl-next"; b.className = "btn"; b.textContent = t.check + " \u2192";
+        b.addEventListener("click", () => quiz({ route: "play", t: Date.now() }, false)); root.querySelector(".pl-playbox").appendChild(b); b.scrollIntoView({ block: "nearest" }); } });
     }
   }
 

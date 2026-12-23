@@ -1,0 +1,31 @@
+/* Discovery Lab game kit - single import point.
+   import { sfx, muteButton, createJuice, createQuality, loadThree, loadModel, cloneModel,
+            createPhysics } from "../../.../engine/game/index.js?v=29"; */
+export { sfx, muteButton } from "./audio.js?v=29";
+export { createJuice } from "./juice.js?v=29";
+export { createQuality, setPref as setGraphicsPref } from "./quality.js?v=29";
+export { loadThree, loadModel, cloneModel, modelCredits, disposeTree } from "./assets.js?v=29";
+export { createPhysics } from "./physics.js?v=29";
+export { createController, createTouchControls } from "./controller.js?v=29";
+export { mountObby } from "./obby.js?v=29";
+export { createTriggers, createDialogue, makeBadge, tint } from "./interact.js?v=29";
+export { mountVillageQuest } from "./quest-hub.js?v=29";
+export { mountCrateCannon } from "./cannon-quiz.js?v=29";
+export { mountBossQuiz } from "./boss-quiz.js?v=29";
+export { mountDoorRunner } from "./door-runner.js?v=29";
+export { mountTreasureHunt } from "./hunt-quiz.js?v=29";
+export { mountMystery, mysteryCard, pickFormat, mysteryFormats } from "./mystery.js?v=29";
+export { mountClawQuiz } from "./claw-quiz.js?v=29";
+export { mountPopUpGarden } from "./popup-quiz.js?v=29";
+export { mountTiltMarble } from "./tilt-quiz.js?v=29";
+export { mountBalloonShoot } from "./balloon-quiz.js?v=29";
+export { mountCratePush } from "./push-quiz.js?v=29";
+export { mountHopperDrop } from "./hopper-quiz.js?v=29";
+export { mountFlashlightNight } from "./flash-quiz.js?v=29";
+export { mountPrizeWheel } from "./wheel-quiz.js?v=29";
+export { mountBasketCatch } from "./basket-quiz.js?v=29";
+export { mountSkyGlider } from "./glider-quiz.js?v=29";
+export { mountMazeWalk } from "./maze-quiz.js?v=29";
+export { mountElevatorExpress } from "./lift-quiz.js?v=29";
+export { mountSortLine } from "./order-quiz.js?v=29";
+export { mountMatchBoard } from "./match-quiz.js?v=29";
