@@ -66,6 +66,14 @@ export const LOGOS = {
     r(30, 36, 60, 28, "#0B2A3F", 8) + r(34, 40, 36, 20, "#34D399", 5) + r(90, 44, 6, 12, "#0B2A3F", 3) + bolt(150, 54, 0.9) +
     sparkle(32, 100, 1) + sparkle(172, 96, 0.8)],
 
+  /* Selection Pressure: a half-dark, half-light ground; a dark beetle hides on the dark side, a pale one is spotted by a hawk's shadow */
+  "selection-pressure": ["squircle", "#5B4636", "#D9BC8E",
+    p("M0 0H100V200H0Z", "#2B1F1A") + p("M100 0H200V200H100Z", "#E2C79B") + c(28, 40, 3, "#4A3A31") + c(60, 150, 4, "#4A3A31") + c(150, 52, 3, "#F2DDB8") + c(170, 150, 4, "#F2DDB8") +
+    p("M96 86C120 50 168 44 196 58C170 66 150 86 132 120C126 100 110 92 96 86Z", "rgba(20,14,10,.55)") +
+    `<g transform="translate(52 112) rotate(-20)">` + e(2, 4, 30, 20, "rgba(0,0,0,.3)") + e(0, 0, 28, 19, "#3B2A22") + e(-6, -6, 14, 7, "#5A4338") + s("M-22 0H18", "#1B1210", 3) + e(30, 0, 10, 9, "#2A1D17") + s("M36-4L48-12M36 4L48 12", "#1B1210", 4) + `</g>` +
+    `<g transform="translate(150 118) rotate(30)">` + e(2, 4, 24, 16, "rgba(0,0,0,.25)") + e(0, 0, 23, 16, "#E9D2A6") + e(-5, -5, 11, 6, "#FFF3D6") + s("M-18 0H14", "#B89B6B", 3) + e(25, 0, 8, 7.5, "#B89B6B") + `</g>` +
+    o(150, 118, 34, R, 5) + o(150, 118, 22, "#FF9B8A", 3) + sparkle(36, 36, 1.2) + sparkle(168, 170, 0.9),
+  ],
   /* Gather Grove: a woven basket full of apples and leaves in a forest */
   "gather-grove": ["circle", "#86EFAC", "#15803D",
     p("M0 120Q30 60 60 120Z", "#166534") + p("M120 130Q160 50 200 130Z", "#14532D") + p("M60 130Q96 70 132 130Z", "#1D7A3E") +
