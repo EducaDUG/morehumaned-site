@@ -151,14 +151,14 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 </style>
 <!-- seo:start -->
 <meta name="description" content="Students take hands-on command of the human breathing system to master two ideas that are easy to confuse: breathing (ventilation — the physical movement of air driven by the diaphragm and ribs) and respiration (the chemical release of energy inside every cell). Working through the Lower...">
-<link rel="canonical" href="https://educadug.github.io/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-1/biology/module-3-heart-lungs-circulation/sim-lung-command-oxygen-exchange/activity.html">
+<link rel="canonical" href="https://morehumaned.com/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-1/biology/module-3-heart-lungs-circulation/sim-lung-command-oxygen-exchange/activity.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Discovery Lab">
 <meta property="og:title" content="Lung Command: The Oxygen Exchange | Discovery Lab">
 <meta property="og:description" content="Students take hands-on command of the human breathing system to master two ideas that are easy to confuse: breathing (ventilation — the physical movement of air driven by the diaphragm and ribs) and respiration (the chemical release of energy inside every cell). Working through the Lower...">
-<meta property="og:url" content="https://educadug.github.io/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-1/biology/module-3-heart-lungs-circulation/sim-lung-command-oxygen-exchange/activity.html">
+<meta property="og:url" content="https://morehumaned.com/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-1/biology/module-3-heart-lungs-circulation/sim-lung-command-oxygen-exchange/activity.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Lung Command: The Oxygen Exchange", "description": "Students take hands-on command of the human breathing system to master two ideas that are easy to confuse: breathing (ventilation — the physical movement of air driven by the diaphragm and ribs) and respiration (the chemical release of energy inside every cell). Working through the Lower Secondary Stage 1 Biology, Heart, Lungs and Circulation content on the lungs and gas exchange, they operate a 3D lung-and-diaphragm model to see how changing chest volume changes air pressure and drives airflow, run the oxygen–carbon-dioxide swap at the alveoli, label a real patient chest X-ray, and sort statements to separate breathing from respiration. In doing so they practise scientific enquiry (observing, hypothesising, collecting pressure and volume data, and drawing evidence-based conclusions), analytical reasoning about cause and effect, and precise scientific communication — the foundations for the heart, blood and cellular-energy topics that follow in this topic.", "url": "https://educadug.github.io/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-1/biology/module-3-heart-lungs-circulation/sim-lung-command-oxygen-exchange/activity.html", "learningResourceType": "interactive simulation", "interactivityType": "active", "isAccessibleForFree": true, "inLanguage": ["en", "es"], "educationalLevel": "Lower secondary (ages 11-14)", "teaches": ["Scientific enquiry", "Analytical skills", "Critical thinking", "Communication"], "educationalUse": "practice", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "accessibilityFeature": ["largePrint", "highContrastDisplay", "readingOrder", "textToSpeech", "displayTransformability"], "accessibilityHazard": ["noFlashingHazard", "noMotionSimulationHazard"], "accessMode": ["textual", "visual"], "provider": {"@type": "EducationalOrganization", "name": "Discovery Lab", "url": "https://educadug.github.io/discovery-lab/"}, "author": {"@type": "Person", "name": "Diego Urrutia Guevara"}, "isPartOf": {"@type": "Course", "name": "Lower Secondary · Stage 1 · Biology"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Lung Command: The Oxygen Exchange", "description": "Students take hands-on command of the human breathing system to master two ideas that are easy to confuse: breathing (ventilation — the physical movement of air driven by the diaphragm and ribs) and respiration (the chemical release of energy inside every cell). Working through the Lower Secondary Stage 1 Biology, Heart, Lungs and Circulation content on the lungs and gas exchange, they operate a 3D lung-and-diaphragm model to see how changing chest volume changes air pressure and drives airflow, run the oxygen–carbon-dioxide swap at the alveoli, label a real patient chest X-ray, and sort statements to separate breathing from respiration. In doing so they practise scientific enquiry (observing, hypothesising, collecting pressure and volume data, and drawing evidence-based conclusions), analytical reasoning about cause and effect, and precise scientific communication — the foundations for the heart, blood and cellular-energy topics that follow in this topic.", "url": "https://morehumaned.com/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-1/biology/module-3-heart-lungs-circulation/sim-lung-command-oxygen-exchange/activity.html", "learningResourceType": "interactive simulation", "interactivityType": "active", "isAccessibleForFree": true, "inLanguage": ["en", "es"], "educationalLevel": "Lower secondary (ages 11-14)", "teaches": ["Scientific enquiry", "Analytical skills", "Critical thinking", "Communication"], "educationalUse": "practice", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "accessibilityFeature": ["largePrint", "highContrastDisplay", "readingOrder", "textToSpeech", "displayTransformability"], "accessibilityHazard": ["noFlashingHazard", "noMotionSimulationHazard"], "accessMode": ["textual", "visual"], "provider": {"@type": "EducationalOrganization", "name": "Discovery Lab", "url": "https://morehumaned.com/discovery-lab/"}, "author": {"@type": "Person", "name": "Diego Urrutia Guevara"}, "isPartOf": {"@type": "Course", "name": "Lower Secondary · Stage 1 · Biology"}}</script>
 <!-- seo:end -->
 <script src="../../../../../../../../engine/game-limit.js?v=1"></script>
 </head>
@@ -1153,4 +1153,25 @@ function mountBreathConductor(host, sim, PAL) {
     const sc = 0.6 + breath * 0.7;
     lungs.forEach((m, i) => m.scale.set(sc, sc * 1.12, sc));
     if (!reduced()) {
-      
+      const elapsed = now - startAt, phase = (elapsed % BEAT) / BEAT, ang = phase * Math.PI * 2 - Math.PI / 2;
+      marker.position.set(Math.cos(ang) * 2.6, Math.sin(ang) * 2.6, 0.5);
+      dust.children.forEach((d, i) => { d.position.y += Math.sin(now / 800 + i) * 0.004; });
+      grp.rotation.y = Math.sin(now / 3500) * 0.12;
+      ring.material.emissiveIntensity = 0.35 + 0.25 * Math.sin(now / 300);
+    } else { marker.position.set(0, 2.6, 0.5); }
+    burstGrp.children.slice().forEach(p => { const age = (now - p.userData.born) / 1000; if (age > 0.8) { burstGrp.remove(p); return; } p.position.x += p.userData.vx * 0.03; p.position.y += p.userData.vy * 0.03; p.position.z += p.userData.vz * 0.03; p.scale.setScalar(Math.max(0, 1 - age / 0.8)); });
+    camera.position.set(0, 0.2, 7.2); camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(render);
+  }
+  render();
+}
+
+mountActivity({ simulation }).catch(e => {
+  console.error("Activity failed to start:", e);
+  const r = document.getElementById("lab-root");
+  if (r) r.innerHTML = '<p class="nav-empty">Something went wrong. Please refresh.</p>';
+});
+</script>
+</body>
+</html>
