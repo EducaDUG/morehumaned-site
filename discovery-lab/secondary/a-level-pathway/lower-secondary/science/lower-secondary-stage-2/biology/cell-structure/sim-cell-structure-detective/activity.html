@@ -169,14 +169,14 @@ if(p.motion==='on')r.setAttribute('data-reduced-motion','on');else if(p.motion==
 .levelup__s{font-family:var(--font-data);font-size:.8rem;color:#bfe6cf;}
 </style>
 <!-- seo:start -->
-<link rel="canonical" href="https://morehumaned.com/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/biology/cell-structure/sim-cell-structure-detective/activity.html">
+<link rel="canonical" href="https://educadug.github.io/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/biology/cell-structure/sim-cell-structure-detective/activity.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Discovery Lab">
 <meta property="og:title" content="The Cell Structure Detective | Discovery Lab">
 <meta property="og:description" content="In this activity students practise the core cell biology of Lower Secondary Stage 2 Science, Lesson 3 (Cell Structure) by examining two real, unlabelled microscope photographs — a pondweed leaf cell and a human cheek cell — to identify organelles and reason out which structures are unique to...">
-<meta property="og:url" content="https://morehumaned.com/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/biology/cell-structure/sim-cell-structure-detective/activity.html">
+<meta property="og:url" content="https://educadug.github.io/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/biology/cell-structure/sim-cell-structure-detective/activity.html">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "The Cell Structure Detective", "description": "In this activity students practise the core cell biology of Lower Secondary Stage 2 Science, Lesson 3 (Cell Structure) by examining two real, unlabelled microscope photographs — a pondweed leaf cell and a human cheek cell — to identify organelles and reason out which structures are unique to plant cells and which are shared by all cells. Beyond content knowledge, the activity builds genuine microscopy and observational skills (working from a real specimen rather than a diagram), classification and comparison reasoning, and scientific communication, directly preparing students for the cell structure and organisation topics they will meet again in IGCSE Biology.", "url": "https://morehumaned.com/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/biology/cell-structure/sim-cell-structure-detective/activity.html", "learningResourceType": "interactive simulation", "interactivityType": "active", "isAccessibleForFree": true, "inLanguage": ["en", "es"], "educationalLevel": "Lower secondary (ages 11-14)", "teaches": ["Scientific enquiry", "Observation & comparison", "Critical thinking", "Communication"], "educationalUse": "practice", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "accessibilityFeature": ["largePrint", "highContrastDisplay", "readingOrder", "textToSpeech", "displayTransformability"], "accessibilityHazard": ["noFlashingHazard", "noMotionSimulationHazard"], "accessMode": ["textual", "visual"], "provider": {"@type": "EducationalOrganization", "name": "Discovery Lab", "url": "https://morehumaned.com/discovery-lab/"}, "author": {"@type": "Person", "name": "Diego Urrutia Guevara"}, "isPartOf": {"@type": "Course", "name": "Lower Secondary Stage 2 Science"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "The Cell Structure Detective", "description": "In this activity students practise the core cell biology of Lower Secondary Stage 2 Science, Lesson 3 (Cell Structure) by examining two real, unlabelled microscope photographs — a pondweed leaf cell and a human cheek cell — to identify organelles and reason out which structures are unique to plant cells and which are shared by all cells. Beyond content knowledge, the activity builds genuine microscopy and observational skills (working from a real specimen rather than a diagram), classification and comparison reasoning, and scientific communication, directly preparing students for the cell structure and organisation topics they will meet again in IGCSE Biology.", "url": "https://educadug.github.io/discovery-lab/secondary/a-level-pathway/lower-secondary/science/lower-secondary-stage-2/biology/cell-structure/sim-cell-structure-detective/activity.html", "learningResourceType": "interactive simulation", "interactivityType": "active", "isAccessibleForFree": true, "inLanguage": ["en", "es"], "educationalLevel": "Lower secondary (ages 11-14)", "teaches": ["Scientific enquiry", "Observation & comparison", "Critical thinking", "Communication"], "educationalUse": "practice", "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "accessibilityFeature": ["largePrint", "highContrastDisplay", "readingOrder", "textToSpeech", "displayTransformability"], "accessibilityHazard": ["noFlashingHazard", "noMotionSimulationHazard"], "accessMode": ["textual", "visual"], "provider": {"@type": "EducationalOrganization", "name": "Discovery Lab", "url": "https://educadug.github.io/discovery-lab/"}, "author": {"@type": "Person", "name": "Diego Urrutia Guevara"}, "isPartOf": {"@type": "Course", "name": "Lower Secondary Stage 2 Science"}}</script>
 <!-- seo:end -->
 </head>
 <body>
@@ -882,27 +882,4 @@ function buildFallbackCells(stageEl){
   const plantRect = mk("rect", { x: 40, y: 40, width: 140, height: 140, fill: "#173a2c", stroke: "#9a6e05", "stroke-width": 3 });
   const animalBlob = mk("ellipse", { cx: 300, cy: 110, rx: 78, ry: 68, fill: "#2a4f3c", stroke: "#5f8c7a", "stroke-width": 2 });
   svg.append(plantRect, animalBlob);
-  const glowById = {};
-  TERM_ORDER.forEach((k, i) => {
-    const isPlant = TERMS[k].group === "plant";
-    const cx = isPlant ? 60 + (i % 3) * 40 : 260 + (i % 2) * 60;
-    const cy = isPlant ? 70 + Math.floor(i / 3) * 40 : 80 + Math.floor(i / 2) * 40;
-    const dot = mk("circle", { cx, cy, r: 10, fill: TERMS[k].group === "plant" ? "#2f9d4d" : "#5c3d8f", opacity: .85 });
-    svg.append(dot); glowById[k] = dot;
-  });
-  stageEl.appendChild(svg);
-  function flash(termKey){
-    const dot = glowById[termKey]; if (!dot) return;
-    dot.animate([{ r: 10 }, { r: 16 }, { r: 10 }], { duration: 500, easing: "ease-out" });
-  }
-  return { flash, dispose(){} };
-}
-
-mountActivity({ simulation }).catch(e=>{
-  console.error("Activity failed to start:", e);
-  const r=document.getElementById("lab-root");
-  if(r) r.innerHTML='<p class="nav-empty">Something went wrong. Please refresh.</p>';
-});
-</script>
-</body>
-</html>
+  const glowById
