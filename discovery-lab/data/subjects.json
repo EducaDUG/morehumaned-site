@@ -218,6 +218,18 @@
                   "linkTotal": 1
                 },
                 {
+                  "id": "module-11-weather-and-climate",
+                  "name": "Weather and Climate",
+                  "name_es": "El tiempo y el clima",
+                  "type": "module",
+                  "theme": "physics",
+                  "ageBand": "primary",
+                  "url": "../../leap-science/module-11-weather-and-climate/",
+                  "linkLive": true,
+                  "linkCount": 1,
+                  "linkTotal": 1
+                },
+                {
                   "id": "module-6-how-matter-changes",
                   "name": "How Matter Changes",
                   "name_es": "Cómo cambia la materia",
@@ -405,6 +417,18 @@
                   "theme": "biology",
                   "ageBand": "primary",
                   "url": "../../leap-science/module-30-plant-needs/",
+                  "linkLive": true,
+                  "linkCount": 1,
+                  "linkTotal": 1
+                },
+                {
+                  "id": "module-31-energy",
+                  "name": "Energy",
+                  "name_es": "La energía",
+                  "type": "module",
+                  "theme": "biology",
+                  "ageBand": "primary",
+                  "url": "../../leap-science/module-31-energy/",
                   "linkLive": true,
                   "linkCount": 1,
                   "linkTotal": 1
@@ -1237,6 +1261,32 @@
               ]
             },
             {
+              "id": "module-11-weather-and-climate",
+              "name": "Weather and Climate",
+              "name_es": "El tiempo y el clima",
+              "type": "module",
+              "keywords": ["weather", "climate", "data", "patterns"],
+              "keywords_es": ["tiempo", "clima", "datos", "patrones"],
+              "children": [
+                {
+                  "id": "sim-weather-yard",
+                  "name": "Weather Yard",
+                  "name_es": "La estación del tiempo",
+                  "type": "simulation",
+                  "kind": "simulation-only",
+                  "theme": "physics",
+                  "ageBand": "primary",
+                  "mechanic": "instrument-diary",
+                  "activityId": "PRI-LEAP-SA-M11-SIM01",
+                  "version": "1.0",
+                  "questionCount": 10,
+                  "minutes": 15,
+                  "status": "live",
+                  "thumbnail": "thumbnail.jpg"
+                }
+              ]
+            },
+            {
               "id": "module-6-how-matter-changes",
               "name": "How Matter Changes",
               "name_es": "Cómo cambia la materia",
@@ -1831,6 +1881,31 @@
                   "version": "1.0",
                   "questionCount": 10,
                   "minutes": 15,
+                  "status": "live",
+                  "thumbnail": "thumbnail.jpg"
+                }
+              ]
+            },
+            {
+              "id": "module-31-energy",
+              "name": "Energy",
+              "name_es": "La energía",
+              "type": "module",
+              "keywords": ["light", "heat", "changes", "uses of energy"],
+              "keywords_es": ["luz", "calor", "cambios", "usos"],
+              "children": [
+                {
+                  "id": "sim-energy-copter",
+                  "name": "Energy Copter",
+                  "name_es": "El helicóptero de la energía",
+                  "type": "simulation",
+                  "kind": "simulation-only",
+                  "theme": "physics",
+                  "ageBand": "primary",
+                  "activityId": "PRI-LEAP-M31-SIM01",
+                  "version": "1.0",
+                  "questionCount": 10,
+                  "minutes": 14,
                   "status": "live",
                   "thumbnail": "thumbnail.jpg"
                 }

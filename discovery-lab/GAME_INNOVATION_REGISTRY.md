@@ -218,3 +218,30 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** drive-up-and-scan collecting.
 - **Concepts considered:** salinity slider estuary (too like World Shaper), jetty fishing net (chance, little observing), build-only aquarium (no exploring), boat photo safari (close to Squirrel Year), **Tiny Sub (chosen)**.
 - **Known gaps:** simple shapes, no real photos; wetlands shown as fresh water, with a note that some are salty.
+
+### Energy Copter: helicopter energy rescue (Leap Science, Energy, 2026-12-25)
+- **Educational objectives:** increasing and decreasing light and heat; energy causes changes; kinds and everyday uses of energy. Ages 7-8.
+- **Genre / core loop:** fly to a place, choose an amount or kind of energy, beam, watch the place change.
+- **Primary / secondary mechanics:** level dial with solve-by-change (including turning energy down); matching kind of energy to a problem; typing.
+- **Camera:** high follow view of a night town.
+- **Art direction:** moonlit low-poly town, coloured pulse rings per energy kind, each place with its own visible reaction.
+- **Controls:** arrows/WASD and space; buttons for everything.
+- **Distinctive innovations:** first helicopter delivery; the world is changed remotely by dose and kind.
+- **Similarities:** adding heat to watch changes relates to Pip's Heat Wand (there: particle states at one bench).
+- **Do not repeat without transformation:** fly-to-site then pick a setting and apply.
+- **Concepts considered:** Energy Copter (chosen), Power-grid tycoon, Sound-wave surfer, Kitchen chef, Shadow theatre.
+- **Known gaps:** no mystery bonus game; energy transfer is not modelled.
+
+### Weather Yard: Backyard Station and 3D Data Chart (Leap Science, Weather and Climate, 2026-12-25)
+- **Educational objectives:** identify weather types; collect and chart data; draw conclusions; choose clothing and activities; define climate, describe the local one, compare with weather. Ages 7-8.
+- **Genre / core loop:** observe instruments, record, watch data stack up, then use it.
+- **Primary / secondary mechanics:** instrument reading that builds a physical chart; dress-up under constraints; time-lapse year per place; weather/climate sorting; free-text local climate.
+- **Camera:** fixed front view of a backyard diorama.
+- **Art direction:** toy garden with a house, thermometer, rain gauge, windsock and a child; sky and weather change live.
+- **Controls:** buttons and one text box (keyboard and touch); works without WebGL.
+- **Progression:** XP, ranks, four missions, finish card.
+- **Distinctive innovations:** the data chart is an object in the world; the instruments are the evidence.
+- **Similarities:** XP/mission frame shared with the Leap family; changing sky echoes World Shaper.
+- **Do not repeat without transformation:** read-and-record loop; dress-up.
+- **Concepts considered:** TV forecaster (mostly reading aloud), climate slider globe (too like World Shaper), umbrella-dodge arcade (little data), packing suitcase (narrow), **Weather Yard (chosen)**.
+- **Known gaps:** scripted ten days; simple shapes; no real photos.
