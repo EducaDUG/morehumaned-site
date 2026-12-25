@@ -297,3 +297,29 @@ Mechanics with genuinely different loops already shipped in individual sims (kee
 - **Do not repeat without transformation:** hold-to-pour measuring.
 - **Concepts considered:** droplet platformer journey (that is the water cycle, next topic), pipe puzzle (little measuring), ice-cream shop (states only), leak-fixing house hunt (saving only), **Splash Works (chosen)**.
 - **Known gaps:** drop shares are approximate; cups are pretend units; bucket numbers are illustrative; no real photos.
+
+### Bay Rescue: living bay, repurposing and poster (Leap Science, Caring for the Earth, 2026-12-25)
+- **Educational objectives:** effects of pollution; reduce, reuse, recycle, compost; repurposing; sharing a conservation message. Ages 7-8.
+- **Genre / core loop:** cause-and-effect ecosystem, then make something.
+- **Primary / secondary mechanics:** trigger pollution and watch water and fish respond; tap litter in 3D and decide its fate; assemble a bird feeder; compose and save a poster.
+- **Camera / art direction:** open sunny bay with a far shore, fish, factory smoke and a beach bench.
+- **Controls:** tap litter or buttons, arrows to turn, space for the big button, typing.
+- **Distinctive innovations:** the water and fish recover as litter leaves; the learner's poster is a downloadable product.
+- **Similarities:** XP/mission frame and choose-a-button steps shared with the Leap family; part-by-part assembly echoes Gadget Workshop.
+- **Do not repeat without transformation:** part-by-part assembly (used twice running).
+- **Concepts considered:** Bay Rescue (chosen), litter boat (too close to Buddy Boat), city smog tycoon, compost worm farm (kept for Gardening), documentary photographer.
+- **Known gaps:** no mystery bonus game; pollution effects are simplified.
+
+### Valley Rain: Height-map Watershed (Leap Science, Bodies of Water, 2026-12-25)
+- **Educational objectives:** water runs downhill, watersheds, water cycle steps and diagram, bodies of water, model of local water. Ages 7-8.
+- **Genre / core loop:** predict, make rain, watch computed flow, change the land.
+- **Primary / secondary mechanics:** raindrops follow steepest descent; slide the mountain ridge and watch the watershed colours change; step and then rebuild the cycle; model builder.
+- **Camera:** high three-quarter view of a valley block.
+- **Art direction:** toy relief map with tinted watersheds and two lakes.
+- **Controls:** buttons, one slider, optional tap on land.
+- **Progression:** XP, ranks, four missions, finish card.
+- **Distinctive innovations:** the watershed is computed from the land, so moving the ridge really changes the outcome.
+- **Similarities:** XP/mission frame shared with the Leap family.
+- **Do not repeat without transformation:** ridge slider over a height map.
+- **Concepts considered:** droplet platformer (tests reflexes, not watersheds), pipe puzzle (pipes are not land), cloud pilot (watching), sandbox digging (too fiddly for age 7), **Valley Rain (chosen)**.
+- **Known gaps:** one simple two-valley shape; no soak-in or rivers carving; no real photos.
