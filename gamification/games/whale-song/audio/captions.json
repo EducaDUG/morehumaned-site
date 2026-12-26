@@ -1,0 +1,22 @@
+{
+ "en": {
+  "intro": "You are a sperm whale. Breathe at the top, dive for squid and click to see in the dark.",
+  "l0": "Whales are mammals, so they need air. Eat the squid and come back up.",
+  "l1": "Below 200 metres the light fades. Your click shows what eyes cannot.",
+  "l2": "Nets are hard to see. Click before you dive through.",
+  "l3": "Below 1000 metres there is no sunlight at all.",
+  "l4": "Ship engines drown out whale sounds. Wait for the ship to pass.",
+  "l5": "Plan your breaths. Deep water is a long way from air.",
+  "l6": "Sperm whales can dive beyond 1000 metres. So can you."
+ },
+ "es": {
+  "intro": "Eres un cachalote. Respira arriba, bucea por calamares y chasquea para ver en la oscuridad.",
+  "l0": "Las ballenas son mamíferos y necesitan aire. Come los calamares y vuelve a subir.",
+  "l1": "Bajo los 200 metros la luz se apaga. Tu chasquido ve lo que los ojos no.",
+  "l2": "Las redes casi no se ven. Chasquea antes de bajar.",
+  "l3": "Bajo los 1000 metros no llega nada de sol.",
+  "l4": "Los motores de los barcos tapan los sonidos. Espera a que pase.",
+  "l5": "Planifica la respiración. El aire queda muy lejos.",
+  "l6": "Los cachalotes bajan más de 1000 metros. Tú también."
+ }
+}

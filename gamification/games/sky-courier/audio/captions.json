@@ -1,0 +1,24 @@
+{
+ "en": {
+  "intro": "Deliver parcels by air. Steer, then drop early: a falling parcel keeps moving forward.",
+  "l0": "The yellow ring shows where your parcel would land if you dropped it now.",
+  "l1": "Turn smoothly. The dotted line shows where the wind will carry you.",
+  "l2": "Point a little into the wind, so your path goes straight to the target.",
+  "l3": "No path line now. Watch the wind arrow and lean into it.",
+  "l4": "The ring is gone. Drop early. Flying low makes the fall shorter.",
+  "l5": "A strong wind pushes you a long way. Low flight helps you aim.",
+  "l6": "The wind turns every few seconds. Keep checking the arrow.",
+  "l7": "Four homes, shifting wind, one steady pilot."
+ },
+ "es": {
+  "intro": "Reparte paquetes desde el aire. Gira y suelta antes: un paquete sigue avanzando mientras cae.",
+  "l0": "El anillo amarillo muestra dónde caería el paquete si lo sueltas ahora.",
+  "l1": "Gira con suavidad. La línea de puntos muestra adónde te lleva el viento.",
+  "l2": "Apunta un poco contra el viento para ir recto a la diana.",
+  "l3": "Ya no hay línea de ruta. Mira la flecha del viento y compénsalo.",
+  "l4": "El anillo desaparece. Suelta antes. Volar bajo acorta la caída.",
+  "l5": "Un viento fuerte te empuja mucho. Volar bajo ayuda a apuntar.",
+  "l6": "El viento gira cada pocos segundos. Mira la flecha.",
+  "l7": "Cuatro casas, viento variable y un piloto sereno."
+ }
+}

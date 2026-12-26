@@ -127,7 +127,7 @@
       "precision-slicing",
       "circuit-wiring",
       "grid-planning",
-      "packet-routing",
+      "packet-routing", "network-flight",
       "balanced-recipes",
       "breeding-puzzle",
       "circuit-building",
@@ -191,12 +191,12 @@
         "es": "Correo de paquetes"
       },
       "blurb": {
-        "en": "Route envelopes of data from the Internet to the right house. Tap routers, trust switches, and learn what the hardware really does.",
-        "es": "Dirige sobres de datos desde Internet hasta la casa correcta. Toca routers, confía en los switches y descubre qué hace de verdad el hardware."
+        "en": "You are the data. Fly your photo through a 3D network, read each router's addresses, dodge noise and put every packet back together.",
+        "es": "Tú eres los datos. Lleva tu foto por una red en 3D, lee las direcciones de cada router, esquiva el ruido y vuelve a unir los paquetes."
       },
       "status": "live",
-      "genre": "puzzle",
-      "vehicle": "envelopes",
+      "genre": "flying",
+      "vehicle": "data packet",
       "subjects": [
         "computing"
       ],
@@ -206,8 +206,8 @@
       "pathways": [
         "any"
       ],
-      "mechanic": "packet-routing",
-      "minutes": 20,
+      "mechanic": "network-flight",
+      "minutes": 10,
       "devices": [
         "phone",
         "tablet",
@@ -352,10 +352,10 @@
         "es": "Ruta de combustible"
       },
       "blurb": {
-        "en": "Drive across a growing map. Every answer you know tops up the tank, and the road gets trickier as you learn.",
-        "es": "Conduce por un mapa cada vez más grande. Cada respuesta que sabes llena el depósito y el camino se complica a medida que aprendes."
+        "en": "Drive over rolling hills on one tank. Ease off, coast and beat the headwind to reach town.",
+        "es": "Conduce por colinas con un solo depósito. Suelta el pedal, rueda y vence al viento para llegar al pueblo."
       },
-      "status": "coming-soon",
+      "status": "live",
       "genre": "driving",
       "vehicle": "car",
       "subjects": [
@@ -385,10 +385,10 @@
         "es": "Canto de ballena"
       },
       "blurb": {
-        "en": "Swim a whale through the ocean zones. Meet new creatures, answer to find the way and dive deeper each level.",
-        "es": "Nada con una ballena por las zonas del océano. Conoce criaturas nuevas, responde para encontrar el camino y baja más hondo en cada nivel."
+        "en": "Be a sperm whale. Breathe, dive into the dark and click to find squid by their echo.",
+        "es": "Sé un cachalote. Respira, baja a la oscuridad y chasquea para encontrar calamares por su eco."
       },
-      "status": "coming-soon",
+      "status": "live",
       "genre": "sea",
       "vehicle": "whale",
       "subjects": [
@@ -418,10 +418,10 @@
         "es": "Mensajero del cielo"
       },
       "blurb": {
-        "en": "Fly a small plane, deliver parcels and pick the right gate. Weather and wind arrive as you learn more.",
-        "es": "Pilota una avioneta, entrega paquetes y elige la puerta correcta. El tiempo y el viento llegan a medida que aprendes."
+        "en": "Fly a mail plane over islands. Lean into the wind and drop each parcel early so it lands on target.",
+        "es": "Pilota un avión de correo entre islas. Compensa el viento y suelta cada paquete antes para acertar."
       },
-      "status": "coming-soon",
+      "status": "live",
       "genre": "flying",
       "vehicle": "plane",
       "subjects": [
@@ -451,10 +451,10 @@
         "es": "Rutas en moto"
       },
       "blurb": {
-        "en": "Ride a motorbike over hills and jumps. Words and rules earn boosts, and every trail adds a new idea.",
-        "es": "Monta en moto por colinas y saltos. Las palabras y las reglas dan impulso y cada ruta suma una idea nueva."
+        "en": "Ride a motorbike through canyons. Grab the right word ending to charge your turbo and clear the gorge.",
+        "es": "Recorre cañones en moto. Recoge la terminación correcta para cargar el turbo y saltar el barranco."
       },
-      "status": "coming-soon",
+      "status": "live",
       "genre": "driving",
       "vehicle": "motorbike",
       "subjects": [
@@ -487,7 +487,7 @@
         "en": "Deliver around a city on an electric bike. Plan the route, manage the battery and learn how energy flows.",
         "es": "Reparte por una ciudad en bici eléctrica. Planifica la ruta, gestiona la batería y descubre cómo fluye la energía."
       },
-      "status": "coming-soon",
+      "status": "live",
       "genre": "management",
       "vehicle": "e-bike",
       "subjects": [
@@ -517,10 +517,10 @@
         "es": "Bosque de recolección"
       },
       "blurb": {
-        "en": "Collect the right things before the timer fills the basket. New kinds of item appear as your knowledge grows.",
-        "es": "Recoge lo correcto antes de que el temporizador llene la cesta. Aparecen objetos nuevos a medida que crece tu conocimiento."
+        "en": "Forage a little forest for the village. Pick enough today and leave enough to grow back.",
+        "es": "Recoge comida en un bosque para el pueblo. Toma lo justo hoy y deja lo suficiente para que vuelva a crecer."
       },
-      "status": "coming-soon",
+      "status": "live",
       "genre": "collecting",
       "vehicle": "on-foot",
       "subjects": [

@@ -1,0 +1,24 @@
+{
+ "en": {
+  "intro": "Get your car to town on one tank. Hold GAS to drive. Let go to coast for free.",
+  "l0": "The engine only burns fuel while you press GAS. Let go before the finish and coast in.",
+  "l1": "Climbing costs fuel. Going down is free, so lift your foot at the top.",
+  "l2": "Build a little speed before a hill, then ease off over the crest.",
+  "l3": "The wind pushes back. Air drag grows fast with speed, so slow and steady saves fuel.",
+  "l4": "A heavy car needs more fuel to roll and to climb.",
+  "l5": "There is a pump halfway. Brake so you arrive slowly.",
+  "l6": "Wind and cargo together. Plan where to coast.",
+  "l7": "Everything you know, all at once."
+ },
+ "es": {
+  "intro": "Lleva tu coche al pueblo con un depósito. Mantén ACELERAR para avanzar. Suelta y rueda gratis.",
+  "l0": "El motor solo gasta mientras aceleras. Suelta antes de la meta y llega rodando.",
+  "l1": "Subir gasta gasolina. Bajar es gratis, así que levanta el pie en la cima.",
+  "l2": "Toma un poco de impulso antes de la cuesta y suelta al pasar la cima.",
+  "l3": "El viento empuja en contra. La resistencia del aire crece mucho con la velocidad.",
+  "l4": "Un coche pesado gasta más al rodar y al subir.",
+  "l5": "Hay un surtidor a mitad de camino. Frena para llegar despacio.",
+  "l6": "Viento y carga a la vez. Planifica dónde rodar.",
+  "l7": "Todo lo aprendido, a la vez."
+ }
+}

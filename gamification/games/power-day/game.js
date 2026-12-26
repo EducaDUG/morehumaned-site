@@ -1,10 +1,25 @@
 /* Power Day (from Grid Commander): plan a city's energy mix from a budget and a weather forecast, then live the 24-hour day. Sun, wind,
    hydro, batteries and gas are simulated hour by hour (sim.js). Renewables are variable, batteries shift energy, gas is dependable but
    dirty, and unserved demand is a blackout. You can ask the city to save power (3 times). Many different mixes work. */
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { LV, COST, DEMAND, runDay, stars, cost, sunAt, windAt, demandAt } from "./sim.js?v=1";
-const G = createGame({ id: "power-day", name: { en: "Power Day", es: "Día de energía" }, levels: LV.length, theme: { bg: "#10263f", sig: "#ffd23f" } });
-const TXT = { en: { solar: "Solar", wind: "Wind", hydro: "Hydro", gas: "Gas", bat: "Battery", budget: "Budget", co2: "CO\u2082 limit", start: "Start the day", save: "Save power", plan: "Plan your power mix. Sun, wind and a forecast decide what works.", black: "Blackout hours", t: "t", sun: "Sun", windw: "Wind", done: "Day complete", hint: "Batteries store spare power for the night. Gas always works but makes CO\u2082.", over: "Over budget" }, es: { solar: "Solar", wind: "Eólica", hydro: "Hidro", gas: "Gas", bat: "Batería", budget: "Presupuesto", co2: "Límite CO\u2082", start: "Empezar el día", save: "Ahorrar", plan: "Planifica tu mezcla de energía. El sol, el viento y el pronóstico deciden qué funciona.", black: "Horas de apagón", t: "t", sun: "Sol", windw: "Viento", done: "Día completado", hint: "Las baterías guardan energía para la noche. El gas siempre funciona pero emite CO\u2082.", over: "Sobre presupuesto" } };
+const HELP = {
+  en: { title: "How to play", ok: "Got it", items: [
+    ["Your goal", "Power a city for one whole day. No blackouts, and keep CO\u2082 under the limit."],
+    ["1. Build your mix", "Tap + and \u2212 to add power sources. Each one costs money, so stay inside the budget. Then press Start the day."],
+    ["What each source does", "\u2600\uFE0F Solar works only in daylight. \uD83C\uDF2C\uFE0F Wind rises and falls. \uD83D\uDCA7 Hydro is steady. \uD83D\uDD25 Gas works any time but makes CO\u2082. \uD83D\uDD0B A battery stores spare power and gives it back later, for example at night."],
+    ["Read the graph", "The white line is the power the city needs, hour by hour. Coloured blocks are the power you supply. Red means not enough: a blackout. The dashed lines are the forecast, yellow for sun and blue-green for wind."],
+    ["2. Ask the city to save power", "While the day runs, this button lowers what the city needs for 2 hours. You have 3, so keep them for when you are about to run short."],
+    ["Stars", "1 star with one hour of blackout. 2 stars with none. 3 stars with none and CO\u2082 well under the limit."] ] },
+  es: { title: "Cómo se juega", ok: "Entendido", items: [
+    ["Tu objetivo", "Da energía a una ciudad durante un día entero. Sin apagones y con el CO\u2082 bajo el límite."],
+    ["1. Arma tu mezcla", "Toca + y \u2212 para añadir fuentes de energía. Cada una cuesta dinero, así que no pases del presupuesto. Luego pulsa Empezar el día."],
+    ["Qué hace cada fuente", "\u2600\uFE0F La solar solo funciona de día. \uD83C\uDF2C\uFE0F La eólica sube y baja. \uD83D\uDCA7 La hidro es constante. \uD83D\uDD25 El gas funciona siempre pero emite CO\u2082. \uD83D\uDD0B La batería guarda la energía que sobra y la devuelve después, por ejemplo de noche."],
+    ["Lee el gráfico", "La línea blanca es la energía que la ciudad necesita, hora a hora. Los bloques de color son la que tú das. Rojo significa que falta: un apagón. Las líneas punteadas son el pronóstico, amarilla para el sol y verde azulada para el viento."],
+    ["2. Pide a la ciudad que ahorre", "Mientras pasa el día, este botón baja lo que la ciudad necesita durante 2 horas. Tienes 3, guárdalos para cuando vaya a faltar energía."],
+    ["Estrellas", "1 estrella con una hora de apagón. 2 estrellas sin ninguna. 3 estrellas sin ninguna y con el CO\u2082 muy por debajo del límite."] ] } };
+const G = createGame({ help: HELP, id: "power-day", name: { en: "Power Day", es: "Día de energía" }, levels: LV.length, theme: { bg: "#10263f", sig: "#ffd23f" } });
+const TXT = { en: { solar: "Solar", wind: "Wind", hydro: "Hydro", gas: "Gas", bat: "Battery", budget: "Budget", co2: "CO\u2082 limit", start: "Start the day", save: "Ask city to save power", plan: "Plan your power mix. Sun, wind and a forecast decide what works.", black: "Blackout hours", t: "t", sun: "Sun", windw: "Wind", done: "Day complete", hint: "Batteries store spare power for the night. Gas always works but makes CO\u2082.", over: "Over budget" }, es: { solar: "Solar", wind: "Eólica", hydro: "Hidro", gas: "Gas", bat: "Batería", budget: "Presupuesto", co2: "Límite CO\u2082", start: "Empezar el día", save: "Pedir ahorro de energía", plan: "Planifica tu mezcla de energía. El sol, el viento y el pronóstico deciden qué funciona.", black: "Horas de apagón", t: "t", sun: "Sol", windw: "Viento", done: "Día completado", hint: "Las baterías guardan energía para la noche. El gas siempre funciona pero emite CO\u2082.", over: "Sobre presupuesto" } };
 const T = (k) => TXT[G.lang][k];
 const KEYS = ["solar", "wind", "hydro", "gas", "bat"], ICON = { solar: "\u2600\uFE0F", wind: "\uD83C\uDF2C\uFE0F", hydro: "\uD83D\uDCA7", gas: "\uD83D\uDD25", bat: "\uD83D\uDD0B" }, COL = { solar: "#ffd23f", wind: "#4ecdc4", hydro: "#4a90e2", bat: "#b388ff", gas: "#9aa5b1" };
 const cv = G.canvas(), g = cv.g; let W = 0, H = 0, S = 0, st = null, stop = null; const mem = {};

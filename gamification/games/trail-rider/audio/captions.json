@@ -1,0 +1,24 @@
+{
+ "en": {
+  "intro": "Ride the canyon and learn Spanish. Grab the piece that completes the words to charge your turbo.",
+  "l0": "-AR verbs: yo takes -o, tú takes -as.",
+  "l1": "-AR verbs: yo takes -o, tú takes -as.",
+  "l2": "él and ella take -a. ellos take -an.",
+  "l3": "él and ella take -a. ellos take -an.",
+  "l4": "-ER verbs: -o, -es, -e, -en.",
+  "l5": "nosotros: -amos for -AR, -emos for -ER.",
+  "l6": "el goes with masculine words, la with feminine.",
+  "l7": "Plurals: add -s after a vowel, -es after a consonant."
+ },
+ "es": {
+  "intro": "Recorre el cañón y aprende inglés. Recoge la pieza que completa las palabras para cargar el turbo.",
+  "l0": "Con he, she, it el verbo añade -s.",
+  "l1": "Con he, she, it el verbo añade -s.",
+  "l2": "Terminados en ch, sh, o: añade -es.",
+  "l3": "Terminados en ch, sh, o: añade -es.",
+  "l4": "Ahora mismo: am, is, are + -ing.",
+  "l5": "Pasado regular: añade -ed.",
+  "l6": "Plurales: -s, o -es tras x, ch, sh.",
+  "l7": "Comparar: corto + -er, superlativo + -est."
+ }
+}

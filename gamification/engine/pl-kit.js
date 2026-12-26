@@ -2,7 +2,7 @@
    Games supply their own mechanics, art and theme. Reuse engineering, reinvent experiences (see GAME_INNOVATION_REGISTRY.md). */
 import { sfx, muteButton } from "./game/audio.js?v=29";
 const qs = new URLSearchParams(location.search);
-export function createGame({ id, name, levels, theme = {}, sub }) {
+export function createGame({ id, name, levels, theme = {}, sub, help }) {
   let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
   Object.entries(theme).forEach(([k, v]) => document.documentElement.style.setProperty("--" + k, v));
   document.body.innerHTML = `<header class="pk-top"><a id="pk-back" href="../../" aria-label="Play Lab">&larr; Play Lab</a><h1></h1><button id="pk-lang" type="button" aria-label="Language"></button><span id="pk-mute"></span></header><main class="pk-main"><div class="pk-stage" id="pk-stage"></div><div class="pk-bar" id="pk-bar" hidden></div></main>`;
@@ -14,6 +14,20 @@ export function createGame({ id, name, levels, theme = {}, sub }) {
   const paint = () => { document.documentElement.lang = lang; $("h1").textContent = G.t(name); document.title = G.t(name) + " | Play Lab"; $("#pk-lang").textContent = lang === "es" ? "EN" : "ES"; $("#pk-back").href = lang === "es" ? "../../es/" : "../../"; try { localStorage.setItem("pl-lang", lang); } catch {} };
   $("#pk-lang").onclick = () => { lang = lang === "es" ? "en" : "es"; paint(); G.onLang && G.onLang(); };
   $("#pk-mute").append(muteButton(lang)); paint();
+  /* optional "i" button: how to play, any time. help = { en: { title, ok, items: [[heading, text]] }, es: ... }. The game pauses while open. */
+  if (help) {
+    const b = document.createElement("button"); b.type = "button"; b.id = "pk-help"; b.textContent = "i"; $("#pk-lang").before(b);
+    let box = null; const seen = () => { try { return localStorage.getItem("pl-help-" + id); } catch { return 1; } };
+    if (!seen()) b.classList.add("new");
+    const close = () => { box && box.remove(); box = null; G.paused = false; };
+    const open = () => { const h = help[lang]; box && box.remove(); box = document.createElement("div"); box.className = "pk-help"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", h.title);
+      box.innerHTML = `<div class="pk-card"><h2>${h.title}</h2><dl>${h.items.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><button type="button" class="pk-btn">${h.ok}</button></div>`;
+      document.body.append(box); G.paused = true; const ok = box.querySelector("button"); ok.onclick = close; ok.focus({ preventScroll: true }); box.onclick = (e) => e.target === box && close();
+      b.classList.remove("new"); try { localStorage.setItem("pl-help-" + id, "1"); } catch {} };
+    const label = () => b.setAttribute("aria-label", lang === "es" ? "Cómo se juega" : "How to play"); label();
+    b.onclick = () => (box ? close() : open()); addEventListener("keydown", (e) => e.key === "Escape" && close());
+    $("#pk-lang").addEventListener("click", () => { label(); box && open(); });
+  }
   G.el = (html, cls = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; return d; };
   let screenEl = null;
   G.screen = (html) => { G.closeScreen(); screenEl = G.el(`<div class="pk-card">${html}</div>`, "pk-screen"); stage.append(screenEl); return screenEl; };
@@ -31,7 +45,7 @@ export function createGame({ id, name, levels, theme = {}, sub }) {
   };
   /* a canvas that fills the stage at device resolution */
   G.canvas = () => { const c = document.createElement("canvas"); stage.prepend(c); const o = { c, g: c.getContext("2d"), w: 0, h: 0, dpr: 1, onResize: null }; const rs = () => { o.dpr = Math.min(1.5, devicePixelRatio || 1); const r = c.getBoundingClientRect(); o.w = r.width; o.h = r.height; c.width = Math.round(r.width * o.dpr); c.height = Math.round(r.height * o.dpr); o.g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); o.onResize && o.onResize(); }; new ResizeObserver(rs).observe(c); rs(); return o; };
-  G.loop = (fn) => { let last = performance.now(), stop = false; const f = (n) => { if (stop) return; const dt = Math.max(0, Math.min(0.05, (n - last) / 1000)); last = n; fn(dt, n / 1000); requestAnimationFrame(f); }; requestAnimationFrame(f); return () => (stop = true); };
+  G.loop = (fn) => { let last = performance.now(), stop = false; const f = (n) => { if (stop) return; const dt = Math.max(0, Math.min(0.05, (n - last) / 1000)); last = n; if (!G.paused) fn(dt, n / 1000); requestAnimationFrame(f); }; requestAnimationFrame(f); return () => (stop = true); };
   G.pointer = (el, { down, move, up }) => { const P = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }; el.addEventListener("pointerdown", (e) => { el.setPointerCapture(e.pointerId); down && down(...P(e), e); }); el.addEventListener("pointermove", (e) => move && move(...P(e), e)); const u = (e) => up && up(...P(e), e); el.addEventListener("pointerup", u); el.addEventListener("pointercancel", u); };
   return G;
 }
