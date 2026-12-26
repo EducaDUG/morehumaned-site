@@ -1,5 +1,5 @@
 /* Fuel Run: drive a toy car over rolling hills and reach town before the light goes, on one tank. Hold GAS, let go to coast. */
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";

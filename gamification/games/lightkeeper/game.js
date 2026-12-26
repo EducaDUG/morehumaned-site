@@ -2,7 +2,7 @@
    lighthouse's power bank: cells in SERIES add voltage (brighter beam), strings in PARALLEL share the current (cells last longer), and
    unequal strings fight each other. Then keep the lamp alive through the night and guide the ships past the rocks. Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 

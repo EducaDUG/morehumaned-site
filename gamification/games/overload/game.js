@@ -4,7 +4,7 @@
    room to the next circuit, tap an appliance to switch it off or let it on, tap a tripped breaker gauge to reset. Pass 2: 10 levels, different
    breaker sizes, three circuits, an always-on fridge, guest rushes, amps labels, live wire glow, furnished rooms. Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 

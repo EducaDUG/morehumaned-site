@@ -2,7 +2,7 @@
    (same frequency and amplitude, opposite phase: destructive interference), or find the hidden RESONANT frequency to shatter a glass barrier.
    Rules in the first block (pure, testable). Three.js tunnel plus a 2D wave scope. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 

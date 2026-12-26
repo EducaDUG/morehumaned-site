@@ -2,9 +2,10 @@
    The rocks follow real rules: older layers lie deeper (superposition), layers can be tilted or broken by a fault so depth alone misleads, the same
    species marks the same layer at different sites (correlation), and a volcanic ash bed can be dated by radioactive decay (half-life). Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 
 const LAYERS = {
   sand: { id: "sand", col: 0xe9c987, hard: 1, age: 1, fossil: "tooth" }, clay: { id: "clay", col: 0xc8694a, hard: 1, age: 4, fossil: "shell" }, ash: { id: "ash", col: 0xe0424a, hard: 1, age: 10, fossil: null, ash: true },
@@ -42,7 +43,7 @@ const bot = G.el("", "ds-bot"), panel = G.el("", "ds-panel"); G.stage.append(top
 const TOOLS = ["pick", "brush", "radar", "sample"], tb = {}; TOOLS.forEach((k) => { const b = document.createElement("button"); b.className = "ds-b"; tb[k] = b; b.onclick = () => { S.tool = k; syncTools(); if (k === "radar") G.toast(T("radarOn"), 1400); }; bot.append(b); });
 const bRotL = document.createElement("button"), bRotR = document.createElement("button"), bTime = document.createElement("button"); [bRotL, bRotR, bTime].forEach((b) => { b.className = "ds-b"; bot.append(b); }); bRotL.textContent = "\u27F2"; bRotR.textContent = "\u27F3"; bRotL.onclick = () => (S.yawT -= Math.PI / 2); bRotR.onclick = () => (S.yawT += Math.PI / 2); bTime.onclick = () => openPanel();
 
-let THREE, renderer, scene, camera, running = false, S = null, lvl = 0, world = null, raycaster, mats = {}, fosMat;
+let THREE, renderer, scene, camera, land, cam, running = false, S = null, lvl = 0, world = null, raycaster, mats = {}, fosMat;
 const ICON = { tooth: "\uD83E\uDDB7", shell: "\uD83D\uDC1A", ammo: "\uD83C\uDF00", tri: "\uD83E\uDD90" };
 function syncTools() { TOOLS.forEach((k) => { tb[k].classList.toggle("on", S && S.tool === k); tb[k].textContent = { pick: "\u26CF ", brush: "\uD83D\uDD8C ", radar: "\uD83D\uDCE1 ", sample: "\u2622 " }[k] + T(k) + (k === "radar" && S ? " \u00D7" + S.radar : ""); }); tb.radar.hidden = false; tb.sample.hidden = !(S && S.L.date); bTime.textContent = "\uD83D\uDCCB " + T("time"); }
 function layerOf(L, x, z, y) { if (L.lay) return L.lay(x, z, y); const h = L.h(x, z, y); return L.thr ? L.thr(h) : byH(L.th)(h); }
@@ -94,15 +95,15 @@ function submit() { const L = S.L; if (S.collected.length < S.fos.length || (L.d
   if (!ok) { S.pmsg = S.dated ? T("wrong") : T("dateNo"); S.wrongs = (S.wrongs || 0) + 1; G.sfx.play("wrong"); renderPanel(); return; }
   S.solved = true; S.over = true; closePanel(); G.sfx.play("win"); const stars = S.energy >= S.L.energy * 0.45 && !S.wrongs ? 3 : S.energy >= S.L.energy * 0.2 ? 2 : 1;
   setTimeout(() => { running = false; voice.speak("w" + lvl, true); G.win(lvl, stars, `${T("right")} ${T("ls")[lvl]}`, (n) => (n === undefined ? startLevel(lvl) : startLevel(n))); }, 600); }
-function camTarget(snap) { const m = Math.max(S.W, S.D); const por = camera.aspect < 1; S.rad = m * (por ? 1.75 : 1.35); S.hgt = m * (por ? 1.5 : 1.15); }
-function frame(t) { if (!running) return; requestAnimationFrame(frame); S.yaw += (S.yawT - S.yaw) * 0.12; const cx = S.W / 2, cz = S.D / 2; camera.position.set(cx + Math.sin(S.yaw) * S.rad, S.hgt, cz + Math.cos(S.yaw) * S.rad); camera.lookAt(cx, 3, cz);
+function camTarget(snap) { const m = Math.max(S.W, S.D), por = camera.aspect < 1; cam.target.set(S.W / 2, 3, S.D / 2); cam.set({ dist: m * (por ? 3.2 : 2.6) }); if (snap) S.yawT = cam.yaw; }
+function frame(t) { if (!running) return; requestAnimationFrame(frame); if (cam.dragging) S.yawT = cam.yaw; else cam.yaw += (S.yawT - cam.yaw) * 0.12; cam.base = cam.yaw; cam.apply(0.016); land.tick(t / 1000);
   (S.fx || []).forEach((s) => { s.userData.life -= 0.016; s.position.y += s.userData.v[1] * 0.02; s.position.x += s.userData.v[0] * 0.02; s.material.opacity = Math.max(0, s.userData.life * 1.6); if (s.userData.life <= 0) world.remove(s); }); S.fx = (S.fx || []).filter((s) => s.userData.life > 0);
   S.fos.forEach((f) => { if (f.mesh.visible) f.glow.material.opacity = 0.6 + Math.sin(t / 250) * 0.3; }); renderer.render(scene, camera); }
 function startLevel(i) { lvl = i; top.style.display = bot.style.display = ""; G.closeScreen?.(); panel.style.display = "none"; setTimeout(() => voice.speak("l" + i, true), 700); build(i); running = true; requestAnimationFrame(frame); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
   renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
-  scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fc8f0); scene.fog = new THREE.Fog(0x8fc8f0, 40, 90); camera = new THREE.PerspectiveCamera(48, 1, 0.1, 200); fosMat = new THREE.MeshStandardMaterial({ color: 0xf3e9cf, emissive: 0x5a4a2a, emissiveIntensity: 0.5, roughness: 0.5 });
-  scene.add(new THREE.AmbientLight(0xffffff, 0.32), new THREE.HemisphereLight(0xcfe8ff, 0x6b4a2a, 0.3)); const sun = new THREE.DirectionalLight(0xfff0d0, 0.72); sun.position.set(8, 22, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 }); scene.add(sun);
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(48, 1, 0.1, 900); fosMat = new THREE.MeshStandardMaterial({ color: 0xf3e9cf, emissive: 0x5a4a2a, emissiveIntensity: 0.5, roughness: 0.5 });
+  scene.add(new THREE.AmbientLight(0xffffff, 0.32), new THREE.HemisphereLight(0xcfe8ff, 0x6b4a2a, 0.3)); const sun = new THREE.DirectionalLight(0xfff0d0, 0.72); sun.position.set(8, 22, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 }); scene.add(sun); land = landscape(THREE, scene, "canyon", { y: -0.72, inner: 22, seed: 6 }); cam = orbit(THREE, camera, renderer.domElement, { target: [6, 3, 4], dist: 18, pitch: 0.36, pmin: 0.12, pmax: 1.3, dmin: 8, dmax: 60, ymax: 99 });
   raycaster = new THREE.Raycaster(); const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = r.width < r.height ? 62 : 46; camera.updateProjectionMatrix(); if (S) camTarget(); }; new ResizeObserver(rs).observe(G.stage); rs();
   const cv = renderer.domElement; let d0 = null; cv.addEventListener("pointerdown", (e) => { d0 = { x: e.clientX, y: e.clientY }; }); cv.addEventListener("pointerup", (e) => { if (!d0 || !S) return; const mv = Math.hypot(e.clientX - d0.x, e.clientY - d0.y); d0 = null; if (mv > 10) { S.yawT += (e.clientX - d0?.x || 0) * 0; return; } const r = cv.getBoundingClientRect(); raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera); const objs = []; world.traverse((o) => { if (o.userData && o.userData.col) objs.push(o); }); const hit = raycaster.intersectObjects(objs, false)[0]; if (hit) tapCol(hit.object.userData.col[0], hit.object.userData.col[1]); });
   return true; }

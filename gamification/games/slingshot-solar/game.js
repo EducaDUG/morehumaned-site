@@ -2,7 +2,7 @@
    (inverse square, planets on moving rails), so paths bend and a moving planet can fling you faster (gravity assist). Burns are relative to the body
    you are orbiting, like real orbital manoeuvres. Physics lives in sim.js, where a bot proved every level solvable. Three.js, top-down tilted camera. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { LEVELS, G as GC, VLAND, step, initState, bodyPos, goalStep, hitBody, relTo, dominant } from "./sim.js?v=1";
