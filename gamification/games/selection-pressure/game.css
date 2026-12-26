@@ -8,8 +8,8 @@ body { min-height: 100vh; }
 .sp-back { color: var(--sig); text-decoration: none; font-weight: 700; font-size: .9rem; white-space: nowrap; }
 .sp-tools { display: flex; gap: 8px; align-items: center; } .sp-tools button { background: transparent; color: var(--ink); border: 2px solid var(--line); border-radius: 999px; min-height: 40px; min-width: 44px; font-weight: 800; cursor: pointer; }
 .sp-main { display: grid; gap: 14px; padding: 14px; max-width: 1280px; margin: 0 auto; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); align-items: start; }
-@media (max-width: 900px) { .sp-main { grid-template-columns: 1fr; padding: 8px; } }
-.sp-stage { position: relative; border-radius: 16px; overflow: hidden; background: #0c1014; box-shadow: 0 10px 40px rgba(0,0,0,.5); aspect-ratio: 10/7; }
+@media (max-width: 900px) { .sp-main { grid-template-columns: 1fr; padding: 8px; } .sp-main .sp-stage { top: 58px; z-index: 10; aspect-ratio: 1; max-height: 52vh; } .sp-main .sp-hint { display: none; } .sp-main .sp-cam { top: 46px; right: 8px; gap: 4px; } .sp-main .sp-toast { top: 100px; } }
+.sp-stage { position: relative; border-radius: 16px; overflow: hidden; background: #0c1014; box-shadow: 0 10px 40px rgba(0,0,0,.5); aspect-ratio: 10/7; position: sticky; top: 66px; max-height: calc(100vh - 80px); width: 100%; }
 #world { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 .sp-hud { position: absolute; left: 10px; top: 10px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
 .sp-hud span { background: rgba(12,16,20,.72); backdrop-filter: blur(4px); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; font: 700 12px system-ui; }
@@ -34,3 +34,7 @@ body { min-height: 100vh; }
 .sp-pred { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .sp-pred button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel2); color: var(--ink); font-weight: 700; cursor: pointer; }
 button:focus-visible, input:focus-visible, a:focus-visible, canvas:focus-visible { outline: 3px solid var(--sig); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.sp-cam { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.sp-cam button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: rgba(12,16,20,.78); color: var(--ink); font: 800 1.2rem system-ui; cursor: pointer; }
+.sp-toast { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); background: var(--sig); color: #1a1a1a; font: 800 14px system-ui; padding: 8px 14px; border-radius: 12px; max-width: 90%; text-align: center; pointer-events: none; z-index: 7; }
+.sp-hint { position: absolute; left: 10px; bottom: 16px; background: rgba(12,16,20,.72); border-radius: 10px; padding: 6px 10px; font: 600 12px system-ui; pointer-events: none; max-width: 52%; }

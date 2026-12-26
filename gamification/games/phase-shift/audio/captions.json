@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Set the chamber temperature and watch the particles change state. Reach the goal and hold it.",
+  "l0": "The frozen water needs to melt: warm it above 0°C but below its boiling point, and hold it.",
+  "w0": "A solid melts when its particles gain enough energy to slide past each other.",
+  "l1": "Now make the water gas: heat it past 100°C.",
+  "w1": "A liquid boils when particles have enough energy to break free into a gas.",
+  "l2": "Red boils at 40° and blue at 90°. Make red a gas while blue stays liquid.",
+  "w2": "Different substances have different melting and boiling points, so temperature can separate them.",
+  "l3": "Red boils at 40° but green only melts at 60°. Press the lid: pressure raises the boiling point, so both can be liquid.",
+  "w3": "Higher pressure raises the boiling point: it squeezes particles together so they need more energy to escape.",
+  "l4": "Three substances, three goals. Find the one temperature window that works.",
+  "w4": "Reading melting and boiling points lets you predict the state of every substance at any temperature.",
+  "l5": "Everything liquid, slowly and carefully: pressure and temperature together.",
+  "w5": "Temperature and pressure together decide the state of matter."
+ },
+ "es": {
+  "intro": "Ajusta la temperatura de la c\\u00E1mara y mira c\\u00F3mo cambian de estado las part\\u00EDculas. Alcanza el objetivo y mant\\u00E9nlo.",
+  "l0": "El agua helada debe fundirse: cálientala por encima de 0°C pero por debajo de su punto de ebullición, y manténla.",
+  "w0": "Un sólido se funde cuando sus partículas ganan energía para deslizarse unas sobre otras.",
+  "l1": "Ahora convierte el agua en gas: cálientala más allá de 100°C.",
+  "w1": "Un líquido hierve cuando las partículas tienen energía para escapar como gas.",
+  "l2": "El rojo hierve a 40° y el azul a 90°. Haz que el rojo sea gas mientras el azul sigue líquido.",
+  "w2": "Cada sustancia tiene sus propios puntos de fusión y ebullición, así que la temperatura puede separarlas.",
+  "l3": "El rojo hierve a 40° pero el verde solo se funde a 60°. Baja la tapa: la presión sube el punto de ebullición y ambos pueden ser líquidos.",
+  "w3": "Mayor presión sube el punto de ebullición: junta las partículas y necesitan más energía para escapar.",
+  "l4": "Tres sustancias, tres objetivos. Busca la única ventana de temperatura que funciona.",
+  "w4": "Leer los puntos de fusión y ebullición permite predecir el estado de cada sustancia a cualquier temperatura.",
+  "l5": "Todo líquido, despacio y con cuidado: presión y temperatura juntas.",
+  "w5": "Temperatura y presión juntas deciden el estado de la materia."
+ }
+}

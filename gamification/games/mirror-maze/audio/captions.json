@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Light the crystals. Tap an empty tile to place a mirror, tap again to turn it, once more to remove it.",
+  "l0": "A wall blocks the beam. Place mirrors to bend the light around it onto the crystal.",
+  "w0": "Light travels in straight lines and mirrors change its direction.",
+  "l1": "The beam turns by the angle of the mirror. Plan a route up through the gaps in the wall.",
+  "w1": "The angle of reflection equals the angle of incidence.",
+  "l2": "The red filter lets only red light through. The crystal wants red: bend it around the wall.",
+  "w2": "A coloured filter absorbs every colour except its own.",
+  "l3": "A prism splits white light into red, green and blue. Send each colour to its crystal.",
+  "w3": "A prism bends different colours by different amounts: white light is a mix of the spectrum.",
+  "l4": "The yellow crystal needs red and green together. Guide red back to meet green.",
+  "w4": "Red plus green light makes yellow: additive colour mixing.",
+  "l5": "Bring red, green and blue back together on the white crystal: white light is all three colours.",
+  "w5": "Red, green and blue light together make white."
+ },
+ "es": {
+  "intro": "Ilumina los cristales. Toca una casilla vacía para poner un espejo, otra vez para girarlo y otra para quitarlo.",
+  "l0": "Un muro bloquea el rayo. Pon espejos para rodearlo y llevar la luz al cristal.",
+  "w0": "La luz viaja en línea recta y los espejos cambian su dirección.",
+  "l1": "El rayo gira según el ángulo del espejo. Planea una ruta hacia arriba por los huecos del muro.",
+  "w1": "El ángulo de reflexión es igual al ángulo de incidencia.",
+  "l2": "El filtro rojo solo deja pasar luz roja. El cristal quiere rojo: rodea el muro.",
+  "w2": "Un filtro de color absorbe todos los colores menos el suyo.",
+  "l3": "Un prisma separa la luz blanca en rojo, verde y azul. Lleva cada color a su cristal.",
+  "w3": "Un prisma desvía cada color de forma distinta: la luz blanca es una mezcla del espectro.",
+  "l4": "El cristal amarillo necesita rojo y verde juntos. Lleva el rojo para que se encuentre con el verde.",
+  "w4": "La luz roja más la verde da amarillo: mezcla aditiva de colores.",
+  "l5": "Reúne rojo, verde y azul sobre el cristal blanco: la luz blanca son los tres colores.",
+  "w5": "La luz roja, verde y azul juntas forman luz blanca."
+ }
+}

@@ -1,6 +1,6 @@
 /* Renders the game catalogue with filters from data/games.json. Used by the hub (EN and ES) and the app.
    Adding a game never needs an edit here: add it to data/games.json and its badge to engine/logos.js. */
-import { logoSVG } from "./logos.js?v=1";
+import { logoSVG } from "./logos.js?v=2";
 
 const T = {
   en: { all: "All", genre: "Type of game", subject: "Subject practised", age: "Age level", pathway: "Pathway", search: "Search", searchPh: "Whale, plane, fractions...",

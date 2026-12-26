@@ -1,0 +1,38 @@
+/* Shared shell for Play Lab games: header (back, title, language, mute), level menu with stars and unlocks, win card, toast.
+   Games supply their own mechanics, art and theme. Reuse engineering, reinvent experiences (see GAME_INNOVATION_REGISTRY.md). */
+import { sfx, muteButton } from "./game/audio.js?v=29";
+const qs = new URLSearchParams(location.search);
+export function createGame({ id, name, levels, theme = {}, sub }) {
+  let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
+  Object.entries(theme).forEach(([k, v]) => document.documentElement.style.setProperty("--" + k, v));
+  document.body.innerHTML = `<header class="pk-top"><a id="pk-back" href="../../" aria-label="Play Lab">&larr; Play Lab</a><h1></h1><button id="pk-lang" type="button" aria-label="Language"></button><span id="pk-mute"></span></header><main class="pk-main"><div class="pk-stage" id="pk-stage"></div><div class="pk-bar" id="pk-bar" hidden></div></main>`;
+  const $ = (s) => document.querySelector(s), stage = $("#pk-stage"), bar = $("#pk-bar"), key = "pl-prog-" + id;
+  const G = { id, stage, bar, sfx, get lang() { return lang; }, t: (o) => (o && typeof o === "object" ? o[lang] ?? o.en : o), onLang: null, levelCount: levels };
+  const prog = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
+  G.stars = (i) => prog()[i] || 0; G.setStars = (i, s) => { const p = prog(); p[i] = Math.max(p[i] || 0, s); try { localStorage.setItem(key, JSON.stringify(p)); } catch {} };
+  G.unlocked = (i) => i === 0 || G.stars(i - 1) > 0; G.total = () => Object.values(prog()).reduce((a, b) => a + b, 0);
+  const paint = () => { document.documentElement.lang = lang; $("h1").textContent = G.t(name); document.title = G.t(name) + " | Play Lab"; $("#pk-lang").textContent = lang === "es" ? "EN" : "ES"; $("#pk-back").href = lang === "es" ? "../../es/" : "../../"; try { localStorage.setItem("pl-lang", lang); } catch {} };
+  $("#pk-lang").onclick = () => { lang = lang === "es" ? "en" : "es"; paint(); G.onLang && G.onLang(); };
+  $("#pk-mute").append(muteButton(lang)); paint();
+  G.el = (html, cls = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; return d; };
+  let screenEl = null;
+  G.screen = (html) => { G.closeScreen(); screenEl = G.el(`<div class="pk-card">${html}</div>`, "pk-screen"); stage.append(screenEl); return screenEl; };
+  G.closeScreen = () => { screenEl && screenEl.remove(); screenEl = null; };
+  G.toast = (txt, ms = 2200) => { stage.querySelectorAll(".pk-toast").forEach((e) => e.remove()); const t = G.el(txt, "pk-toast"); stage.append(t); setTimeout(() => t.remove(), ms); };
+  G.menu = (onPick, intro) => {
+    const next = [...Array(levels).keys()].find((i) => G.stars(i) === 0) ?? 0;
+    const s = G.screen(`<h2>${G.t(name)}</h2><p>${intro ? G.t(intro) : ""}</p><div class="pk-levels">${[...Array(levels).keys()].map((i) => `<button type="button" class="pk-lv ${i === next ? "next" : ""}" data-i="${i}" ${G.unlocked(i) ? "" : "disabled"}>${i + 1}<small>${"\u2605".repeat(G.stars(i)) + "\u2606".repeat(3 - G.stars(i))}</small></button>`).join("")}</div><p>\u2605 ${G.total()} / ${levels * 3}</p>`);
+    s.querySelectorAll(".pk-lv").forEach((b) => (b.onclick = () => { G.closeScreen(); sfx.play("click"); onPick(+b.dataset.i); }));
+  };
+  G.win = (i, stars, msg, onPick) => { G.setStars(i, stars); sfx.play(stars ? "levelup" : "wrong");
+    const hasNext = i + 1 < levels, L = lang === "es" ? { again: "Otra vez", next: "Siguiente", menu: "Niveles", fail: "Casi. Inténtalo otra vez." } : { again: "Again", next: "Next", menu: "Levels", fail: "So close. Try again." };
+    const s = G.screen(`<div class="pk-stars">${[1, 2, 3].map((n) => (n <= stars ? "<b>\u2605</b>" : "\u2605")).join("")}</div><h2>${stars ? "" : L.fail}</h2><p>${msg ? G.t(msg) : ""}</p><div class="pk-bar" style="background:none;border:0"><button class="pk-btn alt" data-a="menu">${L.menu}</button><button class="pk-btn alt" data-a="again">${L.again}</button>${stars && hasNext ? `<button class="pk-btn" data-a="next">${L.next}</button>` : ""}</div>`);
+    s.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => { G.closeScreen(); const a = b.dataset.a; if (a === "menu") G.menu(onPick); else onPick(a === "next" ? i + 1 : i); }));
+  };
+  /* a canvas that fills the stage at device resolution */
+  G.canvas = () => { const c = document.createElement("canvas"); stage.prepend(c); const o = { c, g: c.getContext("2d"), w: 0, h: 0, dpr: 1, onResize: null }; const rs = () => { o.dpr = Math.min(1.5, devicePixelRatio || 1); const r = c.getBoundingClientRect(); o.w = r.width; o.h = r.height; c.width = Math.round(r.width * o.dpr); c.height = Math.round(r.height * o.dpr); o.g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); o.onResize && o.onResize(); }; new ResizeObserver(rs).observe(c); rs(); return o; };
+  G.loop = (fn) => { let last = performance.now(), stop = false; const f = (n) => { if (stop) return; const dt = Math.max(0, Math.min(0.05, (n - last) / 1000)); last = n; fn(dt, n / 1000); requestAnimationFrame(f); }; requestAnimationFrame(f); return () => (stop = true); };
+  G.pointer = (el, { down, move, up }) => { const P = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }; el.addEventListener("pointerdown", (e) => { el.setPointerCapture(e.pointerId); down && down(...P(e), e); }); el.addEventListener("pointermove", (e) => move && move(...P(e), e)); const u = (e) => up && up(...P(e), e); el.addEventListener("pointerup", u); el.addEventListener("pointercancel", u); };
+  return G;
+}
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

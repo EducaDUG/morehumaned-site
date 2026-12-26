@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Prepare the island, then find the earthquake. Spend your budget before the quake. When it strikes, tap where the three circles meet.",
+  "l0": "A quake is coming. P waves outrun S waves, and the gap tells each sensor how far away it is. Draw the circles and find the epicentre.",
+  "w0": "P waves travel faster than S waves, so the time gap tells you the distance. Three distances locate the epicentre.",
+  "l1": "Buildings on soft sediment shake harder. Retrofit the towns that will suffer most before the quake.",
+  "w1": "Soft sediment amplifies shaking, and earthquake-resistant buildings survive far better.",
+  "l2": "A huge quake under the sea can raise a tsunami. Build sea walls on the coast and locate the quake to evacuate in time.",
+  "w2": "Quakes at subduction zones can lift the sea floor and cause tsunamis. Sea walls and fast evacuation save lives.",
+  "l3": "One big quake is followed by smaller aftershocks. Retrofit once, then locate each shock.",
+  "w3": "Aftershocks follow a big earthquake as the crust readjusts.",
+  "l4": "A swarm of small quakes marks where stress is building. Read the foreshocks and prepare the nearest towns.",
+  "w4": "Foreshocks can mark an active fault, but they cannot predict a quake exactly: preparation matters most.",
+  "l5": "A giant quake and a tsunami, then an aftershock. Budget carefully.",
+  "w5": "Preparedness, fast detection and evacuation together make a community resilient."
+ },
+ "es": {
+  "intro": "Prepara la isla y luego localiza el terremoto. Gasta tu presupuesto antes del sismo. Cuando llegue, toca donde se cruzan los tres círculos.",
+  "l0": "Viene un sismo. Las ondas P corren más que las S, y la diferencia dice a cada sensor a qué distancia está. Dibuja los círculos y halla el epicentro.",
+  "w0": "Las ondas P son más rápidas que las S, así que la diferencia de tiempo da la distancia. Tres distancias ubican el epicentro.",
+  "l1": "Los edificios sobre sedimento blando se sacuden más. Refuerza los pueblos que más sufrirán antes del sismo.",
+  "w1": "El sedimento blando amplifica la sacudida, y los edificios sismorresistentes sobreviven mucho mejor.",
+  "l2": "Un gran sismo bajo el mar puede levantar un tsunami. Construye diques en la costa y localiza el sismo para evacuar a tiempo.",
+  "w2": "Los sismos en zonas de subducción pueden levantar el fondo marino y causar tsunamis. Los diques y la evacuación rápida salvan vidas.",
+  "l3": "A un gran sismo le siguen réplicas menores. Refuerza una vez y luego localiza cada sacudida.",
+  "w3": "Las réplicas siguen a un gran terremoto mientras la corteza se reajusta.",
+  "l4": "Un enjambre de pequeños sismos marca dónde se acumula la tensión. Lee los sismos previos y prepara los pueblos más cercanos.",
+  "w4": "Los sismos previos pueden señalar una falla activa, pero no predicen un terremoto con exactitud: lo que más importa es la preparación.",
+  "l5": "Un sismo gigante y un tsunami, luego una réplica. Reparte bien el presupuesto.",
+  "w5": "Preparación, detección rápida y evacuación hacen resiliente a una comunidad."
+ }
+}
