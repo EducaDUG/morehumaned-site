@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="app/icon-180.png">
 <link rel="stylesheet" href="engine/site/tokens.css?v=3"><link rel="stylesheet" href="engine/site/site.css?v=3"><link rel="stylesheet" href="engine/site/motion.css?v=3">
 <link rel="stylesheet" href="engine/site/brandplus.css?v=3"><link rel="stylesheet" href="engine/site/a11y-site.css?v=1"><link rel="stylesheet" href="engine/site/premium.css?v=3">
-<link rel="stylesheet" href="engine/style.css?v=4"><link rel="stylesheet" href="engine/download.css?v=1">
+<link rel="stylesheet" href="engine/style.css?v=4"><link rel="stylesheet" href="engine/download.css?v=3">
 </head>
 <body class="playlab">
 <div class="pl-boot" aria-hidden="true"><span>Entering</span><b>PLAY <i>LAB</i></b><u></u></div>
@@ -28,8 +28,8 @@
 <div><span class="eyebrow">Gamification &middot; MoreHuman Ed</span>
 <h1 class="pl-logo"><img src="app/logo.svg" alt=""><span>PLAY <i>LAB</i></span></h1>
 <p class="pl-tag">Learn it by <em>playing it.</em></p>
-<div class="pl-actions"><a class="pl-btn" href="#games">&#9654; Choose a game</a><a class="pl-btn ghost" href="#experiment">Read it, or <em>play it?</em></a><a class="pl-btn ghost" href="arcade/?lang=en">Walk the library</a><a class="pl-btn ghost" href="#get">Get the app</a></div></div>
-<div class="pl-shelf"><div id="shelf"></div><p><b id="shelf-n"></b> games ready</p></div>
+<div class="pl-actions"><a class="pl-btn" href="#games">&#9654; Choose a game</a><a class="pl-btn ghost" href="#experiment">Read it, or <em>play it?</em></a><a class="pl-btn ghost" href="arcade/?lang=en">Walk the library</a></div></div>
+<div class="pl-getphone"><div class="pl-phone"><div class="pl-screen"><span class="pl-notch" aria-hidden="true"></span><div class="pl-apps"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></i></div><a class="pl-appicon" href="#get" aria-label="Get the app: Play Lab"><img src="app/logo.svg" width="112" height="112" alt=""><em aria-hidden="true">1</em></a><p class="pl-appname">Play Lab</p><p class="pl-appcount"><b id="shelf-n"></b> games ready</p><div class="pl-apps"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18v13H3z"/><path d="M3 7l9 7 9-7"/></svg></i><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v17H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></i></div><a class="pl-install" href="#get"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Get the app</a></div></div><p class="pl-avail">Available for</p><ul class="pl-platforms"><li>Android</li><li>iPhone</li><li>iPad</li><li>Windows</li><li>Mac</li><li>Linux</li></ul></div>
 </div><div class="pl-stripe" aria-hidden="true"></div></section>
 
 <section id="experiment"><div class="shell"><div class="section-head"><span class="eyebrow">The experiment</span><h2>The experiment</h2><p>Same idea, two ways. A quick check straight away, and a memory test later.</p></div>
@@ -55,12 +55,9 @@
   import { mountCatalogue } from "./engine/hub.js?v=2";
   mountExperiment(document.getElementById("exp"), { lang: "en", audioBase: "audio/" });
   mountCatalogue(document.getElementById("catalogue"), { lang: "en", dataUrl: "data/games.json", gameBase: "games/" });
-  import { logoSVG } from "./engine/logos.js?v=2";
   fetch("data/games.json").then(r => r.json()).then(reg => {
     const live = reg.games.filter(g => g.status === "live");
     document.getElementById("shelf-n").textContent = live.length;
-    document.getElementById("shelf").innerHTML = live.slice(-6).reverse().map(g => { const n = g.name["en"] || g.name.en;
-      return `<a href="games/${g.id}/" title="${n}" aria-label="${n}">${logoSVG(g.logo, 88, n)}</a>`; }).join("");
   });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("app/sw.js").catch(() => {});
 </script>
