@@ -8,7 +8,7 @@
 .b[aria-pressed=true]{outline:2px solid var(--brass)}
 .b[hidden]{display:none}
 .hint{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 14px;border-radius:20px;background:#15251dcc;border:1px solid #c9a24b66;font-size:.9rem;pointer-events:none;transition:opacity .6s;z-index:4;text-align:center;max-width:90vw}
-#slider{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:calc(100% - 24px);height:44px;accent-color:var(--brass)}
+
 .card{position:fixed;z-index:6;left:50%;bottom:calc(66px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 20px));background:var(--cream);color:var(--ink);border-radius:14px;border:2px solid var(--brass);box-shadow:0 10px 40px #000a;padding:14px;display:flex;gap:14px}
 .card[hidden]{display:none}
 .card .x{position:absolute;top:2px;right:6px;border:0;background:none;font-size:1.8rem;line-height:1;color:var(--ink);min-width:44px;min-height:44px;cursor:pointer}
@@ -30,3 +30,11 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #wingtabs{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px;z-index:4}
 #wingtabs[hidden]{display:none}
+#joy{position:fixed;left:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:#15251d99;border:2px solid #c9a24b99;z-index:4;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#c9a24bcc;border:2px solid #e8cf8a}
+#jumpbtn{position:fixed;right:20px;bottom:calc(34px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;font-size:2rem;z-index:4;touch-action:none}
+#joy[hidden],#jumpbtn[hidden]{display:none}
+body.embed #back{display:none}
+body.embed .hint{bottom:14px}
+.card{bottom:calc(14px + env(safe-area-inset-bottom))}
+@media(pointer:coarse){.hint{bottom:calc(170px + env(safe-area-inset-bottom))}.card{bottom:calc(14px + env(safe-area-inset-bottom))}#wingtabs{bottom:calc(170px + env(safe-area-inset-bottom))}}
