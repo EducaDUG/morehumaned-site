@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Play Lab Library | MoreHuman Ed</title>
+<meta name="description" content="Walk through a quiet library of learning videogames. Each game sits in a glass case in its subject wing.">
+<meta name="theme-color" content="#15251d">
+<link rel="icon" type="image/png" sizes="64x64" href="../engine/site/img/favicon-64.png">
+<link rel="stylesheet" href="../engine/site/tokens.css?v=3">
+<link rel="stylesheet" href="library.css?v=1">
+</head>
+<body>
+<canvas id="gl" aria-label="3D library of games. A list view is available with the List button." tabindex="0"></canvas>
+
+<header class="bar">
+  <a class="b" id="back" href="../" aria-label="Play Lab">&larr; <span class="lbl">Play Lab</span></a>
+  <div class="title" id="where">The Play Lab Library</div>
+  <button class="b" id="lobby" hidden>&larr; <span class="lbl" data-i="lobby">Lobby</span></button>
+  <button class="b" id="turn" aria-label="Turn around">&#8646; <span class="lbl" data-i="turn">Other side</span></button>
+  <button class="b" id="mute" aria-pressed="true" aria-label="Sound">&#9834; <span class="lbl" data-i="muted">Muted</span></button>
+  <button class="b" id="lang" aria-label="Language">ES</button>
+  <button class="b" id="listbtn" aria-pressed="false"><span data-i="list">List</span></button>
+</header>
+
+<div class="hint" id="hint"></div>
+<input id="slider" type="range" min="0" max="1000" value="0" aria-label="Position in the hall">
+
+<aside class="card" id="card" hidden aria-live="polite">
+  <button class="x" id="cx" aria-label="Close">&times;</button>
+  <div class="cbadge" id="cbadge"></div>
+  <div class="ctext">
+    <div class="wing" id="cwing"></div>
+    <h2 id="ctitle"></h2>
+    <p id="cblurb"></p>
+    <div class="meta" id="cmeta"></div>
+    <div class="acts"><button class="b" id="prev" aria-label="Previous">&#8249;</button><a class="play" id="play" href="#"></a><button class="b" id="next" aria-label="Next">&#8250;</button></div>
+  </div>
+</aside>
+
+<section id="list" hidden aria-label="Catalogue"></section>
+<div id="nogl" hidden></div>
+<script type="module" src="library.js?v=1"></script>
+</body>
+</html>

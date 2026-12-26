@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Place ramps and pads, choose the drop height, then release the ball into the cup. Fewer parts earns more stars.",
+  "l0": "Guide the ball over the low wall into the cup. A ball cannot climb higher than where it started.",
+  "w0": "Gravity turns height into speed, and speed back into height, but never more than you started with.",
+  "l1": "Jump the gap and land in the cup on the far ledge.",
+  "w1": "Launch angle and speed decide how far a ball flies.",
+  "l2": "Too fast and the ball flies past. Rough ramps add friction to slow it.",
+  "w2": "Friction turns motion into heat, so the ball slows down.",
+  "l3": "Bounce pads give back almost all the energy. Use them to get past the shelf.",
+  "w3": "Elastic bounces keep energy; soft ones lose it.",
+  "l4": "Get around the shelf and the post, using as few parts as you can.",
+  "w4": "Several different designs can solve the same problem; compare the number of parts.",
+  "l5": "Everything together: gap, ledge and cup. Find your cleverest solution.",
+  "w5": "Engineers test, adjust and test again."
+ },
+ "es": {
+  "intro": "Coloca rampas y rebotes, elige la altura de ca\\u00EDda y suelta la bola en la copa. Menos piezas dan m\\u00E1s estrellas.",
+  "l0": "Guía la bola sobre el muro bajo hasta la copa. Una bola no sube más alto que donde empezó.",
+  "w0": "La gravedad convierte altura en velocidad, y la velocidad en altura, pero nunca más de la inicial.",
+  "l1": "Salta el hueco y cae en la copa del borde lejano.",
+  "w1": "El ángulo y la velocidad de lanzamiento deciden cuánto vuela la bola.",
+  "l2": "Si va muy rápida pasa de largo. Las rampas rugosas añaden fricción para frenarla.",
+  "w2": "La fricción convierte movimiento en calor, y la bola se frena.",
+  "l3": "Los rebotes devuelven casi toda la energía. Úsalos para pasar el estante.",
+  "w3": "Los rebotes elásticos conservan energía; los blandos la pierden.",
+  "l4": "Rodea el estante y el poste con las menos piezas posibles.",
+  "w4": "Varios diseños distintos resuelven el mismo problema; compara el número de piezas.",
+  "l5": "Todo junto: hueco, borde y copa. Busca tu solución más ingeniosa.",
+  "w5": "Los ingenieros prueban, ajustan y vuelven a probar."
+ }
+}

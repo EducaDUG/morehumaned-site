@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "You are a tiny pod in the blood. Steer left and right into the correct door at each fork. Pass the doors in the order blood really flows.",
+  "l0": "Follow the glowing doors once around the circuit: veins, right side of the heart, lungs, left side, aorta, organs.",
+  "w0": "The heart pumps blood around a loop: body, right heart, lungs, left heart, body.",
+  "l1": "Same circuit, no glow. Which chamber or vessel comes next?",
+  "w1": "Valves only open one way, so blood cannot flow backwards.",
+  "l2": "Clots drift in the vessels. Dodge them while you choose the right doors.",
+  "w2": "Blood clots can block vessels: staying active and healthy keeps blood flowing.",
+  "l3": "Blood loaded with oxygen is bright red; used blood is blue. Lungs add oxygen, organs use it.",
+  "w3": "Blood picks up oxygen in the lungs and releases it in the organs.",
+  "l4": "You are exercising: your heart beats faster and the blood moves faster. Keep the circuit right.",
+  "w4": "During exercise the heart beats faster to deliver more oxygen to working muscles.",
+  "l5": "The marathon: three full circuits, fast. Heart and lungs working together.",
+  "w5": "Two pumps in one heart: the right side serves the lungs, the left side serves the whole body."
+ },
+ "es": {
+  "intro": "Eres una c\\u00E1psula diminuta en la sangre. Gira a izquierda y derecha hacia la puerta correcta en cada bifurcaci\\u00F3n. Pasa las puertas en el orden en que realmente fluye la sangre.",
+  "l0": "Sigue las puertas brillantes una vez por el circuito: venas, lado derecho del corazón, pulmones, lado izquierdo, aorta, órganos.",
+  "w0": "El corazón bombea la sangre en un circuito: cuerpo, corazón derecho, pulmones, corazón izquierdo, cuerpo.",
+  "l1": "El mismo circuito, sin brillo. ¿Qué cámara o vaso viene después?",
+  "w1": "Las válvulas solo se abren en un sentido, así la sangre no retrocede.",
+  "l2": "Hay coágulos en los vasos. Esquívalos mientras eliges las puertas correctas.",
+  "w2": "Los coágulos pueden bloquear los vasos: estar activo y sano mantiene la sangre fluyendo.",
+  "l3": "La sangre con oxígeno es rojo vivo; la usada es azul. Los pulmones añaden oxígeno, los órganos lo usan.",
+  "w3": "La sangre recoge oxígeno en los pulmones y lo libera en los órganos.",
+  "l4": "Haces ejercicio: el corazón late más rápido y la sangre se mueve más deprisa. Mantén bien el circuito.",
+  "w4": "Durante el ejercicio el corazón late más rápido para llevar más oxígeno a los músculos.",
+  "l5": "El maratón: tres circuitos completos, rápido. Corazón y pulmones trabajando juntos.",
+  "w5": "Dos bombas en un corazón: el lado derecho sirve a los pulmones y el izquierdo a todo el cuerpo."
+ }
+}

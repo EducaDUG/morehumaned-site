@@ -1,0 +1,24 @@
+{
+ "en": {
+  "intro": "The lighthouse is dark, and ships are coming. Explore the island for four volt cells, then wire them up in the lighthouse.",
+  "l0": "Night one. Collect the glowing cells. Back in the lighthouse, cells in series add their voltage and make a brighter beam. Strings in parallel share the load and last longer.",
+  "l1": "Night two. You have more cells and more ships. Balance brightness against how long the cells last.",
+  "l2": "The last night. Seven cells, five ships, and a long dark. Design your power bank carefully.",
+  "w0": "Series adds voltage. Parallel adds lifetime.",
+  "w1": "A brighter beam drains the cells faster. Every design is a trade off.",
+  "w2": "You kept the light burning all night. A true lightkeeper.",
+  "unequal": "Each parallel string must have the same number of cells.",
+  "fail": "The ships were lost. Try a different power bank next time."
+ },
+ "es": {
+  "intro": "El faro está apagado y se acercan barcos. Explora la isla en busca de pilas de cuatro voltios y conéctalas en el faro.",
+  "l0": "Primera noche. Recoge las pilas brillantes. En el faro, las pilas en serie suman voltaje y hacen un haz más brillante. Las ramas en paralelo reparten la carga y duran más.",
+  "l1": "Segunda noche. Tienes más pilas y más barcos. Equilibra el brillo con lo que duran las pilas.",
+  "l2": "La última noche. Siete pilas, cinco barcos y una noche larga. Diseña bien tu banco de pilas.",
+  "w0": "La serie suma voltaje. El paralelo suma duración.",
+  "w1": "Un haz más brillante gasta las pilas más rápido. Todo diseño es un compromiso.",
+  "w2": "Mantuviste la luz encendida toda la noche. Un auténtico farero.",
+  "unequal": "Cada rama en paralelo debe tener el mismo número de pilas.",
+  "fail": "Se perdieron los barcos. Prueba otro banco de pilas la próxima vez."
+ }
+}

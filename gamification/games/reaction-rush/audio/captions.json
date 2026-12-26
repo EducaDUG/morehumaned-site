@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Orders for molecules arrive at the window. Carry ingredients to the reactor, heat them, and serve. The reaction must balance exactly.",
+  "l0": "Take ingredients from the crates to the reactor. The reactor lists the atoms inside; it only works when they match a recipe exactly. Check the recipe book.",
+  "w0": "Atoms are never created or destroyed in a reaction, only rearranged.",
+  "l1": "Orders want 4 waters! Double everything: balanced means the same atoms before and after.",
+  "w1": "A balanced equation has the same number of each atom before and after. Coefficients scale a recipe.",
+  "l2": "Water splits into hydrogen and oxygen. Feed the reactor water, then collect both gases.",
+  "w2": "Decomposition breaks a compound into simpler substances, using the very same atoms.",
+  "l3": "Methane burns: CH₄ + 2 O₂ makes CO₂ and 2 H₂O. One reaction can fill two orders.",
+  "w3": "Combustion uses oxygen: the carbon and hydrogen end up as carbon dioxide and water, and no atom is lost.",
+  "l4": "A reactive metal pushes hydrogen out of acid: Mg + 2 HCl makes MgCl₂ and H₂.",
+  "w4": "A more reactive metal displaces hydrogen from an acid, forming a salt and hydrogen gas.",
+  "l5": "Rush hour: every crate, every recipe. Plan which reaction serves two orders.",
+  "w5": "Chemists plan reactions so every atom is used and nothing is wasted."
+ },
+ "es": {
+  "intro": "Los pedidos de moléculas llegan a la ventanilla. Lleva ingredientes al reactor, caliéntalos y sirve. La reacción debe estar equilibrada exactamente.",
+  "l0": "Lleva ingredientes de las cajas al reactor. El reactor lista los átomos que contiene; solo funciona si coinciden exactamente con una receta. Mira el libro de recetas.",
+  "w0": "Los átomos nunca se crean ni se destruyen en una reacción, solo se reordenan.",
+  "l1": "¡Los pedidos piden 4 aguas! Dobla todo: equilibrado significa los mismos átomos antes y después.",
+  "w1": "Una ecuación equilibrada tiene el mismo número de cada átomo antes y después. Los coeficientes escalan la receta.",
+  "l2": "El agua se separa en hidrógeno y oxígeno. Echa agua al reactor y recoge los dos gases.",
+  "w2": "La descomposición separa un compuesto en sustancias más simples, con los mismos átomos.",
+  "l3": "El metano arde: CH₄ + 2 O₂ da CO₂ y 2 H₂O. Una reacción puede cubrir dos pedidos.",
+  "w3": "La combustión usa oxígeno: el carbono y el hidrógeno acaban como dióxido de carbono y agua, sin perder ningún átomo.",
+  "l4": "Un metal reactivo saca el hidrógeno del ácido: Mg + 2 HCl da MgCl₂ y H₂.",
+  "w4": "Un metal más reactivo desplaza el hidrógeno de un ácido y forma una sal e hidrógeno gaseoso.",
+  "l5": "Hora punta: todas las cajas, todas las recetas. Planea qué reacción sirve dos pedidos.",
+  "w5": "Los químicos planean las reacciones para aprovechar todos los átomos y no desperdiciar nada."
+ }
+}

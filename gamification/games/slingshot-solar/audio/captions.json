@@ -1,0 +1,40 @@
+{
+ "en": {
+  "intro": "Fly a tiny probe between the planets. Gravity is real: it bends your path, and a moving planet can fling you faster.",
+  "l0": "Drag back and launch. Gravity bends your path. Curve around the planet to reach the glowing orb.",
+  "w0": "Gravity pulls less the farther you are, so it bends the path of anything passing by.",
+  "l1": "Land softly: arrive slower than the green mark on the speed bar. Hold Brake to burn against your motion.",
+  "w1": "Stopping for a landing costs as much speed as the fall gave you.",
+  "l2": "Stay in orbit for 8 seconds. Launch sideways near the green mark, so you fall around the planet, not into it.",
+  "w2": "An orbit is falling around a planet. Sideways speed keeps you from hitting it. Circular speed is the square root of GM over r.",
+  "l3": "You are already orbiting. Hold Burn to pass the red mark (escape speed), then coast to the orb.",
+  "w3": "Escape speed is about 1.41 times circular speed. Burn forward to climb out of the well.",
+  "l4": "Not enough speed to reach the orb. Pass behind the moving planet and let it fling you onward.",
+  "w4": "A gravity assist borrows speed from a planet: pass behind it and you leave faster, for free.",
+  "l5": "Land on the moon. It moves, so use Wait to time your launch, then brake when you are close.",
+  "w5": "Everything moves. Timing your launch lets you meet a moving moon at low relative speed.",
+  "l6": "Two planets, two slingshots. Chain them to reach the far orb.",
+  "w6": "Assists can be chained. Each one adds speed relative to the Sun.",
+  "l7": "Collect all four orbs. Burn forward once to widen your orbit and reach the outer ones.",
+  "w7": "Burning forward raises the opposite side of your orbit, so you reach farther out."
+ },
+ "es": {
+  "intro": "Pilota una pequeña sonda entre los planetas. La gravedad es real: curva tu camino, y un planeta en movimiento puede lanzarte más rápido.",
+  "l0": "Arrastra hacia atrás y lanza. La gravedad curva tu camino. Rodea el planeta para llegar al orbe brillante.",
+  "w0": "La gravedad tira menos cuanto más lejos estás, así que curva el camino de todo lo que pasa cerca.",
+  "l1": "Aterriza suave: llega más lento que la marca verde de la barra de velocidad. Mantén Frenar para empujar contra tu movimiento.",
+  "w1": "Frenar para aterrizar cuesta tanta velocidad como te dio la caída.",
+  "l2": "Mantente en órbita 8 segundos. Lanza de lado cerca de la marca verde, para caer alrededor del planeta y no contra él.",
+  "w2": "Una órbita es caer alrededor de un planeta. La velocidad lateral evita que choques. La velocidad circular es la raíz de GM entre r.",
+  "l3": "Ya estás en órbita. Mantén Acelerar para pasar la marca roja (velocidad de escape) y luego avanza hasta el orbe.",
+  "w3": "La velocidad de escape es 1,41 veces la circular. Acelera hacia delante para salir del pozo.",
+  "l4": "No tienes velocidad para llegar al orbe. Pasa por detrás del planeta en movimiento y deja que te lance.",
+  "w4": "Una asistencia gravitatoria toma velocidad prestada de un planeta: pasa por detrás y sales más rápido, gratis.",
+  "l5": "Aterriza en la luna. Se mueve, así que usa Esperar para elegir el momento y frena cuando estés cerca.",
+  "w5": "Todo se mueve. Elegir el momento del lanzamiento te deja encontrar la luna con poca velocidad relativa.",
+  "l6": "Dos planetas, dos hondas. Encadénalas para llegar al orbe lejano.",
+  "w6": "Las asistencias se pueden encadenar. Cada una suma velocidad respecto al Sol.",
+  "l7": "Recoge los cuatro orbes. Acelera hacia delante una vez para ensanchar tu órbita y llegar a los exteriores.",
+  "w7": "Acelerar hacia delante eleva el lado opuesto de tu órbita, así que llegas más lejos."
+ }
+}

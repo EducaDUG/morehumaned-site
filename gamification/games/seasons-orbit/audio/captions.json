@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Your crops need the right amount of daylight and sunshine. Pick a latitude, plant, and let the days pass while the sun circles the planet.",
+  "l0": "This planet has no tilt. Palms need a high sun at noon: move your farm toward the equator and plant.",
+  "w0": "Without tilt, every day is the same length everywhere and there are no seasons. Day and night come from the planet spinning.",
+  "l1": "Wheat needs long days and a high sun, but it is winter. Move to the summer hemisphere, or wait for spring.",
+  "w1": "Seasons come from the planet's tilt as it orbits, not from its distance from the sun.",
+  "l2": "Wheat likes long days, kale likes short ones. Plant each where it is the right season.",
+  "w2": "When it is summer in one hemisphere it is winter in the other.",
+  "l3": "Berries need almost endless daylight. Where on the planet does the sun hardly set in summer?",
+  "w3": "Near the poles the sun can stay up for months in summer and set for months in winter.",
+  "l4": "This planet leans far over. Find the one latitude where the grain gets steady day length.",
+  "w4": "A bigger tilt means more extreme seasons and a wider range of day lengths.",
+  "l5": "Moonflowers bloom only on a full moon. Plant, wait, and harvest on the right night.",
+  "w5": "The moon cycles through its phases about every 29.5 days."
+ },
+ "es": {
+  "intro": "Tus cultivos necesitan la luz y el sol adecuados. Elige una latitud, planta y deja pasar los d\\u00EDas mientras el sol rodea el planeta.",
+  "l0": "Este planeta no tiene inclinación. Las palmeras necesitan el sol alto al mediodía: mueve tu granja hacia el ecuador y planta.",
+  "w0": "Sin inclinación, todos los días duran lo mismo en todas partes y no hay estaciones. El día y la noche vienen del giro del planeta.",
+  "l1": "El trigo necesita días largos y el sol alto, pero es invierno. Ve al hemisferio de verano o espera la primavera.",
+  "w1": "Las estaciones vienen de la inclinación del planeta al orbitar, no de su distancia al sol.",
+  "l2": "Al trigo le gustan los días largos y a la col los cortos. Planta cada uno donde sea la estación adecuada.",
+  "w2": "Cuando es verano en un hemisferio es invierno en el otro.",
+  "l3": "Las bayas necesitan luz casi sin fin. ¿Dónde casi no se pone el sol en verano?",
+  "w3": "Cerca de los polos el sol puede quedarse meses en verano y ocultarse meses en invierno.",
+  "l4": "Este planeta está muy inclinado. Busca la única latitud donde el grano tenga días de duración estable.",
+  "w4": "Mayor inclinación significa estaciones más extremas y duración del día más variable.",
+  "l5": "Las flores de luna solo florecen con luna llena. Planta, espera y cosecha la noche adecuada.",
+  "w5": "La luna recorre sus fases cada 29,5 días aproximadamente."
+ }
+}
