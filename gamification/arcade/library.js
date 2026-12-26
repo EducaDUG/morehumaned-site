@@ -9,10 +9,10 @@ const qs = new URLSearchParams(location.search);
 let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
 const I = {
   en: { lobby: "Lobby", turn: "Other side", muted: "Muted", sound: "Sound on", list: "List", hall: "The Play Lab Library", play: "Play", soon: "Coming soon", min: "min",
-    hintHall: "Swipe along the hall. Tap a case to open it.", hintRoom: "Drag or use the arrow keys to walk. Click a case to open it.", hintLobby: "Choose a wing. Drag to look around.", games: "games", back: "Back", nogl: "Your device could not start 3D. The list view shows every game.",
+    hintHall: "Walk with the stick, jump with the arrow, drag to look. Tap a case to open it.", hintRoom: "Arrow keys or WASD to walk, Space to jump, drag to look. Click a case to open it.", hintLobby: "Walk to a door, or pick a wing below. Drag to look around.", games: "games", back: "Back", nogl: "Your device could not start 3D. The list view shows every game.",
     wings: { physics: "Physics and Electricity", biology: "Biology and Life", chemistry: "Chemistry", science: "Earth and Science", other: "Maths, Computing and Languages" } },
   es: { lobby: "Vestíbulo", turn: "Otro lado", muted: "Sin sonido", sound: "Con sonido", list: "Lista", hall: "La Biblioteca de Play Lab", play: "Jugar", soon: "Próximamente", min: "min",
-    hintHall: "Desliza por la sala. Toca una vitrina para abrirla.", hintRoom: "Arrastra o usa las flechas para caminar. Haz clic en una vitrina.", hintLobby: "Elige un ala. Arrastra para mirar.", games: "juegos", back: "Volver", nogl: "Tu dispositivo no pudo iniciar el 3D. La lista muestra todos los juegos.",
+    hintHall: "Camina con el joystick, salta con la flecha, arrastra para mirar. Toca una vitrina.", hintRoom: "Flechas o WASD para caminar, Espacio para saltar, arrastra para mirar. Haz clic en una vitrina.", hintLobby: "Camina hasta una puerta o elige un ala abajo. Arrastra para mirar.", games: "juegos", back: "Volver", nogl: "Tu dispositivo no pudo iniciar el 3D. La lista muestra todos los juegos.",
     wings: { physics: "Física y electricidad", biology: "Biología y vida", chemistry: "Química", science: "Tierra y ciencias", other: "Matemáticas, informática e idiomas" } }
 };
 const t = (k) => I[lang][k];
@@ -123,7 +123,7 @@ booksTex.wrapS = THREE.RepeatWrapping;
 const plate = (text, w, h, sub) => canvasTex(512, Math.round(512 * h / w), (g, cw, ch) => { const gr = g.createLinearGradient(0, 0, cw, ch); gr.addColorStop(0, "#e8cf8a"); gr.addColorStop(1, "#b88f35"); g.fillStyle = gr; g.fillRect(0, 0, cw, ch); g.strokeStyle = "#6b4e12"; g.lineWidth = 6; g.strokeRect(6, 6, cw - 12, ch - 12); g.fillStyle = "#2a1f14"; g.textAlign = "center"; g.textBaseline = "middle"; let fs = sub ? ch * 0.42 : ch * 0.5; g.font = `700 ${fs}px Georgia, serif`; while (g.measureText(text).width > cw - 40 && fs > 12) { fs -= 2; g.font = `700 ${fs}px Georgia, serif`; } g.fillText(text, cw / 2, sub ? ch * 0.4 : ch / 2); if (sub) { g.font = `600 ${ch * 0.22}px sans-serif`; g.fillText(sub, cw / 2, ch * 0.76); } });
 const quad = (w, h, m) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
 
-const hits = []; const labelJobs = [];
+const hits = []; const labelJobs = []; const caseGroups = [];
 const wingGroups = new Map(); let hallLen = 0;
 
 function badgeTexture(g, mesh) {
@@ -140,7 +140,8 @@ function makeCase(g, wing) {
   const lab = quad(CASE, 0.17, new THREE.MeshBasicMaterial({ map: plate(L(g.name), 1, 0.22) })); lab.position.set(0, -CASE / 2 - 0.12, 0.05); grp.add(lab); labelJobs.push({ lab, g });
   if (played(g.id)) { const rib = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.02), mat(0xb3262f)); rib.position.set(CASE / 2 - 0.12, CASE / 2 - 0.04, 0.12); grp.add(rib); const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 12), brass); tip.rotation.x = Math.PI / 2; tip.position.set(CASE / 2 - 0.12, CASE / 2 - 0.17, 0.13); grp.add(tip); }
   if (!live) { const tag = quad(0.5, 0.12, new THREE.MeshBasicMaterial({ map: plate(t("soon"), 1, 0.24) })); tag.position.set(0, -0.2, 0.13); grp.add(tag); }
-  grp.userData = { g, wing };
+  const dim = quad(CASE, CASE + 0.3, new THREE.MeshBasicMaterial({ color: 0x0b140f, transparent: true, opacity: 0.74, depthWrite: false })); dim.position.set(0, -0.1, 0.14); dim.visible = false; grp.add(dim);
+  grp.userData = { g, wing, dim }; caseGroups.push(grp);
   return grp;
 }
 rebuildLabels = () => { if (!tabs.hidden) paintTabs(); for (const j of labelJobs) { j.lab.material.map = plate(L(j.g.name), 1, 0.22); j.lab.material.needsUpdate = true; } signs.forEach((s) => { s.mesh.material.map = plate(wingName(s.id), 2, 0.5, `${s.n} ${t("games")}`); s.mesh.material.needsUpdate = true; }); lobbyLabels.forEach((s) => { s.mesh.material.map = plate(wingName(s.id), 2, 0.6, `${s.n} ${t("games")}`); s.mesh.material.needsUpdate = true; }); };
@@ -216,7 +217,7 @@ if (mode === "rooms") {
     const glow = quad(1.2, 2.1, new THREE.MeshBasicMaterial({ color: 0xe8b64a, transparent: true, opacity: 0.55 })); glow.position.set(0, 1.2, 0.12); d.add(glow);
     const arch = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24, 0, Math.PI), mat(0x0d1812)); arch.position.set(0, 2.35, 0.115); d.add(arch);
     const pl = quad(1.5, 0.5, new THREE.MeshBasicMaterial({ map: plate(wingName(w.id), 2, 0.6, `${w.games.length} ${t("games")}`) })); pl.position.set(0, 2.9 - 0.15, 0.12); pl.scale.set(1, 1, 1); d.add(pl); lobbyLabels.push({ id: w.id, n: w.games.length, mesh: pl });
-    const hit = quad(1.7, 3.2, new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(0, 1.5, 0.14); hit.userData.door = w.id; d.add(hit); doors.push(hit);
+    const hit = quad(1.7, 3.2, new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(0, 1.5, 0.14); hit.userData.door = w.id; hit.userData.dp = new THREE.Vector3(Math.sin(a) * r, 0, Math.cos(a) * r); hit.userData.ang = a; d.add(hit); doors.push(hit);
     d.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); d.rotation.y = a + Math.PI; lobby.add(d);
   });
 }
@@ -225,73 +226,151 @@ if (mode === "rooms") {
 if (mode === "hall") { let z = 0; wings.forEach((w, i) => { const g = buildWing(w, z, { back: i === wings.length - 1, front: i === 0 }); z -= g.userData.len; }); hallLen = -z; }
 else wings.forEach((w) => { const g = buildWing(w, 0, { back: true, front: true }); g.visible = false; });
 
-/* ---------- camera state ---------- */
-const EYE = 1.5; let side = 1, pos = 0, tgt = { x: 0, y: EYE, z: 0, yaw: -Math.PI / 2 }, cur = { x: 0, y: EYE, z: 0, yaw: -Math.PI / 2 };
-let state = mode === "hall" ? "hall" : "lobby", lobbyYaw = 0, focus = null, curLen = hallLen;
-const yawFor = (s) => (s > 0 ? -Math.PI / 2 : Math.PI / 2); // camera looks along -x (right wall at +x needs yaw -90deg)
-function lookDir(yaw) { return new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)); }
-function setBrowse() { const minZ = 1.6, maxZ = curLen - 1.6; pos = Math.max(minZ, Math.min(maxZ, pos)); tgt = { x: -side * (coarse ? 0.8 : 1.5), y: EYE, z: -pos, yaw: yawFor(side) }; $("#slider").value = Math.round(((pos - minZ) / Math.max(0.01, maxZ - minZ)) * 1000); }
-const rs = () => (side > 0 ? -1 : 1); // change in pos for one unit of movement to the camera's right
-function enterWing(id) {
-  tabs.hidden = true; curWing = id; setTimeout(resize); state = "room"; lobby.visible = false; wingGroups.forEach((g, k) => (g.visible = k === id)); curLen = wingGroups.get(id).userData.len; pos = 3.0; side = 1; setBrowse(); cur = { ...tgt, x: 0, z: 1 };
-  $("#lobby").hidden = false; $("#slider").hidden = false; $("#hint").textContent = t("hintRoom"); $("#hint").style.opacity = 1; updateTitle();
-}
-function toLobby() { tabs.hidden = false; paintTabs(); setTimeout(resize); closeCard(); state = "lobby"; curWing = null; wingGroups.forEach((g) => (g.visible = false)); lobby.visible = true; $("#lobby").hidden = true; $("#slider").hidden = true; tgt = { x: 0, y: EYE, z: 0, yaw: lobbyYaw }; cur = { ...tgt }; $("#hint").textContent = t("hintLobby"); $("#hint").style.opacity = 1; updateTitle(); }
-$("#lobby").onclick = toLobby;
-const tabs = document.createElement("nav"); tabs.id = "wingtabs"; document.body.appendChild(tabs);
-function paintTabs() { tabs.innerHTML = ""; wings.forEach((w) => { const b = document.createElement("button"); b.className = "b"; b.textContent = wingName(w.id); b.onclick = () => { startAudio(); enterWing(w.id); }; tabs.appendChild(b); }); }
-tabs.hidden = true;
-$("#turn").onclick = () => { if (state === "lobby") return; closeCard(); side = -side; setBrowse(); };
-$("#slider").oninput = (e) => { closeCard(); const minZ = 1.6, maxZ = curLen - 1.6; pos = minZ + (e.target.value / 1000) * (maxZ - minZ); setBrowse(); };
-if (mode === "hall") { curLen = hallLen; $("#hint").textContent = t("hintHall"); updateTitle = () => { const e = nearestWing(); $("#where").textContent = e ? wingName(e) : t("hall"); }; pos = 3.0; setBrowse(); cur = { ...tgt }; }
-else { $("#slider").hidden = true; toLobby(); }
-function nearestWing() { let acc = 0; for (const w of wings) { const L2 = wingGroups.get(w.id).userData.len; if (pos < acc + L2) return w.id; acc += L2; } return wings[wings.length - 1].id; }
 
-/* focusing a case */
-function entryFor(g) { for (const [id, grp] of wingGroups) { const e = grp.userData.entries.find((x) => x.g === g); if (e) return { e, grp }; } }
-onFocus = (g) => { const f = entryFor(g); if (!f) return; const { e, grp } = f; if (mode === "rooms" && curWing !== e.wing) enterWing(e.wing); const gz = grp.position.z + e.z, dist = coarse ? 2.0 : 1.9; side = e.side; pos = -gz; tgt = { x: e.side * (W - 0.18 - dist), y: e.pos.y - (coarse ? 0.55 : 0.1), z: gz, yaw: yawFor(e.side) }; curWing = e.wing; focus = e; if (mode === "hall") updateTitle(); };
-onClose = () => { focus = null; setBrowse(); };
+/* ======================= walking (third person) ======================= */
+const embed = qs.get("embed") === "1"; if (embed) document.body.classList.add("embed");
+const RL = 3.7; // lobby radius
+let state = mode === "hall" ? "hall" : "lobby", curLen = hallLen, colliders = [], focusCam = null;
+const P = { x: 0, y: 0, z: -1.2, vy: 0, face: 0, walkT: 0, speed: 0 };
+let cy = 0; // camera yaw, 0 looks along -z
+const camPos = new THREE.Vector3(0, 2, 2), lookCur = new THREE.Vector3(0, 1.2, -3);
+const joy = { x: 0, y: 0 }; let jumpReq = false;
+
+function makeAvatar() {
+  const g = new THREE.Group(), M = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const teal = M(0x2f7f7c), skin = M(0xe8b48c), navy = M(0x2b3036), gold = M(0xe3b230);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.26), teal); torso.position.y = 1.05; g.add(torso);
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.4, 0.14), gold); pack.position.set(0, 1.08, 0.2); g.add(pack);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), skin); head.position.y = 1.58; g.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 10, 0, Math.PI * 2, 0, Math.PI / 1.9), M(0x3a2414)); hair.position.set(0, 1.6, 0.01); g.add(hair);
+  for (const x of [-0.06, 0.06]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), navy); eye.position.set(x, 1.6, -0.155); g.add(eye); }
+  const limb = (w, h, d, mt, x, y) => { const piv = new THREE.Group(); piv.position.set(x, y, 0); const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); m.position.y = -h / 2; piv.add(m); g.add(piv); return piv; };
+  const legL = limb(0.16, 0.7, 0.18, navy, -0.11, 0.78), legR = limb(0.16, 0.7, 0.18, navy, 0.11, 0.78);
+  const armL = limb(0.12, 0.5, 0.14, teal, -0.28, 1.3), armR = limb(0.12, 0.5, 0.14, teal, 0.28, 1.3);
+  return { grp: g, legL, legR, armL, armR };
+}
+const avatar = makeAvatar(); avatar.grp.scale.setScalar(0.85); scene.add(avatar.grp);
+
+const tableBox = (grp) => { const tz = grp.position.z - grp.userData.len + 1.1; return { x0: -1.0, x1: 1.0, z0: tz - 0.42, z1: tz + 0.42 }; };
+function setColliders() { colliders = []; if (state === "lobby") return; wingGroups.forEach((grp) => { if (grp.visible) colliders.push(tableBox(grp)); }); }
+const dirOf = (a) => new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a));
+function snapCamera() { const f = dirOf(cy); camPos.set(P.x - f.x * 3.2, 1.9, P.z - f.z * 3.2); lookCur.set(P.x, 1.2, P.z); }
+function placePlayer(x, z, yaw) { P.x = x; P.z = z; P.y = 0; P.vy = 0; cy = yaw; P.face = yaw; snapCamera(); focusCam = null; setColliders(); }
+
+const nearestWing = () => { let acc = 0; const zz = -P.z; for (const w of wings) { const L2 = wingGroups.get(w.id).userData.len; if (zz < acc + L2) return w.id; acc += L2; } return wings[wings.length - 1].id; };
+updateTitle = () => { const id = curWing || (state === "hall" ? nearestWing() : null); $("#where").textContent = id ? wingName(id) : t("hall"); };
+
+/* wings, lobby, shortcuts */
+const tabs = document.createElement("nav"); tabs.id = "wingtabs"; tabs.hidden = true; document.body.appendChild(tabs);
+function paintTabs() { tabs.innerHTML = ""; wings.forEach((w) => { const b = document.createElement("button"); b.className = "b"; b.textContent = wingName(w.id); b.onclick = () => { startAudio(); enterWing(w.id); canvas.focus({ preventScroll: true }); }; tabs.appendChild(b); }); }
+function enterWing(id) {
+  closeCard(); tabs.hidden = true; curWing = id; state = "room"; lobby.visible = false; wingGroups.forEach((g, k) => (g.visible = k === id));
+  curLen = wingGroups.get(id).userData.len; $("#lobby").hidden = false; setTimeout(resize); placePlayer(0, -2.4, 0); hint(t("hintRoom")); updateTitle();
+}
+function toLobby(spawnAng) {
+  closeCard(); state = "lobby"; curWing = null; wingGroups.forEach((g) => (g.visible = false)); lobby.visible = true; tabs.hidden = false; paintTabs(); $("#lobby").hidden = true; setTimeout(resize);
+  const a = spawnAng == null ? 0 : spawnAng; placePlayer(Math.sin(a) * 1.3, Math.cos(a) * 1.3, a); hint(t("hintLobby")); updateTitle();
+}
+$("#lobby").onclick = () => { const i = wings.findIndex((w) => w.id === curWing); toLobby(i < 0 ? 0 : (i / wings.length) * Math.PI * 2 + Math.PI); };
+function hint(s) { const h = $("#hint"); h.textContent = s; h.style.opacity = 1; clearTimeout(hint.t); hint.t = setTimeout(() => (h.style.opacity = 0), 8000); }
+if (mode === "hall") { curLen = hallLen; $("#lobby").hidden = true; placePlayer(0, -2.4, 0); hint(coarse ? t("hintHall") : t("hintRoom")); updateTitle(); } else toLobby(0);
+
+/* focusing a case: the camera glides to the case, the card opens */
+const entryFor = (g) => { for (const grp of wingGroups.values()) { const e = grp.userData.entries.find((x) => x.g === g); if (e) return { e, grp }; } };
+onFocus = (g) => {
+  const f = entryFor(g); if (!f) return; const { e, grp } = f;
+  if (mode === "rooms" && curWing !== e.wing) { enterWing(e.wing); openCard(g, true); }
+  const wz = grp.position.z + e.z, dist = coarse ? 2.0 : 1.9;
+  focusCam = { pos: new THREE.Vector3(e.side * (W - 0.18 - dist), e.pos.y - (coarse ? 0.45 : 0.05), wz), look: new THREE.Vector3(e.side * (W - 0.18), e.pos.y - (coarse ? 0.1 : 0), wz) };
+  curWing = e.wing; updateTitle();
+};
+onClose = () => { focusCam = null; };
 flat = []; wingGroups.forEach((grp) => grp.userData.entries.forEach((e) => flat.push(e)));
-// hall mode: stepping uses nearest wing
 if (mode === "hall") { $("#prev").onclick = () => hallStep(-1); $("#next").onclick = () => hallStep(1); }
-function hallStep(d) { const all = flat.slice().sort((a, b) => (a.side - b.side) * 0 + (wingGroups.get(a.wing).position.z + a.z) - (wingGroups.get(b.wing).position.z + b.z)).reverse(); const i = all.findIndex((x) => x.g === cardGame); const n = all[(i + d + all.length) % all.length]; openCard(n.g); }
+function hallStep(d) { const all = flat.slice().sort((a, b) => (wingGroups.get(b.wing).position.z + b.z) - (wingGroups.get(a.wing).position.z + a.z)); const i = all.findIndex((x) => x.g === cardGame); const n = all[(i + d + all.length) % all.length]; openCard(n.g); }
+function nearestCase() { let best = null, bd = 3.2; for (const e of flat) { const grp = wingGroups.get(e.wing); if (!grp.visible) continue; const dx = e.pos.x - P.x, dz = grp.position.z + e.z - P.z, d = Math.hypot(dx, dz); if (d < bd) { bd = d; best = e; } } return best; }
+
+/* filter from the page's game selector */
+let filterIds = null;
+function applyFilter(ids) { filterIds = ids ? new Set(ids) : null; caseGroups.forEach((c) => (c.userData.dim.visible = !!filterIds && !filterIds.has(c.userData.g.id))); }
+addEventListener("message", (e) => { const d = e.data; if (d && d.type === "pl-filter") applyFilter(d.all ? null : d.ids); });
 
 /* ---------- input ---------- */
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let drag = null, keys = {};
-canvas.addEventListener("pointerdown", (e) => { startAudio(); try { canvas.setPointerCapture(e.pointerId); } catch {} drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0 }; });
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let drag = null; const keys = {};
+canvas.addEventListener("pointerdown", (e) => { startAudio(); canvas.focus({ preventScroll: true }); try { canvas.setPointerCapture(e.pointerId); } catch {} drag = { lx: e.clientX, ly: e.clientY, moved: 0 }; });
 canvas.addEventListener("pointermove", (e) => {
-  if (drag) { const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-    if (drag.moved > 6) { if (state === "lobby") { lobbyYaw += dx * 0.006; tgt.yaw = lobbyYaw; } else { if (cardGame && drag.moved > 14) closeCard(); pos -= rs() * dx * 0.012; setBrowse(); } } }
-  else if (!coarse) { hover(e); }
+  if (drag) { const dx = e.clientX - drag.lx; drag.moved += Math.abs(dx) + Math.abs(e.clientY - drag.ly); drag.lx = e.clientX; drag.ly = e.clientY; if (drag.moved > 6) cy += dx * 0.006; }
+  else if (!coarse) hover(e);
 });
-canvas.addEventListener("pointerup", (e) => { const d = drag; drag = null; if (!d || d.moved > 6) return; pick(e); });
-function pick(e) {
-  const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam);
-  if (state === "lobby") { const h = ray.intersectObjects(doors, false)[0]; if (h) enterWing(h.object.userData.door); return; }
-  const vis = hits.filter((m) => { let o = m; while (o) { if (o.visible === false) return false; o = o.parent; } return true; });
-  const h = ray.intersectObjects(vis, false)[0]; if (h) openCard(h.object.userData.game); else closeCard();
-}
-function hover(e) { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam); const o = state === "lobby" ? doors : hits.filter((m) => m.parent.parent.visible); canvas.style.cursor = ray.intersectObjects(o, false).length ? "pointer" : "default"; }
-canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (state === "lobby") return; closeCard(); pos += Math.sign(e.deltaY) * 0.5 * rs(); setBrowse(); }, { passive: false });
-addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = true; if (["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(e.key.toLowerCase()) && e.target === canvas) e.preventDefault(); if (e.key.toLowerCase() === "t") $("#turn").click(); });
+canvas.addEventListener("pointerup", (e) => { const d = drag; drag = null; if (d && d.moved <= 6) pick(e); });
+function rayFrom(e) { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam); }
+const visibleHits = () => hits.filter((m) => { let o = m; while (o) { if (o.visible === false) return false; o = o.parent; } return true; });
+function pick(e) { rayFrom(e); if (state === "lobby") { const h = ray.intersectObjects(doors, false)[0]; if (h) enterWing(h.object.userData.door); return; } const h = ray.intersectObjects(visibleHits(), false)[0]; if (h) openCard(h.object.userData.game); else closeCard(); }
+function hover(e) { rayFrom(e); const o = state === "lobby" ? doors : visibleHits(); canvas.style.cursor = ray.intersectObjects(o, false).length ? "pointer" : "grab"; }
+canvas.addEventListener("wheel", (e) => { if (embed) return; e.preventDefault(); }, { passive: false });
+addEventListener("keydown", (e) => {
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase(); keys[k] = true;
+  if ([" ", "arrowleft", "arrowright", "arrowup", "arrowdown"].includes(k) && (e.target === canvas || e.target === document.body)) e.preventDefault();
+  if (k === " ") jumpReq = true;
+  if (k === "e" || k === "enter") { const n = nearestCase(); if (n && e.target === canvas) openCard(n.g); }
+});
 addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false));
+/* touch joystick and jump */
+const joyEl = $("#joy"), jumpEl = $("#jumpbtn"); if (coarse) { joyEl.hidden = false; jumpEl.hidden = false; }
+joyEl.addEventListener("pointerdown", (e) => { startAudio(); joyEl.setPointerCapture(e.pointerId); joyEl._on = true; moveJoy(e); });
+joyEl.addEventListener("pointermove", (e) => { if (joyEl._on) moveJoy(e); });
+const endJoy = () => { joyEl._on = false; joy.x = joy.y = 0; joyEl.firstElementChild.style.transform = ""; };
+joyEl.addEventListener("pointerup", endJoy); joyEl.addEventListener("pointercancel", endJoy);
+function moveJoy(e) { const r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cyy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cyy) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = -dy; joyEl.firstElementChild.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; }
+jumpEl.addEventListener("pointerdown", (e) => { e.preventDefault(); startAudio(); jumpReq = true; });
+const fsb = $("#fsbtn"); if (fsb) fsb.onclick = () => { const el = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen && el.requestFullscreen()).catch(() => {}); };
 
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 78 : coarse ? 68 : state === "lobby" ? 72 : 58; cam.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 70 : 58; cam.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
 
-let last = performance.now();
+/* ---------- frame ---------- */
+const bnd = () => (state === "lobby" ? null : { x: W - 0.62, z0: -curLen + 0.6, z1: mode === "rooms" ? 0.25 : -0.4 });
+let last = performance.now(), walkingFlag = false;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  const fwd = (keys["arrowright"] || keys["d"] ? 1 : 0) - (keys["arrowleft"] || keys["a"] ? 1 : 0), up = (keys["arrowup"] || keys["w"] ? 1 : 0) - (keys["arrowdown"] || keys["s"] ? 1 : 0);
-  if (state === "lobby") { if (fwd) { lobbyYaw -= fwd * dt * 1.4; tgt.yaw = lobbyYaw; } }
-  else if ((fwd || up) && !cardGame) { pos += (fwd * rs() + up) * dt * 2.4; setBrowse(); }
-  const k = reduce ? 1 : 1 - Math.pow(0.0015, dt);
-  cur.x += (tgt.x - cur.x) * k; cur.y += (tgt.y - cur.y) * k; cur.z += (tgt.z - cur.z) * k; cur.yaw += (tgt.yaw - cur.yaw) * k;
-  cam.position.set(cur.x, cur.y, cur.z); cam.rotation.order = "YXZ"; cam.rotation.set(state === "lobby" ? 0.02 : 0.03, cur.yaw, 0); lamp.position.set(cur.x, 2.4, cur.z);
-  if (mode === "hall" && !cardGame && Math.floor(now / 400) % 2 === 0) updateTitle();
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  let ix = (keys["arrowright"] || keys["d"] ? 1 : 0) - (keys["arrowleft"] || keys["a"] ? 1 : 0) + joy.x, iz = (keys["arrowup"] || keys["w"] ? 1 : 0) - (keys["arrowdown"] || keys["s"] ? 1 : 0) + joy.y;
+  if (keys["q"]) cy += dt * 1.8; if (keys["e"] && false) cy -= dt * 1.8; if (keys["z"]) cy -= dt * 1.8;
+  const mag = Math.hypot(ix, iz); if (mag > 1) { ix /= mag; iz /= mag; }
+  if ((mag > 0.05 || jumpReq) && cardGame) closeCard();
+  const sp = (keys["shift"] ? 5.2 : 3.3) * Math.min(1, mag);
+  if (mag > 0.05) {
+    const f = dirOf(cy), rx = Math.cos(cy), rz = -Math.sin(cy), wx = f.x * iz + rx * ix, wz = f.z * iz + rz * ix, wl = Math.hypot(wx, wz) || 1;
+    P.x += (wx / wl) * sp * dt; P.z += (wz / wl) * sp * dt; const target = Math.atan2(-wx, -wz); let df = target - P.face; df = Math.atan2(Math.sin(df), Math.cos(df)); P.face += df * Math.min(1, dt * 12); P.walkT += dt * sp * 2.6;
+  }
+  P.speed = sp;
+  if (jumpReq && P.y === 0) P.vy = 5.4; jumpReq = false; if (P.y > 0 || P.vy > 0) { P.vy -= 14 * dt; P.y = Math.max(0, P.y + P.vy * dt); if (P.y === 0) P.vy = 0; }
+  /* collisions and bounds */
+  if (state === "lobby") {
+    const d = Math.hypot(P.x, P.z), mx = RL - 0.15; if (d > mx) { P.x *= mx / d; P.z *= mx / d; }
+    const gx = 2.0, gz = -1.4, dd = Math.hypot(P.x - gx, P.z - gz); if (dd < 0.78) { P.x = gx + ((P.x - gx) / (dd || 1)) * 0.78; P.z = gz + ((P.z - gz) / (dd || 1)) * 0.78; }
+    for (const dr of doors) { if (Math.hypot(P.x - dr.userData.dp.x, P.z - dr.userData.dp.z) < 1.25) { enterWing(dr.userData.door); break; } }
+  } else {
+    const b = bnd(); P.x = Math.max(-b.x, Math.min(b.x, P.x)); P.z = Math.max(b.z0, Math.min(b.z1, P.z));
+    if (P.y < 0.7) for (const c of colliders) { const cx = Math.max(c.x0, Math.min(P.x, c.x1)), cz = Math.max(c.z0, Math.min(P.z, c.z1)), dx = P.x - cx, dz = P.z - cz, d = Math.hypot(dx, dz); if (d < 0.3) { if (d > 1e-4) { P.x = cx + (dx / d) * 0.3; P.z = cz + (dz / d) * 0.3; } else P.x = c.x1 + 0.3; } }
+    if (mode === "rooms" && P.z > 0.05 && state === "room") { const i = wings.findIndex((w) => w.id === curWing); toLobby((i / wings.length) * Math.PI * 2 + Math.PI); }
+  }
+  /* avatar */
+  const a = avatar, sw = P.speed > 0.2 && P.y === 0 ? Math.sin(P.walkT) * 0.9 : 0, air = P.y > 0;
+  a.grp.position.set(P.x, P.y, P.z); a.grp.rotation.y = P.face;
+  a.legL.rotation.x = air ? -0.5 : sw; a.legR.rotation.x = air ? 0.5 : -sw; a.armL.rotation.x = air ? -2.4 : -sw * 0.8; a.armR.rotation.x = air ? -2.4 : sw * 0.8;
+  /* camera */
+  const k = reduce ? 1 : 1 - Math.pow(0.0008, dt); let wantPos, wantLook;
+  if (focusCam) { wantPos = focusCam.pos; wantLook = focusCam.look; }
+  else {
+    const f = dirOf(cy), D = coarse ? 3.0 : 3.5; let px = P.x - f.x * D, pz = P.z - f.z * D;
+    if (state === "lobby") { const d = Math.hypot(px, pz), m = RL + 0.2; if (d > m) { px *= m / d; pz *= m / d; } } else { const b = bnd(); px = Math.max(-b.x - 0.2, Math.min(b.x + 0.2, px)); pz = Math.max(b.z0 - 0.3, Math.min(0.0, pz)); }
+    wantPos = new THREE.Vector3(px, 2.15 + P.y * 0.4, pz); wantLook = new THREE.Vector3(P.x + f.x * 1.2, 1.25 + P.y * 0.5, P.z + f.z * 1.2);
+  }
+  camPos.lerp(wantPos, k); lookCur.lerp(wantLook, k); cam.position.copy(camPos); cam.lookAt(lookCur); lamp.position.set(camPos.x, 2.4, camPos.z + (state === "lobby" ? 0 : -1));
+  if (state === "hall" && Math.floor(now / 500) % 2 === 0) updateTitle();
   if (lobby.userData.spin && state === "lobby" && !reduce) lobby.userData.spin.rotation.y += dt * 0.35;
   renderer.render(scene, cam); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-setTimeout(() => ($("#hint").style.opacity = 0), 7000);
-window.__lib = { cam, scene, get state() { return state; }, enterWing, toLobby, openCard, wings, mode };
+window.__lib = { cam, scene, P, get state() { return state; }, enterWing, toLobby, openCard, wings, mode, applyFilter };

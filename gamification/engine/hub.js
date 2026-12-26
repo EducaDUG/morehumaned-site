@@ -28,6 +28,7 @@ export async function mountCatalogue(root, { lang = document.documentElement.lan
       (!f.pathway || g.pathways.includes(f.pathway) || g.pathways.includes("any")) &&
       (!q || (L(g.name) + " " + L(g.blurb) + " " + g.vehicle + " " + g.subjects.map(s => L(tx.subjects[s])).join(" ")).toLowerCase().includes(q)));
     count.textContent = t.count(shown.length);
+    window.dispatchEvent(new CustomEvent("pl-filter", { detail: { ids: shown.map(g => g.id), all: shown.length === reg.games.length } }));
     list.innerHTML = shown.length ? shown.map(g => {
       const live = g.status === "live", tag = live ? "a" : "div";
       return `<${tag} class="game"${live ? ` href="${gameBase}${g.id}/"` : ""}>

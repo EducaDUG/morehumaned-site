@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#15251d">
 <link rel="icon" type="image/png" sizes="64x64" href="../engine/site/img/favicon-64.png">
 <link rel="stylesheet" href="../engine/site/tokens.css?v=3">
-<link rel="stylesheet" href="library.css?v=1">
+<link rel="stylesheet" href="library.css?v=2">
 </head>
 <body>
 <canvas id="gl" aria-label="3D library of games. A list view is available with the List button." tabindex="0"></canvas>
@@ -16,14 +16,14 @@
   <a class="b" id="back" href="../" aria-label="Play Lab">&larr; <span class="lbl">Play Lab</span></a>
   <div class="title" id="where">The Play Lab Library</div>
   <button class="b" id="lobby" hidden>&larr; <span class="lbl" data-i="lobby">Lobby</span></button>
-  <button class="b" id="turn" aria-label="Turn around">&#8646; <span class="lbl" data-i="turn">Other side</span></button>
+  <button class="b" id="fsbtn" aria-label="Full screen">&#9974;</button>
   <button class="b" id="mute" aria-pressed="true" aria-label="Sound">&#9834; <span class="lbl" data-i="muted">Muted</span></button>
   <button class="b" id="lang" aria-label="Language">ES</button>
   <button class="b" id="listbtn" aria-pressed="false"><span data-i="list">List</span></button>
 </header>
 
 <div class="hint" id="hint"></div>
-<input id="slider" type="range" min="0" max="1000" value="0" aria-label="Position in the hall">
+<div id="joy" hidden aria-label="Move"><i></i></div><button class="b" id="jumpbtn" hidden aria-label="Jump">&#8679;</button>
 
 <aside class="card" id="card" hidden aria-live="polite">
   <button class="x" id="cx" aria-label="Close">&times;</button>
@@ -39,6 +39,6 @@
 
 <section id="list" hidden aria-label="Catalogue"></section>
 <div id="nogl" hidden></div>
-<script type="module" src="library.js?v=1"></script>
+<script type="module" src="library.js?v=2"></script>
 </body>
 </html>
