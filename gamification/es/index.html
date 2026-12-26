@@ -2,28 +2,35 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gamificación: ¿leerlo o jugarlo? | MoreHuman Ed</title>
+<title>Play Lab: juegos de MoreHuman Ed</title>
 <meta name="description" content="Un experimento corto: aprende una idea leyéndola o jugándola y comprueba cuál recuerdas mañana. Más la colección de videojuegos Play Lab.">
 <link rel="canonical" href="https://morehumaned.com/gamification/es/">
-<meta name="theme-color" content="#F3F4F2">
+<meta name="theme-color" content="#2B3036">
 <link rel="manifest" href="../app/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="../engine/site/img/favicon-64.png">
 <link rel="apple-touch-icon" href="../engine/site/img/apple-touch-icon.png">
 <link rel="stylesheet" href="../engine/site/tokens.css?v=3"><link rel="stylesheet" href="../engine/site/site.css?v=3"><link rel="stylesheet" href="../engine/site/motion.css?v=3">
 <link rel="stylesheet" href="../engine/site/brandplus.css?v=3"><link rel="stylesheet" href="../engine/site/a11y-site.css?v=1"><link rel="stylesheet" href="../engine/site/premium.css?v=3">
-<link rel="stylesheet" href="../engine/style.css?v=2">
+<link rel="stylesheet" href="../engine/style.css?v=4">
 </head>
-<body>
+<body class="playlab">
+<div class="pl-boot" aria-hidden="true"><span>Entrando en</span><b>PLAY <i>LAB</i></b><u></u></div>
+<script>try{if(location.hash||sessionStorage.getItem("pl-boot"))document.querySelector(".pl-boot").remove();else sessionStorage.setItem("pl-boot","1")}catch(e){}</script>
 <a class="skip-link" href="#main">Saltar al contenido</a>
 <header class="site-head"><div class="shell site-head__inner">
 <a class="wordmark" href="https://morehumaned.com/es/index.html"><img class="mark-img" src="../engine/site/img/logo-mark-128.png" width="54" height="54" alt=""><span class="wordmark__text">MoreHuman&nbsp;Ed</span></a>
+<a class="pl-brandtag" href="./">PLAY <i>LAB</i></a>
 <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menú"><span></span></button>
 <nav class="nav" id="site-nav" aria-label="Main"><a href="https://morehumaned.com/es/explore.html">Temas</a><a href="https://morehumaned.com/es/atlas.html">Atlas</a><a href="https://morehumaned.com/es/tutorials.html">Ver y escuchar</a><a href="https://morehumaned.com/discovery-lab/">Discovery Lab</a><a href="./" aria-current="page">Gamificación</a><a href="https://morehumaned.com/es/about.html">Sobre MoreHuman Ed</a><span class="lang-switch" role="group" aria-label="Language"><a class="flag" href="../" hreflang="en" aria-label="English" title="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg></a><span class="flag current" role="img" aria-label="Español" aria-current="true"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/></svg></span></span></nav>
 </div></header>
 <main id="main">
-<section class="phero"><div class="shell"><span class="eyebrow">Gamificación</span>
-<h1 style="max-width:18ch">¿Leerlo o <em>jugarlo?</em></h1><p class="lede">Aprende una idea de dos formas. Luego mira cuál recuerdas mañana.</p>
-<div class="btns" style="margin-top:1.5rem"><a class="btn on-dark" href="#experiment">Empezar el experimento <span class="arrow" aria-hidden="true">&rarr;</span></a></div></div></section>
+<section class="pl-hero"><div class="shell pl-hero__inner">
+<div><span class="eyebrow">Gamificación &middot; MoreHuman Ed</span>
+<h1 class="pl-logo"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="2" y="12" width="60" height="42" rx="18" fill="#E3B230"/><path d="M18 24v18M9 33h18" stroke="#2B3036" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="27" r="5" fill="#C9453B"/><circle cx="50" cy="40" r="5" fill="#2F7F7C"/></svg><span>PLAY <i>LAB</i></span></h1>
+<p class="pl-tag">Apréndelo <em>jugando.</em></p>
+<div class="pl-actions"><a class="pl-btn" href="#games">&#9654; Elige un juego</a><a class="pl-btn ghost" href="#experiment">¿Leerlo o <em>jugarlo?</em></a><a class="pl-btn ghost" href="../arcade/?lang=es">Pasea por la biblioteca</a></div></div>
+<div class="pl-shelf"><div id="shelf"></div><p><b id="shelf-n"></b> juegos listos</p></div>
+</div><div class="pl-stripe" aria-hidden="true"></div></section>
 
 <section id="experiment"><div class="shell"><div class="section-head"><span class="eyebrow">El experimento</span><h2>El experimento</h2><p>La misma idea, de dos formas. Una prueba rápida enseguida y otra de memoria más tarde.</p></div>
 <div id="exp"></div></div></section>
@@ -45,6 +52,13 @@
   import { mountCatalogue } from "./../engine/hub.js?v=2";
   mountExperiment(document.getElementById("exp"), { lang: "es", audioBase: "../audio/" });
   mountCatalogue(document.getElementById("catalogue"), { lang: "es", dataUrl: "../data/games.json", gameBase: "../games/" });
+  import { logoSVG } from "./../engine/logos.js?v=2";
+  fetch("../data/games.json").then(r => r.json()).then(reg => {
+    const live = reg.games.filter(g => g.status === "live");
+    document.getElementById("shelf-n").textContent = live.length;
+    document.getElementById("shelf").innerHTML = live.slice(-6).reverse().map(g => { const n = g.name["es"] || g.name.en;
+      return `<a href="../games/${g.id}/" title="${n}" aria-label="${n}">${logoSVG(g.logo, 88, n)}</a>`; }).join("");
+  });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("../app/sw.js").catch(() => {});
 </script>
 </body>
