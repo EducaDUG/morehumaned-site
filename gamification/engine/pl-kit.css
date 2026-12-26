@@ -25,3 +25,15 @@ body{display:flex;flex-direction:column;min-height:100dvh}
 .pk-toast{position:absolute;left:50%;top:54px;transform:translateX(-50%);background:rgba(10,14,18,.92);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:700;max-width:90%;text-align:center;z-index:12;pointer-events:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* "i" help button and panel */
+#pk-help{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--sig,#ffd23f);background:rgba(0,0,0,.3);color:var(--sig,#ffd23f);font:900 italic 22px Georgia,serif;cursor:pointer}
+#pk-help.new{animation:pk-ring 1.6s ease-out infinite}
+@keyframes pk-ring{0%{box-shadow:0 0 0 0 rgba(255,210,63,.7)}100%{box-shadow:0 0 0 12px rgba(255,210,63,0)}}
+.pk-help{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(5,10,18,.8)}
+.pk-help .pk-card{width:100%;max-width:440px;max-height:100%;overflow:auto;text-align:left;color:#fff;background:#14263d;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px}
+.pk-help h2{margin:0 0 6px}
+.pk-help dt{font-weight:800;color:var(--sig,#ffd23f);margin-top:10px}
+.pk-help dd{margin:2px 0 0;line-height:1.45}
+.pk-help .pk-btn{position:sticky;bottom:0;width:100%;margin-top:14px;box-shadow:0 0 0 10px #14263d}
+@media (prefers-reduced-motion:reduce){#pk-help.new{animation:none}}

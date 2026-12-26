@@ -1,0 +1,24 @@
+{
+ "en": {
+  "intro": "Gather food for the village. What you leave behind is what grows back.",
+  "l0": "Fill the order and carry it to the hut. Then end the day.",
+  "l1": "Come back tomorrow. A half full patch regrows fastest.",
+  "l2": "Berries grow back quickly, apples more slowly.",
+  "l3": "Hazelnuts are slow. Spread your picking.",
+  "l4": "Some orange caps are false chanterelles. They are flatter, brighter and have a dark centre.",
+  "l5": "No numbers now. Judge each patch by eye.",
+  "l6": "Eight patches, four foods. Plan your walk.",
+  "l7": "Eight days. A careful forager never runs out."
+ },
+ "es": {
+  "intro": "Recoge comida para el pueblo. Lo que dejas es lo que vuelve a crecer.",
+  "l0": "Completa el pedido y llévalo a la cabaña. Luego acaba el día.",
+  "l1": "Vuelve mañana. Una mata a medias es la que más crece.",
+  "l2": "Las bayas vuelven rápido, las manzanas más despacio.",
+  "l3": "Las avellanas son lentas. Reparte la recogida.",
+  "l4": "Algunos sombreros naranjas son falsos rebozuelos: más planos, más vivos y con el centro oscuro.",
+  "l5": "Ya no hay números. Calcula cada mata a ojo.",
+  "l6": "Ocho matas, cuatro alimentos. Planifica el paseo.",
+  "l7": "Ocho días. Quien recoge con cuidado nunca se queda sin nada."
+ }
+}

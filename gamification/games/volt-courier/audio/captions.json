@@ -1,0 +1,24 @@
+{
+ "en": {
+  "intro": "Deliver every parcel before the battery runs out. Draw your route through the city, then ride it.",
+  "l0": "Every metre costs energy: tyres roll and air pushes back.",
+  "l1": "Faster riding meets much more air. Air drag grows with speed squared.",
+  "l2": "Climbing stores energy as height. Going round a hill can beat going over it.",
+  "l3": "Plan the order. Ride downhill with a heavy load and climb when it is light.",
+  "l4": "More mass means more energy to roll and to climb.",
+  "l5": "A charger refills the battery but takes time.",
+  "l6": "Downhill, the motor works as a generator and returns some energy.",
+  "l7": "Mass, hills, speed and chargers. You know them all."
+ },
+ "es": {
+  "intro": "Entrega todos los paquetes antes de quedarte sin batería. Dibuja tu ruta por la ciudad y recórrela.",
+  "l0": "Cada metro cuesta energía: las ruedas ruedan y el aire empuja.",
+  "l1": "Ir rápido choca con mucho más aire. La resistencia crece con la velocidad al cuadrado.",
+  "l2": "Subir guarda energía en forma de altura. Rodear puede ganar a pasar por encima.",
+  "l3": "Planifica el orden. Baja con carga y sube ligero.",
+  "l4": "Más masa exige más energía para rodar y subir.",
+  "l5": "Un cargador llena la batería pero lleva tiempo.",
+  "l6": "Cuesta abajo el motor hace de generador y devuelve algo de energía.",
+  "l7": "Masa, cuestas, velocidad y cargadores. Ya lo sabes todo."
+ }
+}

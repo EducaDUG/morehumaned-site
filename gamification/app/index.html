@@ -1,10 +1,25 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Play Lab</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2B3036">
-<link rel="icon" href="icon-64.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="../engine/style.css?v=1"></head>
-<body><header class="top"><div class="shell"><a class="brand" href="../"><img src="logo.svg" width="36" height="36" alt="" style="vertical-align:middle;margin-right:.5rem">Play Lab</a></div></header>
-<main class="shell"><section class="block"><h1>Play Lab</h1><p>Pick a game. Everything works on your phone first.</p><div id="catalogue"></div></section></main>
-<script type="module">
-import { mountCatalogue } from "../engine/hub.js?v=1";
-mountCatalogue(document.getElementById("catalogue"), { lang: navigator.language.startsWith("es") ? "es" : "en", dataUrl: "../data/games.json", gameBase: "../games/" });
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Play Lab</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07081a">
+<link rel="icon" href="icon-64.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header class="top">
+  <img src="logo.svg" width="42" height="42" alt="">
+  <h1>PLAY <i>LAB</i></h1>
+  <button type="button" id="lang" class="chipbtn">ES</button>
+</header>
+<main id="view"></main>
+<nav class="dock" id="dock"></nav>
+<div class="veil" id="veil" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden></section>
+<noscript><p><a href="../">Play Lab</a></p></noscript>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
