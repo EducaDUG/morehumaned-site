@@ -7,11 +7,11 @@
 <link rel="canonical" href="https://morehumaned.com/gamification/">
 <meta name="theme-color" content="#2B3036">
 <link rel="manifest" href="app/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="64x64" href="engine/site/img/favicon-64.png">
-<link rel="apple-touch-icon" href="engine/site/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="app/icon-64.png">
+<link rel="apple-touch-icon" href="app/icon-180.png">
 <link rel="stylesheet" href="engine/site/tokens.css?v=3"><link rel="stylesheet" href="engine/site/site.css?v=3"><link rel="stylesheet" href="engine/site/motion.css?v=3">
 <link rel="stylesheet" href="engine/site/brandplus.css?v=3"><link rel="stylesheet" href="engine/site/a11y-site.css?v=1"><link rel="stylesheet" href="engine/site/premium.css?v=3">
-<link rel="stylesheet" href="engine/style.css?v=4">
+<link rel="stylesheet" href="engine/style.css?v=4"><link rel="stylesheet" href="engine/download.css?v=1">
 </head>
 <body class="playlab">
 <div class="pl-boot" aria-hidden="true"><span>Entering</span><b>PLAY <i>LAB</i></b><u></u></div>
@@ -26,9 +26,9 @@
 <main id="main">
 <section class="pl-hero"><div class="shell pl-hero__inner">
 <div><span class="eyebrow">Gamification &middot; MoreHuman Ed</span>
-<h1 class="pl-logo"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="2" y="12" width="60" height="42" rx="18" fill="#E3B230"/><path d="M18 24v18M9 33h18" stroke="#2B3036" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="27" r="5" fill="#C9453B"/><circle cx="50" cy="40" r="5" fill="#2F7F7C"/></svg><span>PLAY <i>LAB</i></span></h1>
+<h1 class="pl-logo"><img src="app/logo.svg" alt=""><span>PLAY <i>LAB</i></span></h1>
 <p class="pl-tag">Learn it by <em>playing it.</em></p>
-<div class="pl-actions"><a class="pl-btn" href="#games">&#9654; Choose a game</a><a class="pl-btn ghost" href="#experiment">Read it, or <em>play it?</em></a><a class="pl-btn ghost" href="arcade/?lang=en">Walk the library</a></div></div>
+<div class="pl-actions"><a class="pl-btn" href="#games">&#9654; Choose a game</a><a class="pl-btn ghost" href="#experiment">Read it, or <em>play it?</em></a><a class="pl-btn ghost" href="arcade/?lang=en">Walk the library</a><a class="pl-btn ghost" href="#get">Get the app</a></div></div>
 <div class="pl-shelf"><div id="shelf"></div><p><b id="shelf-n"></b> games ready</p></div>
 </div><div class="pl-stripe" aria-hidden="true"></div></section>
 
@@ -39,6 +39,8 @@
 
 <section id="games"><div class="shell"><div class="section-head"><span class="eyebrow">Play Lab</span><h2>The games</h2><p>Filter by type, subject, age level or pathway. Made for phones first.</p></div>
 <div id="catalogue"></div><p class="note">Nothing you do is sent anywhere. Results stay on your device.</p></div></section>
+
+<section id="get" class="tint"><div class="shell"><div class="section-head"><div class="pl-get-head"><img src="app/logo.svg" width="72" height="72" alt=""><h2>Take Play Lab with you</h2></div><p>One small app for each device. It opens the live games, so new games arrive on their own. You need the internet to play.</p></div><div class="pl-get"><div class="card" data-os="android"><h3>Android</h3><p>Download the file, open it, and allow your browser to install it when the phone asks.</p><a class="pl-btn" href="app/dl/PlayLab.apk" download>Download APK</a></div><div class="card" data-os="ios"><h3>iPhone and iPad</h3><ol><li>Open the app page in Safari</li><li>Tap the Share button</li><li>Tap Add to Home Screen</li></ol><a class="pl-btn" href="app/">Open the app page</a></div><div class="card" data-os="windows"><h3>Windows</h3><p>Download and open it. If Windows warns about an unknown publisher, choose More info, then Run anyway.</p><a class="pl-btn" href="app/dl/PlayLab-Windows.exe" download>Download for Windows</a></div><div class="card" data-os="mac"><h3>Mac</h3><p>Unzip and drag Play Lab to Applications. The first time, allow it in System Settings, Privacy and Security, with Open Anyway.</p><a class="pl-btn" href="app/dl/PlayLab-Mac.zip" download>Download for Mac</a></div><div class="card" data-os="linux"><h3>Linux</h3><p>Download, then run sh PlayLab-Linux.sh in a terminal. Play Lab appears in your applications menu.</p><a class="pl-btn" href="app/dl/PlayLab-Linux.sh" download>Download for Linux</a></div></div></div></section>
 </main>
 <footer class="site-foot"><div class="shell site-foot__inner">
 <div><a class="wordmark" href="https://morehumaned.com/"><img class="mark-img" src="engine/site/img/logo-mark-128.png" width="54" height="54" alt=""><span class="wordmark__text">MoreHuman&nbsp;Ed</span></a>
@@ -47,6 +49,7 @@
 <div><ul><li><a href="https://morehumaned.com/en/index.html">Back to MoreHuman Ed</a></li><li><a href="https://morehumaned.com/discovery-lab/">Discovery Lab</a></li></ul></div>
 </div></footer>
 <script src="engine/site/site.js?v=3" defer></script>
+<script src="engine/download.js?v=1" type="module"></script>
 <script type="module">
   import { mountExperiment } from "./engine/experiment.js?v=14";
   import { mountCatalogue } from "./engine/hub.js?v=2";

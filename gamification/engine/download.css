@@ -1,0 +1,10 @@
+/* "Get the app" cards */
+.pl-get { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin-top: 1rem; }
+.pl-get .card { display: flex; flex-direction: column; gap: .6rem; border-top: 6px solid var(--teal); }
+.pl-get .card h3, .pl-get .card p { margin: 0; }
+.pl-get .card ol { margin: 0; padding-left: 1.2rem; font-size: .95rem; }
+.pl-get .card .pl-btn { margin-top: auto; justify-content: center; text-align: center; min-height: 44px; }
+.pl-get .card.yours { border-top-color: var(--mustard); outline: 3px solid var(--mustard); }
+.pl-get-head { display: flex; align-items: center; gap: 1rem; }
+.pl-get-head img { flex: none; }
+.pl-logo img { width: 1.15em; height: 1.15em; flex: none; }
