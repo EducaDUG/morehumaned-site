@@ -4,6 +4,7 @@ import { createWorld, step, paint, setAllTone, toneAt, conspicuity, sample, hist
 import { createView3D, rgbOf } from "./view3d.js?v=4";
 import { createView2D } from "./view2d.js?v=1";
 import { sfx, muteButton } from "../../engine/game/audio.js?v=29";
+import { setBack } from "../../engine/back.js?v=1";
 
 const qs = new URLSearchParams(location.search);
 let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
@@ -37,7 +38,7 @@ const STR = {
 };
 const T = () => STR[lang];
 const $ = (s) => document.querySelector(s);
-function applyLang() { document.documentElement.lang = lang; document.querySelectorAll("[data-t]").forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === "string") el.textContent = v; }); $("#lang").textContent = lang === "es" ? "EN" : "ES"; $("#back").href = lang === "es" ? "../../es/" : "../../"; try { localStorage.setItem("pl-lang", lang); } catch {} }
+function applyLang() { document.documentElement.lang = lang; document.querySelectorAll("[data-t]").forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === "string") el.textContent = v; }); $("#lang").textContent = lang === "es" ? "EN" : "ES"; setBack($("#back"), lang); try { localStorage.setItem("pl-lang", lang); } catch {} }
 
 // ---------- world + state ----------
 let world = createWorld({ tone: 0.7, hawks: 1, food: 0.55 }), speed = 1, started = false, brushTone = 0.08, brushR = 4, selected = null, startColour = 0.5, drought = { on: false, end: 0 };
