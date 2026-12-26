@@ -2,7 +2,7 @@
    Every router shows its routing table as tunnels: match the address (later: ranges, the default route, the most
    specific range), avoid broken and jammed links, dodge noise, then rebuild the photo by sequence number and ask
    for anything lost or damaged to be sent again. No fail state: a wrong tunnel costs one hop of TTL. */
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=1";
 
 const THREE = window.THREE;

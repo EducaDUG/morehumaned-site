@@ -1,7 +1,7 @@
 /* Seasons Orbit: a farm on a tilted spinning planet. Choose the latitude and the planting day so day length and sun height suit each crop; the sun circles the planet
    as the days pass. Levels: no tilt, seasons, hemispheres, polar day, an alien tilt, moon phases. Rules in sim.js. Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { LEVELS, CROPS, create, plant, advance, harvest, ready, decl, dayLen, noonElev, moon, rad } from "./sim.js?v=1";

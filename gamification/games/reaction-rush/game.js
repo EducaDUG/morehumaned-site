@@ -2,7 +2,7 @@
    and the reactor only works if what you put in is an exact multiple of a real, balanced reaction. Wrong mix: the batch spills. A recipe book and a live atom tally
    scaffold the learning. Rules in chem.js (every reaction checked for conservation of atoms). Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { ATOM, MOL, NAME, fmt, RECIPES, LEVELS, match, tally } from "./chem.js?v=1";

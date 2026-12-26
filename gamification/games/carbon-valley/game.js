@@ -1,7 +1,7 @@
 /* Carbon Valley: climate and energy city planner. Each decade spend build points on power plants, forests, batteries and efficiency, then watch ten years of CO2, temperature and
    blackouts play out in a 3D valley (smoke, turbines, forests, haze, melting ice). Rules in sim.js (a policy search showed all-coal fails, naive all-renewables blacks out, a smart mix wins). Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { LEVELS, UNITS, create, build, runDecade, demand, supply, temp } from "./sim.js?v=1";

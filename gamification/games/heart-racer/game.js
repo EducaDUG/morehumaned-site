@@ -1,7 +1,7 @@
 /* Heart Racer: arcade run through the bloodstream. Steer the pod into the correct door at every fork (anatomically right chamber, valve or vessel), dodge clots,
    pick up oxygen in the lungs (pod turns red) and drop it in the organs (turns blue). Rules in sim.js. Three.js tunnel. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { LEVELS, STEPS, forks } from "./sim.js?v=1";

@@ -4,7 +4,7 @@
    electrons chooses its way at each junction in proportion to conductance (1/R), so parallel branches share the current.
    The LED fills as electrons arrive. Three.js, emissive bloom-style glow, fog, shadows. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 

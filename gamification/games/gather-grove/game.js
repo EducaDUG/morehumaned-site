@@ -1,5 +1,5 @@
 /* Gather Grove: walk a little forest, fill the basket for the village, and leave enough for tomorrow. */
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";

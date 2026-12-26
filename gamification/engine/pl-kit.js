@@ -1,6 +1,7 @@
 /* Shared shell for Play Lab games: header (back, title, language, mute), level menu with stars and unlocks, win card, toast.
    Games supply their own mechanics, art and theme. Reuse engineering, reinvent experiences (see GAME_INNOVATION_REGISTRY.md). */
-import { sfx, muteButton } from "./game/audio.js?v=29";
+import { sfx as rawSfx, muteButton } from "./game/audio.js?v=29";
+import { FACTS, ON } from "./facts.js?v=1";
 import { setBack } from "./back.js?v=1";
 import { resetButton } from "./reset.js?v=1";
 const qs = new URLSearchParams(location.search);
@@ -9,7 +10,11 @@ export function createGame({ id, name, levels, theme = {}, sub, help }) {
   Object.entries(theme).forEach(([k, v]) => document.documentElement.style.setProperty("--" + k, v));
   document.body.innerHTML = `<header class="pk-top"><a id="pk-back" href="../../" aria-label="Play Lab">&larr; Play Lab</a><h1></h1><button id="pk-lang" type="button" aria-label="Language"></button><span id="pk-mute"></span></header><main class="pk-main"><div class="pk-stage" id="pk-stage"></div><div class="pk-bar" id="pk-bar" hidden></div></main>`;
   const $ = (s) => document.querySelector(s), stage = $("#pk-stage"), bar = $("#pk-bar"), key = "pl-prog-" + id;
-  const G = { id, stage, bar, sfx, get lang() { return lang; }, t: (o) => (o && typeof o === "object" ? o[lang] ?? o.en : o), onLang: null, levelCount: levels };
+  let sfx = rawSfx, factAt = 0, factEl = null; const shown = {}, mine = FACTS[id];
+  /* learning pop-up: 2 to 4 words, about 3 s, no tap, never pauses the game. G.fact([en, es], key?) shows a fact tied to an exact event, once or twice per key. */
+  const fact = (pair, key, max = 2) => { if (!pair || document.hidden) return false; const k = key || (Array.isArray(pair) ? pair[0] : ""), now = performance.now(); if ((shown[k] || 0) >= max || now - factAt < 3400) return false; shown[k] = (shown[k] || 0) + 1; factAt = now; factEl && factEl.remove(); const t = Array.isArray(pair) ? (lang === "es" ? pair[1] : pair[0]) : G.t(pair); factEl = document.createElement("div"); factEl.className = "pk-fact"; factEl.setAttribute("role", "status"); factEl.textContent = t; stage.append(factEl); const me = factEl; setTimeout(() => { me.classList.add("out"); setTimeout(() => me.remove(), 400); }, 2800); return true; };
+  if (mine) { const idx = { ok: 0, bad: 0, up: 0 }; sfx = new Proxy(rawSfx, { get(t, p) { if (p === "play") return (n, o) => { t.play(n, o); const kind = ON[n], list = mine[kind]; if (list && performance.now() - factAt > 5500 && idx[kind] < list.length) fact(list[idx[kind]++], id + kind + idx[kind], 1); }; const v = t[p]; return typeof v === "function" ? v.bind(t) : v; } }); }
+  const G = { id, stage, bar, sfx, fact, get lang() { return lang; }, t: (o) => (o && typeof o === "object" ? o[lang] ?? o.en : o), onLang: null, levelCount: levels };
   const prog = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
   G.stars = (i) => prog()[i] || 0; G.setStars = (i, s) => { const p = prog(); p[i] = Math.max(p[i] || 0, s); try { localStorage.setItem(key, JSON.stringify(p)); } catch {} };
   G.unlocked = (i) => i === 0 || G.stars(i - 1) > 0; G.total = () => Object.values(prog()).reduce((a, b) => a + b, 0);

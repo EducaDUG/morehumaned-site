@@ -2,7 +2,7 @@
    workbench, solder wires between brass terminals, then press Test: the real circuit solver runs the client's checks (switch on/off, a bulb
    burning out, short circuits). Many valid builds. Three.js, warm workshop lighting, shadow casting. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=5";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { solve2, FUSE_A, BURN, RB } from "./circuit2.js?v=1";
