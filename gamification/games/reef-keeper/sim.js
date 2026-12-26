@@ -12,7 +12,8 @@ export const LEVELS = [
 ];
 export function create(L) { return { L, p: { ...L.init }, T: L.T, quota: false, shade: false, stock: L.stock, t: 0, ok: 0, over: null, hist: [], ev: [] }; }
 export const inGoal = (S) => Object.entries(S.L.goal).every(([k, [a, b]]) => S.p[k] >= a && S.p[k] <= b);
-export function add(S, sp, n) { if (n > 0) { if (!S.L.tools.includes(sp) && !(sp === "A")) return false; if (S.stock < 1) return false; S.stock -= 1; S.p[sp] = Math.min(100, S.p[sp] + 6); return true; } if (!S.L.tools.includes(sp) && sp !== "A") return false; S.p[sp] = Math.max(0, S.p[sp] - 6); return true; }
+/* every animal and the algae can be added or removed in every level; adding costs one stock, which refills slowly */
+export function add(S, sp, n) { if (!["A", "H", "P"].includes(sp)) return false; if (n > 0) { if (S.stock < 1 || S.p[sp] >= 100) return false; S.stock -= 1; S.p[sp] = Math.min(100, S.p[sp] + 6); return true; } if (S.p[sp] <= 0) return false; S.p[sp] = Math.max(0, S.p[sp] - 6); return true; }
 export function step(S, dt) { if (S.over) return; const p = S.p, k = K, T = S.T - (S.shade ? 1.5 : 0), F = S.quota ? 0 : S.L.fish; const crowd = (p.A + 0.6 * p.C) / 100, graze = k.gH * p.H * p.A / (p.A + 20), hunt = k.gP * p.P * p.H / (p.H + 15), stress = Math.max(0, T - 27);
   const dA = k.rA * p.A * (1 - crowd) - graze, dC = k.rC * p.C * (1 - crowd) - stress * 0.09 * p.C + 0.01 * (1 - crowd) * 3, dH = k.eH * graze - k.mH * p.H - hunt - F * 2 * p.H, dP = k.eP * hunt - k.mP * p.P - F * 2.4 * p.P;
   p.A = Math.max(0.5, Math.min(100, p.A + dA * dt)); p.C = Math.max(0, Math.min(100, p.C + dC * dt)); p.H = Math.max(0, Math.min(100, p.H + dH * dt)); p.P = Math.max(0, Math.min(100, p.P + dP * dt)); S.t += dt; S.stock = Math.min(S.L.stock, S.stock + 0.12 * dt);
