@@ -2,6 +2,7 @@
    Games supply their own mechanics, art and theme. Reuse engineering, reinvent experiences (see GAME_INNOVATION_REGISTRY.md). */
 import { sfx, muteButton } from "./game/audio.js?v=29";
 import { setBack } from "./back.js?v=1";
+import { resetButton } from "./reset.js?v=1";
 const qs = new URLSearchParams(location.search);
 export function createGame({ id, name, levels, theme = {}, sub, help }) {
   let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
@@ -37,6 +38,7 @@ export function createGame({ id, name, levels, theme = {}, sub, help }) {
   G.menu = (onPick, intro) => {
     const next = [...Array(levels).keys()].find((i) => G.stars(i) === 0) ?? 0;
     const s = G.screen(`<h2>${G.t(name)}</h2><p>${intro ? G.t(intro) : ""}</p><div class="pk-levels">${[...Array(levels).keys()].map((i) => `<button type="button" class="pk-lv ${i === next ? "next" : ""}" data-i="${i}" ${G.unlocked(i) ? "" : "disabled"}>${i + 1}<small>${"\u2605".repeat(G.stars(i)) + "\u2606".repeat(3 - G.stars(i))}</small></button>`).join("")}</div><p>\u2605 ${G.total()} / ${levels * 3}</p>`);
+    s.querySelector(".pk-card").append(resetButton(lang, [key], G.total() > 0));
     s.querySelectorAll(".pk-lv").forEach((b) => (b.onclick = () => { G.closeScreen(); sfx.play("click"); onPick(+b.dataset.i); }));
   };
   G.win = (i, stars, msg, onPick) => { G.setStars(i, stars); sfx.play(stars ? "levelup" : "wrong");

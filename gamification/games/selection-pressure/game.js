@@ -5,6 +5,7 @@ import { createView3D, rgbOf } from "./view3d.js?v=4";
 import { createView2D } from "./view2d.js?v=1";
 import { sfx, muteButton } from "../../engine/game/audio.js?v=29";
 import { setBack } from "../../engine/back.js?v=1";
+import { resetButton } from "../../engine/reset.js?v=1";
 
 const qs = new URLSearchParams(location.search);
 let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
@@ -74,7 +75,7 @@ function drawCharts() {
 // ---------- notebook, goals ----------
 function note(key, force) { if (seen.has(key) && !force) return; seen.add(key); const text = T()[key]; noteEl.textContent = text; const li = document.createElement("li"); li.textContent = text; logEl.prepend(li); if (seen.size > 1) sfx.play("pickup"); }
 const GOALS = [["g1", (s) => s.n >= 20 && s.colour < 0.3], ["g2", (s) => s.n >= 20 && s.colour > 0.72], ["g3", null], ["g4", null]];
-function paintGoals() { goalsEl.innerHTML = GOALS.map(([k]) => `<li class="${goalState[k] ? "done" : ""}"><b>${goalState[k] ? "\u2713" : "\u25CB"}</b><span>${T()[k]}</span></li>`).join(""); }
+function paintGoals() { goalsEl.innerHTML = GOALS.map(([k]) => `<li class="${goalState[k] ? "done" : ""}"><b>${goalState[k] ? "\u2713" : "\u25CB"}</b><span>${T()[k]}</span></li>`).join(""); goalsEl.parentElement.querySelector(".pl-reset")?.remove(); goalsEl.after(resetButton(lang, ["pl-sp-goals"], Object.keys(goalState).length > 0)); }
 function complete(k) { if (goalState[k]) return; goalState[k] = 1; try { localStorage.setItem("pl-sp-goals", JSON.stringify(goalState)); } catch {} sfx.play("levelup"); paintGoals(); noteEl.textContent = T().done + " " + T()[k]; }
 function checkGoals(s) {
   GOALS.forEach(([k, f]) => { if (f && f(s)) complete(k); });
