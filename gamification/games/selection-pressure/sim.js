@@ -16,6 +16,8 @@ export function createWorld(o = {}) {
 }
 function newBeetle(w, x, y, colour, speed, gen, energy) { return { id: w.nextId++, x, y, a: Math.random() * 6.283, colour, speed, gen, energy, age: Math.random() * 10, hit: 0, born: w.t }; }
 function addPlant(w) { if (w.plants.length < 220) w.plants.push({ x: 30 + Math.random() * (W - 60), y: 30 + Math.random() * (H - 60), g: 0 }); }
+/* the food slider and drought change the plants on the ground straight away */
+export function addPlants(w, target) { while (w.plants.length > target) w.plants.splice(Math.floor(Math.random() * w.plants.length), 1); while (w.plants.length < Math.min(220, target)) addPlant(w); }
 export const toneAt = (w, x, y) => w.tone[clamp(Math.floor(y / H * GH), 0, GH - 1) * GW + clamp(Math.floor(x / W * GW), 0, GW - 1)];
 export function paint(w, x, y, r, target, strength = 0.35) {
   const cx = x / W * GW, cy = y / H * GH, rr = r / W * GW;

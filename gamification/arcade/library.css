@@ -1,0 +1,32 @@
+:root{--leaf:#15251d;--leaf2:#1f3a2c;--brass:#c9a24b;--brass2:#e8cf8a;--cream:#f4ecd8;--ink:#2a1f14;--wood:#4a2f1c}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--leaf);color:var(--cream);font-family:var(--font-ui,system-ui,sans-serif);overflow:hidden;overscroll-behavior:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.bar{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(#15251dee,#15251d00);z-index:5}
+.title{flex:1;font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;letter-spacing:.02em;color:var(--brass2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.b{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #c9a24b88;background:#15251dcc;color:var(--cream);border-radius:10px;font:600 .9rem var(--font-ui,system-ui);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.b:hover,.b:focus-visible{border-color:var(--brass2);background:#1f3a2c}
+.b[aria-pressed=true]{outline:2px solid var(--brass)}
+.b[hidden]{display:none}
+.hint{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 14px;border-radius:20px;background:#15251dcc;border:1px solid #c9a24b66;font-size:.9rem;pointer-events:none;transition:opacity .6s;z-index:4;text-align:center;max-width:90vw}
+#slider{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:calc(100% - 24px);height:44px;accent-color:var(--brass)}
+.card{position:fixed;z-index:6;left:50%;bottom:calc(66px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 20px));background:var(--cream);color:var(--ink);border-radius:14px;border:2px solid var(--brass);box-shadow:0 10px 40px #000a;padding:14px;display:flex;gap:14px}
+.card[hidden]{display:none}
+.card .x{position:absolute;top:2px;right:6px;border:0;background:none;font-size:1.8rem;line-height:1;color:var(--ink);min-width:44px;min-height:44px;cursor:pointer}
+.cbadge{flex:0 0 84px}.cbadge svg{width:84px;height:84px}
+.ctext{flex:1;min-width:0}.wing{font:700 .72rem var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:#7a5a1c}
+.card h2{margin:2px 0 4px;font:700 1.3rem Georgia,serif;padding-right:34px}.card p{margin:0 0 8px;font-size:.92rem;line-height:1.4}
+.meta{font-size:.8rem;color:#5a4a36;margin-bottom:8px}
+.acts{display:flex;gap:8px;align-items:center}.acts .b{background:#fff;color:var(--ink);border-color:#c9a24b}
+.play{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:var(--leaf2);color:var(--cream);border-radius:10px;font:700 1rem var(--font-ui);text-decoration:none;border:2px solid var(--brass)}
+.play:hover,.play:focus-visible{background:#2b5240}.play.soon{background:#bbb;color:#444;border-color:#999;pointer-events:none}
+#list{position:fixed;inset:0;z-index:7;overflow:auto;background:var(--leaf);padding:calc(70px + env(safe-area-inset-top)) 14px 40px}
+#list[hidden]{display:none}
+#list h2{font:700 1.4rem Georgia,serif;color:var(--brass2);border-bottom:1px solid #c9a24b66;padding-bottom:6px;margin:22px 0 10px}
+#list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+#list li a{display:flex;gap:10px;padding:10px;background:#f4ecd8;color:var(--ink);border-radius:10px;border:1px solid var(--brass);text-decoration:none;min-height:64px;align-items:center}
+#list li a.soon{opacity:.6;pointer-events:none}#list li svg{flex:0 0 52px;width:52px;height:52px}#list li b{display:block}#list li small{color:#5a4a36}
+#nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:3}
+@media(max-width:700px){.lbl{display:none}.title{font-size:.95rem}.card{flex-direction:row}.cbadge{flex-basis:64px}.cbadge svg{width:64px;height:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#wingtabs{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 12px;z-index:4}
+#wingtabs[hidden]{display:none}

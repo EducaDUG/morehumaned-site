@@ -43,3 +43,55 @@ fieldset { border: 0; padding: 0; margin: 1rem 0; } legend { font-weight: 700; }
 .pl-refs summary { cursor: pointer; font-weight: 700; } .pl-refs ol { font-size: .85rem; color: var(--ink-2); }
 .pl-why { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 1rem; }
 .pl-why .card h3 { font-size: 1.1rem; } .pl-why .card p { margin: 0; font-size: .95rem; }
+
+/* ===== PLAY LAB IDENTITY (Diego 2026-12-26): Discovery Lab's palette and layout cues (slate hero, mustard coral teal stripe,
+   cards with a colour top edge) with its own videogame type: Russo One for titles, Chakra Petch for HUD labels and buttons. */
+@font-face { font-family: "Russo One"; font-weight: 400; font-display: swap; src: url(game-fonts/russo-one-400.woff2) format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: swap; src: url(game-fonts/chakra-petch-600.woff2) format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 700; font-display: swap; src: url(game-fonts/chakra-petch-700.woff2) format("woff2"); }
+.playlab { --font-game: "Russo One", "Public Sans", system-ui, sans-serif; --font-hud: "Chakra Petch", "Public Sans", system-ui, sans-serif; --coral: #C9453B; --slate: #2B3036; --mustard: #E3B230; --teal: #2F7F7C; }
+.playlab main h2, .playlab main h3, .playlab .pl-big b { font-family: var(--font-game); font-weight: 400; letter-spacing: .01em; font-style: normal; }
+.playlab main .eyebrow, .playlab .btn, .playlab .nav a, .playlab .chip, .playlab .pl-chip, .playlab .filters label, .playlab .sg-hud, .playlab .sg-mute, .playlab .pl-opts button, .playlab .pl-rate button { font-family: var(--font-hud); font-weight: 700; }
+.playlab .nav a[aria-current="page"] { background: var(--slate); color: #fff; border-radius: 8px; padding-inline: .7rem; }
+.pl-brandtag { font: 400 1.05rem/1 var(--font-game); background: var(--slate); color: #fff; padding: .45rem .7rem; border-radius: 8px; text-decoration: none; margin-right: auto; margin-left: .75rem; box-shadow: 0 3px 0 var(--mustard); white-space: nowrap; }
+.pl-brandtag:hover { color: #fff; } .pl-brandtag i, .pl-logo i { font-style: normal; color: var(--mustard); }
+@media (max-width: 420px) { .playlab .site-head .wordmark__text { display: none; } }
+
+.playlab .pl-hero { position: relative; overflow: hidden; background: var(--slate); color: #fff; padding: 0; isolation: isolate; }
+.pl-hero::before { content: ""; position: absolute; inset: 45% -50% -35% -50%; z-index: -1; background: linear-gradient(#2F7F7C99 2px, transparent 2px) 0 0 / 100% 44px, linear-gradient(90deg, #2F7F7C99 2px, transparent 2px) 0 0 / 64px 100%; transform: perspective(320px) rotateX(55deg); -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }
+.pl-hero__inner { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem; align-items: center; padding-block: clamp(2rem, 6vw, 4.5rem); }
+.pl-hero .eyebrow { color: var(--mustard); }
+.playlab .pl-logo { display: flex; align-items: center; flex-wrap: wrap; gap: .2em .35em; font: 400 clamp(3rem, 11vw, 6.2rem)/1 var(--font-game); color: #fff; margin: .6rem 0 .4rem; }
+.pl-logo svg { width: 1em; height: 1em; flex: none; } .pl-logo span { white-space: nowrap; text-shadow: 0 .07em 0 var(--coral); }
+.playlab .pl-tag { font: 600 clamp(1.3rem, 3.5vw, 1.8rem)/1.3 var(--font-hud); color: #fff; } .pl-tag em { font-style: normal; color: var(--mustard); }
+.pl-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.6rem; }
+.pl-btn, .playlab .btn { border-radius: 12px; box-shadow: 0 5px 0 #0000004d; }
+.pl-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 52px; padding: .6rem 1.4rem; background: var(--mustard); color: var(--slate); font: 700 1.15rem var(--font-hud); text-decoration: none; }
+.pl-btn.ghost { background: #3A414A; color: #fff; }
+.pl-btn:hover { color: var(--slate); filter: brightness(1.08); } .pl-btn.ghost:hover { color: #fff; }
+.pl-btn:active, .playlab .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0000004d; }
+#shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; min-height: 14rem; align-content: center; }
+#shelf a { display: grid; place-items: center; aspect-ratio: 1; background: #F3F4F2; border-radius: 18px; border-bottom: 6px solid var(--mustard); animation: pl-bob 4s ease-in-out infinite; }
+#shelf a:nth-child(3n+2) { border-color: var(--coral); animation-delay: -1.3s; } #shelf a:nth-child(3n) { border-color: var(--teal); animation-delay: -2.6s; }
+#shelf a:hover { filter: brightness(1.06); animation-play-state: paused; } #shelf svg { width: 78%; height: auto; }
+.pl-shelf p { font: 600 1rem var(--font-hud); text-align: center; margin: .9rem 0 0; color: #fff; }
+@keyframes pl-bob { 50% { translate: 0 -8px; } }
+.pl-stripe { height: 6px; background: linear-gradient(90deg, var(--mustard) 33.3%, var(--coral) 33.3% 66.6%, var(--teal) 66.6%); }
+@media (max-width: 820px) { .pl-hero__inner { grid-template-columns: 1fr; } #shelf { min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 24rem; margin-inline: auto; } .pl-shelf { min-width: 0; } }
+
+/* game cards read like cartridges */
+.playlab .game { border-top: 6px solid var(--mustard); align-content: start; }
+.playlab .game:nth-child(3n+2) { border-top-color: var(--coral); } .playlab .game:nth-child(3n) { border-top-color: var(--teal); }
+.playlab a.game .chip.live { order: -1; flex-basis: 100%; text-align: center; font-size: 1rem; padding: .55rem; border-radius: 10px; background: var(--slate); }
+.playlab a.game .chip.live::before { content: "\25B6  "; color: var(--mustard); }
+.playlab a.game:hover .chip.live { background: var(--teal); }
+
+/* arrival card: shown once per visit, under a second, never blocks taps */
+.pl-boot { position: fixed; inset: 0; z-index: 200; display: grid; place-content: center; justify-items: center; gap: .6rem; background: var(--slate); color: #fff; pointer-events: none; animation: pl-out .3s ease .9s forwards; }
+.pl-boot span { font: 600 1rem var(--font-hud); letter-spacing: .3em; text-transform: uppercase; }
+.pl-boot b { font: 400 clamp(2.8rem, 12vw, 5rem)/1 var(--font-game); } .pl-boot i { font-style: normal; color: var(--mustard); }
+.pl-boot u { width: 12rem; height: 8px; border-radius: 9px; background: linear-gradient(90deg, var(--mustard), var(--coral), var(--teal)); transform-origin: left; animation: pl-load .85s ease forwards; }
+@keyframes pl-load { from { transform: scaleX(0); } } @keyframes pl-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .pl-boot { display: none; } #shelf a { animation: none; } }
+.playlab .site-head .nav a { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 1240px) { .playlab .site-head .wordmark__text { display: none; } .playlab .site-head .nav { gap: .6rem; font-size: .9rem; } }

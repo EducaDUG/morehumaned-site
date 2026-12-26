@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Dig up fossils and put them in order on the museum timeline. Older rock lies deeper, but watch out: rock can tilt and crack.",
+  "l0": "Find four fossils and order them from oldest to youngest. Deeper rock is older.",
+  "w0": "The deeper a layer, the older it is. This is the law of superposition.",
+  "l1": "Two pits, one story. The red ash bed is the same age in both. Match fossils by layer.",
+  "w1": "The same fossil species marks the same time in different places, and a thin ash bed links the sites.",
+  "l2": "The layers tilt, so the same depth is a different age. Read the colours on the surface and dig where old rock is close.",
+  "w2": "Tilted layers reach the surface at different places. Depth below the surface does not tell age by itself.",
+  "l3": "Collect the ash sample and date it. The Geiger counter shows how much radioactive atoms are left.",
+  "w3": "Radioactive atoms decay at a steady rate. Each half-life, half of them are gone, so the leftover tells the age.",
+  "l4": "A fault dropped the right side. Depth lies across the crack, so judge each fossil by its layer.",
+  "w4": "A fault moves rock blocks. Match layers, not depths, across the crack.",
+  "l5": "Everything at once: tilt, a fault and an ash bed. Date the ash and order every fossil.",
+  "w5": "Geologists combine layer order, fossils and radiometric dates to build a time line."
+ },
+ "es": {
+  "intro": "Desentierra fósiles y ordénalos en la línea del tiempo del museo. La roca más antigua está más abajo, pero ojo: la roca se inclina y se rompe.",
+  "l0": "Encuentra cuatro fósiles y ordénalos del más antiguo al más joven. La roca más profunda es más antigua.",
+  "w0": "Cuanto más profunda la capa, más antigua. Es la ley de superposición.",
+  "l1": "Dos pozos, una historia. La capa roja de ceniza tiene la misma edad en ambos. Empareja los fósiles por capa.",
+  "w1": "La misma especie fósil marca el mismo tiempo en lugares distintos, y una capa fina de ceniza une los sitios.",
+  "l2": "Las capas se inclinan, así que la misma profundidad es otra edad. Lee los colores de la superficie y excava donde la roca antigua esté cerca.",
+  "w2": "Las capas inclinadas llegan a la superficie en sitios distintos. La profundidad por sí sola no da la edad.",
+  "l3": "Recoge la muestra de ceniza y fecha. El contador Geiger muestra cuántos átomos radiactivos quedan.",
+  "w3": "Los átomos radiactivos se desintegran a ritmo constante. En cada semivida desaparece la mitad, así que lo que queda da la edad.",
+  "l4": "Una falla hundió el lado derecho. La profundidad miente a través de la grieta: juzga cada fósil por su capa.",
+  "w4": "Una falla mueve bloques de roca. Empareja capas, no profundidades, a través de la grieta.",
+  "l5": "Todo a la vez: inclinación, una falla y una capa de ceniza. Fecha la ceniza y ordena todos los fósiles.",
+  "w5": "Los geólogos combinan el orden de capas, los fósiles y las fechas radiométricas para armar la línea del tiempo."
+ }
+}

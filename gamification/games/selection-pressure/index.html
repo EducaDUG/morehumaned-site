@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1b2229">
 <link rel="icon" href="../../engine/site/img/favicon-64.png">
 <link rel="stylesheet" href="../../engine/site/tokens.css?v=3">
-<link rel="stylesheet" href="game.css?v=2">
+<link rel="stylesheet" href="game.css?v=4">
 </head>
 <body>
 <header class="sp-top">
@@ -17,7 +17,10 @@
 </header>
 <main class="sp-main">
   <section class="sp-stage" aria-label="Habitat">
-    <canvas id="world" aria-label="Top-down view of a beetle habitat. Drag to paint the ground."></canvas>
+    <canvas id="world" aria-label="3D view of a beetle habitat. Drag to paint the ground."></canvas>
+    <div class="sp-cam" id="cam" role="group" aria-label="Camera"><button type="button" data-cam="left" aria-label="Turn left">&#8634;</button><button type="button" data-cam="right" aria-label="Turn right">&#8635;</button><button type="button" data-cam="low" aria-label="Look from lower">&#9660;</button><button type="button" data-cam="high" aria-label="Look from above">&#9650;</button><button type="button" data-cam="in" aria-label="Zoom in">+</button><button type="button" data-cam="out" aria-label="Zoom out">&minus;</button></div>
+    <div class="sp-toast" id="toast" role="status" hidden></div>
+    <div class="sp-hint" data-t="hint"></div>
     <div class="sp-hud" aria-live="polite"><span id="hud-gen"></span><span id="hud-n"></span><span id="hud-t"></span></div>
     <div class="sp-time" role="group" aria-label="Time"><button type="button" data-speed="0" aria-label="Pause">&#10074;&#10074;</button><button type="button" data-speed="1" aria-pressed="true" aria-label="Normal speed">&#9654;</button><button type="button" data-speed="4" aria-label="Fast">&#9654;&#9654;</button><button type="button" data-speed="10" aria-label="Very fast">&#9654;&#9654;&#9654;</button></div>
     <div class="sp-tip" id="tip" hidden></div>
@@ -38,6 +41,6 @@
     <div class="sp-card"><h2 data-t="goals">Challenges</h2><ul id="goals" class="sp-goals"></ul></div>
   </aside>
 </main>
-<script type="module" src="game.js?v=5"></script>
+<script type="module" src="game.js?v=9"></script>
 </body>
 </html>

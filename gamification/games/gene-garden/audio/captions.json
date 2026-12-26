@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Customers order flowers with certain traits. Pick two plants, read the odds, and cross them. Each seedling gets one allele from each parent.",
+  "l0": "Two red plants can carry a hidden white allele. Cross them and see how many whites appear: the square shows the odds.",
+  "w0": "A recessive trait can hide in carriers and appear in about one in four offspring of two carriers.",
+  "l1": "Capital letters are dominant. RR crossed with rr always gives Rr: red. Plan which parents you need.",
+  "w1": "True-breeding parents are homozygous: RR × rr always gives all Rr offspring, the first generation.",
+  "l2": "Here red and white blend: RR red, Rr pink, rr white. Cross the pure parents for the pink order, then think about the rest.",
+  "w2": "In incomplete dominance the heterozygote shows a blend of the two parents.",
+  "l3": "Colour and height are separate genes and sort independently. Combine them to meet each order.",
+  "w3": "Genes on different chromosomes are inherited independently, so traits can be recombined.",
+  "l4": "These reds hide their genes. Cross them with the white rr plant: any white seedling proves the red parent is Rr.",
+  "w4": "A test cross with a homozygous recessive reveals whether a dominant-looking parent is hidden heterozygous.",
+  "l5": "A busy market: pink tall, white short and red short. Plan the crosses before you spend them.",
+  "w5": "Breeders plan crosses with probabilities, not luck, to reach the combination they want."
+ },
+ "es": {
+  "intro": "Los clientes piden flores con ciertos rasgos. Elige dos plantas, lee las probabilidades y crúzalas. Cada plántula recibe un alelo de cada padre.",
+  "l0": "Dos plantas rojas pueden llevar un alelo blanco escondido. Crúzalas y mira cuántas blancas salen: el cuadro muestra las probabilidades.",
+  "w0": "Un rasgo recesivo puede esconderse en portadores y aparecer en uno de cada cuatro hijos de dos portadores.",
+  "l1": "Las mayúsculas son dominantes. RR por rr siempre da Rr: roja. Planea qué padres necesitas.",
+  "w1": "Los padres de línea pura son homocigotos: RR × rr siempre da todos Rr, la primera generación.",
+  "l2": "Aquí rojo y blanco se mezclan: RR roja, Rr rosa, rr blanca. Cruza los padres puros para el pedido rosa y piensa en el resto.",
+  "w2": "En la dominancia incompleta el heterocigoto muestra una mezcla de los dos padres.",
+  "l3": "Color y altura son genes separados y se heredan de forma independiente. Combínalos para cumplir cada pedido.",
+  "w3": "Los genes en cromosomas distintos se heredan de forma independiente, así que los rasgos se pueden recombinar.",
+  "l4": "Estas rojas esconden sus genes. Crúzalas con la blanca rr: cualquier plántula blanca prueba que la roja es Rr.",
+  "w4": "Un cruce de prueba con un homocigoto recesivo revela si un padre de aspecto dominante es heterocigoto oculto.",
+  "l5": "Un mercado ajetreado: rosa alta, blanca baja y roja baja. Planea los cruces antes de gastarlos.",
+  "w5": "Los criadores planifican los cruces con probabilidades, no con suerte, para lograr la combinación que quieren."
+ }
+}

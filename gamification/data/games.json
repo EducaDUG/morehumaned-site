@@ -122,7 +122,31 @@
       "card-duel",
       "rhythm-catch",
       "escape-room",
-      "evolution-sandbox"
+      "evolution-sandbox",
+      "trail-drawing",
+      "precision-slicing",
+      "circuit-wiring",
+      "grid-planning",
+      "packet-routing",
+      "balanced-recipes",
+      "breeding-puzzle",
+      "circuit-building",
+      "contraption",
+      "ecosystem-balance",
+      "excavation",
+      "fault-finding",
+      "light-routing",
+      "load-balancing",
+      "open-island",
+      "orbit-planning",
+      "orbital-flight",
+      "platformer",
+      "policy-planning",
+      "state-control",
+      "triangulation",
+      "tunnel-run",
+      "turn-based-crawl",
+      "wave-run"
     ]
   },
   "games": [
@@ -159,6 +183,167 @@
         "computer"
       ],
       "logo": "selection-pressure"
+    },
+    {
+      "id": "packet-post",
+      "name": {
+        "en": "Packet Post",
+        "es": "Correo de paquetes"
+      },
+      "blurb": {
+        "en": "Route envelopes of data from the Internet to the right house. Tap routers, trust switches, and learn what the hardware really does.",
+        "es": "Dirige sobres de datos desde Internet hasta la casa correcta. Toca routers, confía en los switches y descubre qué hace de verdad el hardware."
+      },
+      "status": "live",
+      "genre": "puzzle",
+      "vehicle": "envelopes",
+      "subjects": [
+        "computing"
+      ],
+      "ageBands": [
+        "primary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "packet-routing",
+      "minutes": 20,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "packet-post"
+    },
+    {
+      "id": "power-day",
+      "name": {
+        "en": "Power Day",
+        "es": "Día de energía"
+      },
+      "blurb": {
+        "en": "Plan a city's power from sun, wind, hydro, batteries and gas, then live the 24-hour day and keep every light on.",
+        "es": "Planifica la energía de una ciudad con sol, viento, agua, baterías y gas, y vive el día de 24 horas sin apagones."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "power-grid",
+      "subjects": [
+        "science",
+        "physics"
+      ],
+      "ageBands": [
+        "secondary",
+        "advanced"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "grid-planning",
+      "minutes": 25,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "power-day"
+    },
+    {
+      "id": "ant-trails",
+      "name": {
+        "en": "Ant Trails",
+        "es": "Senderos de hormigas"
+      },
+      "blurb": {
+        "en": "Draw scent trails for foragers, soldiers and nurses. Dodge spider webs and keep the nest fed.",
+        "es": "Dibuja senderos para obreras, soldados y nodrizas. Esquiva telarañas y mantén el nido alimentado."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "ants",
+      "subjects": [
+        "science",
+        "biology"
+      ],
+      "ageBands": [
+        "primary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "trail-drawing",
+      "minutes": 20,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "ant-trails"
+    },
+    {
+      "id": "slice-shop",
+      "name": {
+        "en": "Slice Shop",
+        "es": "Tienda de porciones"
+      },
+      "blurb": {
+        "en": "Swipe real cuts through pizzas and cakes and serve exactly the fraction each customer orders.",
+        "es": "Haz cortes reales en pizzas y pasteles y sirve justo la fracción que pide cada cliente."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "pizza",
+      "subjects": [
+        "maths"
+      ],
+      "ageBands": [
+        "primary",
+        "lower-secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "precision-slicing",
+      "minutes": 20,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "slice-shop"
+    },
+    {
+      "id": "spark-lab",
+      "name": {
+        "en": "Spark Lab",
+        "es": "Laboratorio de chispas"
+      },
+      "blurb": {
+        "en": "Wire real circuits on a glowing workbench. Series, parallel and short circuits decide how bright every bulb shines.",
+        "es": "Conecta circuitos reales en un banco de trabajo. Serie, paralelo y cortocircuitos deciden cuánto brilla cada bombilla."
+      },
+      "status": "live",
+      "genre": "puzzle",
+      "vehicle": "bulbs",
+      "subjects": [
+        "science",
+        "physics"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "circuit-wiring",
+      "minutes": 20,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "spark-lab"
     },
     {
       "id": "fuel-run",
@@ -358,6 +543,649 @@
         "computer"
       ],
       "logo": "gather-grove"
+    },
+    {
+      "id": "blackout-house",
+      "name": {
+        "en": "Blackout House",
+        "es": "Casa a oscuras"
+      },
+      "blurb": {
+        "en": "Walk a dark house with a torch and a multimeter, and find the broken cable by reading the voltages.",
+        "es": "Recorre una casa a oscuras con linterna y multimetro, y encuentra el cable roto leyendo los voltajes."
+      },
+      "status": "live",
+      "genre": "adventure",
+      "vehicle": "torch",
+      "subjects": [
+        "physics"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "fault-finding",
+      "minutes": 15,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "blackout-house"
+    },
+    {
+      "id": "carbon-valley",
+      "name": {
+        "en": "Carbon Valley",
+        "es": "Valle del carbono"
+      },
+      "blurb": {
+        "en": "Plan a valley's power, forests and efficiency across ten decades and watch the climate respond.",
+        "es": "Planifica la energia, los bosques y la eficiencia de un valle durante diez decadas y mira como responde el clima."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "valley",
+      "subjects": [
+        "science",
+        "humanities"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "policy-planning",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "carbon-valley"
+    },
+    {
+      "id": "cell-squad",
+      "name": {
+        "en": "Cell Squad",
+        "es": "Escuadron celular"
+      },
+      "blurb": {
+        "en": "Defend a capillary with white blood cells, antibodies and vaccines against changing germs.",
+        "es": "Defiende un capilar con globulos blancos, anticuerpos y vacunas frente a germenes que cambian."
+      },
+      "status": "live",
+      "genre": "defence",
+      "vehicle": "immune-cells",
+      "subjects": [
+        "biology"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "tower-defence",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "cell-squad"
+    },
+    {
+      "id": "dig-site",
+      "name": {
+        "en": "Dig Site",
+        "es": "Excavacion"
+      },
+      "blurb": {
+        "en": "Dig layers of rock, brush out fossils and place them on a museum timeline.",
+        "es": "Excava capas de roca, limpia fosiles y colocalos en una linea del tiempo de museo."
+      },
+      "status": "live",
+      "genre": "adventure",
+      "vehicle": "trowel",
+      "subjects": [
+        "science",
+        "humanities"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "excavation",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "dig-site"
+    },
+    {
+      "id": "fault-line",
+      "name": {
+        "en": "Fault Line",
+        "es": "Linea de falla"
+      },
+      "blurb": {
+        "en": "Prepare an island for an earthquake, then find the epicentre from three sensor readings.",
+        "es": "Prepara una isla para un terremoto y luego encuentra el epicentro con tres sensores."
+      },
+      "status": "live",
+      "genre": "defence",
+      "vehicle": "island",
+      "subjects": [
+        "science"
+      ],
+      "ageBands": [
+        "secondary",
+        "advanced"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "triangulation",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "fault-line"
+    },
+    {
+      "id": "gene-garden",
+      "name": {
+        "en": "Gene Garden",
+        "es": "Jardin de genes"
+      },
+      "blurb": {
+        "en": "Cross plants to fill customer orders and use Punnett squares to read the odds.",
+        "es": "Cruza plantas para cumplir pedidos y usa cuadros de Punnett para leer las probabilidades."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "plants",
+      "subjects": [
+        "biology"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "breeding-puzzle",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "gene-garden"
+    },
+    {
+      "id": "gut-run",
+      "name": {
+        "en": "Gut Run",
+        "es": "Viaje intestinal"
+      },
+      "blurb": {
+        "en": "Crawl through the digestive tract and pick the enzyme that works on each food monster.",
+        "es": "Recorre el aparato digestivo y elige la enzima que funciona con cada monstruo de comida."
+      },
+      "status": "live",
+      "genre": "adventure",
+      "vehicle": "enzymes",
+      "subjects": [
+        "biology"
+      ],
+      "ageBands": [
+        "primary",
+        "lower-secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "turn-based-crawl",
+      "minutes": 10,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "gut-run"
+    },
+    {
+      "id": "heart-racer",
+      "name": {
+        "en": "Heart Racer",
+        "es": "Carrera cardiaca"
+      },
+      "blurb": {
+        "en": "Race a pod through the bloodstream, choose the right chamber and carry oxygen to the organs.",
+        "es": "Conduce una capsula por la sangre, elige la camara correcta y lleva oxigeno a los organos."
+      },
+      "status": "live",
+      "genre": "driving",
+      "vehicle": "blood-pod",
+      "subjects": [
+        "biology"
+      ],
+      "ageBands": [
+        "primary",
+        "lower-secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "tunnel-run",
+      "minutes": 8,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "heart-racer"
+    },
+    {
+      "id": "lightkeeper",
+      "name": {
+        "en": "Lightkeeper",
+        "es": "Farero"
+      },
+      "blurb": {
+        "en": "Explore a night island, build the lighthouse battery bank and keep the lamp alive.",
+        "es": "Explora una isla de noche, monta el banco de pilas del faro y mantén la lampara encendida."
+      },
+      "status": "live",
+      "genre": "adventure",
+      "vehicle": "lighthouse",
+      "subjects": [
+        "physics"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "open-island",
+      "minutes": 15,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "lightkeeper"
+    },
+    {
+      "id": "mirror-maze",
+      "name": {
+        "en": "Mirror Maze",
+        "es": "Laberinto de espejos"
+      },
+      "blurb": {
+        "en": "Place mirrors, filters and prisms to steer a laser through a dark temple.",
+        "es": "Coloca espejos, filtros y prismas para guiar un laser por un templo oscuro."
+      },
+      "status": "live",
+      "genre": "puzzle",
+      "vehicle": "laser",
+      "subjects": [
+        "physics"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "light-routing",
+      "minutes": 10,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "mirror-maze"
+    },
+    {
+      "id": "overload",
+      "name": {
+        "en": "Overload",
+        "es": "Sobrecarga"
+      },
+      "blurb": {
+        "en": "Keep a family's appliances running without tripping the breakers, using I = P / V.",
+        "es": "Mantén los aparatos de una familia sin saltar los diferenciales, usando I = P / V."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "house",
+      "subjects": [
+        "physics"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "load-balancing",
+      "minutes": 10,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "overload"
+    },
+    {
+      "id": "phase-shift",
+      "name": {
+        "en": "Phase Shift",
+        "es": "Cambio de fase"
+      },
+      "blurb": {
+        "en": "Heat, cool and press a glass chamber to herd particles into the right state of matter.",
+        "es": "Calienta, enfria y presiona una camara de vidrio para llevar las particulas al estado correcto."
+      },
+      "status": "live",
+      "genre": "puzzle",
+      "vehicle": "chamber",
+      "subjects": [
+        "chemistry",
+        "physics"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "state-control",
+      "minutes": 10,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "phase-shift"
+    },
+    {
+      "id": "reaction-rush",
+      "name": {
+        "en": "Reaction Rush",
+        "es": "Reaccion rapida"
+      },
+      "blurb": {
+        "en": "Run a chemistry kitchen and balance every batch so atoms are conserved.",
+        "es": "Dirige una cocina de quimica y equilibra cada lote para conservar los atomos."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "kitchen",
+      "subjects": [
+        "chemistry"
+      ],
+      "ageBands": [
+        "secondary",
+        "advanced"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "balanced-recipes",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "reaction-rush"
+    },
+    {
+      "id": "reef-keeper",
+      "name": {
+        "en": "Reef Keeper",
+        "es": "Guardian del arrecife"
+      },
+      "blurb": {
+        "en": "Add species, set quotas and shade a reef to keep every population healthy.",
+        "es": "Agrega especies, fija cuotas y da sombra al arrecife para mantener sanas todas las poblaciones."
+      },
+      "status": "live",
+      "genre": "sea",
+      "vehicle": "reef",
+      "subjects": [
+        "biology"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "ecosystem-balance",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "reef-keeper"
+    },
+    {
+      "id": "resonance-run",
+      "name": {
+        "en": "Resonance Run",
+        "es": "Carrera de resonancia"
+      },
+      "blurb": {
+        "en": "Run a neon tunnel, matching, cancelling and resonating waves at each gate.",
+        "es": "Corre por un tunel de neon, igualando, cancelando y haciendo resonar ondas en cada puerta."
+      },
+      "status": "live",
+      "genre": "driving",
+      "vehicle": "tunnel",
+      "subjects": [
+        "physics"
+      ],
+      "ageBands": [
+        "secondary",
+        "advanced"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "wave-run",
+      "minutes": 8,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "resonance-run"
+    },
+    {
+      "id": "rube-lab",
+      "name": {
+        "en": "Rube Lab",
+        "es": "Laboratorio Rube"
+      },
+      "blurb": {
+        "en": "Place ramps and bounce pads to guide a ball into the cup using real physics.",
+        "es": "Coloca rampas y trampolines para guiar una pelota a la copa con fisica real."
+      },
+      "status": "live",
+      "genre": "puzzle",
+      "vehicle": "ball",
+      "subjects": [
+        "physics"
+      ],
+      "ageBands": [
+        "primary",
+        "lower-secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "contraption",
+      "minutes": 10,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "rube-lab"
+    },
+    {
+      "id": "seasons-orbit",
+      "name": {
+        "en": "Seasons Orbit",
+        "es": "Orbita de estaciones"
+      },
+      "blurb": {
+        "en": "Pick a latitude and planting day on a tilted planet so each crop gets the right light.",
+        "es": "Elige latitud y dia de siembra en un planeta inclinado para que cada cultivo reciba la luz adecuada."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "planet",
+      "subjects": [
+        "science"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "orbit-planning",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "seasons-orbit"
+    },
+    {
+      "id": "slingshot-solar",
+      "name": {
+        "en": "Slingshot Solar",
+        "es": "Honda solar"
+      },
+      "blurb": {
+        "en": "Launch a probe through a toy solar system and use gravity assists to reach the goal.",
+        "es": "Lanza una sonda por un sistema solar de juguete y usa asistencias gravitatorias para llegar a la meta."
+      },
+      "status": "live",
+      "genre": "flying",
+      "vehicle": "probe",
+      "subjects": [
+        "physics"
+      ],
+      "ageBands": [
+        "secondary",
+        "advanced"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "orbital-flight",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "slingshot-solar"
+    },
+    {
+      "id": "tiny-electron",
+      "name": {
+        "en": "Tiny Electron",
+        "es": "Electron diminuto"
+      },
+      "blurb": {
+        "en": "Run as an electron along a circuit board where resistors slow you and open switches drop you.",
+        "es": "Corre como un electron por una placa donde las resistencias te frenan y los interruptores abiertos te dejan caer."
+      },
+      "status": "live",
+      "genre": "adventure",
+      "vehicle": "electron",
+      "subjects": [
+        "physics"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "platformer",
+      "minutes": 12,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "tiny-electron"
+    },
+    {
+      "id": "wire-works",
+      "name": {
+        "en": "Wire Works",
+        "es": "Taller de cables"
+      },
+      "blurb": {
+        "en": "Take client commissions, solder a circuit on the workbench and test it with a real solver.",
+        "es": "Atiende encargos de clientes, suelda un circuito en el banco y pruebalo con un simulador real."
+      },
+      "status": "live",
+      "genre": "puzzle",
+      "vehicle": "workbench",
+      "subjects": [
+        "physics"
+      ],
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "circuit-building",
+      "minutes": 15,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "wire-works"
     }
   ]
 }

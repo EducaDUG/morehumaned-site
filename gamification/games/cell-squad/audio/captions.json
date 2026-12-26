@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Germs are invading. Build an immune squad along the capillary and protect the organ. Each lesson here is how your body really defends itself.",
+  "l0": "Germs invade through the wound. Place macrophages beside the capillary: they eat any germ that comes near.",
+  "w0": "Macrophages are the first, non-specific defence: they attack anything that does not belong.",
+  "l1": "Capsules protect these germs, so macrophages barely hurt them. Add B-cells: once they meet a germ they make antibodies that tag it, and tagged germs get eaten.",
+  "w1": "Antibodies tag germs so that phagocytes can destroy them, and tagged germs also slow down.",
+  "l2": "The scouts slip through while your B-cells learn (7 s). Watch the big second wave: your squad remembers.",
+  "w2": "The first response is slow. Immune memory makes the second response fast and strong.",
+  "l3": "A big invasion arrives in 14 s. Tap a germ chip to vaccinate: it teaches your B-cells before the real germs show up.",
+  "w3": "A vaccine shows your immune system a harmless sample of a germ, so the real invasion meets a trained army.",
+  "l4": "This strain has changed its surface (marked with a prime). Old memory does not match. Vaccinate against it when it appears.",
+  "w4": "Germs mutate: their antigens change and old memory may not match. This is why flu vaccines are updated every year.",
+  "l5": "Everything at once. Keep energy for the next strain and plan ahead.",
+  "w5": "A healthy defence combines fast general cells, trained specific cells and vaccines."
+ },
+ "es": {
+  "intro": "Los gérmenes invaden. Construye un escuadrón inmune junto al capilar y protege el órgano. Cada lección es cómo se defiende de verdad tu cuerpo.",
+  "l0": "Los gérmenes entran por la herida. Coloca macrófagos junto al capilar: se comen cualquier germen que se acerque.",
+  "w0": "Los macrófagos son la primera defensa, no específica: atacan todo lo que no pertenece al cuerpo.",
+  "l1": "Las cápsulas protegen a estos gérmenes, así que los macrófagos apenas los dañan. Añade células B: al conocer un germen fabrican anticuerpos que lo marcan, y los marcados se comen.",
+  "w1": "Los anticuerpos marcan los gérmenes para que los fagocitos los destruyan, y los marcados también se frenan.",
+  "l2": "Los exploradores se cuelan mientras tus células B aprenden (7 s). Mira la segunda oleada grande: tu escuadrón recuerda.",
+  "w2": "La primera respuesta es lenta. La memoria inmunitaria hace la segunda rápida y fuerte.",
+  "l3": "Una gran invasión llega en 14 s. Toca la ficha de un germen para vacunar: entrena a tus células B antes de que lleguen.",
+  "w3": "Una vacuna muestra a tu sistema inmune una muestra inofensiva del germen, así la invasión real encuentra un ejército entrenado.",
+  "l4": "Esta cepa cambió su superficie (marcada con prima). La memoria antigua no coincide. Vacuna contra ella cuando aparezca.",
+  "w4": "Los gérmenes mutan: sus antígenos cambian y la memoria antigua puede no servir. Por eso la vacuna de la gripe se actualiza cada año.",
+  "l5": "Todo a la vez. Guarda energía para la próxima cepa y planifica.",
+  "w5": "Una defensa sana combina células rápidas generales, células específicas entrenadas y vacunas."
+ }
+}
