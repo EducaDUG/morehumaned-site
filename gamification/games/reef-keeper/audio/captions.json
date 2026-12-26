@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Keep the reef healthy. Add animals, remove them, and watch the food web react. Every population has a healthy band to stay inside.",
+  "l0": "Algae is smothering the coral. Add grazers: they eat algae so the coral can grow.",
+  "w0": "Grazers keep algae from smothering coral: every species depends on others.",
+  "l1": "Too many grazers ate nearly all the algae and now they starve. Watch both bars, and top up algae if it runs out.",
+  "w1": "Populations rise and crash in cycles: a species can only grow as far as its food allows (carrying capacity).",
+  "l2": "Without predators grazers boom. Add a few predators to keep them in check, but not too many.",
+  "w2": "Predators limit the animals they eat. Remove or add one level of the web and every other level shifts.",
+  "l3": "Fishing removes predators and grazers. Set a no-fishing zone, then let the web recover.",
+  "w3": "Overfishing removes top predators first, and the whole food web rebalances. Protected zones let it recover.",
+  "l4": "The water is too warm and coral bleaches. Shade the reef, and keep grazers working on the algae.",
+  "w4": "Warm water stresses corals so they expel their algae partners and bleach. Shade and healthy grazers give them a chance.",
+  "l5": "Everything at once: heat, fishing and a fragile web. Balance it.",
+  "w5": "Healthy ecosystems are balanced webs. Managing one means watching every link."
+ },
+ "es": {
+  "intro": "Mantén sano el arrecife. Añade animales, quítalos y mira cómo reacciona la red alimentaria. Cada población debe quedarse en su banda sana.",
+  "l0": "Las algas ahogan el coral. Añade herbívoros: comen algas y el coral puede crecer.",
+  "w0": "Los herbívoros evitan que las algas ahoguen al coral: cada especie depende de otras.",
+  "l1": "Demasiados herbívoros se comieron casi todas las algas y ahora pasan hambre. Vigila ambas barras y repón algas si faltan.",
+  "w1": "Las poblaciones suben y caen en ciclos: una especie solo crece hasta donde le permite su alimento (capacidad de carga).",
+  "l2": "Sin depredadores los herbívoros se disparan. Añade pocos depredadores para controlarlos, pero no demasiados.",
+  "w2": "Los depredadores limitan a sus presas. Quitar o añadir un nivel desplaza a todos los demás.",
+  "l3": "La pesca quita depredadores y herbívoros. Crea una zona sin pesca y deja que la red se recupere.",
+  "w3": "La sobrepesca quita primero a los grandes depredadores y toda la red se reajusta. Las zonas protegidas permiten recuperarla.",
+  "l4": "El agua está demasiado cálida y el coral se blanquea. Da sombra al arrecife y deja que los herbívoros controlen las algas.",
+  "w4": "El agua cálida estresa a los corales: expulsan sus algas socias y se blanquean. La sombra y herbívoros sanos les dan una oportunidad.",
+  "l5": "Todo a la vez: calor, pesca y una red frágil. Equilíbralo.",
+  "w5": "Los ecosistemas sanos son redes equilibradas. Cuidarlos exige vigilar cada eslabón."
+ }
+}

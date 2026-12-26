@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Plan the valley's power for the next decades. Build, retire and watch CO2, temperature and blackouts. Keep the lights on and the planet cool.",
+  "l0": "Coal and gas pour CO₂ into the air; forests soak it up. Switch off coal and keep the lights on.",
+  "w0": "Burning fossil fuels adds carbon dioxide, which traps heat. Forests are carbon sinks.",
+  "l1": "Wind and solar emit almost nothing. Add them, then retire coal, but keep supply above demand.",
+  "w1": "Wind and solar are low-carbon, but demand must still be met every hour.",
+  "l2": "Renewables only cover part of demand without storage. Add batteries or you will have blackouts.",
+  "w2": "Intermittent renewables need storage or backup to keep power reliable.",
+  "l3": "Efficiency lowers demand and nuclear gives clean firm power. Plan the decades.",
+  "w3": "Energy efficiency and low-carbon firm power cut emissions without blackouts.",
+  "l4": "Past the tipping point forests absorb far less. Stay below it.",
+  "w4": "Climate systems have tipping points: warming can weaken natural carbon sinks and speed itself up.",
+  "l5": "Reach the end year with CO₂ low enough for net zero. Use everything you have learned.",
+  "w5": "Net zero means emissions are balanced by removal, and it needs every tool together."
+ },
+ "es": {
+  "intro": "Planifica la energ\\u00EDa del valle para las pr\\u00F3ximas d\\u00E9cadas. Construye, retira y observa el CO\\u2082, la temperatura y los apagones. Mant\\u00E9n las luces encendidas y el planeta fresco.",
+  "l0": "El carbón y el gas lanzan CO₂ al aire; los bosques lo absorben. Apaga el carbón y mantén las luces.",
+  "w0": "Quemar combustibles fósiles añade dióxido de carbono, que atrapa calor. Los bosques son sumideros de carbono.",
+  "l1": "El viento y el sol casi no emiten. Añádelos, retira el carbón, pero mantén la oferta por encima de la demanda.",
+  "w1": "La eólica y la solar emiten poco, pero la demanda debe cubrirse a todas horas.",
+  "l2": "Sin almacenamiento las renovables solo cubren parte de la demanda. Añade baterías o habrá apagones.",
+  "w2": "Las renovables intermitentes necesitan almacenamiento o respaldo para ser fiables.",
+  "l3": "La eficiencia baja la demanda y la nuclear da energía limpia constante. Planifica las décadas.",
+  "w3": "La eficiencia y la energía limpia constante reducen emisiones sin apagones.",
+  "l4": "Pasado el punto de inflexión los bosques absorben mucho menos. Quédate por debajo.",
+  "w4": "El clima tiene puntos de inflexión: el calentamiento puede debilitar los sumideros de carbono y acelerarse.",
+  "l5": "Llega al año final con el CO₂ suficientemente bajo para el cero neto. Usa todo lo aprendido.",
+  "w5": "Cero neto es equilibrar emisiones y absorción, y exige todas las herramientas a la vez."
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "You are a capsule travelling through the body. Food monsters block the way. Pick the enzyme that works here, then tap the monster.",
+  "l0": "Saliva has amylase, which breaks starch into sugars. Chew through the starch.",
+  "w0": "Amylase in saliva starts digesting starch in the mouth.",
+  "l1": "The stomach is very acid. Pepsin works here; amylase stops working in acid.",
+  "w1": "Pepsin works in stomach acid; different enzymes have different best pH.",
+  "l2": "Fat needs bile to be split into droplets before lipase can work.",
+  "w2": "Bile emulsifies fat so lipase can digest it.",
+  "l3": "The small intestine is alkaline: trypsin and lipase work, pepsin does not.",
+  "w3": "The pancreas sends enzymes into the alkaline small intestine, where most digestion and absorption happens.",
+  "l4": "Gut flora ferment the fibre that no enzyme can break down.",
+  "w4": "Gut bacteria ferment fibre in the large intestine.",
+  "l5": "Mouth, stomach, small and large intestine. Choose the right tool in every organ.",
+  "w5": "Digestion is a chain: each organ has its own conditions and enzymes."
+ },
+ "es": {
+  "intro": "Eres una c\\u00E1psula que viaja por el cuerpo. Monstruos de comida bloquean el camino. Elige la enzima que funciona aqu\\u00ED y toca al monstruo.",
+  "l0": "La saliva tiene amilasa, que rompe el almidón en azúcares. Mastica el almidón.",
+  "w0": "La amilasa de la saliva empieza a digerir el almidón en la boca.",
+  "l1": "El estómago es muy ácido. La pepsina funciona aquí; la amilasa deja de funcionar con ácido.",
+  "w1": "La pepsina funciona en el ácido del estómago; cada enzima tiene su pH óptimo.",
+  "l2": "La grasa necesita bilis para dividirse en gotas antes de que actúe la lipasa.",
+  "w2": "La bilis emulsiona la grasa para que la lipasa la digiera.",
+  "l3": "El intestino delgado es alcalino: funcionan tripsina y lipasa, la pepsina no.",
+  "w3": "El páncreas envía enzimas al intestino delgado alcalino, donde ocurre la mayor parte de la digestión y absorción.",
+  "l4": "La flora intestinal fermenta la fibra que ninguna enzima puede romper.",
+  "w4": "Las bacterias intestinales fermentan la fibra en el intestino grueso.",
+  "l5": "Boca, estómago, intestino delgado y grueso. Elige la herramienta correcta en cada órgano.",
+  "w5": "La digestión es una cadena: cada órgano tiene sus condiciones y enzimas."
+ }
+}

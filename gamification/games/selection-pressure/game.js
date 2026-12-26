@@ -1,6 +1,8 @@
-/* Selection Pressure: UI, rendering and the field notebook around sim.js. Canvas 2D "field station" visualisation:
-   textured soil you can paint, beetles with shaded bodies and animated legs, hawk shadows that hunt by sight, live charts. EN + ES. */
-import { createWorld, step, paint, setAllTone, toneAt, conspicuity, sample, histogram, syncHawks, W, H, GW, GH } from "./sim.js?v=1";
+/* Selection Pressure: UI, input and the field notebook around sim.js. The habitat is drawn by view3d.js (3D island,
+   paintable ground, beetles, circling and diving hawks), with view2d.js as the no-WebGL fallback. EN + ES. */
+import { createWorld, step, paint, setAllTone, toneAt, conspicuity, sample, histogram, syncHawks, addPlants, W, H } from "./sim.js?v=1";
+import { createView3D, rgbOf } from "./view3d.js?v=4";
+import { createView2D } from "./view2d.js?v=1";
 import { sfx, muteButton } from "../../engine/game/audio.js?v=29";
 
 const qs = new URLSearchParams(location.search);
@@ -18,7 +20,7 @@ const STR = {
     n_drought: "Less food means fewer babies. Which beetles are left matters when the plants come back.",
     n_small: "The colony is very small. When there are few beetles, luck matters more than colour.",
     n_mismatch: "Beetles that stand out from the ground get eaten more. Look at where the colour chart is heading.",
-    g1: "Make the colony darker (average colour below 30%)", g2: "Make the colony lighter (average colour above 72%)", g3: "Keep dark and light beetles together for 40 seconds", g4: "Survive a drought with at least 20 beetles", done: "Challenge complete!" },
+    g1: "Make the colony darker (average colour below 30%)", g2: "Make the colony lighter (average colour above 72%)", g3: "Keep dark and light beetles together for 40 seconds", g4: "Survive a drought with at least 20 beetles", done: "Challenge complete!", hint: "Drag to paint. Tap a beetle to inspect it.", tHawks: (n) => n === 0 ? "The sky is empty. No hawks." : `Hawks circling: ${n}`, tFood: (v) => `Food: ${v}%` },
   es: { back: "Play Lab", introTitle: "Da forma a un hábitat. Mira cómo ocurre la evolución.", introBody: "Aquí vive una colonia de escarabajos. Cada uno es un poco distinto y su color se hereda a sus crías. Los halcones hambrientos cazan con la vista. No controlas a los escarabajos, solo su mundo. Pinta el suelo, añade o quita halcones, cambia la comida y mira en qué se convierte la colonia.", start: "Empezar",
     habitat: "Hábitat", paint: "Pinta el suelo", dark: "Oscuro", light: "Claro", size: "Tamaño del pincel", hawks: "Halcones", food: "Comida", drought: "Sequía", reset: "Nueva colonia", colour: "Color de la colonia", chartNote: "Arriba: cuántos escarabajos hay de cada tono. Abajo: el color medio a lo largo del tiempo (y el número de escarabajos, en blanco).", notebook: "Cuaderno de campo", goals: "Retos",
     gen: "Generación", beetles: "Escarabajos", day: "Día", vis: "Los halcones lo ven aquí:", colourWord: "Color", speedWord: "Velocidad", darkW: "oscuro", lightW: "claro", gen1: "Generación",
@@ -31,7 +33,7 @@ const STR = {
     n_drought: "Menos comida significa menos crías. Qué escarabajos quedan importa cuando vuelven las plantas.",
     n_small: "La colonia es muy pequeña. Con pocos escarabajos, la suerte pesa más que el color.",
     n_mismatch: "Los escarabajos que destacan sobre el suelo se comen más. Mira hacia dónde va el gráfico de color.",
-    g1: "Haz la colonia más oscura (color medio por debajo del 30%)", g2: "Haz la colonia más clara (color medio por encima del 72%)", g3: "Mantén juntos escarabajos oscuros y claros durante 40 segundos", g4: "Sobrevive a una sequía con al menos 20 escarabajos", done: "¡Reto completado!" }
+    g1: "Haz la colonia más oscura (color medio por debajo del 30%)", g2: "Haz la colonia más clara (color medio por encima del 72%)", g3: "Mantén juntos escarabajos oscuros y claros durante 40 segundos", g4: "Sobrevive a una sequía con al menos 20 escarabajos", done: "¡Reto completado!", hint: "Arrastra para pintar. Toca un escarabajo para verlo.", tHawks: (n) => n === 0 ? "Cielo vacío. No hay halcones." : `Halcones volando: ${n}`, tFood: (v) => `Comida: ${v}%` }
 };
 const T = () => STR[lang];
 const $ = (s) => document.querySelector(s);
@@ -41,59 +43,16 @@ function applyLang() { document.documentElement.lang = lang; document.querySelec
 let world = createWorld({ tone: 0.7, hawks: 1, food: 0.55 }), speed = 1, started = false, brushTone = 0.08, brushR = 4, selected = null, startColour = 0.5, drought = { on: false, end: 0 };
 const seen = new Set(), logEl = $("#log"), noteEl = $("#note"), goalsEl = $("#goals");
 let predict = null, changed = false, goalState = JSON.parse(localStorage.getItem("pl-sp-goals") || "{}"), bothSince = null, droughtCheck = null;
-const parts = [], swoopFx = []; let shake = 0;
 
-// ---------- canvas ----------
-const cv = $("#world"), g = cv.getContext("2d"); let dpr = 1, cw = 0, ch = 0, sc = 1;
-function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); const r = cv.getBoundingClientRect(); cw = Math.round(r.width * dpr); ch = Math.round(r.height * dpr); cv.width = cw; cv.height = ch; sc = cw / W; drawChartsSoon(); }
-new ResizeObserver(resize).observe(cv);
-const soilCv = document.createElement("canvas"); soilCv.width = GW; soilCv.height = GH; const soilG = soilCv.getContext("2d"), soilImg = soilG.createImageData(GW, GH);
-const grain = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - 0.5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return c; })();
-const lerp = (a, b, t) => a + (b - a) * t, mix = (c1, c2, t) => [lerp(c1[0], c2[0], t), lerp(c1[1], c2[1], t), lerp(c1[2], c2[2], t)];
-const DARK = [46, 34, 30], LIGHT = [216, 190, 150], rgbOf = (t) => mix(DARK, LIGHT, Math.max(0, Math.min(1, t)));
-const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
-let soilDirty = true;
-let bake = null;
-function drawSoil() {
-  if (soilDirty || !bake || bake.width !== cw || bake.height !== ch) {
-    for (let i = 0; i < GW * GH; i++) { const c = rgbOf(world.tone[i]); soilImg.data[i * 4] = c[0]; soilImg.data[i * 4 + 1] = c[1]; soilImg.data[i * 4 + 2] = c[2]; soilImg.data[i * 4 + 3] = 255; } soilG.putImageData(soilImg, 0, 0); soilDirty = false;
-    if (!bake) bake = document.createElement("canvas"); bake.width = cw; bake.height = ch; const x = bake.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(soilCv, 0, 0, cw, ch);
-    x.save(); x.globalCompositeOperation = "soft-light"; x.globalAlpha = 0.55; x.fillStyle = x.createPattern(grain, "repeat"); x.fillRect(0, 0, cw, ch); x.restore();
-    const v = x.createRadialGradient(cw / 2, ch / 2, ch * 0.35, cw / 2, ch / 2, ch * 0.85); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.45)"); x.fillStyle = v; x.fillRect(0, 0, cw, ch);
-  }
-  g.drawImage(bake, 0, 0);
+// ---------- view (3D, with a flat fallback) ----------
+const cv = $("#world"); let view = null, soilDirty = true, cursor = null, preview = 0;
+const css = (c) => `rgb(${c.map((v) => v | 0)})`;
+async function makeView() {
+  try { view = await createView3D(cv); } catch (e) { console.warn("3D unavailable, using flat view", e); view = createView2D(cv); $("#cam").hidden = true; }
+  new ResizeObserver(() => { view.resize(); drawChartsSoon(); }).observe(cv); view.resize();
 }
-function drawPlant(p, t) { const x = p.x * sc, y = p.y * sc, s = sc * (1 + Math.sin(t * 2 + p.x) * 0.04); g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(x + 2 * s, y + 3 * s, 8 * s, 4 * s, 0, 0, 7); g.fill();
-  [[0, 0, 7, "#3f9a45"], [-5, 2, 5, "#4fb552"], [5, 2, 5, "#58c05a"], [0, -4, 4, "#7fd36a"]].forEach(([dx, dy, r, c]) => { g.fillStyle = c; g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, 7); g.fill(); }); }
-const sprites = new Map(); let spriteSc = 0;
-function bodySprite(colour) {
-  if (spriteSc !== sc) { sprites.clear(); spriteSc = sc; } const key = Math.round(colour * 24);
-  let sp = sprites.get(key); if (sp) return sp; const s = sc * 1.25, col = rgbOf(key / 24), pad = 14 * s, c = document.createElement("canvas"); c.width = Math.ceil(pad * 2); c.height = Math.ceil(pad * 2); const x = c.getContext("2d"); x.translate(pad, pad);
-  x.fillStyle = "rgba(0,0,0,.28)"; x.beginPath(); x.ellipse(1.5 * s, 2.5 * s, 8 * s, 5 * s, 0, 0, 7); x.fill();
-  const gr = x.createRadialGradient(-1 * s, -2 * s, 1 * s, 0, 0, 8 * s); gr.addColorStop(0, css(mix(col, [255, 255, 255], 0.25))); gr.addColorStop(0.7, css(col)); gr.addColorStop(1, css(mix(col, [0, 0, 0], 0.3)));
-  x.fillStyle = gr; x.beginPath(); x.ellipse(0, 0, 7.5 * s, 5.2 * s, 0, 0, 7); x.fill();
-  x.strokeStyle = css(mix(col, [0, 0, 0], 0.5), 0.55); x.lineWidth = 0.9 * s; x.beginPath(); x.moveTo(-6 * s, 0); x.lineTo(5 * s, 0); x.stroke();
-  x.fillStyle = css(mix(col, [0, 0, 0], 0.35)); x.beginPath(); x.ellipse(7.2 * s, 0, 2.8 * s, 2.6 * s, 0, 0, 7); x.fill();
-  x.strokeStyle = css(mix(col, [0, 0, 0], 0.5)); x.lineWidth = 0.9 * s; x.beginPath(); x.moveTo(8.5 * s, -1 * s); x.lineTo(11 * s, -3 * s); x.moveTo(8.5 * s, 1 * s); x.lineTo(11 * s, 3 * s); x.stroke();
-  sp = { c, pad, col: mix(col, [0, 0, 0], 0.55) }; sprites.set(key, sp); return sp;
-}
-function drawBeetle(b, t) {
-  const x = b.x * sc, y = b.y * sc, s = sc * 1.25, sp = bodySprite(b.colour);
-  g.save(); g.translate(x, y); g.rotate(b.a);
-  g.strokeStyle = css(sp.col, 0.9); g.lineWidth = 1.1 * s; const ph = t * 12 * b.speed; g.beginPath();
-  for (let i = -1; i <= 1; i++) for (const sd of [-1, 1]) { const w = Math.sin(ph + i * 1.6 + (sd > 0 ? 0 : 3)) * 2; g.moveTo(i * 3 * s, sd * 3 * s); g.lineTo(i * 3 * s + w * s, sd * 8 * s); } g.stroke();
-  g.drawImage(sp.c, -sp.pad, -sp.pad); g.restore();
-  if (selected === b) { g.strokeStyle = "#E3B230"; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(x, y, 14 * sc * 1.25, 0, 7); g.stroke(); }
-}
-function drawHawk(h, t) {
-  if (h.state === "idle") return; const x = h.x * sc, y = h.y * sc, big = h.state === "swoop" ? 1 + (1 - Math.min(1, h.t / 0.85)) * 0.8 : 1.1;
-  g.save(); g.translate(x, y); g.rotate(Math.atan2((h.ty || y) - h.fromY, (h.tx || x) - h.fromX)); g.fillStyle = "rgba(0,0,0,.42)"; g.beginPath();
-  const s = sc * 24 * big; g.moveTo(s * 1.2, 0); g.quadraticCurveTo(s * 0.2, -s * 1.5, -s * 1.2, -s * 1.1); g.quadraticCurveTo(-s * 0.4, -s * 0.2, -s * 0.8, 0); g.quadraticCurveTo(-s * 0.4, s * 0.2, -s * 1.2, s * 1.1); g.quadraticCurveTo(s * 0.2, s * 1.5, s * 1.2, 0); g.fill(); g.restore();
-  if (h.state === "swoop" && h.target) { const tx = h.target.x * sc, ty = h.target.y * sc, k = Math.min(1, h.t / 0.85); g.strokeStyle = `rgba(229,101,77,${0.3 + k * 0.6})`; g.lineWidth = 2 * dpr; g.setLineDash([6 * dpr, 5 * dpr]); g.beginPath(); g.arc(tx, ty, (26 - 12 * k) * sc * 1.25, 0, 7); g.stroke(); g.setLineDash([]); }
-}
-function spawn(x, y, n, col, kind) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (kind === "feather" ? 60 : 30) + Math.random() * 70; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.9 + Math.random() * 0.5, max: 1.3, col, kind, r: 1.5 + Math.random() * 2 }); } }
-function drawParts(dt) { for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96;
-  if (p.kind === "ring") { const k = 1 - p.life / p.max; g.strokeStyle = css(p.col, 1 - k); g.lineWidth = 2 * dpr; g.beginPath(); g.arc(p.x * sc, p.y * sc, (6 + k * 26) * sc, 0, 7); g.stroke(); } else { g.fillStyle = css(p.col, Math.min(1, p.life)); g.beginPath(); g.arc(p.x * sc, p.y * sc, p.r * sc * (p.kind === "feather" ? 1.4 : 1), 0, 7); g.fill(); } } }
+let toastT = 0;
+function toast(text) { const el = $("#toast"); el.textContent = text; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (el.hidden = true), 2600); }
 
 // ---------- charts ----------
 const hc = $("#hist"), tcv = $("#trend"); let chartTimer = 0;
@@ -139,21 +98,41 @@ function paintPredict() {
 }
 function checkPredict(s) { if (predict && !predict.result && s.gen >= predict.gen + 8) { const d = s.colour - predict.colour, r = Math.abs(d) < 0.06 ? 0 : d > 0 ? 1 : -1, word = r === 0 ? T().rSame : r > 0 ? T().rLighter : T().rDarker; predict.result = T().pDone(predict.label, word) + (r === predict.dir ? " \u2713" : ""); paintPredict(); sfx.play(r === predict.dir ? "levelup" : "click"); } }
 
-// ---------- input ----------
-let painting = false;
-const toWorld = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
-function paintAt(e) { const [x, y] = toWorld(e); paint(world, x, y, brushR * 12, brushTone); soilDirty = true; if (!changed) { changed = true; note("n_change"); paintPredict(); } }
-cv.addEventListener("pointerdown", (e) => { if (!started) return; const [x, y] = toWorld(e); const hit = world.beetles.reduce((bst, b) => { const d = Math.hypot(b.x - x, b.y - y); return d < 26 && (!bst || d < bst.d) ? { b, d } : bst; }, null);
-  if (hit) { selected = hit.b; showTip(); sfx.play("click"); return; } selected = null; $("#tip").hidden = true; painting = true; cv.setPointerCapture(e.pointerId); paintAt(e); });
-cv.addEventListener("pointermove", (e) => { if (painting) paintAt(e); }); cv.addEventListener("pointerup", () => (painting = false)); cv.addEventListener("pointercancel", () => (painting = false));
-function showTip() { const tip = $("#tip"), b = selected; if (!b || !world.beetles.includes(b)) { tip.hidden = true; return; } const col = rgbOf(b.colour), vis = Math.round(conspicuity(world, b) * 100); const r = cv.getBoundingClientRect(), px = Math.min(r.width - 230, Math.max(6, (b.x / W) * r.width + 14)), py = Math.min(r.height - 110, Math.max(6, (b.y / H) * r.height - 70));
+// ---------- input: drag paints, a short tap on a beetle inspects it, right-drag turns the view ----------
+let press = null, turning = null;
+const brushWorld = () => brushR * 14;
+function dab(x, y) { paint(world, x, y, brushWorld(), brushTone, 0.9); soilDirty = true; if (!changed) { changed = true; note("n_change"); paintPredict(); } }
+function stroke(to) { const from = press.last || to, d = Math.hypot(to[0] - from[0], to[1] - from[1]), n = Math.max(1, Math.ceil(d / (brushWorld() * 0.4))); for (let k = 1; k <= n; k++) dab(from[0] + (to[0] - from[0]) * k / n, from[1] + (to[1] - from[1]) * k / n); press.last = to; }
+cv.addEventListener("contextmenu", (e) => e.preventDefault());
+cv.addEventListener("pointerdown", (e) => {
+  if (!started || !view) return; cv.setPointerCapture(e.pointerId);
+  if (e.button === 2) { turning = [e.clientX, e.clientY]; return; }
+  const p = view.pick(e.clientX, e.clientY); if (!p) return;
+  const hit = world.beetles.reduce((best, b) => { const d = Math.hypot(b.x - p[0], b.y - p[1]); return d < 22 && (!best || d < best.d) ? { b, d } : best; }, null);
+  press = { x: e.clientX, y: e.clientY, hit: hit && hit.b, painting: !hit, last: null }; cursor = p;
+  selected = null; $("#tip").hidden = true; if (press.painting) stroke(p);
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!view) return;
+  if (turning) { view.rotate((turning[0] - e.clientX) * 0.006); view.tilt((e.clientY - turning[1]) * 0.005); turning = [e.clientX, e.clientY]; return; }
+  const p = view.pick(e.clientX, e.clientY); cursor = p;
+  if (!press || !p) return;
+  if (!press.painting && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) press.painting = true;
+  if (press.painting) stroke(p);
+});
+const release = () => { if (press && !press.painting && press.hit) { selected = press.hit; showTip(); sfx.play("click"); } press = null; turning = null; };
+cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", () => { press = turning = null; cursor = null; });
+cv.addEventListener("pointerleave", () => { if (!press) cursor = null; });
+cv.addEventListener("wheel", (e) => { if (!started) return; e.preventDefault(); view.zoom(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
+document.querySelectorAll("#cam button").forEach((b) => b.addEventListener("click", () => { const a = b.dataset.cam; if (a === "left") view.rotate(-0.35); else if (a === "right") view.rotate(0.35); else if (a === "low") view.tilt(-0.18); else if (a === "high") view.tilt(0.18); else view.zoom(a === "in" ? 1.25 : 0.8); sfx.play("click"); }));
+function showTip() { const tip = $("#tip"), b = selected; if (!b || !world.beetles.includes(b)) { tip.hidden = true; return; } const col = rgbOf(b.colour), vis = Math.round(conspicuity(world, b) * 100); const r = cv.getBoundingClientRect(), [sx, sy] = view.project(b.x, b.y), px = Math.min(r.width - 230, Math.max(6, sx + 18)), py = Math.min(r.height - 110, Math.max(6, sy - 70));
   tip.style.left = px + "px"; tip.style.top = py + "px"; tip.hidden = false; tip.innerHTML = `<div><span class="sw" style="background:${css(col)}"></span><b>${T().colourWord}: ${Math.round(b.colour * 100)}%</b></div><div>${T().speedWord}: ${b.speed.toFixed(2)}</div><div>${T().gen1} ${b.gen}</div><div>${T().vis} <b>${vis}%</b></div>`; }
 document.querySelectorAll("#brush button").forEach((b) => b.addEventListener("click", () => { brushTone = +b.dataset.tone; document.querySelectorAll("#brush button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); sfx.play("click"); }));
-$("#bsize").addEventListener("input", (e) => (brushR = +e.target.value));
+$("#bsize").addEventListener("input", (e) => { brushR = +e.target.value; preview = performance.now() + 1400; });
 $("#hless").addEventListener("click", () => setHawks(world.levers.hawks - 1)); $("#hmore").addEventListener("click", () => setHawks(world.levers.hawks + 1));
-function setHawks(n) { world.levers.hawks = Math.max(0, Math.min(5, n)); $("#hn").textContent = world.levers.hawks; syncHawks(world); if (!changed) { changed = true; note("n_change"); paintPredict(); } sfx.play("click"); }
-$("#food").addEventListener("input", (e) => { world.levers.food = +e.target.value / 100; if (!changed) { changed = true; note("n_change"); paintPredict(); } });
-$("#drought").addEventListener("click", () => { drought = { on: true, end: world.t + 30 }; world.levers.droughtUntil = world.t + 30; droughtCheck = world.t + 36; note("n_drought", true); sfx.play("whoosh"); });
+function setHawks(n) { world.levers.hawks = Math.max(0, Math.min(5, n)); $("#hn").textContent = world.levers.hawks; syncHawks(world); toast(T().tHawks(world.levers.hawks)); if (!changed) { changed = true; note("n_change"); paintPredict(); } sfx.play("click"); }
+$("#food").addEventListener("input", (e) => { world.levers.food = +e.target.value / 100; addPlants(world, Math.round(8 + world.levers.food * 170)); toast(T().tFood(e.target.value)); if (!changed) { changed = true; note("n_change"); paintPredict(); } });
+$("#drought").addEventListener("click", () => { drought = { on: true, end: world.t + 30 }; world.levers.droughtUntil = world.t + 30; droughtCheck = world.t + 36; addPlants(world, 6); toast(T().n_drought); note("n_drought", true); sfx.play("whoosh"); });
 $("#reset").addEventListener("click", () => { const keepH = world.levers.hawks, keepF = world.levers.food; world = createWorld({ tone: 0.7, hawks: keepH, food: keepF }); startColour = sample(world).colour; predict = null; changed = false; bothSince = null; droughtCheck = null; selected = null; $("#tip").hidden = true; soilDirty = true; paintPredict(); note("noteStart", true); sfx.play("click"); });
 document.querySelectorAll(".sp-time button").forEach((b) => b.addEventListener("click", () => { speed = +b.dataset.speed; document.querySelectorAll(".sp-time button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
 $("#lang").addEventListener("click", () => { lang = lang === "es" ? "en" : "es"; applyLang(); paintGoals(); paintPredict(); noteEl.textContent = T()[[...seen].pop() || "noteStart"] || T().noteStart; });
@@ -167,15 +146,15 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
   if (started && speed > 0) { acc += dt * speed; let steps = 0; while (acc >= 1 / 30 && steps < 40) { step(world, 1 / 30); acc -= 1 / 30; steps++; } if (steps === 40) acc = 0; }
   for (const ev of world.events.splice(0)) {
-    if (ev.k === "kill") { spawn(ev.x, ev.y, 10, [235, 235, 230], "feather"); spawn(ev.x, ev.y, 8, rgbOf(ev.colour), "dust"); shake = 6; if (speed < 10) sfx.play("thud"); }
-    else if (ev.k === "birth") { parts.push({ x: ev.x, y: ev.y, vx: 0, vy: 0, life: 0.9, max: 0.9, col: rgbOf(ev.colour), kind: "ring" }); if (speed <= 1 && Math.random() < 0.35) sfx.play("click"); }
-    else if (ev.k === "eat") spawn(ev.x, ev.y, 3, [120, 210, 100], "dust"); else if (ev.k === "swoop" && speed <= 4) sfx.play("whoosh"); else if (ev.k === "miss") spawn(ev.x, ev.y, 6, [255, 255, 255], "dust");
+    view.event(ev);
+    if (ev.k === "kill" && speed < 10) sfx.play("thud"); else if (ev.k === "birth" && speed <= 1 && Math.random() < 0.35) sfx.play("click"); else if (ev.k === "swoop" && speed <= 4) sfx.play("whoosh");
   }
-  g.save(); if (shake > 0.1) { g.translate((Math.random() - 0.5) * shake * dpr, (Math.random() - 0.5) * shake * dpr); shake *= 0.85; } else shake = 0;
-  drawSoil(); world.plants.forEach((p) => drawPlant(p, t)); [...world.beetles].sort((a, b) => a.y - b.y).forEach((b) => drawBeetle(b, t)); world.hawks.forEach((h) => drawHawk(h, t)); drawParts(dt); g.restore();
+  if (soilDirty) { view.soil(world.tone); soilDirty = false; }
+  const at = cursor || (now < preview ? [W / 2, H / 2] : null);
+  view.frame(world, t, dt, { selected: selected && world.beetles.includes(selected) ? selected : null, brush: started && at ? { x: at[0], y: at[1], r: brushWorld(), tone: brushTone } : null, drought: world.t < world.levers.droughtUntil });
   if (selected) { if (world.beetles.includes(selected)) showTip(); else { selected = null; $("#tip").hidden = true; } }
   hudT += dt; if (hudT > 0.5) { hudT = 0; const s = sample(world); $("#hud-gen").textContent = `${T().gen} ${s.gen.toFixed(1)}`; $("#hud-n").textContent = `${T().beetles} ${s.n}`; $("#hud-t").textContent = `${T().day} ${Math.floor(world.t / 10)}`; drawCharts(); if (started) { checkGoals(s); insights(s); checkPredict(s); } }
   requestAnimationFrame(frame);
 }
-applyLang(); paintGoals(); noteEl.textContent = T().noteStart; seen.add("noteStart"); startColour = sample(world).colour; resize(); requestAnimationFrame(frame);
-window.__sp = { setAll(t) { setAllTone(world, t); soilDirty = true; }, hawks(n) { setHawks(n); }, get world() { return world; }, step, sample };
+applyLang(); paintGoals(); noteEl.textContent = T().noteStart; seen.add("noteStart"); startColour = sample(world).colour; makeView().then(() => requestAnimationFrame(frame));
+window.__sp = { setAll(t) { setAllTone(world, t); soilDirty = true; }, hawks(n) { setHawks(n); }, get world() { return world; }, step, sample, get view() { return view; } };

@@ -1,0 +1,32 @@
+{
+ "en": {
+  "intro": "Run the neon tunnel. Each gate wants a wave: set your frequency (left and right) and amplitude (up and down) to match it.",
+  "l0": "Gates show a wave. Drag the pad until your cyan wave sits on the yellow one. Frequency is how many waves fit the box.",
+  "w0": "Frequency is how many wave cycles happen per second: it sets the pitch.",
+  "l1": "Amplitude is how tall the wave is: loudness. Match both height and frequency.",
+  "w1": "Amplitude is the height of a wave: it sets the loudness.",
+  "l2": "Noise gates: send the mirror wave. Same frequency and height, but flip the phase. The two waves add to a flat line, silence.",
+  "w2": "Destructive interference: two equal waves in opposite phase cancel out. That is how noise-cancelling headphones work.",
+  "l3": "Every glass has a natural frequency. Sweep the frequency: when the glass shakes hardest, hold it until it shatters.",
+  "w3": "Resonance: pushing at an object's natural frequency builds up a large vibration, enough to shatter glass.",
+  "l4": "Matching, cancelling and shattering, one after another.",
+  "w4": "Waves of different frequency and phase add up in different ways: always check pitch, loudness and phase.",
+  "l5": "The whole concert: faster gates, every trick.",
+  "w5": "Sound, light and radio are all waves, and these same ideas describe them."
+ },
+ "es": {
+  "intro": "Recorre el túnel de neón. Cada puerta pide una onda: ajusta tu frecuencia (izquierda y derecha) y amplitud (arriba y abajo) para igualarla.",
+  "l0": "Las puertas muestran una onda. Arrastra el panel hasta que tu onda cian coincida con la amarilla. La frecuencia es cuántas ondas caben en el recuadro.",
+  "w0": "La frecuencia es cuántos ciclos de onda ocurren por segundo: determina el tono.",
+  "l1": "La amplitud es la altura de la onda: el volumen. Iguala la altura y la frecuencia.",
+  "w1": "La amplitud es la altura de una onda: determina el volumen.",
+  "l2": "Puertas de ruido: envía la onda espejo. Misma frecuencia y altura, pero invierte la fase. Las dos ondas suman una línea plana: silencio.",
+  "w2": "Interferencia destructiva: dos ondas iguales en fase opuesta se anulan. Así funcionan los auriculares con cancelación de ruido.",
+  "l3": "Cada cristal tiene una frecuencia natural. Barre la frecuencia: cuando el cristal tiembla más, mantenla hasta que se rompa.",
+  "w3": "Resonancia: empujar a la frecuencia natural de un objeto acumula una vibración enorme, suficiente para romper un cristal.",
+  "l4": "Igualar, cancelar y romper, una puerta tras otra.",
+  "w4": "Las ondas de distinta frecuencia y fase se suman de formas distintas: revisa siempre tono, volumen y fase.",
+  "l5": "El concierto completo: puertas más rápidas, todos los trucos.",
+  "w5": "El sonido, la luz y la radio son ondas, y estas mismas ideas las describen."
+ }
+}
