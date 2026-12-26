@@ -7,4 +7,32 @@
 .pl-get .card.yours { border-top-color: var(--mustard); outline: 3px solid var(--mustard); }
 .pl-get-head { display: flex; align-items: center; gap: 1rem; }
 .pl-get-head img { flex: none; }
-.pl-logo img { width: 1.15em; height: 1.15em; flex: none; }
+.pl-logo img { width: .95em; height: .95em; flex: none; }
+@media (min-width: 821px) { .playlab .pl-hero__inner { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } .playlab .pl-hero h1.pl-logo { flex-wrap: nowrap; gap: .2em; font-size: clamp(3rem, 7.2vw, 5.6rem); white-space: nowrap; } }
+
+/* Hero: a phone with Play Lab among greyed-out apps */
+.pl-getphone { display: grid; justify-items: center; gap: .7rem; text-align: center; min-width: 0; }
+.pl-phone { width: min(17rem, 100%); padding: .6rem; border-radius: 2.6rem; background: #0f1215; border: 3px solid #5b636c; box-shadow: 0 0 0 6px #ffffff0d, 0 28px 50px #0008, 0 0 70px #E3B23055; rotate: 3deg; animation: pl-float 6s ease-in-out infinite; }
+.pl-screen { display: grid; justify-items: center; gap: .55rem; padding: .7rem .9rem 1.1rem; border-radius: 2.1rem; background: radial-gradient(circle at 50% 42%, #2F7F7C 0, #1f3b45 38%, #1a1f26 75%); }
+.pl-notch { width: 5rem; height: 1.1rem; border-radius: 9px; background: #0f1215; }
+.pl-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; width: 100%; }
+.pl-apps i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 28%; background: #ffffff1c; opacity: .65; }
+.pl-apps svg { width: 58%; fill: none; stroke: #c9ced3; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pl-appicon { position: relative; display: block; margin-top: .5rem; border-radius: 28px; background: #2B3036; border: 3px solid #E3B230; padding: 4px; animation: pl-hop 3s ease-in-out infinite; }
+.pl-appicon::after { content: ""; position: absolute; inset: -10px; border-radius: 36px; border: 3px solid #E3B230; opacity: 0; animation: pl-ring 3s ease-out infinite; pointer-events: none; }
+.pl-appicon img { display: block; }
+.pl-appicon em { position: absolute; top: -10px; right: -10px; min-width: 1.7rem; line-height: 1.7rem; border-radius: 99px; background: #C9453B; color: #fff; font: 700 .95rem var(--font-hud); font-style: normal; }
+.pl-screen p { margin: 0; color: #fff; }
+.pl-appname { font: 400 1.35rem/1.1 var(--font-game); }
+.pl-appcount { font: 600 .85rem var(--font-hud); margin-bottom: .2rem !important; }
+.pl-install { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 56px; margin-top: .4rem; border-radius: 16px; background: #E3B230; color: #2B3036; font: 700 1.2rem var(--font-hud); text-decoration: none; box-shadow: 0 6px 0 #9a7616; }
+.pl-install:hover, .pl-install:focus-visible { background: #f2c44a; color: #2B3036; }
+.pl-install:active { translate: 0 4px; box-shadow: 0 2px 0 #9a7616; }
+.pl-install svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pl-avail { margin: .6rem 0 0; font: 600 .8rem var(--font-hud); letter-spacing: .2em; text-transform: uppercase; color: #E3B230; }
+.pl-platforms { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 0; padding: 0; list-style: none; max-width: 17rem; }
+.pl-platforms li { margin: 0; padding: .25rem .7rem; border-radius: 99px; border: 1px solid #ffffff55; color: #fff; font: 600 .85rem var(--font-hud); }
+@keyframes pl-float { 50% { translate: 0 -8px; } }
+@keyframes pl-hop { 0%, 70%, 100% { translate: 0; } 80% { translate: 0 -12px; } 90% { translate: 0 2px; } }
+@keyframes pl-ring { 70% { opacity: .9; scale: .95; } 100% { opacity: 0; scale: 1.25; } }
+@media (prefers-reduced-motion: reduce) { .pl-phone, .pl-appicon, .pl-appicon::after { animation: none; } }
