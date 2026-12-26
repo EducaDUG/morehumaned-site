@@ -1,6 +1,7 @@
 /* Shared shell for Play Lab games: header (back, title, language, mute), level menu with stars and unlocks, win card, toast.
    Games supply their own mechanics, art and theme. Reuse engineering, reinvent experiences (see GAME_INNOVATION_REGISTRY.md). */
 import { sfx, muteButton } from "./game/audio.js?v=29";
+import { setBack } from "./back.js?v=1";
 const qs = new URLSearchParams(location.search);
 export function createGame({ id, name, levels, theme = {}, sub, help }) {
   let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
@@ -11,7 +12,7 @@ export function createGame({ id, name, levels, theme = {}, sub, help }) {
   const prog = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
   G.stars = (i) => prog()[i] || 0; G.setStars = (i, s) => { const p = prog(); p[i] = Math.max(p[i] || 0, s); try { localStorage.setItem(key, JSON.stringify(p)); } catch {} };
   G.unlocked = (i) => i === 0 || G.stars(i - 1) > 0; G.total = () => Object.values(prog()).reduce((a, b) => a + b, 0);
-  const paint = () => { document.documentElement.lang = lang; $("h1").textContent = G.t(name); document.title = G.t(name) + " | Play Lab"; $("#pk-lang").textContent = lang === "es" ? "EN" : "ES"; $("#pk-back").href = lang === "es" ? "../../es/" : "../../"; try { localStorage.setItem("pl-lang", lang); } catch {} };
+  const paint = () => { document.documentElement.lang = lang; $("h1").textContent = G.t(name); document.title = G.t(name) + " | Play Lab"; $("#pk-lang").textContent = lang === "es" ? "EN" : "ES"; setBack($("#pk-back"), lang); try { localStorage.setItem("pl-lang", lang); } catch {} };
   $("#pk-lang").onclick = () => { lang = lang === "es" ? "en" : "es"; paint(); G.onLang && G.onLang(); };
   $("#pk-mute").append(muteButton(lang)); paint();
   /* optional "i" button: how to play, any time. help = { en: { title, ok, items: [[heading, text]] }, es: ... }. The game pauses while open. */
