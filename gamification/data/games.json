@@ -552,7 +552,7 @@
       },
       "blurb": {
         "en": "Walk a dark house with a torch and a multimeter, and find the broken cable by reading the voltages.",
-        "es": "Recorre una casa a oscuras con linterna y multimetro, y encuentra el cable roto leyendo los voltajes."
+        "es": "Recorre una casa a oscuras con linterna y multímetro, y encuentra el cable roto leyendo los voltajes."
       },
       "status": "live",
       "genre": "adventure",
@@ -584,7 +584,7 @@
       },
       "blurb": {
         "en": "Plan a valley's power, forests and efficiency across ten decades and watch the climate respond.",
-        "es": "Planifica la energia, los bosques y la eficiencia de un valle durante diez decadas y mira como responde el clima."
+        "es": "Planifica la energía, los bosques y la eficiencia de un valle durante diez décadas y mira cómo responde el clima."
       },
       "status": "live",
       "genre": "management",
@@ -613,11 +613,11 @@
       "id": "cell-squad",
       "name": {
         "en": "Cell Squad",
-        "es": "Escuadron celular"
+        "es": "Escuadrón celular"
       },
       "blurb": {
         "en": "Defend a capillary with white blood cells, antibodies and vaccines against changing germs.",
-        "es": "Defiende un capilar con globulos blancos, anticuerpos y vacunas frente a germenes que cambian."
+        "es": "Defiende un capilar con glóbulos blancos, anticuerpos y vacunas frente a gérmenes que cambian."
       },
       "status": "live",
       "genre": "defence",
@@ -645,11 +645,11 @@
       "id": "dig-site",
       "name": {
         "en": "Dig Site",
-        "es": "Excavacion"
+        "es": "Excavación"
       },
       "blurb": {
         "en": "Dig layers of rock, brush out fossils and place them on a museum timeline.",
-        "es": "Excava capas de roca, limpia fosiles y colocalos en una linea del tiempo de museo."
+        "es": "Excava capas de roca, limpia fósiles y colócalos en una línea del tiempo de museo."
       },
       "status": "live",
       "genre": "adventure",
@@ -678,7 +678,7 @@
       "id": "fault-line",
       "name": {
         "en": "Fault Line",
-        "es": "Linea de falla"
+        "es": "Línea de falla"
       },
       "blurb": {
         "en": "Prepare an island for an earthquake, then find the epicentre from three sensor readings.",
@@ -710,7 +710,7 @@
       "id": "gene-garden",
       "name": {
         "en": "Gene Garden",
-        "es": "Jardin de genes"
+        "es": "Jardín de genes"
       },
       "blurb": {
         "en": "Cross plants to fill customer orders and use Punnett squares to read the odds.",
@@ -774,11 +774,11 @@
       "id": "heart-racer",
       "name": {
         "en": "Heart Racer",
-        "es": "Carrera cardiaca"
+        "es": "Carrera cardíaca"
       },
       "blurb": {
         "en": "Race a pod through the bloodstream, choose the right chamber and carry oxygen to the organs.",
-        "es": "Conduce una capsula por la sangre, elige la camara correcta y lleva oxigeno a los organos."
+        "es": "Conduce una cápsula por la sangre, elige la cámara correcta y lleva oxígeno a los órganos."
       },
       "status": "live",
       "genre": "driving",
@@ -810,7 +810,7 @@
       },
       "blurb": {
         "en": "Explore a night island, build the lighthouse battery bank and keep the lamp alive.",
-        "es": "Explora una isla de noche, monta el banco de pilas del faro y mantén la lampara encendida."
+        "es": "Explora una isla de noche, monta el banco de pilas del faro y mantén la lámpara encendida."
       },
       "status": "live",
       "genre": "adventure",
@@ -842,7 +842,7 @@
       },
       "blurb": {
         "en": "Place mirrors, filters and prisms to steer a laser through a dark temple.",
-        "es": "Coloca espejos, filtros y prismas para guiar un laser por un templo oscuro."
+        "es": "Coloca espejos, filtros y prismas para guiar un láser por un templo oscuro."
       },
       "status": "live",
       "genre": "puzzle",
@@ -906,7 +906,7 @@
       },
       "blurb": {
         "en": "Heat, cool and press a glass chamber to herd particles into the right state of matter.",
-        "es": "Calienta, enfria y presiona una camara de vidrio para llevar las particulas al estado correcto."
+        "es": "Calienta, enfría y presiona una cámara de vidrio para llevar las partículas al estado correcto."
       },
       "status": "live",
       "genre": "puzzle",
@@ -935,11 +935,11 @@
       "id": "reaction-rush",
       "name": {
         "en": "Reaction Rush",
-        "es": "Reaccion rapida"
+        "es": "Reacción rápida"
       },
       "blurb": {
         "en": "Run a chemistry kitchen and balance every batch so atoms are conserved.",
-        "es": "Dirige una cocina de quimica y equilibra cada lote para conservar los atomos."
+        "es": "Dirige una cocina de química y equilibra cada lote para conservar los átomos."
       },
       "status": "live",
       "genre": "management",
@@ -967,7 +967,7 @@
       "id": "reef-keeper",
       "name": {
         "en": "Reef Keeper",
-        "es": "Guardian del arrecife"
+        "es": "Guardián del arrecife"
       },
       "blurb": {
         "en": "Add species, set quotas and shade a reef to keep every population healthy.",
@@ -1003,7 +1003,7 @@
       },
       "blurb": {
         "en": "Run a neon tunnel, matching, cancelling and resonating waves at each gate.",
-        "es": "Corre por un tunel de neon, igualando, cancelando y haciendo resonar ondas en cada puerta."
+        "es": "Corre por un túnel de neón, igualando, cancelando y haciendo resonar ondas en cada puerta."
       },
       "status": "live",
       "genre": "driving",
@@ -1035,7 +1035,7 @@
       },
       "blurb": {
         "en": "Place ramps and bounce pads to guide a ball into the cup using real physics.",
-        "es": "Coloca rampas y trampolines para guiar una pelota a la copa con fisica real."
+        "es": "Coloca rampas y trampolines para guiar una pelota a la copa con física real."
       },
       "status": "live",
       "genre": "puzzle",
@@ -1063,11 +1063,11 @@
       "id": "seasons-orbit",
       "name": {
         "en": "Seasons Orbit",
-        "es": "Orbita de estaciones"
+        "es": "Órbita de estaciones"
       },
       "blurb": {
         "en": "Pick a latitude and planting day on a tilted planet so each crop gets the right light.",
-        "es": "Elige latitud y dia de siembra en un planeta inclinado para que cada cultivo reciba la luz adecuada."
+        "es": "Elige latitud y día de siembra en un planeta inclinado para que cada cultivo reciba la luz adecuada."
       },
       "status": "live",
       "genre": "management",
@@ -1127,11 +1127,11 @@
       "id": "tiny-electron",
       "name": {
         "en": "Tiny Electron",
-        "es": "Electron diminuto"
+        "es": "Electrón diminuto"
       },
       "blurb": {
         "en": "Run as an electron along a circuit board where resistors slow you and open switches drop you.",
-        "es": "Corre como un electron por una placa donde las resistencias te frenan y los interruptores abiertos te dejan caer."
+        "es": "Corre como un electrón por una placa donde las resistencias te frenan y los interruptores abiertos te dejan caer."
       },
       "status": "live",
       "genre": "adventure",
@@ -1163,7 +1163,7 @@
       },
       "blurb": {
         "en": "Take client commissions, solder a circuit on the workbench and test it with a real solver.",
-        "es": "Atiende encargos de clientes, suelda un circuito en el banco y pruebalo con un simulador real."
+        "es": "Atiende encargos de clientes, suelda un circuito en el banco y pruébalo con un simulador real."
       },
       "status": "live",
       "genre": "puzzle",
