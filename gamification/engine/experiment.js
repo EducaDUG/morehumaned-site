@@ -1,6 +1,6 @@
 /* "Same idea, two ways": read it vs play it, then a quick check now and again later.
    Everything stays on the device (localStorage pl-exp-v1). EN and ES. Game = Storm Chaser (storm-game.js). */
-import { mountStormChaser } from "./storm-chaser.js?v=9";
+import { mountStormChaser } from "./storm-chaser.js?v=11";
 
 const TXT = {
   en: {
