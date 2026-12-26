@@ -1,0 +1,327 @@
+[
+ {
+  "sim": "sim-circuit-symbols-old-house-parallel",
+  "style": "electric-house",
+  "date": "2026-12-08"
+ },
+ {
+  "sim": "sim-circuit-workshop",
+  "style": "synthwave-drive",
+  "date": "2026-12-08"
+ },
+ {
+  "sim": "sim-body-detectives",
+  "style": "jungle-adventure",
+  "date": "2026-12-08"
+ },
+ {
+  "sim": "sim-birth-of-the-solar-system",
+  "style": "space-arp",
+  "date": "2026-12-08"
+ },
+ {
+  "sim": "sim-solar-system-command",
+  "style": "electro-pulse",
+  "date": "2026-12-08"
+ },
+ {
+  "sim": "sim-ranger-home-rescue",
+  "style": "kids-bounce",
+  "date": "2026-12-09"
+ },
+ {
+  "sim": "sim-food-tests-lab",
+  "style": "funk-lab",
+  "date": "2026-12-09"
+ },
+ {
+  "sim": "sim-enzyme-temperature-lab",
+  "style": "cinematic-epic",
+  "date": "2026-12-10"
+ },
+ {
+  "sim": "sim-enzyme-ph-lab",
+  "style": "trap-hype",
+  "date": "2026-12-10"
+ },
+ {
+  "sim": "sim-diffusion-osmosis-lab",
+  "style": "jungle-adventure",
+  "date": "2026-12-10"
+ },
+ {
+  "sim": "sim-sports-day-length-conversions",
+  "style": "sunny-groove",
+  "date": "2026-12-11"
+ },
+ {
+  "sim": "wapp-promo-2026-12",
+  "style": "drum-and-bass",
+  "date": "2026-12-12"
+ },
+ {
+  "sim": "sim-result-inspector",
+  "style": "playful-pop",
+  "date": "2026-12-13"
+ },
+ {
+  "sim": "sim-cyber-cadet",
+  "style": "cyber-pulse",
+  "date": "2026-12-14"
+ },
+ {
+  "sim": "sim-cyber-chief",
+  "style": "hero-quest",
+  "date": "2026-12-14"
+ },
+ {
+  "sim": "sim-lantern-street-run",
+  "style": "lantern-drive",
+  "date": "2026-12-15"
+ },
+ {
+  "sim": "sim-diffusion-in-action",
+  "style": "random-walk-drift",
+  "date": "2026-12-16"
+ },
+ {
+  "sim": "sim-specialised-cells-lab",
+  "style": "microscope-wonder",
+  "date": "2026-12-16"
+ },
+ {
+  "sim": "sim-flowering-plants-lab",
+  "style": "garden-bloom",
+  "date": "2026-12-18"
+ },
+ {
+  "sim": "sim-night-tracker",
+  "style": "moonlit-trail",
+  "date": "2026-12-18"
+ },
+ {
+  "sim": "sim-levels-of-organisation-lab",
+  "style": "ladder-climb",
+  "date": "2026-12-20"
+ },
+ {
+  "sim": "sim-critter-crane",
+  "style": "workshop-tinker",
+  "date": "2026-12-20"
+ },
+ {
+  "sim": "sim-word-workshop",
+  "style": "typewriter-swing",
+  "date": "2026-12-21"
+ },
+ {
+  "sim": "sim-design-studio",
+  "style": "print-shop",
+  "date": "2026-12-21"
+ },
+ {
+  "sim": "sim-publishing-house",
+  "style": "newsroom-march",
+  "date": "2026-12-21"
+ },
+ {
+  "sim": "sim-one-breath",
+  "style": "breathing-tide",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-planetary-orbits",
+  "style": "orbit-waltz",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-marine-mammal-adaptations",
+  "style": "deep-blue-drift",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-photosynthesis-lab",
+  "style": "disco-funk-lift",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-energy-in-food-lab",
+  "style": "afrobeat-lab",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-eclipses",
+  "style": "stargazing",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-material-mouse",
+  "style": "toy-box-march",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-prokaryotes-eukaryotes-lab",
+  "style": "two-worlds-split",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-buddy-boat",
+  "style": "bossa-explorer",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-pollination-lab",
+  "style": "bee-post",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-whale-lab",
+  "style": "documentary-strings",
+  "date": "2026-12-22"
+ },
+ {
+  "sim": "sim-respiration-lab",
+  "style": "sunrise-acoustic",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-bones-in-motion",
+  "style": "lofi-study",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-leaf-light-lab",
+  "style": "puddle-jump",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-cap-and-trade-market",
+  "style": "market-forces",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-breath-rate-lab",
+  "style": "giggle-bubbles",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-muscle-pairs",
+  "style": "cartoon-chase",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-potometer-lab",
+  "style": "zoo-parade",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-bone-budget",
+  "style": "body-beats",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-pip-heat-wand",
+  "style": "giggle-bubbles",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-germination-conditions-lab",
+  "style": "lego-blocks",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-meadow-chain",
+  "style": "bedtime-stars",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-cocoa-cabin",
+  "style": "picnic-polka",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-quadrat-sampling-lab",
+  "style": "rainbow-road",
+  "date": "2026-12-23"
+ },
+ {
+  "sim": "sim-night-forager",
+  "style": "wild-river",
+  "date": "2026-12-24"
+ },
+ {
+  "sim": "sim-transect-distribution-lab",
+  "style": "pirate-cove",
+  "date": "2026-12-24"
+ },
+ {
+  "sim": "sim-squirrel-year",
+  "style": "space-cadets",
+  "date": "2026-12-24"
+ },
+ {
+  "sim": "sim-shape-shifter",
+  "style": "kitchen-lab",
+  "date": "2026-12-24"
+ },
+ {
+  "sim": "sim-world-shaper",
+  "style": "mountain-trek",
+  "date": "2026-12-24"
+ },
+ {
+  "sim": "sim-leaf-and-bean",
+  "style": "pixel-park",
+  "date": "2026-12-24"
+ },
+ {
+  "sim": "sim-fermentation-lab",
+  "style": "dino-dig",
+  "date": "2026-12-24"
+ },
+ {
+  "sim": "sim-seed-flyer",
+  "style": "market-day",
+  "date": "2026-12-24"
+ },
+ {
+  "sim": "sim-sprout-lab",
+  "style": "lighthouse-light",
+  "date": "2026-12-25"
+ },
+ {
+  "sim": "sim-energy-copter",
+  "style": "coral-groove",
+  "date": "2026-12-25"
+ },
+ {
+  "sim": "sim-resource-railway",
+  "style": "code-sprint",
+  "date": "2026-12-25"
+ },
+ {
+  "sim": "sim-gadget-workshop",
+  "style": "atom-orbit",
+  "date": "2026-12-25"
+ },
+ {
+  "sim": "sim-bay-rescue",
+  "style": "sky-high",
+  "date": "2026-12-25"
+ },
+ {
+  "sim": "sim-pollinator-patch",
+  "style": "recycle-run",
+  "date": "2026-12-25"
+ },
+ {
+  "sim": "sim-year-voyage",
+  "style": "pop-quiz",
+  "date": "2026-12-26"
+ },
+ {
+  "sim": "sim-cell-voyager",
+  "style": "night-lab",
+  "date": "2026-12-26"
+ }
+]
