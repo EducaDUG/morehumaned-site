@@ -4,13 +4,7 @@ import { mountStormChaser } from "./storm-chaser.js?v=11";
 
 const TXT = {
   en: {
-    whyTitle: "Reading feels easier. Recalling lasts longer.",
-    whyBody: "180 university students learned a short text. Some read it four times. Others read it once, then recalled it from memory three times.",
-    whyTake: "A good game makes you recall again and again, and want one more go.",
-    whyNote: "The study compared reading with self-testing, not with games.",
-    chartAlt: "Line chart. After 5 minutes, reading again scored 83 percent and recalling scored 71 percent. After 1 week, reading again fell to 40 percent and recalling stayed at 61 percent.",
-    axis: ["5 minutes later", "1 week later"], sRead: "Read again and again", sRecall: "Recalled from memory",
-    pick: "Now try it yourself",
+    pick: "Pick how you learn this idea",
     pickSub: "The idea: how far away is a storm? Choose one way now. Then we test you straight away, and again later.",
     read: "Read it", readSub: "A short explanation, like a textbook.", play: "Play it", playSub: "A 90 second game, like on your phone.",
     listen: "Listen", stop: "Stop",
@@ -39,13 +33,7 @@ const TXT = {
     ]
   },
   es: {
-    whyTitle: "Releer parece más fácil. Recordar dura más.",
-    whyBody: "180 estudiantes universitarios aprendieron un texto corto. Unos lo leyeron cuatro veces. Otros lo leyeron una vez y luego lo recordaron de memoria tres veces.",
-    whyTake: "Un buen juego te hace recordar una y otra vez, y querer otra partida.",
-    whyNote: "El estudio comparó leer con ponerse a prueba, no con juegos.",
-    chartAlt: "Gráfico de líneas. A los 5 minutos, releer logró un 83 por ciento y recordar un 71 por ciento. Una semana después, releer cayó al 40 por ciento y recordar se mantuvo en el 61 por ciento.",
-    axis: ["5 minutos después", "1 semana después"], sRead: "Leer una y otra vez", sRecall: "Recordar de memoria",
-    pick: "Ahora pruébalo tú",
+    pick: "Elige cómo aprender esta idea",
     pickSub: "La idea: ¿a qué distancia está una tormenta? Elige una forma ahora. Luego te evaluamos enseguida y otra vez más tarde.",
     read: "Leerlo", readSub: "Una explicación corta, como en un libro.", play: "Jugarlo", playSub: "Un juego de 90 segundos, como en tu móvil.",
     listen: "Escuchar", stop: "Parar",
@@ -111,31 +99,12 @@ export function mountExperiment(root, { lang = "en", audioBase = "audio/" } = {}
       <p class="pl-note">${t.honest}</p><button type="button" class="btn ghost small" data-act="reset">${t.reset}</button></div>`;
   }
 
-  // Roediger and Karpicke (2006), Experiment 2: share of ideas recalled, SSSS 83 -> 40, STTT 71 -> 61.
-  function evidence() {
-    const y = (v) => 250 - v * 2.2, x1 = 70, x2 = 390;
-    const line = (a, b, cls) => `<path class="pl-line ${cls}" pathLength="1" d="M${x1} ${y(a)} L${x2} ${y(b)}"/><circle class="${cls}" cx="${x1}" cy="${y(a)}" r="7"/><circle class="${cls}" cx="${x2}" cy="${y(b)}" r="7"/>`;
-    const val = (x, yy, v, cls, anchor) => `<text class="pl-val ${cls}" x="${x}" y="${yy}" text-anchor="${anchor}">${v}%</text>`;
-    return `<figure class="pl-evidence"><div class="pl-evidence__text"><h3>${t.whyTitle}</h3><p>${t.whyBody}</p><p class="pl-take">${t.whyTake}</p></div>
-      <div class="pl-chart"><ul class="pl-key"><li class="read">${t.sRead}</li><li class="recall">${t.sRecall}</li></ul>
-      <svg viewBox="0 45 460 245" role="img" aria-label="${t.chartAlt}">
-        <path class="pl-axis" d="M30 ${y(0)} H430"/>
-        ${line(83, 40, "read")}${line(71, 61, "recall")}
-        ${val(x1 - 14, y(83) + 6, 83, "read", "end")}${val(x1 - 14, y(71) + 8, 71, "recall", "end")}
-        ${val(x2 + 12, y(40) + 8, 40, "read", "start")}${val(x2 + 12, y(61) + 8, 61, "recall", "start")}
-        <text class="pl-xlab" x="${x1}" y="278" text-anchor="middle">${t.axis[0]}</text><text class="pl-xlab" x="${x2}" y="278" text-anchor="middle">${t.axis[1]}</text>
-      </svg></div>
-      <figcaption>Roediger &amp; Karpicke, 2006. ${t.whyNote}</figcaption></figure>`;
-  }
-
   function stagePick() {
     stop();
     const d = load(), pending = d.runs.filter((r) => !r.delayed);
-    const page = `<span class="pl-art pl-art--page" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
-    const shot = `<span class="pl-art"><img src="${new URL("./img/storm-play.jpg", import.meta.url).href}" alt="" width="960" height="363"></span>`;
-    root.innerHTML = `${evidence()}<div class="pl-start"><h3>${t.pick}</h3><p>${t.pickSub}</p><p>${listenBtn("intro")}</p>
-      <div class="pl-pick"><button type="button" class="pl-big" data-route="read">${page}<b>${t.read}</b><span>${t.readSub}</span></button>
-      <button type="button" class="pl-big play" data-route="play">${shot}<b>${t.play}</b><span>${t.playSub}</span></button></div>
+    root.innerHTML = `<div class="pl-card"><h3>${t.pick}</h3><p>${t.pickSub}</p><p>${listenBtn("intro")}</p>
+      <div class="pl-pick"><button type="button" class="pl-big" data-route="read"><b>${t.read}</b><span>${t.readSub}</span></button>
+      <button type="button" class="pl-big play" data-route="play"><b>${t.play}</b><span>${t.playSub}</span></button></div>
       ${pending.length ? `<p><button type="button" class="btn small" data-act="delayed">${t.laterBtnDay}</button></p>` : ""}</div>${results()}`;
     root.querySelectorAll("[data-route]").forEach((b) => b.addEventListener("click", () => learn(b.dataset.route)));
     const dl = root.querySelector('[data-act="delayed"]'); if (dl) dl.addEventListener("click", () => quiz(pending[pending.length - 1], true));

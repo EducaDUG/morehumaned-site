@@ -23,32 +23,6 @@ fieldset { border: 0; padding: 0; margin: 1rem 0; } legend { font-weight: 700; }
 .pl-results table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line-strong); }
 .pl-results th, .pl-results td { padding: .6rem .8rem; border-bottom: 1px solid var(--line-strong); text-align: left; font-size: .95rem; }
 .pl-note, .note { font-size: .88rem; color: var(--ink-2); }
-/* why it matters: chart + picture choice */
-.pl-evidence { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.2rem, 3vw, 2.5rem); align-items: center; margin: 0; padding: clamp(1.2rem, 3vw, 2rem); background: var(--navy); color: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
-.pl-evidence h3 { color: #fff; font-size: clamp(1.6rem, 3.2vw, 2.3rem); line-height: 1.15; margin: 0 0 .8rem; }
-.pl-evidence p { color: #dfe3e6; } .pl-evidence .pl-take { color: var(--signal); font-weight: 700; font-size: 1.1rem; }
-.pl-evidence .btn.ghost { color: #fff; border-color: rgba(255,255,255,.5); }
-.pl-evidence figcaption { grid-column: 1 / -1; margin: 0; font-size: .82rem; color: #b9c0c5; }
-.pl-key { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; list-style: none; padding: 0; margin: 0 0 .5rem; font-weight: 700; font-size: .95rem; }
-.pl-key li::before { content: ""; display: inline-block; width: 1.4rem; height: .35rem; border-radius: 9px; margin-right: .45rem; vertical-align: middle; background: #9aa3aa; }
-.pl-key li.recall::before { background: var(--signal); }
-.pl-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.pl-chart .pl-axis { stroke: rgba(255,255,255,.25); stroke-width: 2; }
-.pl-chart .pl-line { fill: none; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; animation: pl-draw 1.4s ease-out both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
-.pl-chart path.read { stroke: #9aa3aa; } .pl-chart path.recall { stroke: var(--signal); }
-.pl-chart circle.read, .pl-chart text.read { fill: #c3cacf; } .pl-chart circle.recall, .pl-chart text.recall { fill: var(--signal); }
-.pl-chart .pl-val { font: 800 24px var(--font-display); } .pl-chart .pl-xlab { font: 600 15px var(--font-ui); fill: #dfe3e6; }
-@keyframes pl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .pl-chart .pl-line { animation: none; } }
-@media (max-width: 760px) { .pl-evidence { grid-template-columns: 1fr; } .pl-chart .pl-val { font-size: 30px; } .pl-chart .pl-xlab { font-size: 20px; } }
-.pl-start { margin-top: 2rem; text-align: center; } .pl-start > p { margin-inline: auto; } .pl-start .pl-pick { text-align: left; max-width: 62rem; margin-inline: auto; }
-.pl-pick .pl-big { align-content: start; }
-.pl-art { display: block; aspect-ratio: 960 / 363; overflow: hidden; border-radius: var(--radius); margin-bottom: .5rem; }
-.pl-art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-mid); }
-.pl-big:hover .pl-art img { transform: scale(1.05); }
-.pl-art--page { display: flex; flex-direction: column; justify-content: center; gap: 6%; padding: 7% 12%; background: #fff; border: 1px solid var(--line-strong); }
-.pl-art--page i { height: 4.5%; border-radius: 9px; background: #cfd3d6; }
-.pl-art--page i:first-child { width: 55%; height: 7%; background: #8d949a; } .pl-art--page i:nth-child(4n) { width: 70%; }
 /* Storm Chaser */
 .sg { display: grid; gap: .6rem; } .sg canvas { width: 100%; height: auto; border-radius: var(--radius-lg); background: var(--charcoal); touch-action: manipulation; }
 .sg-hud { display: flex; gap: 1rem; align-items: center; font: 700 .95rem var(--font-ui); } .sg-hud span:nth-child(2) { margin-left: auto; }
