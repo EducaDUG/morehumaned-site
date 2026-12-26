@@ -90,13 +90,13 @@ export async function mountStormChaser(host, opts = {}) {
   // ---- weather: cartoon clouds, rain, lightning ----
   const cloudMat = new THREE.MeshStandardMaterial({ color: WEATHER.sunny.cloud, roughness: 1 }), clouds = new THREE.Group();
   for (let i = 0; i < 16; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), cloudMat); const s = 5 + Math.random() * 5; c.scale.set(s * 1.4, s * 0.6, s); c.position.set((Math.random() - 0.5) * 120, 30 + Math.random() * 8, -Math.random() * 60); clouds.add(c); } scene.add(clouds);
-  const RN = 600, rp = new Float32Array(RN * 3); for (let i = 0; i < RN; i++) { rp[i * 3] = (Math.random() - 0.5) * 50; rp[i * 3 + 1] = Math.random() * 22; rp[i * 3 + 2] = (Math.random() - 0.5) * 70; }
+  const RN = 2200, rh = new Float32Array(RN * 3), rp = new Float32Array(RN * 6); for (let i = 0; i < RN; i++) { rh[i * 3] = (Math.random() - 0.5) * 60; rh[i * 3 + 1] = Math.random() * 24; rh[i * 3 + 2] = (Math.random() - 0.5) * 80; }
   const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(rp, 3));
-  const rainMat = new THREE.PointsMaterial({ color: 0xd8e6ff, size: 0.16, transparent: true, opacity: 0, depthWrite: false }), rain = new THREE.Points(rg, rainMat); rain.frustumCulled = false; scene.add(rain);
-  const bolt = new THREE.Group(), boltMat = new THREE.MeshBasicMaterial({ color: 0xfff7c2 }); bolt.visible = false; scene.add(bolt);
+  const rainMat = new THREE.LineBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0, depthWrite: false }), rain = new THREE.LineSegments(rg, rainMat); rain.frustumCulled = false; scene.add(rain);
+  const bolt = new THREE.Group(), boltMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), glowMat = new THREE.MeshBasicMaterial({ color: 0xbfd8ff, transparent: true, opacity: 0.45, fog: false, depthWrite: false }); bolt.visible = false; scene.add(bolt);
   const stormCloud = new THREE.Group(); [[0, 0, 9], [-9, -2, 7], [9, -1, 7.5], [4, 3, 6]].forEach(([x, y, r]) => { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshStandardMaterial({ color: 0x3a4258, roughness: 1 })); c.position.set(x, 28 + y, 0); c.scale.y = 0.6; stormCloud.add(c); }); stormCloud.visible = false; scene.add(stormCloud);
   const flashLight = new THREE.PointLight(0xdfe8ff, 0, 160, 1.3); scene.add(flashLight);
-  const strike = (x, z) => { bolt.clear(); const rad = 0.3 + Math.abs(z - truck.position.z) * 0.014; let px = x, py = 30; while (py > 0) { const nx = x + (Math.random() - 0.5) * 7, ny = Math.max(0, py - 3 - Math.random() * 3), seg = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, Math.hypot(nx - px, ny - py), 5), boltMat); seg.position.set((px + nx) / 2, (py + ny) / 2, z); seg.rotation.z = Math.atan2(nx - px, py - ny); bolt.add(seg); px = nx; py = ny; } bolt.visible = true; stormCloud.position.set(x, 0, z); stormCloud.visible = true; flashLight.position.set(x, 18, z); flashLight.intensity = 10; };
+  const strike = (x, z) => { bolt.clear(); const rad = 0.8 + Math.abs(z - truck.position.z) * 0.03; let px = x, py = 30; while (py > 0) { const nx = x + (Math.random() - 0.5) * 7, ny = Math.max(0, py - 3 - Math.random() * 3), seg = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, Math.hypot(nx - px, ny - py), 5), boltMat); seg.position.set((px + nx) / 2, (py + ny) / 2, z); seg.rotation.z = Math.atan2(nx - px, py - ny); bolt.add(seg); const gl = new THREE.Mesh(new THREE.CylinderGeometry(rad * 3, rad * 3, Math.hypot(nx - px, ny - py), 6), glowMat); gl.position.copy(seg.position); gl.rotation.z = seg.rotation.z; bolt.add(gl); px = nx; py = ny; } bolt.visible = true; stormCloud.position.set(x, 0, z); stormCloud.visible = true; flashLight.position.set(x, 18, z); flashLight.intensity = 26; };
   const wash = document.createElement("div"); wash.style.cssText = "position:absolute;inset:0;background:#f2f6ff;opacity:0;pointer-events:none;z-index:15;"; sh.wrap.appendChild(wash);
   // ---- UI: stars, clock, question line, big friendly buttons ----
   const stars = sh.ui("position:absolute;right:10px;top:56px;z-index:21;font:900 14px system-ui;letter-spacing:2px;color:#ffd23f;text-shadow:0 2px 0 #7a4a22;" + sh.chip);
@@ -124,7 +124,7 @@ export async function mountStormChaser(host, opts = {}) {
 
   function lightning(d, label) {
     flashAt = performance.now(); const sx = (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 12), sz = z - 40 - d * 45; strike(sx, sz); crack(); flashFade = 1;
-    wash.style.transition = "none"; wash.style.opacity = reduce() ? 0.12 : 0.55; requestAnimationFrame(() => { wash.style.transition = "opacity .45s"; wash.style.opacity = 0; }); sh.juice.fovPunch(6);
+    wash.style.transition = "none"; wash.style.opacity = reduce() ? 0.1 : 0.32; requestAnimationFrame(() => { wash.style.transition = "opacity .3s"; wash.style.opacity = 0; }); sh.juice.fovPunch(6);
     if (label) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex(THREE, "!" + d + " km", "#E3B230"), transparent: true, depthTest: false })); sp.scale.set(8, 4, 1); sp.position.set(sx, 14, sz); sp.renderOrder = 10; scene.add(sp); later(() => scene.remove(sp), 3800); }
   }
   function spawnGate(R) {
@@ -177,16 +177,16 @@ export async function mountStormChaser(host, opts = {}) {
     // weather eases toward the round's level
     kCur += (kTarget - kCur) * Math.min(1, dt * 0.8); weatherK = kCur;
     col.set(WEATHER.sunny.bg).lerp(colB.set(WEATHER.storm.bg), kCur); scene.background.copy(col); scene.fog.color.copy(col.set(WEATHER.sunny.fog).lerp(colB.set(WEATHER.storm.fog), kCur));
-    st.hemi.intensity = (WEATHER.sunny.hemi + (WEATHER.storm.hemi - WEATHER.sunny.hemi) * kCur) + flashFade * 1.4; st.sun.intensity = WEATHER.sunny.sun + (WEATHER.storm.sun - WEATHER.sunny.sun) * kCur;
-    cloudMat.color.set(WEATHER.sunny.cloud).lerp(colB.set(WEATHER.storm.cloud), kCur); rainMat.opacity = Math.max(0, (kCur - 0.35) * 1.3); if (rainG && ctx) rainG.gain.setTargetAtTime(Math.max(0, (kCur - 0.35) * 0.09), ctx.currentTime, 0.3);
+    st.hemi.intensity = (WEATHER.sunny.hemi + (WEATHER.storm.hemi - WEATHER.sunny.hemi) * kCur) + flashFade * 1.2; st.sun.intensity = WEATHER.sunny.sun + (WEATHER.storm.sun - WEATHER.sunny.sun) * kCur;
+    cloudMat.color.set(WEATHER.sunny.cloud).lerp(colB.set(WEATHER.storm.cloud), kCur); rainMat.opacity = Math.min(0.85, Math.max(0, (kCur - 0.2) * 1.6)); if (rainG && ctx) rainG.gain.setTargetAtTime(Math.max(0, (kCur - 0.2) * 0.14), ctx.currentTime, 0.3);
     // world recycling
     for (const d of dashes) if (d.position.z > z + 12) d.position.z -= 320;
     for (const p of props) if (p.position.z > z + 20) { p.position.z -= SPAN; p.position.x = (p.position.x < 0 ? -1 : 1) * (14 + Math.random() * 16); }
     for (const f of flowers) if (f.position.z > z + 20) f.position.z -= SPAN;
     hills.forEach((h) => { if (h.position.z > z + 60) h.position.z -= 360; });
     road.position.z = z - 100; ground.position.z = z - 150; edge.forEach((e) => (e.position.z = z - 100)); clouds.position.z = z - 30; clouds.position.x = Math.sin(clock * 0.08) * 8;
-    const pa = rg.attributes.position.array; for (let i = 0; i < RN; i++) { pa[i * 3 + 1] -= (24 + (i % 7)) * dt; pa[i * 3] -= 3 * dt; if (pa[i * 3 + 1] < 0) { pa[i * 3 + 1] = 22; pa[i * 3] = (Math.random() - 0.5) * 50 + x; pa[i * 3 + 2] = z - Math.random() * 60 + 8; } } rg.attributes.position.needsUpdate = true;
-    if (flashFade > 0) { flashFade = Math.max(0, flashFade - dt * 2.4); flashLight.intensity = 10 * flashFade * (0.6 + 0.4 * Math.sin(clock * 60)); if (flashFade < 0.5) bolt.visible = false; }
+    const pa = rg.attributes.position.array, sev = 0.5 + kCur; for (let i = 0; i < RN; i++) { rh[i * 3 + 1] -= (34 + (i % 9)) * dt * sev; rh[i * 3] -= 6 * dt * sev; if (rh[i * 3 + 1] < 0) { rh[i * 3 + 1] = 24; rh[i * 3] = (Math.random() - 0.5) * 60 + x; rh[i * 3 + 2] = z - Math.random() * 70 + 10; } const o = i * 6; pa[o] = rh[i * 3]; pa[o + 1] = rh[i * 3 + 1]; pa[o + 2] = rh[i * 3 + 2]; pa[o + 3] = rh[i * 3] + 0.35 * sev; pa[o + 4] = rh[i * 3 + 1] + 1.5 * sev; pa[o + 5] = rh[i * 3 + 2]; } rg.attributes.position.needsUpdate = true;
+    if (flashFade > 0) { flashFade = Math.max(0, flashFade - dt * 1.5); flashLight.intensity = 26 * flashFade * (0.6 + 0.4 * Math.sin(clock * 60)); bolt.visible = flashFade > 0.15 && (flashFade > 0.6 || Math.sin(clock * 70) > -0.3); }
     stormCloud.visible = phase === "count" || phase === "predict" || flashFade > 0;
     // clock
     if (phase === "count" || phase === "predict") { const e = (now - flashAt) / 1000, hide = phase === "predict" && e > 1; clockEl.style.opacity = 1; clockEl.textContent = hide ? "..." : `${e.toFixed(1)} ${t.sec}`; }
