@@ -2,7 +2,7 @@
    landscape(THREE, scene, kind, opts) -> { tick(t) }      kinds: meadow, sunset, canyon, sea, night, cell
    orbit(THREE, camera, el, opts) -> ctl                   low tilted camera, drag to look around, ctl.moved tells taps from drags
    Engineering only: each game keeps its own rules, board and art. Nothing here is a flat view. */
-import { decorate } from "./pl-decor.js?v=1";
+import { decorate } from "./pl-decor.js?v=2";
 
 const KINDS = {
   meadow: { top: 0x4fa6ee, hor: 0xdcf1ff, ground: 0x62a64c, hill: [0x4f9a46, 0x3f8a46, 0x6aae52], fog: [70, 260], trees: 150, cloud: 0xffffff, sun: 0xfff2d8 },

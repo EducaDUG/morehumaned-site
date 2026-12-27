@@ -5,6 +5,7 @@ import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { LEVELS, N, MODES, city, adjacent, leg, stars } from "./sim.js?v=1";
 import { buildCity } from "./city3d.js?v=1";
+import { unbox } from "../../engine/pl-mystery.js?v=1";
 const G = createGame({ id: "volt-courier", name: { en: "Volt Courier", es: "Repartidor eléctrico" }, levels: LEVELS.length, theme: { bg: "#10122b", sig: "#34d399" } });
 const music = createMusic(G, { root: 48, bpm: 90, scale: [0, 3, 5, 7, 10], prog: [[0, [0, 3, 7, 10]], [-4, [0, 4, 7, 11]], [3, [0, 4, 7]], [-2, [0, 4, 7]]], pad: 0.035, bass: 0.09, bassType: "sine", arp: { p: 0.55, every: 2, pattern: [0, 2, 1, 3], type: "triangle", vol: 0.035 }, hat: 0.014, reverb: 0.45, vol: 0.5 });
 const voice = createVoice(G, music);
@@ -69,7 +70,7 @@ function arrive() {
 }
 function finish() {
   live = false; G.sfx.play("win"); const r = { t: st.t, wh: st.wh }, s = stars(L, r); paintButtons();
-  setTimeout(() => { h.show(false); B.show(false); map.style.display = "none"; G.win(lvl, s, `${T("done")} 🔋 ${Math.max(0, st.wh).toFixed(1)}/${L.wh} Wh. ${T("time")} ${Math.round(st.t)}/${L.time}s. ★★★: 🔋 20%`, start); }, 900);
+  setTimeout(() => { h.show(false); B.show(false); map.style.display = "none"; unbox(G, S3.THREE, () => G.win(lvl, s, `${T("done")} 🔋 ${Math.max(0, st.wh).toFixed(1)}/${L.wh} Wh. ${T("time")} ${Math.round(st.t)}/${L.time}s. ★★★: 🔋 20%`, start)); }, 900);
 }
 function drawMap() {
   const x = map.getContext("2d"), S = 116, c = (i) => [10 + (i % N) * ((S - 20) / (N - 1)), 10 + Math.floor(i / N) * ((S - 20) / (N - 1))]; x.clearRect(0, 0, S, S);
