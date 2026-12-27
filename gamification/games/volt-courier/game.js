@@ -1,5 +1,6 @@
 /* Volt Courier: ride an e-bike through a hilly night city, seen from behind. Choose each turn; every street costs real energy. */
 import { createGame } from "../../engine/pl-kit.js?v=8";
+import { science } from "../../engine/pl-science.js?v=1";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
@@ -105,5 +106,11 @@ function update(dt) {
   const menu = () => G.menu(start, { en: TX.en.intro, es: TX.es.intro });
   G.onLang = () => { if (live) paintButtons(); else menu(); };
   build(0); S3.run(update); menu();
+  science(G, (u) => { if (!live || !st) return null; const v = MODES[mode].v, moving = st.to >= 0;
+  return [
+    { k: { en: "Speed", es: "Velocidad" }, v: u.speed(moving ? v : 0), f: { en: `mode ${u.speed(v)}`, es: `modo ${u.speed(v)}` }, u: 1, why: { en: "Speed is distance divided by time", es: "La velocidad es distancia dividida entre tiempo" } },
+    { k: { en: "Air pushes back", es: "El aire frena" }, v: `${u.n(0.5 * 1.2 * 0.6 * v * v)} N`, f: { en: "grows with speed²", es: "crece con velocidad²" }, why: { en: "Twice the speed means four times the air drag", es: "Doble velocidad: cuatro veces más resistencia del aire" } },
+    { k: { en: "Height", es: "Altura" }, v: u.dist(C.h[st.at]), f: { en: "climbing costs Wh", es: "subir gasta Wh" }, why: { en: "Climbing stores energy as height. Going down gives some back", es: "Subir guarda energía como altura. Bajar devuelve parte" } },
+  ]; });
   window.__g = { get s() { return st; }, start, update, go, options, LEVELS };
 })();
