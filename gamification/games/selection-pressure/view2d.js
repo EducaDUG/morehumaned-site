@@ -1,6 +1,6 @@
 /* Flat fallback for devices without WebGL. Same interface as view3d.js. */
 import { W, H, GW, GH } from "./sim.js?v=1";
-import { rgbOf } from "./view3d.js?v=4";
+import { rgbOf } from "./view3d.js?v=5";
 
 export function createView2D(canvas) {
   const g = canvas.getContext("2d"), soil = document.createElement("canvas"); soil.width = GW; soil.height = GH;
@@ -12,7 +12,7 @@ export function createView2D(canvas) {
     kind: "2d",
     soil(tone) { for (let i = 0; i < GW * GH; i++) { const c = rgbOf(tone[i]); img.data.set([c[0], c[1], c[2], 255], i * 4); } sg.putImageData(img, 0, 0); },
     resize() { const r = canvas.getBoundingClientRect(); cw = r.width; ch = r.height; canvas.width = cw; canvas.height = ch; sc = cw / W; },
-    rotate() {}, tilt() {}, zoom() {}, event() {},
+    view() { return "island"; }, rotate() {}, tilt() {}, zoom() {}, event() {},
     pick(cx, cy) { const r = canvas.getBoundingClientRect(); return [((cx - r.left) / r.width) * W, ((cy - r.top) / r.height) * H]; },
     project(x, y) { return [x * sc, y * sc]; },
     frame(world, t, dt, { selected, brush }) {

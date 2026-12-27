@@ -5,8 +5,8 @@ const card = (g, d, t, gs, ds, ts) => ({
   es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", gs], ["Qué hacer", ds], ["Pista", ts]] }
 });
 export const HELP = {
-  "ant-trails": card("Keep the colony fed and safe.", "Swipe from an ant to its job. The ant follows your line.", "Foragers carry food, soldiers fight beetles, nurses save eggs.",
-    "Alimenta y protege la colonia.", "Desliza desde una hormiga hasta su trabajo. Sigue tu línea.", "Las obreras traen comida, las soldado luchan, las nodrizas salvan huevos."),
+  "ant-trails": card("Keep the colony fed and safe.", "Swipe from an ant to its job. You then ride behind it. Tap to go back to the garden.", "Foragers carry food, soldiers fight beetles, nurses save eggs.",
+    "Alimenta y protege la colonia.", "Desliza desde una hormiga hasta su trabajo. Luego vas detrás de ella. Toca para volver al jardín.", "Las obreras traen comida, las soldado luchan, las nodrizas salvan huevos."),
   "blackout-house": card("Bring the power back to the house.", "Left thumb walks, right thumb looks. Tap a box on the wall and measure its screws.", "Measure first, then replace only the broken part.",
     "Devuelve la luz a la casa.", "Pulgar izquierdo anda, derecho mira. Toca una caja y mide sus tornillos.", "Primero mide, luego cambia solo lo roto."),
   "carbon-valley": card("Keep the lights on and the planet cool.", "Tap + to build and − to retire power plants. Then run the next decade.", "Watch both blackouts and CO₂.",
@@ -19,8 +19,8 @@ export const HELP = {
     "Protege la isla y encuentra el terremoto.", "Gasta el presupuesto en los pueblos y empieza. Toca donde se cruzan los tres círculos.", "Los temblores pequeños avisan dónde vendrá el grande."),
   "fuel-run": card("Reach town on one tank.", "Hold GAS to drive. Let go to coast. Use BRAKE to slow down.", "Coasting uses no fuel.",
     "Llega al pueblo con un solo depósito.", "Mantén GAS para avanzar. Suelta para rodar. Usa FRENO para frenar.", "Rodar no gasta gasolina."),
-  "gather-grove": card("Feed the village without emptying the forest.", "Drag to walk. Stand by a bush, press PICK, then take the basket to the hut.", "Leave some on each bush so it grows back.",
-    "Da de comer al pueblo sin vaciar el bosque.", "Arrastra para andar. Junto a un arbusto pulsa RECOGER y lleva la cesta a la cabaña.", "Deja algo en cada arbusto para que vuelva a crecer."),
+  "gather-grove": card("Feed the village without emptying the forest.", "Drag up to walk, sideways to turn. Stand by a bush, press PICK, then take the basket to the hut.", "Leave some on each bush so it grows back.",
+    "Da de comer al pueblo sin vaciar el bosque.", "Arrastra arriba para andar y a los lados para girar. Junto a un arbusto pulsa RECOGER y lleva la cesta a la cabaña.", "Deja algo en cada arbusto para que vuelva a crecer."),
   "gene-garden": card("Grow the flowers your customers ask for.", "Tap two parent plants, check the odds, press Cross, then deliver a match.", "Each seedling gets one gene from each parent.",
     "Cultiva las flores que piden los clientes.", "Toca dos plantas, mira las probabilidades, cruza y entrega la que coincida.", "Cada brote recibe un gen de cada progenitor."),
   "gut-run": card("Digest the food monsters blocking the way.", "Pick an enzyme, then tap a monster. Press End turn when you run out of energy.", "Match the enzyme to the food and the pH. Fat needs bile first.",

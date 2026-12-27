@@ -2,6 +2,7 @@
    Ground and beetle shells use the same unlit-ramp colours and the same material, so camouflage on screen matches the sim. */
 import { W, H, GW, GH } from "./sim.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
+import { landscape } from "../../engine/pl-world.js?v=3";
 
 const S = 0.1; // world units -> scene units (board is 100 x 70)
 const DARK = [46, 34, 30], LIGHT = [216, 190, 150];
@@ -55,6 +56,10 @@ export async function createView3D(canvas) {
   for (let i = 1; i <= 8; i++) [-hw, hw].forEach((x) => solid(postG, woodM, x, 1.6, -hd + i * hd / 4.5));
   [1.4, 3].forEach((y) => { solid(railG, woodM, 0, y, -hd).scale.x = hw * 2; [-hw, hw].forEach((x) => { const m = solid(railG, woodM, x, y, -hd / 18); m.rotation.y = Math.PI / 2; m.scale.x = hd * 1.9; }); });
   [[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd]].forEach(([x, z], i) => { const m = solid(rockG, rockM, x, 1, z); m.scale.set(3, 2.6, 3); m.rotation.y = i; });
+
+  /* the valley all around: hills, cottages, balloons and birds */
+  const fog0 = scene.fog, land = landscape(THREE, scene, "meadow", { y: -7.4, inner: 72, seed: 11 }); scene.fog = fog0;
+  for (let i = 0; i < 520; i++) { const x = (rnd(i * 3) - 0.5) * (W * S + 14), z = (rnd(i * 3 + 1) - 0.5) * (H * S + 14); if (Math.abs(x) < W * S / 2 + 0.6 && Math.abs(z) < H * S / 2 + 0.6) continue; const tuft = new THREE.Mesh(leafG, pineM); tuft.scale.set(0.22, 0.35 + rnd(i) * 0.5, 0.22); tuft.position.set(x, 0, z); scene.add(tuft); }
 
   /* ---- instanced things ---- */
   const inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = true; scene.add(m); return m; };
@@ -174,7 +179,16 @@ export async function createView3D(canvas) {
       if (inside) hi = d; else lo = d; }
     return hi;
   }
+  /* seeing through their eyes */
+  let mode = "island", followed = null, last = null; const eye = V(0, 40, 80), look = V(0, 0, 0);
+  function eyes(world, t, dt) {
+    let p, l;
+    if (mode === "hawk") { const b = birds[0], a = t * 0.16, at = b && b.pos.y < 40 ? b.pos : V(Math.cos(a) * 26, 18, Math.sin(a) * 20); p = V(at.x * 1.05, at.y + 5, at.z * 1.05 + 7); l = b && world.hawks[0] && world.hawks[0].state === "swoop" && world.hawks[0].target ? V(wx(world.hawks[0].target.x), 0, wz(world.hawks[0].target.y)) : V(at.x * 0.25, 0, at.z * 0.25); }
+    else { if (!followed || !world.beetles.includes(followed)) followed = world.beetles[0]; const b = followed; if (!b) return false; const x = wx(b.x), z = wz(b.y), cx = Math.cos(b.a), cz = Math.sin(b.a); p = V(x - cx * 9, 5.2, z - cz * 9); l = V(x + cx * 6, 0.8, z + cz * 6); }
+    const k = last === mode ? Math.min(1, dt * 3) : 1; last = mode; eye.lerp(p, k); look.lerp(l, k); camera.position.copy(eye); camera.lookAt(look); return true;
+  }
   function aim() {
+    if (mode !== "island" && last === mode) { camera.position.copy(eye); camera.lookAt(look); return; }
     const key = `${yaw.toFixed(3)} ${pitch.toFixed(3)} ${aspect.toFixed(3)}`; if (key !== fitted) { fitted = key; fitDist = fit(); }
     place(fitDist / zoom);
     if (shake > 0.05 && !calm) { camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake; }
@@ -185,6 +199,7 @@ export async function createView3D(canvas) {
 
   return {
     kind: "3d",
+    view(m, b) { mode = mode === m ? "island" : m; followed = b || null; last = null; return mode; },
     soil: bakeSoil,
     resize() { const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return; cw = r.width; ch = r.height; aspect = cw / ch; renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(cw, ch, false); camera.aspect = aspect; camera.updateProjectionMatrix(); },
     rotate(d) { yaw = Math.max(-1.3, Math.min(1.3, yaw + d)); },
@@ -200,13 +215,14 @@ export async function createView3D(canvas) {
       else if (ev.k === "miss") burst(ev.x, ev.y, 6, 0xffffff, 5);
     },
     frame(world, t, dt, { selected, brush, drought }) {
+      land.tick(t);
       dryness += ((drought ? 1 : 0) - dryness) * Math.min(1, dt * 2);
       scene.background.copy(sky).lerp(dry, dryness); scene.fog.color.copy(scene.background); sun.intensity = 0.62 + dryness * 0.16;
       beetles(world.beetles, t); plants(world.plants, t); hawks(world.hawks, t, dt); particles(dt);
       brushRing.visible = brushFill.visible = !!brush;
       if (brush) { brushRing.position.set(wx(brush.x), 0.5, wz(brush.y)); brushFill.position.copy(brushRing.position); brushRing.scale.setScalar(brush.r * S); brushFill.scale.copy(brushRing.scale); brushFill.material.color.copy(col(rgbOf(brush.tone))); }
       pickRing.visible = !!selected; if (selected) pickRing.position.set(wx(selected.x), 0.4, wz(selected.y));
-      aim(); shake *= 0.86; renderer.render(scene, camera);
+      if (mode === "island" || !eyes(world, t, dt)) { last = null; aim(); } shake *= 0.86; renderer.render(scene, camera);
     }
   };
 }

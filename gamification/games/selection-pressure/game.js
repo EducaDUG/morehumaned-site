@@ -1,7 +1,7 @@
 /* Selection Pressure: UI, input and the field notebook around sim.js. The habitat is drawn by view3d.js (3D island,
    paintable ground, beetles, circling and diving hawks), with view2d.js as the no-WebGL fallback. EN + ES. */
 import { createWorld, step, paint, setAllTone, toneAt, conspicuity, sample, histogram, syncHawks, addPlants, W, H } from "./sim.js?v=1";
-import { createView3D, rgbOf } from "./view3d.js?v=4";
+import { createView3D, rgbOf } from "./view3d.js?v=5";
 import { createView2D } from "./view2d.js?v=1";
 import { sfx, muteButton } from "../../engine/game/audio.js?v=29";
 import { createMusic } from "../../engine/pl-music.js?v=3";
@@ -129,7 +129,7 @@ const release = () => { if (press && !press.painting && press.hit) { selected = 
 cv.addEventListener("pointerup", release); cv.addEventListener("pointercancel", () => { press = turning = null; cursor = null; });
 cv.addEventListener("pointerleave", () => { if (!press) cursor = null; });
 cv.addEventListener("wheel", (e) => { if (!started) return; e.preventDefault(); view.zoom(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
-document.querySelectorAll("#cam button").forEach((b) => b.addEventListener("click", () => { const a = b.dataset.cam; if (a === "left") view.rotate(-0.35); else if (a === "right") view.rotate(0.35); else if (a === "low") view.tilt(-0.18); else if (a === "high") view.tilt(0.18); else view.zoom(a === "in" ? 1.25 : 0.8); sfx.play("click"); }));
+document.querySelectorAll("#cam button").forEach((b) => b.addEventListener("click", () => { const a = b.dataset.cam; if (a === "hawk" || a === "beetle") { const m = view.view(a, selected); document.querySelectorAll("#cam .sp-eye").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.cam === m))); sfx.play("click"); return; } if (a === "left") view.rotate(-0.35); else if (a === "right") view.rotate(0.35); else if (a === "low") view.tilt(-0.18); else if (a === "high") view.tilt(0.18); else view.zoom(a === "in" ? 1.25 : 0.8); sfx.play("click"); }));
 function showTip() { const tip = $("#tip"), b = selected; if (!b || !world.beetles.includes(b)) { tip.hidden = true; return; } const col = rgbOf(b.colour), vis = Math.round(conspicuity(world, b) * 100); const r = cv.getBoundingClientRect(), [sx, sy] = view.project(b.x, b.y), px = Math.min(r.width - 230, Math.max(6, sx + 18)), py = Math.min(r.height - 110, Math.max(6, sy - 70));
   tip.style.left = px + "px"; tip.style.top = py + "px"; tip.hidden = false; tip.innerHTML = `<div><span class="sw" style="background:${css(col)}"></span><b>${T().colourWord}: ${Math.round(b.colour * 100)}%</b></div><div>${T().speedWord}: ${b.speed.toFixed(2)}</div><div>${T().gen1} ${b.gen}</div><div>${T().vis} <b>${vis}%</b></div>`; }
 document.querySelectorAll("#brush button").forEach((b) => b.addEventListener("click", () => { brushTone = +b.dataset.tone; document.querySelectorAll("#brush button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); sfx.play("click"); }));
@@ -166,4 +166,4 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 applyLang(); paintGoals(); noteEl.textContent = T().noteStart; seen.add("noteStart"); startColour = sample(world).colour; makeView().then(() => requestAnimationFrame(frame));
-window.__sp = { setAll(t) { setAllTone(world, t); soilDirty = true; }, hawks(n) { setHawks(n); }, get world() { return world; }, step, sample, get view() { return view; } };
+window.__sp = { eye(m) { return view.view(m); }, setAll(t) { setAllTone(world, t); soilDirty = true; }, hawks(n) { setHawks(n); }, get world() { return world; }, step, sample, get view() { return view; } };

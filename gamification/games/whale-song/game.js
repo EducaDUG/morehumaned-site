@@ -1,11 +1,13 @@
 /* Whale Song: swim forward, seen from behind your whale, through a living ocean. Four species, each with its own body,
    food and way of hunting. Level 1 explains the two kinds of mouth. No fail state: out of air, the whale simply rises. */
+import { createSurface } from "./surface.js?v=1";
+import { aquarium } from "../../engine/pl-aquarium.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=6";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { SPECIES, ORDER, buildWhale } from "./whales.js?v=2";
-import { createExplorer } from "./explore.js?v=2";
+import { createExplorer } from "./explore.js?v=3";
 
 const G = createGame({ id: "whale-song", name: { en: "Whale Song", es: "Canto de ballena" }, levels: 5, theme: { bg: "#031424", sig: "#5ef2ff" }, help: {
   en: { title: "How to play", ok: "Got it", items: [["Goal", "Feed your whale. Each species eats its own food."], ["Do this", "Drag to steer while you swim forward. Press the big button to hunt. Swim up to breathe."], ["Tip", "The arrow points to the nearest food."]] },
@@ -14,9 +16,9 @@ const music = createMusic(G, { root: 43, bpm: 52, scale: [0, 2, 4, 7, 9], prog: 
 const voice = createVoice(G, music);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TX = {
-  en: { intro: "Swim as four real whales. Each one eats something different.", lunge: "LUNGE", bubbles: "BUBBLE NET", click: "CLICK", dash: "DASH", air: "Air", breathe: "Swim UP to breathe", gasp: "Out of air. Rising to breathe.", blow: "Whoosh! Fresh air.", food: { krill: "krill cloud", fish: "school of fish", squid: "squid", salmon: "salmon" },
+  en: { intro: "Swim as four real whales. Each one eats something different.", lunge: "LUNGE", bubbles: "BUBBLE NET", click: "CLICK", dash: "DASH", air: "Air", breathe: "Swim UP to breathe", gasp: "Out of air. Rising to breathe.", blow: "Whoosh! Fresh air.", oxy: "Oxygenating blood at the surface\u2026", food: { krill: "krill cloud", fish: "school of fish", squid: "squid", salmon: "salmon" },
     go: (f) => `Follow the arrow to the ${f}`, now: (a) => `Now press ${a}!`, deep: "Squid live deep. Swim DOWN into the dark", echo: "Press CLICK to find squid", miss: "Get closer first", net: "Bubbles are trapping the fish. Press LUNGE!", won: (n) => `Well fed. ${n}` },
-  es: { intro: "Nada como cuatro ballenas reales. Cada una come algo distinto.", lunge: "EMBESTIR", bubbles: "RED DE BURBUJAS", click: "CHASQUIDO", dash: "ACELERAR", air: "Aire", breathe: "Sube a respirar", gasp: "Sin aire. Subiendo a respirar.", blow: "¡Fuuu! Aire fresco.", food: { krill: "nube de kril", fish: "banco de peces", squid: "calamar", salmon: "salmón" },
+  es: { intro: "Nada como cuatro ballenas reales. Cada una come algo distinto.", lunge: "EMBESTIR", bubbles: "RED DE BURBUJAS", click: "CHASQUIDO", dash: "ACELERAR", air: "Aire", breathe: "Sube a respirar", gasp: "Sin aire. Subiendo a respirar.", blow: "¡Fuuu! Aire fresco.", oxy: "Oxigenando la sangre en la superficie\u2026", food: { krill: "nube de kril", fish: "banco de peces", squid: "calamar", salmon: "salmón" },
     go: (f) => `Sigue la flecha: ${f}`, now: (a) => `¡Ahora pulsa ${a}!`, deep: "Los calamares viven abajo. Baja a la oscuridad", echo: "Pulsa CHASQUIDO para hallar calamares", miss: "Acércate primero", net: "Las burbujas atrapan los peces. ¡EMBESTIR!", won: (n) => `Bien alimentada. ${n}` }
 };
 const T = (k) => TX[G.lang][k];
@@ -90,9 +92,10 @@ function startLevel(n) {
   S.ocean = makeOcean(sp.depth); U = { uPhase: { value: 0 }, uAmp: { value: 0.5 }, uGulp: { value: 0 } }; W = buildWhale(THREE, id, U, lin); scene.add(W);
   S.food = [0, 1, 2, 3].map((i) => { const f = makeFood(sp.food); scene.add(f); place(f, i); return f; });
   S.ring = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), new THREE.MeshBasicMaterial({ color: 0x5ef2ff, wireframe: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(S.ring);
+  S.sky = createSurface(THREE, scene, { krill: "gulf", fish: "arctic", squid: "nz", salmon: "nz" }[sp.food], lin); camera.far = 900; camera.updateProjectionMatrix();
   camera.position.set(0, -2, 15); running = true; hudShow(true); music.start(); voice.speak("sp-" + id, true); paint(); G.toast(sp[G.lang].how, 4800); frame.l = 0; requestAnimationFrame(frame);
 }
-function stop() { running = false; if (S) { scene.remove(S.ocean.g, S.ring, ...S.food, ...S.bubbles); scene.remove(W); S = null; } hudShow(false); }
+function stop() { running = false; if (S) { S.sky.view(scene, false); S.sky.remove(); scene.remove(S.ocean.g, S.ring, ...S.food, ...S.bubbles); scene.remove(W); S = null; } hudShow(false); }
 function paint() { const s = S.sp[G.lang];
   top.innerHTML = `<b>${s.name}</b> \u00B7 <em>${s.kind}</em><br>${s.eats}<div class="ws-bars">${T("air")}<div class="ws-air"><i></i></div><span class="ws-d"></span><span>\u2605 ${S.eaten}/${S.sp.need}</span></div>`; }
 const actLabel = () => (S.sp.act === "bubbles" && S.netted ? T("lunge") : T(S.sp.act));
@@ -119,9 +122,14 @@ function update(dt) {
   S.vx += (ix * 7 - S.vx) * Math.min(1, dt * 2.6); S.vy += (iy * 6 - S.vy) * Math.min(1, dt * 2.6);
   S.boost = Math.max(0, S.boost - dt); S.lunge = Math.max(0, S.lunge - dt);
   const speed = sp.speed * (S.boost > 0 ? 1.9 : 1) * (S.over ? 0.5 : 1); S.z -= speed * dt;
-  S.x = Math.max(-13, Math.min(13, S.x + S.vx * dt)); S.y = Math.max(-sp.depth, Math.min(-1.2, S.y + S.vy * dt));
-  if (S.y > -2.2) { if (S.air < 0.9) { S.breaths++; G.sfx.play("jump"); G.toast(T("blow"), 1300); puff(S.x, 0, S.z - sp.L * 0.25, 26, 1.4, 1.2); G.fact(G.lang === "es" ? "Las ballenas respiran aire" : "Whales breathe air", "air"); } S.air = 1; S.gasp = false; }
+  S.x = Math.max(-13, Math.min(13, S.x + S.vx * dt)); if (!S.breath) S.y = Math.max(-sp.depth, Math.min(-1.2, S.y + S.vy * dt));
+  /* a real breath takes six seconds at the top */
+  if (!S.breath && !S.dive && !S.over && S.y > -2.2 && S.air < 0.88) { S.breath = { t0: S.t, from: S.air, blows: 0 }; S.breaths++; G.fact(G.lang === "es" ? "Las ballenas respiran aire" : "Whales breathe air", "air"); }
+  if (S.breath) { const u = (S.t - S.breath.t0) / 6; S.y += (sp.W * 0.14 - S.y) * Math.min(1, dt * 3); S.vy = 0; S.air = Math.min(1, S.breath.from + (1 - S.breath.from) * u); S.gasp = false;
+    if (S.breath.blows < 2 && u > (S.breath.blows ? 0.52 : 0.1)) { S.breath.blows++; S.sky.blow(S.x, S.z - sp.L * 0.22, S.id === "sperm"); G.sfx.play("jump"); }
+    if (u >= 1) { S.air = 1; S.breath = null; S.dive = true; G.toast(T("blow"), 1300); } }
   else S.air = Math.max(0, S.air - dt / (sp.food === "squid" ? 75 : 45));
+  if (S.dive) { S.y -= dt * 4; if (S.y < -5 || iy > 0.5) S.dive = false; }
   /* the body */
   S.gulp += ((S.lunge > 0.5 && sp.group === "baleen" ? 1 : 0) - S.gulp) * Math.min(1, dt * 4); U.uGulp.value = S.gulp;
   U.uPhase.value += dt * (still ? 1.6 : 3 + speed * 0.25); U.uAmp.value = still ? 0.25 : 0.55 + (S.boost > 0 ? 0.3 : 0); W.userData.swim(S.t);
@@ -154,6 +162,8 @@ function update(dt) {
   const side = S.lunge > 0.3 ? 1 : 0, back = sp.L * 1.05 + 3.2, want = new THREE.Vector3(S.x * 0.92 + (side ? sp.L * 0.75 : sp.L * 0.3), Math.min(0.2, S.y + 4.4 - side * 2.2), S.z + back * (side ? 0.55 : 1));
   camera.position.x += (want.x - camera.position.x) * Math.min(1, dt * 4); camera.position.y += (want.y - camera.position.y) * Math.min(1, dt * 4); camera.position.z += (want.z - camera.position.z) * Math.min(1, dt * (Math.abs(want.z - camera.position.z) > 8 ? 12 : 5)); camera.position.z -= speed * dt;
   camera.lookAt(S.x + S.vx * 0.25, S.y + S.vy * 0.25 - 0.2, S.z - sp.L * (side ? 0.3 : 0.9));
+  if (S.breath) { camera.position.set(S.x + sp.L * 0.75 + 3, 3.6 + sp.L * 0.12, S.z + sp.L * 0.8 + 6); camera.lookAt(S.x - 0.5, 1.2, S.z - sp.L * 0.4); }
+  const up = camera.position.y > 0.75; S.sky.view(scene, up); S.sky.tick(dt, S.t, S.x, S.z); O.surf.visible = O.snow.visible = O.dome.visible = !up; O.rays.forEach((r) => (r.visible = !up));
   S.lamp.position.set(S.x, S.y + 5, S.z + 3); S.sun.intensity = 1.0 * (1 - dark) + 0.12;
   guide(mouth);
 }
@@ -161,7 +171,8 @@ function guide(mouth) {
   const sp = S.sp, f = nearest(), air = S.air < 0.28, bar = top.querySelector(".ws-air i"); if (bar) { bar.style.width = S.air * 100 + "%"; bar.style.background = air ? "#ff7a4d" : ""; top.querySelector(".ws-d").textContent = `\u2193 ${Math.round(-S.y * sp.metres)} m`; }
   const close = f && f.position.distanceTo(mouth) < (sp.act === "bubbles" && !S.netted ? 20 : 11), hidden = sp.food === "squid" && f && !f.visible;
   let text = "", target = f ? f.position : null;
-  if (air || S.gasp) { text = T("breathe"); target = new THREE.Vector3(S.x, 1, S.z - 8); }
+  if (S.breath) { text = `${T("oxy")} O\u2082 ${Math.round(S.air * 100)}%`; target = null; }
+  else if (air || S.gasp) { text = T("breathe"); target = new THREE.Vector3(S.x, 1, S.z - 8); }
   else if (sp.food === "squid" && -S.y < sp.depth * 0.35) { text = T("deep"); target = new THREE.Vector3(S.x, -sp.depth * 0.6, S.z - 14); }
   else if (hidden) { text = T("echo"); target = null; }
   else if (S.netted) text = T("net");
@@ -224,6 +235,7 @@ addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running 
   const menu = () => { stop(); explorer.stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } G.menu(begin, { en: TX.en.intro, es: TX.es.intro }); };
   /* two ways to play: the whale missions, or a free dive round the world's seas */
   const home = () => { stop(); explorer.stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } const es = G.lang === "es", sc = G.screen(`<h2>${es ? "Canto de ballena" : "Whale Song"}</h2><p>${es ? "¿Qué quieres hacer?" : "What would you like to do?"}</p><button type="button" class="pk-btn" data-a>\uD83D\uDC0B ${es ? "Misiones de ballenas" : "Whale missions"}</button> <button type="button" class="pk-btn" data-b>\uD83C\uDF0D ${es ? "Explora los mares" : "Explore the seas"}</button>`); sc.querySelector("[data-a]").onclick = () => { G.sfx.play("click"); menu(); }; sc.querySelector("[data-b]").onclick = () => { G.sfx.play("click"); explorer.menu(home); }; };
+  aquarium(G.stage, ".pk-screen,.ex-pick");
   G.onLang = home; home(); window.__x = explorer;
   window.__g = { get S() { return S; }, start: begin, update, act: doAct, render: () => renderer.render(scene, camera) };
 })();

@@ -34,8 +34,9 @@ body { min-height: 100vh; }
 .sp-pred { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .sp-pred button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel2); color: var(--ink); font-weight: 700; cursor: pointer; }
 button:focus-visible, input:focus-visible, a:focus-visible, canvas:focus-visible { outline: 3px solid var(--sig); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-.sp-cam { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
-.sp-cam button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: rgba(12,16,20,.78); color: var(--ink); font: 800 1.2rem system-ui; cursor: pointer; }
+.sp-cam { position: absolute; right: 8px; left: 8px; top: 46px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; pointer-events: none; }
+.sp-cam button { pointer-events: auto; }
+.sp-cam button { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 10px; border: 1px solid var(--line); background: rgba(12,16,20,.78); color: var(--ink); font: 800 1.2rem system-ui; cursor: pointer; }
 .sp-toast { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); background: var(--sig); color: #1a1a1a; font: 800 14px system-ui; padding: 8px 14px; border-radius: 12px; max-width: 90%; text-align: center; pointer-events: none; z-index: 7; }
 .sp-hint { position: absolute; left: 10px; bottom: 16px; background: rgba(12,16,20,.72); border-radius: 10px; padding: 6px 10px; font: 600 12px system-ui; pointer-events: none; max-width: 52%; }
 
@@ -44,3 +45,5 @@ button:focus-visible, input:focus-visible, a:focus-visible, canvas:focus-visible
 .sp-help>div{max-width:420px;max-height:100%;overflow:auto;background:#1b2229;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:18px}
 .sp-help h2{margin:0}
 .sp-help .sp-go{width:100%}
+
+#cam .sp-eye[aria-pressed="true"]{background:#e3b230;color:#1a1200}
