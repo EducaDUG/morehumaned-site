@@ -78,7 +78,8 @@ function drawCharts() {
 // ---------- notebook, goals ----------
 function note(key, force) { if (seen.has(key) && !force) return; seen.add(key); const text = T()[key]; noteEl.textContent = text; const li = document.createElement("li"); li.textContent = text; logEl.prepend(li); if (seen.size > 1) sfx.play("pickup"); }
 const GOALS = [["g1", (s) => s.n >= 20 && s.colour < 0.3], ["g2", (s) => s.n >= 20 && s.colour > 0.72], ["g3", null], ["g4", null]];
-function paintGoals() { goalsEl.innerHTML = GOALS.map(([k]) => `<li class="${goalState[k] ? "done" : ""}"><b>${goalState[k] ? "\u2713" : "\u25CB"}</b><span>${T()[k]}</span></li>`).join(""); goalsEl.parentElement.querySelector(".pl-reset")?.remove(); goalsEl.after(resetButton(lang, ["pl-sp-goals"], Object.keys(goalState).length > 0)); }
+/* one mission at a time, with stars for the ones done: not a list of jobs */
+function paintGoals() { const next = GOALS.find(([k]) => !goalState[k]); goalsEl.innerHTML = `<li class="${next ? "" : "done"}"><b>${GOALS.map(([k]) => (goalState[k] ? "\u2605" : "\u2606")).join("")}</b><span>${next ? T()[next[0]] : "\uD83C\uDFC6"}</span></li>`; goalsEl.parentElement.querySelector(".pl-reset")?.remove(); goalsEl.after(resetButton(lang, ["pl-sp-goals"], Object.keys(goalState).length > 0)); }
 function complete(k) { if (goalState[k]) return; goalState[k] = 1; try { localStorage.setItem("pl-sp-goals", JSON.stringify(goalState)); } catch {} sfx.play("levelup"); paintGoals(); noteEl.textContent = T().done + " " + T()[k]; }
 function checkGoals(s) {
   GOALS.forEach(([k, f]) => { if (f && f(s)) complete(k); });

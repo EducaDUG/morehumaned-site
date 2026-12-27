@@ -1,7 +1,7 @@
 /* Fault Line: disaster-preparedness strategy on a 3D island. Spend a budget on retrofits and sea walls, then when the quake hits read the three sensors' S-P gaps,
    find where the circles meet (triangulation) and place the epicentre marker: towns inside the danger ring are evacuated. Rules in sim.js. Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=6";
+import { createGame } from "../../engine/pl-kit.js?v=7";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";

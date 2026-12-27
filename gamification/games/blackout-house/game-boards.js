@@ -3,7 +3,7 @@
    Real circuit physics (circuit.js) drives every reading: the voltage across a blown bulb or a snapped wire is the full supply.
    3D (Three.js): PBR materials, shadow-casting torch spotlight, flickering bulbs, lightning, fog, spatial thunder. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=4";
+import { createGame } from "../../engine/pl-kit.js?v=7";
 import { solve } from "./circuit.js?v=1";
 
 const G = createGame({ id: "blackout-house", name: { en: "Blackout House", es: "Casa a oscuras" }, levels: 10, theme: { bg: "#06080d", sig: "#ffd23f" } });

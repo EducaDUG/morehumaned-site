@@ -1,7 +1,7 @@
 /* Ant Trails (from Bug Patrol): swipe a pheromone trail from an ant to a job. Foragers fetch food, soldiers fight beetles, nurses
    rescue eggs; the wrong job refuses. Ants walk home along the SAME trail (as real ants follow their own scent), so you must plan
    a route that is safe both ways. Spider webs trap ants. Perspective 3D garden with a horizon (drag empty ground to look around), 12 levels, every level changes the planning problem. */
-import { createGame, clamp } from "../../engine/pl-kit.js?v=6";
+import { createGame, clamp } from "../../engine/pl-kit.js?v=7";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
 const G = createGame({ id: "ant-trails", name: { en: "Ant Trails", es: "Senderos de hormigas" }, levels: 12, theme: { bg: "#27492b", sig: "#FFC83D" } });
 const TXT = { en: { intro: "Swipe from an ant to its job. Ants follow the trail you draw.", forager: "Foragers carry food home", soldier: "Soldiers fight beetles", nurse: "Nurses rescue eggs", web: "Webs trap ants. Draw around them!", look: "Drag empty ground to look around", wrong: "Wrong job!", food: "Food", lost: "Lost", done: "Colony fed!" },

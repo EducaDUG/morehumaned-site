@@ -2,11 +2,11 @@
    Swallow the bare ones. Armoured ones (capsule) bounce off until B-cells have met them and made antibodies.
    Six lessons: first defence, capsules, memory, vaccine, mutation, outbreak. No fail state. sim.js (old board) is unused. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=6";
+import { createGame } from "../../engine/pl-kit.js?v=7";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { meetScenes, whyScenes, doctorScenes, TIPS, STEPS, WORDS } from "./germs.js?v=2";
-import { comic } from "../../engine/pl-tour.js?v=1";
+import { comic } from "../../engine/pl-tour.js?v=2";
 
 const G = createGame({ id: "cell-squad", name: { en: "Cell Squad", es: "Escuadrón celular" }, levels: 6, theme: { bg: "#1a0610", sig: "#ff8aa8" }, help: {
   en: { title: "How to play", ok: "Got it", items: [["Goal", "Stop the germs before they pass you."], ["Do this", "Drag to steer into germs and swallow them. Slimy capsule? Touch it once to take a sample, then fire ANTIBODIES. High fever? Visit the doctor."], ["Tip", "The arrow points to the next germ."]] },
