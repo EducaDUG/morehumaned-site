@@ -4,7 +4,7 @@
 import { loadThree } from "./game/assets.js?v=29";
 
 const SKIP = new Set(["wire-works", "tiny-electron", "cell-squad", "heart-racer", "resonance-run", "packet-post", "blackout-house"]);
-let T = null, last = null, show = null;
+let T = null, last = null, show = null, ours = false;
 
 export function watch(id) {
   if (SKIP.has(id)) return;
@@ -12,7 +12,7 @@ export function watch(id) {
     T = THREE;
     THREE.Scene.prototype.onBeforeRender = function (renderer, scene, camera, target) {
       if (target || !camera.isPerspectiveCamera || (camera.parent && camera.parent !== scene)) return;
-      last = { renderer, scene, camera, at: performance.now() };
+      last = { renderer, scene, camera, at: ours && last ? last.at : performance.now() };
       if (show && show.scene === scene) step(camera);
     };
   }).catch(() => {});
@@ -44,6 +44,9 @@ export function play(G, done) {
   const end = () => { if (!show) return; cancel(); done(); };
   ui.querySelector("button").onclick = end;
   show = { hidden, scene, camera, focus, off, r, lights, fw, ui, end, pos: camera.position.clone(), quat: camera.quaternion.clone(), t0: performance.now(), guard: setTimeout(end, 7500) };
+  /* some games stop drawing when a level ends: keep the picture moving for them */
+  const me = show, draw = () => { if (show !== me) return; if (performance.now() - last.at > 80) { ours = true; me.renderer.render(scene, camera); ours = false; } requestAnimationFrame(draw); };
+  me.renderer = last.renderer; requestAnimationFrame(draw);
   return true;
 }
 
