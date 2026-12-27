@@ -1,7 +1,8 @@
 /* Fuel Run: drive a toy car over rolling hills and reach town before the light goes, on one tank. Hold GAS, let go to coast. */
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { lookAround } from "../../engine/pl-view.js?v=1";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { LEVELS, height, slope, newRun, step, stars } from "./sim.js?v=1";
 import { street } from "./street.js?v=1";
@@ -81,7 +82,7 @@ function update(dt) {
   const dusk = Math.min(1, run.t / (L.par * 1.6)); S3.scene.background.setRGB(0.56 + 0.4 * dusk, 0.82 - 0.22 * dusk, 1 - 0.55 * dusk); S3.scene.fog.color.copy(S3.scene.background);
 }
 (async () => {
-  S3 = await stage3d(G, { sky: 0x8fd3ff, fog: [60, 165], fov: 52, sun: 0.9, amb: 0.7 }); if (!S3) return;
+  S3 = await stage3d(G, { sky: 0x8fd3ff, fog: [60, 165], fov: 52, sun: 0.9, amb: 0.7 }); lookAround(G, S3.renderer, { turn: 0.2 }); if (!S3) return;
   S3.el.addEventListener("pointerdown", (e) => (dragX = e.clientX)); S3.el.addEventListener("pointermove", (e) => { if (dragX !== null) { want = Math.max(-3.4, Math.min(-1.1, want + (e.clientX - dragX) * 0.02)); dragX = e.clientX; } }); addEventListener("pointerup", () => (dragX = null));
   B = buttons(G, [{ id: "brake", label: T("brake"), hold: true, alt: true }, { id: "gas", label: T("gas"), hold: true }]); B.els.gas.style.minWidth = "150px"; B.show(false); h.show(false); down = keys();
   G.onLang = () => { B.els.gas.textContent = T("gas"); B.els.brake.textContent = T("brake"); if (!live) menu(); };

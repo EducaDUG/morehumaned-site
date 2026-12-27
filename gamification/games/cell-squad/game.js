@@ -1,10 +1,11 @@
 /* Cell Squad: you ARE an immune cell, flying forward inside a blood vessel. Germs come at you.
    Swallow the bare ones. Armoured ones (capsule) bounce off until B-cells have met them and made antibodies.
    Six lessons: first defence, capsules, memory, vaccine, mutation, outbreak. No fail state. sim.js (old board) is unused. */
+import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { meetScenes, whyScenes, doctorScenes, TIPS, STEPS, WORDS } from "./germs.js?v=2";
 import { comic } from "../../engine/pl-tour.js?v=2";
 
@@ -227,7 +228,7 @@ addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running 
   THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return; }
   lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding;
-  const cv = renderer.domElement; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none"; G.stage.prepend(cv);
+  const cv = renderer.domElement; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none"; G.stage.prepend(cv), lookAround(G, renderer);
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a0614); scene.fog = new THREE.Fog(0x2a0614, 9, 52); camera = new THREE.PerspectiveCamera(70, 1, 0.1, 200);
   lights.near = new THREE.PointLight(0xffe8f0, 0.9, 24, 1.4); lights.far = new THREE.PointLight(0xff7a90, 1.1, 40, 1.3); const key = new THREE.DirectionalLight(0xfff0f4, 0.55); key.position.set(3, 6, 4);
   scene.add(new THREE.HemisphereLight(0xffc4d4, 0x3a0a1a, 0.6), key, lights.near, lights.far);

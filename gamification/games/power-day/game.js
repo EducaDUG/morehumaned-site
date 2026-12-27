@@ -2,7 +2,7 @@
    hydro, batteries and gas are simulated hour by hour (sim.js). Renewables are variable, batteries shift energy, gas is dependable but
    dirty, and unserved demand is a blackout. You can ask the city to save power (3 times). Many different mixes work. */
 import { room } from "../../engine/pl-rooms.js?v=3";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 import { LV, COST, DEMAND, runDay, stars, cost, sunAt, windAt, demandAt } from "./sim.js?v=1";

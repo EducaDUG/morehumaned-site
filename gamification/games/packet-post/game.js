@@ -2,7 +2,8 @@
    Every router shows its routing table as tunnels: match the address (later: ranges, the default route, the most
    specific range), avoid broken and jammed links, dodge noise, then rebuild the photo by sequence number and ask
    for anything lost or damaged to be sent again. No fail state: a wrong tunnel costs one hop of TTL. */
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { lookAround } from "../../engine/pl-view.js?v=1";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=1";
 import { runLesson } from "./lesson.js?v=1";
 
@@ -52,7 +53,7 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch { G.screen(`<p>${T("nowebgl")}</p>`); throw new Error("no webgl"); }
 renderer.setPixelRatio(Math.min(1.6, devicePixelRatio || 1));
 const canvas = renderer.domElement; canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none";
-G.stage.prepend(canvas);
+G.stage.prepend(canvas), lookAround(G, renderer);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050720); scene.fog = new THREE.Fog(0x050720, 25, 95);
 const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 200);
 scene.add(new THREE.HemisphereLight(0x9fb4ff, 0x120a2a, 0.8));

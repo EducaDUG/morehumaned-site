@@ -1,7 +1,8 @@
 /* Trail Rider: a motocross through red canyons, seen from behind the bike. Grab the word ending that finishes the phrase, hit the lip, keep the bike level. */
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { lookAround } from "../../engine/pl-view.js?v=1";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { LEVELS, SEG, PICK, GAP, newRide, step, jump, stars, gapStart } from "./sim.js?v=1";
 const G = createGame({ id: "trail-rider", name: { en: "Trail Rider", es: "Rutas en moto" }, levels: LEVELS.length, theme: { bg: "#3a1430", sig: "#ffb84d" } });
@@ -79,7 +80,7 @@ function update(dt) {
   world.userData.sun.position.x = s.x + 130; S3.sun.position.set(s.x + 8, 22, 14); S3.sun.target.position.set(s.x, 0, 0);
 }
 (async () => {
-  S3 = await stage3d(G, { sky: 0xf08a6a, fog: [55, 150], fov: 55, sun: 0.95, amb: 0.65 }); if (!S3) return;
+  S3 = await stage3d(G, { sky: 0xf08a6a, fog: [55, 150], fov: 55, sun: 0.95, amb: 0.65 }); lookAround(G, S3.renderer); if (!S3) return;
   B = buttons(G, [{ id: "back", label: "↺", aria: T("back"), hold: true, alt: true }, { id: "jump", label: T("jump"), tap: null }, { id: "fwd", label: "↻", aria: T("fwd"), hold: true, alt: true }]);
   B.els.jump.style.minWidth = "160px"; B.els.jump.addEventListener("pointerdown", doJump); B.els.jump.addEventListener("click", (e) => { if (e.detail === 0) doJump(); });
   B.show(false); h.show(false); down = keys({ " ": doJump, ArrowUp: doJump, w: doJump });

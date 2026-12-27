@@ -1,11 +1,12 @@
 /* Whale Song: swim forward, seen from behind your whale, through a living ocean. Four species, each with its own body,
    food and way of hunting. Level 1 explains the two kinds of mouth. No fail state: out of air, the whale simply rises. */
+import { lookAround } from "../../engine/pl-view.js?v=1";
 import { createSurface } from "./surface.js?v=1";
 import { aquarium } from "../../engine/pl-aquarium.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { SPECIES, ORDER, buildWhale } from "./whales.js?v=2";
 import { createExplorer } from "./explore.js?v=3";
 
@@ -221,7 +222,7 @@ addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running 
   THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return; }
   lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding; 
-  const cv = renderer.domElement; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none"; G.stage.prepend(cv);
+  const cv = renderer.domElement; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none"; G.stage.prepend(cv), lookAround(G, renderer);
   scene = new THREE.Scene(); scene.background = lin(0x1479a8); scene.fog = new THREE.Fog(lin(0x1479a8), 10, 58); camera = new THREE.PerspectiveCamera(66, 1, 0.1, 220);
   const sun = new THREE.DirectionalLight(0xdff6ff, 1); sun.position.set(4, 12, 6); const lamp = new THREE.PointLight(0x9fdcff, 0.55, 30, 1.5); const rim = new THREE.DirectionalLight(0x5ef2ff, 0.45); rim.position.set(-8, 2, -6);
   scene.add(new THREE.HemisphereLight(0x9fdcff, 0x0a2233, 0.62), sun, rim, lamp);

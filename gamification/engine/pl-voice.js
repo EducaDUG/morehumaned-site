@@ -1,7 +1,7 @@
 /* Play Lab narration player: plays audio/<lang>-<key>.mp3 next to the game page (Diego's ElevenLabs voice), shows the caption from
    audio/captions.json, ducks the music while speaking, stops on mute. createVoice(G, music) -> { speak(key, force), once(key) } */
 export function createVoice(G, music) {
-  const cap = G.el("", "pl-cap"); cap.style.cssText = "position:absolute;left:12px;right:12px;top:46px;z-index:12;text-align:center;font:700 13px system-ui;color:#fff;background:rgba(5,8,14,.78);border-radius:12px;padding:8px 12px;opacity:0;transition:opacity .4s;pointer-events:none"; G.stage.append(cap);
+  const cap = G.el("", "pl-cap"); cap.style.cssText = "position:absolute;left:8px;right:8px;top:6px;z-index:12;text-align:center;font:700 13px system-ui;color:#fff;background:rgba(5,8,14,.97);min-height:58px;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:8px 12px;opacity:0;transition:opacity .4s;pointer-events:none"; G.stage.append(cap);
   let CAPS = null, cur = null; const seen = new Set();
   fetch("audio/captions.json").then((r) => r.json()).then((j) => (CAPS = j)).catch(() => {});
   const SS = typeof speechSynthesis !== "undefined" ? speechSynthesis : null;

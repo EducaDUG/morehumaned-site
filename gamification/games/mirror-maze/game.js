@@ -1,9 +1,9 @@
 /* Mirror Maze: laser puzzle in a dark temple. Tap an empty tile to place and turn a mirror ( / then \ then remove ). Reflection, filters, a prism that splits white light,
    and colour mixing (crystals that need red+green for yellow, or all three for white). Rules in sim.js (solver proved every level solvable and the mirror limits tight). Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { room } from "../../engine/pl-rooms.js?v=3";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 import { LEVELS, N, NEED, create, trace, solved, blocked, minMirrors } from "./sim.js?v=1";

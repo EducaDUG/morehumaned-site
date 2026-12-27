@@ -1,9 +1,10 @@
 /* Seasons Orbit: a farm on a tilted spinning planet. Choose the latitude and the planting day so day length and sun height suit each crop; the sun circles the planet
    as the days pass. Levels: no tilt, seasons, hemispheres, polar day, an alien tilt, moon phases. Rules in sim.js. Three.js. */
+import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { LEVELS, CROPS, create, plant, advance, harvest, ready, decl, dayLen, noonElev, moon, rad } from "./sim.js?v=1";
 import { space, planetSkin, cloudSkin } from "../../engine/pl-space.js?v=1";
 import { farm } from "./farm.js?v=1";
@@ -51,7 +52,7 @@ function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt
   else renderer.render(scene, camera); }
 function startLevel(i) { lvl = i; onFarm = false; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build(i); running = true; frame.l = 0; requestAnimationFrame(frame); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
-  renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block"; scene = new THREE.Scene(); scene.background = new THREE.Color(0x080c1c); camera = new THREE.PerspectiveCamera(50, 1, 0.5, 200); scene.add(new THREE.AmbientLight(0x6a7aaa, 0.35));
+  renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block"; scene = new THREE.Scene(); scene.background = new THREE.Color(0x080c1c); camera = new THREE.PerspectiveCamera(50, 1, 0.5, 200); scene.add(new THREE.AmbientLight(0x6a7aaa, 0.35));
   sky = space(THREE, scene, { radius: 90, seed: 5 }); ground = farm(THREE);
   const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = r.width < r.height ? 62 : 48; camera.updateProjectionMatrix(); }; new ResizeObserver(rs).observe(G.stage); rs(); return true; }
 (async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Seasons Orbit", es: "\u00D3rbita de estaciones" })}</h2><p>${T("intro")}</p><p>${T("hint")}</p><button class="pk-btn" id="so-go">${T("go")}</button>`); intro.querySelector("#so-go").onclick = () => { G.sfx.play("levelup"); music.start(); voice.speak("intro", true); G.menu((n) => startLevel(n), T("intro")); }; })();

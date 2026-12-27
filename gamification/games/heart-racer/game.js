@@ -3,10 +3,11 @@
    aortic valve, aorta, then the capillaries of the brain, a muscle or the gut (deliver oxygen). Valves open and close with the
    heartbeat, as they really do: the two inlet valves while the heart fills, the two outlet valves while it squeezes.
    A living heart diagram shows where you are, and doubles as an atlas you can travel from. No quiz, no fail state. */
+import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { ORDER, PARTS, diagram, mark } from "./atlas.js?v=2";
 
 const G = createGame({ id: "heart-racer", name: { en: "Heart Racer", es: "Carrera cardíaca" }, levels: 6, theme: { bg: "#1a050c", sig: "#ff5a72" } });
@@ -214,7 +215,7 @@ function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
   const cache = new Map(); lin = (hex) => { if (!cache.has(hex)) cache.set(hex, new THREE.Color(hex).convertSRGBToLinear()); return cache.get(hex).clone(); };
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  G.stage.prepend(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
+  G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
   scene = new THREE.Scene(); scene.background = lin(0x0b0f2c); scene.fog = new THREE.Fog(lin(0x0b0f2c), 12, 58); camera = new THREE.PerspectiveCamera(80, 1, 0.1, 140); wallTex = makeWall();
   scene.add(new THREE.AmbientLight(0xffd8e0, 0.26), new THREE.HemisphereLight(0xffe4ea, 0x2a0a20, 0.36));
   const lamp = new THREE.PointLight(0xffc4cc, 1.5, 30, 1.4), near = new THREE.PointLight(0xfff0f4, 0.75, 14, 1.6); scene.add(lamp, near);

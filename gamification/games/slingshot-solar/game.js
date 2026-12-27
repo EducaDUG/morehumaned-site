@@ -1,10 +1,11 @@
 /* Slingshot Solar: a physics flight puzzle. Drag back like a slingshot to launch a small probe through a bright toy solar system; gravity is real
    (inverse square, planets on moving rails), so paths bend and a moving planet can fling you faster (gravity assist). Burns are relative to the body
    you are orbiting, like real orbital manoeuvres. Physics lives in sim.js, where a bot proved every level solvable. Three.js. The camera rides behind the probe; "Map" looks over the whole system. */
+import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { LEVELS, G as GC, VLAND, step, initState, bodyPos, goalStep, hitBody, relTo, dominant } from "./sim.js?v=1";
 import { space, planetSkin } from "../../engine/pl-space.js?v=1";
 let sky = null, mapView = false; const look = { p: null, t: null, f: null };
@@ -87,7 +88,7 @@ function finish(win) { S.over = true; const L = S.L, f = L.fuel ? S.st.fuel / L.
 function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); renderer.render(scene, camera); }
 function startLevel(i) { lvl = i; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build(i); if (!S.L.orbitStart) predict(); running = true; frame.l = 0; requestAnimationFrame(frame); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
-  renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
+  renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x050818); camera = new THREE.PerspectiveCamera(46, 1, 0.5, 2400); scene.add(new THREE.AmbientLight(0x6a78c8, 0.55)); const sunL = new THREE.PointLight(0xfff0d0, 1.8, 0, 0.6); sunL.position.set(0, 12, 0); scene.add(sunL); const hemi = new THREE.HemisphereLight(0x9ab0ff, 0x101030, 0.5); scene.add(hemi);
   const sp = []; for (let i = 0; i < 700; i++) { const a = Math.random() * 6.283, d = 160 + Math.random() * 380; sp.push(Math.cos(a) * d, -20 - Math.random() * 120, Math.sin(a) * d); } const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(sp, 3)), new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false })); scene.add(stars);
   const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = r.width < r.height ? 62 : 46; camera.updateProjectionMatrix(); camFit(); }; new ResizeObserver(rs).observe(G.stage); rs();

@@ -1,7 +1,7 @@
 /* Spark Lab (from Circuit Workshop): a blueprint workbench. Swipe from peg to peg to lay wires; tap a switch to flip it; tap a wire's
    dot to remove it. A real circuit solver (modified nodal analysis, batteries with internal resistance) sets every bulb's brightness,
    so series vs parallel, shared voltage and short circuits are felt, not quizzed. Match each bulb's target (bright / dim / off). */
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, hud as mkHud } from "../../engine/pl-3d.js?v=1";
 import { room } from "../../engine/pl-rooms.js?v=3";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
