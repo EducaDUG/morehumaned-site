@@ -1,0 +1,127 @@
+/* Explore the seas: pilot a little research submarine along reefs, meadows, caves and ice. Tap a label to discover it.
+   createExplorer(G, { THREE, renderer, lin, music }) returns { menu(back), stop(), frame-free }. It runs its own scene and loop. */
+import { kit } from "./life.js?v=1";
+import { ITEMS, SEAS } from "./seas.js?v=1";
+
+const TX = {
+  en: { title: "Explore the seas", pick: "Choose a sea. Dive in your little submarine and tap the labels.", back: "Back", found: "Found", stop: "Stop and look", go: "Swim on", leave: "Other seas", over: (n) => `Over there: ${n}`, cave: "Over there! Steer into the underwater cave", inside: "You are inside the cave. Look around!", drag: "Drag to steer. Tap a label to learn.", ok: "Keep exploring", listen: "Listen", all: "You discovered this whole sea!", done: "Explorer" },
+  es: { title: "Explora los mares", pick: "Elige un mar. Bucea con tu pequeño submarino y toca las etiquetas.", back: "Volver", found: "Descubierto", stop: "Parar y mirar", go: "Seguir", leave: "Otros mares", over: (n) => `Allí: ${n}`, cave: "¡Allí! Entra en la cueva submarina", inside: "Estás dentro de la cueva. ¡Mira!", drag: "Arrastra para dirigir. Toca una etiqueta.", ok: "Seguir explorando", listen: "Escuchar", all: "¡Has descubierto todo este mar!", done: "Explorador" }
+};
+const SEG = 46, FLOOR = -18;
+
+export function createExplorer(G, { THREE, renderer, lin, music }) {
+  const T = () => TX[G.lang], name = (k) => ITEMS[k][G.lang === "es" ? 1 : 0], fact = (k) => ITEMS[k][G.lang === "es" ? 3 : 2];
+  const css = document.createElement("style"); css.textContent = `
+  .ex{position:absolute;inset:0;z-index:8;pointer-events:none;color:#fff;font-family:system-ui;overflow:hidden}.ex button{pointer-events:auto;cursor:pointer;font-family:system-ui}
+  .ex-top{position:absolute;left:8px;right:8px;top:8px;background:rgba(3,18,34,.8);border:1px solid #5ef2ff66;border-radius:16px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 14px system-ui}.ex-top b{color:#5ef2ff}
+  .ex-lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);border:2px solid #5ef2ff;background:rgba(3,18,34,.86);color:#fff;border-radius:999px;padding:7px 12px;font:800 12.5px system-ui;white-space:nowrap}.ex-lab:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:14px;background:#5ef2ff}.ex-lab.got{border-color:#ffd23f;color:#ffe9a0}
+  .ex-coach{position:absolute;left:12px;right:12px;bottom:78px;text-align:center;font:800 14px system-ui;background:rgba(3,18,34,.86);border:2px solid #ffd23f;border-radius:14px;padding:8px}.ex-coach:empty{display:none}
+  .ex-bot{position:absolute;left:8px;right:8px;bottom:12px;display:flex;gap:8px;justify-content:center}.ex-bot button,.ex-card button{border:2px solid #5ef2ff;background:rgba(3,18,34,.92);color:#fff;border-radius:999px;padding:11px 18px;font:900 14px system-ui}
+  .ex-card{position:absolute;left:14px;right:14px;bottom:70px;pointer-events:auto;background:rgba(3,18,34,.97);border:2px solid #ffd23f;border-radius:20px;padding:14px 16px;text-align:center;font:600 15px/1.45 system-ui}.ex-card h3{margin:0 0 6px;color:#ffd23f;font:900 19px system-ui}.ex-card button{margin:6px 4px 0}
+  .ex-pick{position:absolute;inset:0;pointer-events:auto;overflow:auto;padding:14px;text-align:center;background:radial-gradient(120% 80% at 50% 0,#0e5a80,#02101f 75%);font:600 14px/1.45 system-ui}.ex-pick h2{color:#5ef2ff;margin:4px 0}.ex-sea{display:flex;gap:12px;align-items:center;width:100%;max-width:440px;margin:8px auto;text-align:left;border:2px solid #5ef2ff66;border-radius:16px;background:#04243a;color:#fff;padding:10px 12px}.ex-sea i{font:400 30px system-ui;font-style:normal}.ex-sea b{display:block;font:900 16px system-ui}.ex-sea span{font-size:12.5px;opacity:.85}.ex-sea em{margin-left:auto;font:900 13px system-ui;font-style:normal;color:#ffd23f;white-space:nowrap}
+  .ex-back{border:2px solid #5ef2ff;background:none;color:#fff;border-radius:999px;padding:10px 20px;font:900 14px system-ui;margin-top:8px}.ex-win{position:absolute;left:0;right:0;top:70px;text-align:center;font:900 26px system-ui;text-shadow:0 0 18px #5ef2ff,0 2px 6px #000}`; document.head.append(css);
+  const make = kit(THREE, lin);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(66, 1, 0.1, 260);
+  const hemi = new THREE.HemisphereLight(0xcff4ff, 0x26404a, 0.85), sun = new THREE.DirectionalLight(0xfff4e0, 0.9), lamp = new THREE.PointLight(0xdff6ff, 0.6, 26, 1.5); sun.position.set(5, 14, 7); scene.add(hemi, sun, lamp);
+  let E = null, root = null, pick = null, raf = 0, keys = {}, drag = null;
+  const dot = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(235,252,255,1)"); g.addColorStop(1, "rgba(235,252,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const store = () => { try { return JSON.parse(localStorage.getItem("pl-whale-seas") || "{}"); } catch { return {}; } };
+  const save = (id, list) => { try { const s = store(); s[id] = [...list]; localStorage.setItem("pl-whale-seas", JSON.stringify(s)); } catch {} };
+  const kinds = (sea) => [...new Set(sea.stops.flatMap((s) => [...s.floor, ...s.swim.map((a) => a[0])]))];
+
+  function submarine() { const g = new THREE.Group(), m = (c, r = 0.35, mt = 0.4) => new THREE.MeshStandardMaterial({ color: lin(c), roughness: r, metalness: mt, emissive: lin(c).multiplyScalar(0.15) });
+    const put = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); return o; };
+    put(new THREE.SphereGeometry(0.8, 24, 18), m(0xffc21f), 0, 0, 0).scale.set(1, 0.9, 1.35); put(new THREE.SphereGeometry(0.55, 24, 18), new THREE.MeshStandardMaterial({ color: lin(0x9fe8ff), roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.75, emissive: lin(0x1a4a5a) }), 0, 0.42, -0.45);
+    [-1, 1].forEach((s) => { put(new THREE.CylinderGeometry(0.22, 0.22, 1.3, 14), m(0xe8532f), s * 0.85, -0.35, 0.1).rotation.x = Math.PI / 2; put(new THREE.BoxGeometry(0.7, 0.07, 0.35), m(0xffc21f), s * 0.95, 0.15, 0.75); put(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff6c8 }), s * 0.45, -0.25, -1.05); });
+    put(new THREE.BoxGeometry(0.08, 0.6, 0.45), m(0xe8532f), 0, 0.75, 0.7); const prop = new THREE.Group(); prop.position.set(0, 0, 1.22); g.add(prop); for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.05), m(0xd8dde4, 0.2, 0.9)); b.position.set(Math.sin(i * 1.571) * 0.25, Math.cos(i * 1.571) * 0.25, 0); b.rotation.z = -i * 1.571; prop.add(b); } g.userData.prop = prop; return g; }
+
+  function build(sea) {
+    const world = new THREE.Group(); scene.add(world); const len = sea.stops.length * SEG, things = [], water = lin(sea.water);
+    scene.background = water.clone(); scene.fog = new THREE.Fog(water.clone(), 16, sea.icy ? 56 : 64);
+    const floorGeo = new THREE.PlaneGeometry(130, 130, 64, 64); floorGeo.rotateX(-Math.PI / 2); const p = floorGeo.attributes.position, col = new Float32Array(p.count * 3), base = lin(sea.sand);
+    for (let i = 0; i < p.count; i++) { p.setY(i, Math.sin(p.getX(i) * 0.31) * 0.35 + Math.cos(p.getZ(i) * 0.27) * 0.4 + Math.max(0, Math.abs(p.getX(i)) - 22) * 0.45); const k = 0.55 + Math.random() * 0.3; col.set([base.r * k, base.g * k, base.b * k], i * 3); } floorGeo.setAttribute("color", new THREE.BufferAttribute(col, 3)); floorGeo.computeVertexNormals();
+    const floor = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, emissive: base.clone().multiplyScalar(0.05) })); floor.position.y = FLOOR; world.add(floor);
+    const surf = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ color: sea.icy ? 0xbfe4f4 : 0x8fe0f4, transparent: true, opacity: sea.icy ? 0.5 : 0.28, side: THREE.DoubleSide, depthWrite: false })); surf.rotation.x = Math.PI / 2; surf.position.y = 0.5; world.add(surf);
+    const rayM = new THREE.MeshBasicMaterial({ color: 0xbff4ff, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const rays = [...Array(9)].map((_, i) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 2.2, 26, 10, 1, true), rayM); r.position.set((Math.random() - 0.5) * 34, -10, -i * 8); r.rotation.z = 0.2; world.add(r); return r; });
+    const n = 900, sp = new Float32Array(n * 3); for (let i = 0; i < n; i++) sp.set([(Math.random() - 0.5) * 40, FLOOR + Math.random() * 18, -Math.random() * 60], i * 3); const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3)); const snow = new THREE.Points(sg, new THREE.PointsMaterial({ map: dot, size: 0.14, transparent: true, depthWrite: false })); snow.frustumCulled = false; world.add(snow);
+    const add = (type, x, y, z, label, scale = 1) => { const t = make(type); t.g.position.set(x, y, z); t.g.scale.multiplyScalar(scale); world.add(t.g); things.push({ ...t, type, label, x, y, z, ph: Math.random() * 6 }); return t; };
+    sea.stops.forEach((stop, si) => { const z0 = -(si * SEG) - 16, hasCave = stop.floor.includes("cave");
+      if (hasCave) add("cave", 0, FLOOR - 0.3, z0 - 22, true);
+      stop.floor.filter((t) => t !== "cave").forEach((type, i) => { const side = i % 2 ? 1 : -1, wide = hasCave ? 9.5 : type === "seagrass" ? 7 : 4.2; add(type, side * (wide + Math.random() * 2.5), FLOOR, z0 - 5 - i * (SEG / (stop.floor.length + 1)) - Math.random() * 3, true, 1.15); });
+      /* extra copies without labels make the floor lush */
+      const pool = stop.floor.filter((t) => !["cave", "seagrass", "kelp", "octopus", "clam"].includes(t)); for (let i = 0; i < 30 && pool.length; i++) add(pool[i % pool.length], (i % 2 ? 1 : -1) * (6.5 + Math.random() * 13), FLOOR, z0 - Math.random() * SEG, false, 0.7 + Math.random() * 0.8);
+      stop.swim.forEach(([type, h], i) => { const big = ["whaleshark", "basking", "finwhale", "bowhead", "greenland", "ice", "manta", "minke"].includes(type), still = type === "clownfish"; const x = still ? -5.5 : type === "ice" ? (i % 2 ? 9 : -9) : (i % 2 ? 1 : -1) * (big ? 9 : 4 + Math.random() * 3); add(type, x, FLOOR + h, z0 - (still ? 8 : 10 + i * 11), type !== "ice" || i === 0 || true); }); });
+    /* clownfish live in the first anemone */
+    things.filter((t) => t.type === "clownfish").forEach((c) => { const a = things.find((t) => t.type === "anemone" && t.label && Math.abs(t.z - c.z) < SEG); if (a) { c.x = a.x; c.z = a.z; c.y = FLOOR + 2.3; } });
+    things.filter((t) => t.type === "octopus").forEach((t) => (t.y = FLOOR));
+    return { world, floor, surf, rays, snow, things, len };
+  }
+
+  function start(sea) {
+    G.closeScreen(); closePick(); stop(); const B = build(sea), sub = submarine(); B.world.add(sub);
+    root = G.el("", "ex"); root.innerHTML = `<div class="ex-top"><span><b>${sea.icon} ${sea[G.lang]}</b></span><span class="ex-n"></span></div><div class="ex-labs"></div><div class="ex-coach" role="status"></div><div class="ex-bot"><button type="button" data-stop></button><button type="button" data-leave>${T().leave}</button></div>`; G.stage.append(root);
+    E = { sea, ...B, sub, x: 0, y: -12, z: 0, vx: 0, vy: 0, t: 0, halt: false, card: null, found: new Set(store()[sea.id] || []), labs: new Map(), last: 0, show: null, all: kinds(sea), since: 0 };
+    root.querySelector("[data-leave]").onclick = () => { G.sfx.play("click"); menu(); };
+    const hb = root.querySelector("[data-stop]"); const paintStop = () => (hb.textContent = E.halt ? "\u25B6 " + T().go : "\u23F8 " + T().stop); hb.onclick = () => { E.halt = !E.halt; G.sfx.play("click"); paintStop(); }; paintStop();
+    count(); music.start(); camera.position.set(0, -9, 10); raf = requestAnimationFrame(frame);
+  }
+  const count = () => (root.querySelector(".ex-n").textContent = `\u2605 ${T().found} ${E.all.filter((k) => E.found.has(k)).length}/${E.all.length}`);
+  function hush() { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); }
+  function open(type) {
+    if (!E || E.show) return; if (E.card) E.card.remove(); hush(); const fresh = !E.found.has(type); E.found.add(type); save(E.sea.id, E.found); count(); G.sfx.play(fresh ? "coin" : "click");
+    const card = (E.card = document.createElement("div")); card.className = "ex-card"; card.setAttribute("role", "dialog"); card.innerHTML = `<h3>${name(type)}</h3><div>${fact(type)}</div><button type="button" data-say>\uD83D\uDD0A ${T().listen}</button><button type="button" data-ok>${T().ok}</button>`; root.append(card);
+    card.querySelector("[data-say]").onclick = () => { if (!G.sfx.isOn() || typeof speechSynthesis === "undefined") return G.toast("\uD83D\uDD07", 1200); hush(); const u = new SpeechSynthesisUtterance(`${name(type)}. ${fact(type)}`); u.lang = G.lang === "es" ? "es-ES" : "en-GB"; u.rate = 0.95; speechSynthesis.speak(u); };
+    card.querySelector("[data-ok]").onclick = () => { hush(); card.remove(); E.card = null; if (E.all.every((k) => E.found.has(k)) && !E.done) celebrate(); };
+  }
+  /* everything found: the camera flies all the way round your submarine while the sea lights up */
+  function celebrate() { E.done = true; E.show = { t0: performance.now() }; G.sfx.play("win"); root.querySelectorAll(".ex-labs,.ex-coach,.ex-bot,.ex-top").forEach((n) => (n.style.display = "none")); const w = document.createElement("div"); w.className = "ex-win"; w.textContent = T().all; root.append(w); }
+
+  const v = new THREE.Vector3();
+  function frame(now) {
+    if (!E) return; raf = requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (now - (E.last || now)) / 1000)); E.last = now; E.t += dt;
+    const w = G.stage.clientWidth, h = G.stage.clientHeight; if (renderer.domElement.width === 0) renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.fov = camera.aspect < 0.8 ? 70 : 56; camera.updateProjectionMatrix();
+    let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0); if (drag) { ix = Math.max(-1, Math.min(1, (drag.x - drag.x0) / 55)); iy = Math.max(-1, Math.min(1, -(drag.y - drag.y0) / 55)); }
+    const speed = E.card || E.halt || E.show ? 0 : 3.6; E.vx += (ix * 7 - E.vx) * Math.min(1, dt * 3); E.vy += (iy * 5 - E.vy) * Math.min(1, dt * 3);
+    E.z -= speed * dt; E.x = Math.max(-12, Math.min(12, E.x + E.vx * dt)); E.y = Math.max(FLOOR + 1.6, Math.min(-1.6, E.y + E.vy * dt));
+    /* caves and the dive loop: everything behind comes round again ahead */
+    let caveAhead = null, inCave = null;
+    E.things.forEach((o) => { if (o.z > E.z + 16) o.z -= E.len; const rel = o.z - E.z; o.g.visible = rel < 14 && rel > -74; if (o.type === "cave") { if (rel < 8 && rel > -8 && E.y < FLOOR + 6.4) { inCave = o; E.x = Math.max(-4.4, Math.min(4.4, E.x)); } else if (rel <= -8 && rel > -40) caveAhead = o; } if (!o.g.visible) return; o.tick(E.t + o.ph);
+      const swims = o.y > FLOOR + 0.5 && o.type !== "cave" && o.type !== "clownfish" && o.type !== "ice"; let x = o.x, y = o.y, z = o.z; if (swims) { const a = E.t * 0.22 + o.ph; x += Math.sin(a) * 3; z += Math.cos(a) * 3; y += Math.sin(E.t * 0.7 + o.ph) * 0.35; o.g.rotation.y = Math.atan2(-Math.cos(a), Math.sin(a)); } o.g.position.set(x, y, z); });
+    E.sub.position.set(E.x, E.y, E.z); E.sub.rotation.set(E.vy * 0.05, -E.vx * 0.07, -E.vx * 0.04); E.sub.userData.prop.rotation.z += dt * (4 + speed * 3);
+    E.floor.position.z = E.z - 40; E.surf.position.z = E.z - 40; E.rays.forEach((r) => { if (r.position.z > E.z + 10) r.position.z -= 72; });
+    const a = E.snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let z = a.getZ(i); if (z > E.z + 12) z -= 60; else if (z < E.z - 50) z += 60; a.setZ(i, z); } a.needsUpdate = true;
+    lamp.position.set(E.x, E.y + 1, E.z - 2); lamp.intensity = inCave ? 1.3 : 0.2;
+    if (E.show) { const s = (now - E.show.t0) / 1000, k = Math.min(1, s / 8), ang = k * k * (3 - 2 * k) * Math.PI * 2, rad = 7 + Math.sin(k * Math.PI) * 9; camera.position.set(E.x + Math.sin(ang) * rad, Math.min(-1, E.y + 2.5 + Math.sin(k * Math.PI) * 6), E.z + Math.cos(ang) * rad); camera.lookAt(E.x, E.y - 0.5, E.z); hemi.intensity = 0.85 + Math.sin(k * Math.PI) * 0.6; if (s > 9) { hemi.intensity = 0.85; E.show = null; root.querySelector(".ex-win").remove(); root.querySelectorAll(".ex-labs,.ex-coach,.ex-bot,.ex-top").forEach((n) => (n.style.display = "")); } }
+    else { const back = inCave ? 5 : 8.5; v.set(E.x * 0.9, Math.min(-0.8, E.y + (inCave ? 1.4 : 3)), E.z + back); camera.position.x += (v.x - camera.position.x) * Math.min(1, dt * 4); camera.position.y += (v.y - camera.position.y) * Math.min(1, dt * 4); camera.position.z += (v.z - camera.position.z) * Math.min(1, dt * 6) - speed * dt * 0.9; camera.lookAt(E.x + E.vx * 0.2, E.y - (inCave ? 0.2 : 1.1) + E.vy * 0.2, E.z - 9); }
+    camera.updateMatrixWorld(); labels(w, h); guide(caveAhead, inCave);
+    renderer.render(scene, camera);
+  }
+  /* at most five labels, nearest first, never on top of each other */
+  function labels(w, h) {
+    const box = root.querySelector(".ex-labs"), shown = [], used = new Set(), list = E.things.filter((o) => o.label && o.g.visible).map((o) => ({ o, d: E.z - o.z })).filter((c) => c.d > -3 && c.d < 34).sort((p, q) => (E.found.has(p.o.type) - E.found.has(q.o.type)) || p.d - q.d);
+    if (!E.card && !E.show) for (const { o } of list) { if (shown.length >= 5 || used.has(o.type)) continue; v.copy(o.g.position); v.y += o.type === "cave" ? 6.4 : Math.min(o.h, 6); v.project(camera); const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h; if (v.z > 1 || x < 20 || x > w - 20 || y < 90 || y > h - 140) continue; const half = name(o.type).length * 3.8 + 16, cx = Math.max(half + 4, Math.min(w - half - 4, x)); if (shown.some((s) => Math.abs(s.x - cx) < half + s.half && Math.abs(s.y - y) < 40)) continue; shown.push({ x: cx, y, half, type: o.type }); used.add(o.type); }
+    E.labs.forEach((el, type) => { if (!used.has(type)) el.style.display = "none"; });
+    shown.forEach((s) => { let el = E.labs.get(s.type); if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "ex-lab"; el.onclick = () => open(s.type); box.append(el); E.labs.set(s.type, el); } const got = E.found.has(s.type), txt = (got ? "\u2713 " : "\uD83D\uDD0D ") + name(s.type); if (el.textContent !== txt) el.textContent = txt; el.classList.toggle("got", got); el.style.display = ""; el.style.left = s.x + "px"; el.style.top = s.y - 12 + "px"; });
+  }
+  /* the guide points out what is coming */
+  function guide(cave, inCave) {
+    const coach = root.querySelector(".ex-coach"); let text = E.t < 6 ? T().drag : "";
+    if (inCave) text = T().inside; else if (cave) text = T().cave + (Math.abs(E.x) > 3 ? (E.x > 0 ? " \u2B05" : " \u27A1") : "") + (E.y > FLOOR + 6 ? " \u2B07" : "");
+    else if (E.t >= 6) { const next = E.things.filter((o) => o.label && !E.found.has(o.type) && E.z - o.z > 8 && E.z - o.z < 40).sort((p, q) => q.z - p.z)[0]; if (next) text = T().over(name(next.type)) + (next.x < E.x - 3 ? " \u2B05" : next.x > E.x + 3 ? " \u27A1" : " \u2B06"); }
+    if (E.card) text = ""; if (coach.textContent !== text) coach.textContent = text;
+  }
+
+  function stop() { cancelAnimationFrame(raf); hush(); if (E) { scene.remove(E.world); E.world.traverse((o) => o.geometry && !o.isSprite && o.geometry.dispose()); E = null; } if (root) { root.remove(); root = null; } }
+  function closePick() { if (pick) { pick.remove(); pick = null; } }
+  let onBack = () => {};
+  function menu(back) {
+    if (back) onBack = back; G.closeScreen(); stop(); closePick(); const done = store(); pick = G.el("", "ex"); const box = document.createElement("div"); box.className = "ex-pick"; pick.append(box); G.stage.append(pick);
+    box.innerHTML = `<h2>${T().title}</h2><p>${T().pick}</p>${SEAS.map((s, i) => `<button type="button" class="ex-sea" data-i="${i}"><i>${s.icon}</i><span><b>${s[G.lang]}</b><span>${s.where[G.lang]}</span></span><em>\u2605 ${(done[s.id] || []).length}/${kinds(s).length}</em></button>`).join("")}<button type="button" class="ex-back">${T().back}</button>`;
+    box.querySelectorAll(".ex-sea").forEach((b) => (b.onclick = () => { G.sfx.play("levelup"); start(SEAS[+b.dataset.i]); })); box.querySelector(".ex-back").onclick = () => { closePick(); onBack(); };
+  }
+  addEventListener("keydown", (e) => (keys[e.key.toLowerCase()] = 1)); addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = 0));
+  const cv = renderer.domElement;
+  cv.addEventListener("pointerdown", (e) => { if (E) drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; }); cv.addEventListener("pointermove", (e) => { if (drag && drag.id === e.pointerId) { drag.x = e.clientX; drag.y = e.clientY; } }); ["pointerup", "pointercancel"].forEach((n) => cv.addEventListener(n, () => (drag = null)));
+  return { menu, stop: () => { stop(); closePick(); }, start: (i) => start(SEAS[i]), open, celebrate, get E() { return E; } };
+}
