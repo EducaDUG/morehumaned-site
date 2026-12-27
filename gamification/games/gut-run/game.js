@@ -1,5 +1,6 @@
 /* Gut Run: turn-based dungeon crawl through the digestive tract. Each organ has a pH; food monsters (starch, protein, fat, fibre) fall to the right enzyme only where it works.
    Pick an enzyme, then tap the monster. Energy 4, +2 a turn. Rules in sim.js (bot proof: random or single-enzyme play loses). Three.js. */
+import { intro } from "../../engine/pl-intro.js?v=1";
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
@@ -33,7 +34,9 @@ let THREE, renderer, scene, camera, running = false, S = null, lvl = 0, grp = nu
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5 }, o));
 function layout() { foeMs.forEach((m) => { grp.remove(m); if (m.userData.tag) m.userData.tag.remove(); }); foeMs = []; const n = S.foes.length; body.setOrgan(S.L.stages[S.st].organ);
   S.foes.forEach((f, i) => { const s = 0.72 + f.max / 60, m = body.foe(f.kind, s); m.userData.i = i; m.userData.s = s; m.userData.x = (i - (n - 1) / 2) * (n > 3 ? 1.85 : 2.5); m.userData.z = -1.6 - (n > 3 && i % 2 ? 2.6 : 0); m.userData.far = 30; grp.add(m); foeMs.push(m); const t = document.createElement("div"); t.className = "gr-foe"; G.stage.append(t); m.userData.tag = t; }); foeMs.st = S.st; }
-function build3(i) { if (grp) { foeMs.forEach((m) => m.userData.tag && m.userData.tag.remove()); foeMs = []; scene.remove(grp); } grp = new THREE.Group(); scene.add(grp); S = create(LEVELS[i]); sel = null; top.style.display = bot.style.display = ""; layout(); ui(); }
+function build3(i) { if (grp) { foeMs.forEach((m) => m.userData.tag && m.userData.tag.remove()); foeMs = []; scene.remove(grp); } grp = new THREE.Group(); scene.add(grp); S = create(LEVELS[i]); sel = null; top.style.display = bot.style.display = ""; layout(); ui();
+  if (i === 0) setTimeout(() => { const foe = () => foeMs[0].getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.6, 0));
+    intro(G, "gut-run", renderer.domElement, camera, [{ at: foe, r: 66, en: ["Food is coming", "Big pieces must be cut small"], es: ["Llega comida", "Hay que cortarla en trocitos"] }, { el: "[data-a]", en: ["Pick an enzyme", "Each enzyme cuts one kind of food"], es: ["Elige una enzima", "Cada enzima corta un tipo de comida"] }, { at: foe, r: 66, en: ["Now tap the food", "Snip! It gets smaller"], es: ["Ahora toca la comida", "¡Zas! Se hace más pequeña"] }, { el: "#gr-end", en: ["No energy left?", "End your turn"], es: ["¿Sin energía?", "Termina tu turno"] }]); }, 1700); }
 function ui() { const L = S.L; top.innerHTML = `<div class="gr-card"><b>${lvl + 1}/${LEVELS.length} \u00B7 ${T("l")[lvl]}</b>${T("b")[lvl]}</div><div class="gr-card" id="gr-st"></div>`; bot.innerHTML = `<div class="gr-row" id="gr-ab">${L.abil.map((a) => `<button data-a="${a}">${AN[G.lang][a]}</button>`).join("")}</div><div class="gr-row"><button class="gr-end" id="gr-end" style="flex:1 1 100%">${T("end")}</button></div>`;
   bot.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => { if (ABIL[b.dataset.a].kind === undefined) { if (act(S, "bile", 0)) { G.sfx.play("pickup"); foeMs.forEach((m, i) => { if (m.userData.fat && S.foes[i] && S.foes[i].hp > 0) { body.shoot(m.position, SHOT.bile); body.burst(m.position, SHOT.bile, 8); } }); after(); } else G.sfx.play("wrong"); return; } sel = b.dataset.a; sync(); }));
   document.getElementById("gr-end").onclick = () => { lunge = 0.7; endTurn(S); G.sfx.play("wrong"); after(); }; sync(); }
