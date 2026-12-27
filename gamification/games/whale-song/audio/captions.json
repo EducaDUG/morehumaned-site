@@ -7,7 +7,15 @@
   "l3": "Below 1000 metres there is no sunlight at all.",
   "l4": "Ship engines drown out whale sounds. Wait for the ship to pass.",
   "l5": "Plan your breaths. Deep water is a long way from air.",
-  "l6": "Sperm whales can dive beyond 1000 metres. So can you."
+  "l6": "Sperm whales can dive beyond 1000 metres. So can you.",
+  "sp-blue": "Swim at a pink krill cloud and press LUNGE.",
+  "w-blue": "The blue whale is the largest animal we know, up to about 30 m. It eats almost only krill.",
+  "sp-humpback": "Near a school of fish press BUBBLE NET, then LUNGE.",
+  "w-humpback": "Humpbacks blow curtains of bubbles to trap small fish, then swim up through them with open mouths.",
+  "sp-sperm": "Dive deep, press CLICK to find squid by echo, then swim into them.",
+  "w-sperm": "Sperm whales dive more than 1,000 m to hunt squid, finding them by the echoes of their clicks.",
+  "sp-orca": "Chase the salmon and press DASH to catch them.",
+  "w-orca": "Different orca families eat different food. Some only eat fish, others hunt seals."
  },
  "es": {
   "intro": "Eres un cachalote. Respira arriba, bucea por calamares y chasquea para ver en la oscuridad.",
@@ -17,6 +25,14 @@
   "l3": "Bajo los 1000 metros no llega nada de sol.",
   "l4": "Los motores de los barcos tapan los sonidos. Espera a que pase.",
   "l5": "Planifica la respiración. El aire queda muy lejos.",
-  "l6": "Los cachalotes bajan más de 1000 metros. Tú también."
+  "l6": "Los cachalotes bajan más de 1000 metros. Tú también.",
+  "sp-blue": "Nada hacia una nube rosa de kril y pulsa EMBESTIR.",
+  "w-blue": "La ballena azul es el animal más grande que conocemos, hasta unos 30 m. Come casi solo kril.",
+  "sp-humpback": "Cerca de un banco pulsa RED DE BURBUJAS y luego EMBESTIR.",
+  "w-humpback": "Las jorobadas hacen cortinas de burbujas para atrapar peces y suben con la boca abierta.",
+  "sp-sperm": "Baja, pulsa CHASQUIDO para hallar calamares por el eco y nada hacia ellos.",
+  "w-sperm": "Los cachalotes bajan más de 1.000 m a cazar calamares y los encuentran por el eco de sus chasquidos.",
+  "sp-orca": "Persigue a los salmones y pulsa ACELERAR.",
+  "w-orca": "Cada familia de orcas come cosas distintas. Unas solo peces, otras cazan focas."
  }
 }
