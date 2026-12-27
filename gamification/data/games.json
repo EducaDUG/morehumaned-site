@@ -451,15 +451,14 @@
         "es": "Rutas en moto"
       },
       "blurb": {
-        "en": "Ride a motorbike through canyons. Grab the right word ending to charge your turbo and clear the gorge.",
-        "es": "Recorre cañones en moto. Recoge la terminación correcta para cargar el turbo y saltar el barranco."
+        "en": "Ride a motorbike on wild mountain roads. Turn height into speed, brake before the bends and watch the energy bars.",
+        "es": "Recorre carreteras de montaña en moto. Convierte la altura en velocidad, frena antes de las curvas y mira las barras de energía."
       },
       "status": "live",
       "genre": "driving",
       "vehicle": "motorbike",
       "subjects": [
-        "spanish",
-        "english"
+        "physics"
       ],
       "ageBands": [
         "primary",
