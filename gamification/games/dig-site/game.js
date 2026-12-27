@@ -2,7 +2,7 @@
    The rocks follow real rules: older layers lie deeper (superposition), layers can be tilted or broken by a fault so depth alone misleads, the same
    species marks the same layer at different sites (correlation), and a volcanic ash bed can be dated by radioactive decay (half-life). Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=6";
+import { createGame } from "../../engine/pl-kit.js?v=7";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";

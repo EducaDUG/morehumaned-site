@@ -4,11 +4,11 @@
    in each fuse box (or tap them in the house), tap a room floor to move it to another circuit, press RESET after a trip. A coach line always
    says the next action. The house is house.js; the camera orbits, zooms and visits each room. 10 levels. Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=6";
+import { createGame } from "../../engine/pl-kit.js?v=7";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { buildHouse, W, H, D, POS } from "./house.js?v=1";
-import { tour } from "../../engine/pl-tour.js?v=1";
+import { tour } from "../../engine/pl-tour.js?v=2";
 
 const G = createGame({ id: "overload", name: { en: "Overload", es: "Sobrecarga" }, levels: 10, theme: { bg: "#0f1420", sig: "#ff9d3a" } });
 const music = createMusic(G, { root: 50, bpm: 98, scale: [0,2,3,5,7,8,10], prog: [[0,[0,3,7]],[-2,[0,4,7]],[-4,[0,4,7]],[-5,[0,3,7]]], pad: 0.03, bass: 0.1, bassType: "sawtooth", arp: { p: 0.5, every: 2, pattern: [0,2,1,3], type: "square", vol: 0.03, minT: 0.35 }, hat: 0.014, reverb: 0.25, vol: 0.5 });

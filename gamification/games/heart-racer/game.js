@@ -4,7 +4,7 @@
    heartbeat, as they really do: the two inlet valves while the heart fills, the two outlet valves while it squeezes.
    A living heart diagram shows where you are, and doubles as an atlas you can travel from. No quiz, no fail state. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=6";
+import { createGame } from "../../engine/pl-kit.js?v=7";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { ORDER, PARTS, diagram, mark } from "./atlas.js?v=2";

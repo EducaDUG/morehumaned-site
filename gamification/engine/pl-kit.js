@@ -4,7 +4,8 @@ import { sfx as rawSfx, muteButton } from "./game/audio.js?v=29";
 import { FACTS, ON } from "./facts.js?v=1";
 import { setBack } from "./back.js?v=1";
 import { resetButton } from "./reset.js?v=1";
-import { HELP } from "./help.js?v=2";
+import { HELP } from "./help.js?v=3";
+import { comic, pic } from "./pl-tour.js?v=2";
 import * as show from "./showtime.js?v=1";
 import { createMusic } from "./pl-music.js?v=3";
 /* games that do not start a soundtrack themselves get theirs from the shell */
@@ -35,10 +36,10 @@ export function createGame({ id, name, levels, theme = {}, sub, help }) {
     const b = document.createElement("button"); b.type = "button"; b.id = "pk-help"; b.textContent = "i"; $("#pk-lang").before(b);
     let box = null; const seen = () => { try { return localStorage.getItem("pl-help-" + id); } catch { return 1; } };
     if (!seen()) b.classList.add("new");
-    const close = () => { box && box.remove(); box = null; G.paused = false; const q = held; held = null; q && q.forEach(raf); };
-    const open = () => { const h = help[lang]; box && box.remove(); box = document.createElement("div"); box.className = "pk-help"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", h.title);
-      box.innerHTML = `<div class="pk-card"><h2>${h.title}</h2><dl>${h.items.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><button type="button" class="pk-btn">${h.ok}</button></div>`;
-      document.body.append(box); G.paused = true; held = held || []; const ok = box.querySelector("button"); ok.onclick = close; ok.focus({ preventScroll: true }); box.onclick = (e) => e.target === box && close();
+    const close = () => { box && box.close(); box = null; G.paused = false; const q = held; held = null; q && q.forEach(raf); };
+    /* shown as pictures, one idea at a time, never as a list (docs/DIEGO-STANDARDS.md 3k) */
+    const open = () => { const h = help[lang]; box && box.close(); const img = new URL(`../app/shots/${id}.jpg`, import.meta.url).href, wrap = [["\uD83C\uDFAF", "bob"], ["\uD83D\uDC46", "wob"], ["\uD83D\uDCA1", "bob"]];
+      box = comic(document.body, h.items.map(([k, v], i) => ({ art: pic(wrap[i % 3][0], img, wrap[i % 3][1]), line: k, small: v })), { lang, done: close, ok: h.ok }); G.paused = true; held = held || [];
       b.classList.remove("new"); try { localStorage.setItem("pl-help-" + id, "1"); } catch {} };
     const label = () => b.setAttribute("aria-label", lang === "es" ? "Cómo se juega" : "How to play"); label();
     b.onclick = () => (box ? close() : open()); addEventListener("keydown", (e) => e.key === "Escape" && close());

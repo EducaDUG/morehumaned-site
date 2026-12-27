@@ -1,7 +1,7 @@
 /* Slice Shop (from Fraction Bakery): customers order a fraction of a pizza or tray. Swipe real cut lines on a 3D counter (a pizza cutter slices every
    piece it crosses), tap the pieces to put them on the plate, then serve. Equal parts matter because the pieces are real geometry:
    area is measured, not guessed. Early levels show helper labels and a guide; later levels add patience timers and awkward fractions. */
-import { createGame } from "../../engine/pl-kit.js?v=6";
+import { createGame } from "../../engine/pl-kit.js?v=7";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 const G = createGame({ id: "slice-shop", name: { en: "Slice Shop", es: "Tienda de porciones" }, levels: 12, theme: { bg: "#3b2417", sig: "#ffbf47" } });
