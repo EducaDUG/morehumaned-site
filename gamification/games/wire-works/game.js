@@ -6,7 +6,7 @@ import { createGame } from "../../engine/pl-kit.js?v=7";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { solve2, FUSE_A, BURN, RB } from "./circuit2.js?v=1";
-import { buildRoom } from "./room.js?v=1";
+import { buildRoom } from "./room.js?v=2";
 
 const G = createGame({ id: "wire-works", name: { en: "Wire Works", es: "Taller de cables" }, levels: 12, theme: { bg: "#1a1209", sig: "#ffb347" } });
 const music = createMusic(G, { root: 60, bpm: 82, scale: [0,2,4,7,9], prog: [[0,[0,4,7]],[5,[0,4,7]],[9,[0,3,7]],[7,[0,4,7]]], pad: 0.03, bass: 0.08, bassType: "sine", arp: { p: 0.55, every: 2, pattern: [0,2,1,2,3,1], type: "triangle", vol: 0.05 }, bell: 0.15, hat: 0.01, reverb: 0.35, vol: 0.5 });
