@@ -5,6 +5,7 @@
    The LED fills as electrons arrive. Three.js, emissive bloom-style glow, fog, shadows. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
+import { science } from "../../engine/pl-science.js?v=1";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { dress } from "./world.js?v=1";
@@ -162,4 +163,10 @@ async function init() { THREE = await loadThree(); try { renderer = new THREE.We
     if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, m = Math.min(1, Math.hypot(dx, dy) / 45); const a = Math.atan2(dy, dx); drag.dx = Math.cos(a) * m; drag.dz = Math.sin(a) * m; stick.firstChild.style.transform = `translate(${Math.cos(a) * m * 28}px,${Math.sin(a) * m * 28}px)`; });
   const up = (e) => { two.delete(e.pointerId); pinch = null; stop(); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); viewButtons(); return true; }
 (async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Tiny Electron", es: "Electrón diminuto" })}</h2><button class="pk-btn" id="te-go">${T("go")}</button>`); intro.querySelector("#te-go").onclick = () => { G.sfx.play("levelup"); music.start(); const menu = () => G.menu((n) => startLevel(n), G.t({ en: "Roll to the LED and light it", es: "Rueda hasta el LED y enciéndelo" })); if (firstTime("tiny-electron")) { G.closeScreen?.(); electronStory(G, THREE, menu); } else menu(); }; })();
+science(G, () => { if (!running || !S || !S.V.length) return null; const V = 6 * Math.max(...S.V), I = 6 * Math.abs(S.Itot), R = I > 1e-3 ? V / I : Infinity;
+  return [
+    { k: { en: "Voltage", es: "Voltaje" }, v: `${V.toFixed(1)} V`, f: { en: "the battery's push", es: "el empuje de la pila" }, why: { en: "Voltage is how hard the battery pushes the electrons", es: "El voltaje es la fuerza con la que la pila empuja los electrones" } },
+    { k: { en: "Current", es: "Corriente" }, v: `${I.toFixed(2)} A`, f: { en: "flow each second", es: "flujo por segundo" }, why: { en: "Current is how much charge passes each second. Current = voltage ÷ resistance", es: "La corriente es la carga que pasa cada segundo. Corriente = voltaje ÷ resistencia" } },
+    { k: { en: "Resistance", es: "Resistencia" }, v: Number.isFinite(R) ? `${R.toFixed(1)} Ω` : "∞ Ω", f: { en: "V ÷ A", es: "V ÷ A" }, why: { en: "More resistance, less current. An open gap has endless resistance", es: "Más resistencia, menos corriente. Un corte tiene resistencia infinita" } },
+  ]; });
 window.__te = { get S() { return S; }, startLevel, update, onEdge, solveNet, LV };

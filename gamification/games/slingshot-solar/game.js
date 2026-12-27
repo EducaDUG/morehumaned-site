@@ -5,6 +5,7 @@ import { intro } from "../../engine/pl-intro.js?v=2";
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
+import { science } from "../../engine/pl-science.js?v=1";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { LEVELS, G as GC, VLAND, step, initState, bodyPos, goalStep, hitBody, relTo, dominant } from "./sim.js?v=1";
@@ -101,4 +102,10 @@ async function init() { THREE = await loadThree(); try { renderer = new THREE.We
   bLaunch.onclick = launch; bRetry.onclick = retry; const hold = (b, on) => { const s = () => b.classList.add("on"), e = () => b.classList.remove("on"); b.addEventListener("pointerdown", (ev) => { ev.preventDefault(); s(); b.setPointerCapture(ev.pointerId); on && on(1); }); b.addEventListener("pointerup", () => { e(); on && on(0); }); b.addEventListener("pointercancel", () => { e(); on && on(0); }); };
   hold(bBurn); hold(bBrake); hold(bWait, (v) => { if (S) S.held = v; }); return true; }
 (async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Slingshot Solar", es: "Honda solar" })}</h2><p>${T("intro")}</p><button class="pk-btn" id="ss-go">${T("go")}</button>`); intro.querySelector("#ss-go").onclick = () => { G.sfx.play("levelup"); music.start(); voice.speak("intro", true); G.menu((n) => startLevel(n), T("intro")); }; })();
+science(G, () => { if (!running || !S || S.over) return null; const P = bodyPos(S.L, S.st.t, []), i = dominant(S.L, S.st.x, S.st.y, P), d = Math.hypot(S.st.x - P[i][0], S.st.y - P[i][1]), sp = Math.hypot(S.st.vx, S.st.vy);
+  return [
+    { k: { en: "Speed", es: "Velocidad" }, v: `${sp.toFixed(1)} km/s`, f: { en: "model scale", es: "a escala" }, why: { en: "A probe speeds up as it falls towards a planet and slows as it climbs away", es: "La sonda acelera al caer hacia un planeta y frena al alejarse" } },
+    { k: { en: "Distance", es: "Distancia" }, v: `${(d * 1000).toFixed(0)} km`, f: { en: "to the nearest pull", es: "al que más atrae" }, why: { en: "Far away, gravity is weak", es: "Lejos, la gravedad es débil" } },
+    { k: { en: "Gravity pull", es: "Gravedad" }, v: (S.L.bodies[i].m / Math.max(1, d * d) * 100).toFixed(1), f: { en: "mass ÷ distance²", es: "masa ÷ distancia²" }, why: { en: "Half the distance, four times the pull", es: "A la mitad de distancia, cuatro veces más tirón" } },
+  ]; });
 window.__ss = { get S() { return S; }, startLevel, update, launch, predict, LEVELS, retry };

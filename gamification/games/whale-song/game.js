@@ -5,6 +5,7 @@ import { createSurface } from "./surface.js?v=1";
 import { createLesson } from "./lesson3d.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
+import { science } from "../../engine/pl-science.js?v=1";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { SPECIES, ORDER, buildWhale } from "./whales.js?v=2";
@@ -225,6 +226,11 @@ addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running 
   /* two ways to play: the whale missions, or a free dive round the world's seas */
   const home = () => { stop(); explorer.stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } const es = G.lang === "es", sc = G.screen(`<h2>${es ? "Canto de ballena" : "Whale Song"}</h2><p>${es ? "¿Qué quieres hacer?" : "What would you like to do?"}</p><button type="button" class="pk-btn" data-a>\uD83D\uDC0B ${es ? "Misiones de ballenas" : "Whale missions"}</button> <button type="button" class="pk-btn" data-b>\uD83C\uDF0D ${es ? "Explora los mares" : "Explore the seas"}</button>`); sc.querySelector("[data-a]").onclick = () => { G.sfx.play("click"); menu(); }; sc.querySelector("[data-b]").onclick = () => { G.sfx.play("click"); explorer.menu(home); }; };
   lesson3 = createLesson(G, { THREE, renderer, lin }); new MutationObserver(() => { if (!running && G.stage.querySelector(".pk-screen,.ex-pick") && !lesson3.open) lesson3.sea(); }).observe(G.stage, { childList: true, subtree: true });
-  G.onLang = home; home(); window.__x = explorer;
+  G.onLang = home; home(); science(G, (u) => { if (!running || !S) return null; const depth = Math.max(0, -S.y * S.sp.metres), atm = 1 + depth / 10;
+  return [
+    { k: { en: "Depth", es: "Profundidad" }, v: u.dist(depth), f: { en: "below the surface", es: "bajo la superficie" }, u: 1, why: { en: "Sunlight fades as you go deeper. Below 200 m it is almost dark", es: "La luz se apaga al bajar. Bajo los 200 m casi no hay" } },
+    { k: { en: "Pressure", es: "Presión" }, v: `${atm.toFixed(1)} atm`, f: { en: "+1 every 10 m", es: "+1 cada 10 m" }, why: { en: "Water is heavy: every 10 m down adds one more atmosphere of squeeze", es: "El agua pesa: cada 10 m suman una atmósfera de presión" } },
+    { k: { en: "Oxygen", es: "Oxígeno" }, v: `${Math.round(S.air * 100)}%`, f: { en: "one breath", es: "una bocanada" }, why: { en: "Whales are mammals: they breathe air and store oxygen in blood and muscle", es: "Las ballenas son mamíferos: respiran aire y lo guardan en sangre y músculo" } },
+  ]; }); window.__x = explorer;
   window.__g = { get S() { return S; }, start: begin, update, act: doAct, render: () => renderer.render(scene, camera) };
 })();
