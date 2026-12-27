@@ -1,6 +1,6 @@
 /* Whale Song: swim forward, seen from behind your whale, through a living ocean. Four species, each with its own body,
    food and way of hunting. Level 1 explains the two kinds of mouth. No fail state: out of air, the whale simply rises. */
-import { lookAround } from "../../engine/pl-view.js?v=1";
+import { lookAround } from "../../engine/pl-view.js?v=2";
 import { createSurface } from "./surface.js?v=1";
 import { aquarium } from "../../engine/pl-aquarium.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
@@ -8,7 +8,7 @@ import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { SPECIES, ORDER, buildWhale } from "./whales.js?v=2";
-import { createExplorer } from "./explore.js?v=3";
+import { createExplorer } from "./explore.js?v=4";
 
 const G = createGame({ id: "whale-song", name: { en: "Whale Song", es: "Canto de ballena" }, levels: 5, theme: { bg: "#031424", sig: "#5ef2ff" }, help: {
   en: { title: "How to play", ok: "Got it", items: [["Goal", "Feed your whale. Each species eats its own food."], ["Do this", "Drag to steer while you swim forward. Press the big button to hunt. Swim up to breathe."], ["Tip", "The arrow points to the nearest food."]] },
@@ -24,7 +24,7 @@ const TX = {
 };
 const T = (k) => TX[G.lang][k];
 
-let THREE, renderer, scene, camera, lin, S = null, running = false, keys = {}, drag = null, W = null, U;
+let THREE, renderer, scene, camera, lin, S = null, running = false, keys = {}, drag = null, W = null, U, seat = { i: 0 };
 const css = document.createElement("style"); css.textContent = `
 .ws-top{position:absolute;left:8px;right:8px;top:8px;z-index:6;pointer-events:none;color:#fff;font:600 12.5px/1.35 system-ui;background:rgba(3,18,34,.78);border:1px solid #5ef2ff55;border-radius:16px;padding:8px 12px}.ws-top b{font:900 17px system-ui;color:#5ef2ff}.ws-top em{font-style:normal;opacity:.8}
 .ws-bars{display:flex;align-items:center;gap:10px;margin-top:6px;font:800 13px system-ui}.ws-air{flex:1;height:10px;border-radius:6px;background:#ffffff22;overflow:hidden}.ws-air i{display:block;height:100%;background:linear-gradient(90deg,#5ef2ff,#b8fbff)}
@@ -80,9 +80,15 @@ function makeFood(kind) {
     g.userData.fish = [...Array(n)].map(() => ({ a: Math.random() * 6.28, r: 0.5 + Math.random() * 1.9, h: (Math.random() - 0.5) * 2.2, v: 0.8 + Math.random() * 1.2 })); g.userData.meshes = [a, b]; g.userData.size = big ? 2.4 : 0.85; }
   return g;
 }
+/* prey shows as a tiny glint long before you reach it, so there is time to line up (standards 3t) */
+function foodZ(f, first) { const k = f.userData.kind, near = k === "squid", slow = k === "salmon"; if (near) return S.z - (first !== undefined ? 26 + first * 20 : 62 + Math.random() * 30);
+  if (first !== undefined) return S.z - (slow ? 30 + first * 28 : 45 + first * 42);
+  const far = Math.min(S.z - (slow ? 70 : 110), ...S.food.filter((q) => q !== f).map((q) => q.position.z - (slow ? 28 : 42))); return Math.max(far, S.z - 190); }
+function beacon(f) { if (f.userData.kind === "squid") return f; f.traverse((o) => { if (o.material) { o.material.fog = false; o.material.needsUpdate = true; } });
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, "rgba(255,214,190,.95)"); g.addColorStop(1, "rgba(255,150,120,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); glow.scale.setScalar(6); f.add(glow); f.userData.glow = glow; return f; }
 function place(f, first) { const sp = S.sp; f.userData.eaten = 0; f.userData.net = 0; f.userData.seen = 0; f.visible = true; f.scale.setScalar(f.userData.kind === "squid" ? 1.15 : 1);
   const low = f.userData.kind === "squid" ? sp.depth * 0.45 : 3, high = f.userData.kind === "squid" ? sp.depth - 3 : Math.min(sp.depth - 6, 14);
-  f.position.set((Math.random() - 0.5) * 16, -(low + Math.random() * (high - low)), S.z - (first !== undefined ? 26 + first * 20 : 62 + Math.random() * 30)); if (f.userData.kind === "squid" && first === 0) f.position.set(2, -low - 2, S.z - 42); }
+  f.position.set((Math.random() - 0.5) * 12, -(low + Math.random() * (high - low)), foodZ(f, first)); if (f.userData.kind === "squid" && first === 0) f.position.set(2, -low - 2, S.z - 42); }
 
 /* ---------- a swim ---------- */
 function startLevel(n) {
@@ -91,7 +97,7 @@ function startLevel(n) {
   const id = ORDER[n - 1], sp = SPECIES[id];
   S = { n, id, sp, x: 0, y: -7, z: 0, vx: 0, vy: 0, air: 1, eaten: 0, t: 0, lunge: 0, boost: 0, gulp: 0, ping: -9, gasp: false, over: false, breaths: 0, gasps: 0, food: [], bubbles: [] };
   S.ocean = makeOcean(sp.depth); U = { uPhase: { value: 0 }, uAmp: { value: 0.5 }, uGulp: { value: 0 } }; W = buildWhale(THREE, id, U, lin); scene.add(W);
-  S.food = [0, 1, 2, 3].map((i) => { const f = makeFood(sp.food); scene.add(f); place(f, i); return f; });
+  S.food = [0, 1, 2, 3].map((i) => { const f = beacon(makeFood(sp.food)); scene.add(f); place(f, i); return f; });
   S.ring = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), new THREE.MeshBasicMaterial({ color: 0x5ef2ff, wireframe: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(S.ring);
   S.sky = createSurface(THREE, scene, { krill: "gulf", fish: "arctic", squid: "nz", salmon: "nz" }[sp.food], lin); camera.far = 900; camera.updateProjectionMatrix();
   camera.position.set(0, -2, 15); running = true; hudShow(true); music.start(); voice.speak("sp-" + id, true); paint(); G.toast(sp[G.lang].how, 4800); frame.l = 0; requestAnimationFrame(frame);
@@ -118,11 +124,12 @@ const dummy = () => (dummy.o || (dummy.o = new THREE.Object3D()));
 function update(dt) {
   if (!S) return; const sp = S.sp; S.t += dt;
   let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
-  if (drag) { ix = Math.max(-1, Math.min(1, (drag.x - drag.x0) / 55)); iy = Math.max(-1, Math.min(1, -(drag.y - drag.y0) / 55)); }
+  if (drag) { ix = Math.max(-1, Math.min(1, (drag.x - drag.x0) / 80)); iy = Math.max(-1, Math.min(1, -(drag.y - drag.y0) / 80)); }
+  if (Math.abs(ix) < 0.12 && Math.abs(iy) < 0.12 && !S.over && !S.breath && S.air > 0.3 && sp.food !== "squid") { const f = nearest(70); if (f) { ix = Math.max(-0.45, Math.min(0.45, (f.position.x - S.x) / 7)); iy = Math.max(-0.4, Math.min(0.4, (f.position.y - S.y + sp.W * 0.3) / 7)); } }
   if (S.air <= 0 && !S.gasp) { S.gasp = true; S.gasps++; G.toast(T("gasp"), 2400); } if (S.gasp) iy = 1;
-  S.vx += (ix * 7 - S.vx) * Math.min(1, dt * 2.6); S.vy += (iy * 6 - S.vy) * Math.min(1, dt * 2.6);
+  S.vx += (ix * 7 - S.vx) * Math.min(1, dt * 5); S.vy += (iy * 6 - S.vy) * Math.min(1, dt * 5);
   S.boost = Math.max(0, S.boost - dt); S.lunge = Math.max(0, S.lunge - dt);
-  const speed = sp.speed * (S.boost > 0 ? 1.9 : 1) * (S.over ? 0.5 : 1); S.z -= speed * dt;
+  const speed = sp.speed * 0.85 * (S.boost > 0 ? 1.9 : 1) * (S.over ? 0.5 : 1); S.z -= speed * dt;
   S.x = Math.max(-13, Math.min(13, S.x + S.vx * dt)); if (!S.breath) S.y = Math.max(-sp.depth, Math.min(-1.2, S.y + S.vy * dt));
   /* a real breath takes six seconds at the top */
   if (!S.breath && !S.dive && !S.over && S.y > -2.2 && S.air < 0.88) { S.breath = { t0: S.t, from: S.air, blows: 0 }; S.breaths++; G.fact(G.lang === "es" ? "Las ballenas respiran aire" : "Whales breathe air", "air"); }
@@ -138,7 +145,7 @@ function update(dt) {
   const mouth = new THREE.Vector3(S.x, S.y - sp.W * 0.3, S.z - sp.L / 2);
   /* food */
   const pingAge = S.t - S.ping, ringR = pingAge * 26; S.ring.position.copy(mouth); S.ring.scale.setScalar(Math.max(0.1, ringR)); S.ring.material.opacity = pingAge < 1.8 ? 0.35 * (1 - pingAge / 1.8) : 0;
-  S.food.forEach((f, i) => { const u = f.userData, d = f.position.distanceTo(mouth);
+  S.food.forEach((f, i) => { const u = f.userData, d = f.position.distanceTo(mouth); if (u.glow) u.glow.material.opacity = Math.max(0, Math.min(0.85, (d - 14) / 40));
     if (u.kind === "squid") { if (pingAge < 1.8 && Math.abs(d - ringR) < 4) u.seen = S.t; const lit = Math.max(0, 1 - (S.t - (u.seen || -99)) / 7); u.mat.emissive.copy(lin(0x50121c)).lerp(lin(0xff5a7a), lit); f.visible = !u.eaten && (lit > 0.02 || d < 9 || f.position.y > -10); f.rotation.z = Math.sin(S.t * 1.3 + i) * 0.3; u.arms.forEach((h, k) => (h.rotation.z = Math.sin(S.t * 3 + k) * 0.22)); f.position.y += Math.sin(S.t * 1.4 + i) * dt * 0.4; }
     if (u.meshes) { const o = dummy(), tight = u.net ? Math.max(0.3, 1 - (S.t - u.net) * 0.5) : 1; if (u.kind === "salmon") { f.position.z -= sp.speed * 0.62 * dt; f.position.x += Math.sin(S.t * 1.7 + i * 2) * dt * 2.4; }
       u.fish.forEach((q, k) => { const a = q.a + S.t * q.v * (u.net ? 2 : 1); o.position.set(Math.cos(a) * q.r * tight * (u.kind === "salmon" ? 0.2 : 1), q.h * tight * (u.kind === "salmon" ? 0.2 : 1), Math.sin(a) * q.r * tight * (u.kind === "salmon" ? 0.2 : 1)); o.rotation.set(0, u.kind === "salmon" ? Math.sin(S.t * 9) * 0.18 : -a, 0); o.scale.setScalar(u.size); o.updateMatrix(); u.meshes.forEach((m) => m.setMatrixAt(k, o.matrix)); }); u.meshes.forEach((m) => (m.instanceMatrix.needsUpdate = true));
@@ -159,10 +166,12 @@ function update(dt) {
   O.rays.forEach((r) => { if (r.userData.z > S.z + 10) r.userData.z -= 80; r.position.set(r.userData.x + Math.sin(S.t * 0.4 + r.userData.p) * 2, -15, r.userData.z); r.material.opacity = 0.24 * (1 - dark) * (0.6 + 0.4 * Math.sin(S.t + r.userData.p)); });
   const a = O.snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let z = a.getZ(i); if (z > S.z + 14) z -= 62; else if (z < S.z - 50) z += 62; let y = a.getY(i); if (y > S.y + 15) y -= 30; else if (y < S.y - 15) y += 30; a.setY(i, Math.min(0.3, y)); a.setZ(i, z); } a.needsUpdate = true; O.snow.position.x = 0;
   O.props.forEach((o, i) => { if (o.position.z > S.z + 16) o.position.z -= 140; o.rotation.z = i % 3 ? 0 : Math.sin(S.t * 0.8 + i) * 0.07; });
-  /* camera: just behind and above; it swings out to watch a lunge */
-  const side = S.lunge > 0.3 ? 1 : 0, back = sp.L * 1.05 + 3.2, want = new THREE.Vector3(S.x * 0.92 + (side ? sp.L * 0.75 : sp.L * 0.3), Math.min(0.2, S.y + 4.4 - side * 2.2), S.z + back * (side ? 0.55 : 1));
-  camera.position.x += (want.x - camera.position.x) * Math.min(1, dt * 4); camera.position.y += (want.y - camera.position.y) * Math.min(1, dt * 4); camera.position.z += (want.z - camera.position.z) * Math.min(1, dt * (Math.abs(want.z - camera.position.z) > 8 ? 12 : 5)); camera.position.z -= speed * dt;
-  camera.lookAt(S.x + S.vx * 0.25, S.y + S.vy * 0.25 - 0.2, S.z - sp.L * (side ? 0.3 : 0.9));
+  /* camera: straight behind the whale, or the seat the player picked with the eye button */
+  const back = sp.L * 1.05 + 3.6, mode = seat.i;
+  const want = mode === 1 ? new THREE.Vector3(S.x, Math.min(0.2, S.y + sp.W * 0.55), S.z - sp.L * 0.55) : mode === 2 ? new THREE.Vector3(S.x, Math.min(0.2, S.y + back * 0.9), S.z + back * 0.55) : mode === 3 ? new THREE.Vector3(S.x + back * 2.1, Math.min(0.2, S.y + 1.6), S.z) : new THREE.Vector3(S.x, Math.min(0.2, S.y + 3.6), S.z + back);
+  const k = Math.min(1, dt * (mode === 1 ? 14 : 6)); camera.position.x += (want.x - camera.position.x) * k; camera.position.y += (want.y - camera.position.y) * k; camera.position.z += (want.z - camera.position.z) * Math.min(1, dt * (Math.abs(want.z - camera.position.z) > 8 ? 12 : 6)); camera.position.z -= speed * dt;
+  if (mode === 3) camera.lookAt(S.x, S.y, S.z - sp.L * 0.15); else if (mode === 2) camera.lookAt(camera.position.x, S.y - 3, S.z - sp.L * 0.7); else camera.lookAt(camera.position.x, S.y + (mode === 1 ? 0.7 : -1.6), S.z - sp.L - 12);
+  W.visible = mode !== 1 || !!S.breath;
   if (S.breath) { camera.position.set(S.x + sp.L * 0.75 + 3, 3.6 + sp.L * 0.12, S.z + sp.L * 0.8 + 6); camera.lookAt(S.x - 0.5, 1.2, S.z - sp.L * 0.4); }
   const up = camera.position.y > 0.75; S.sky.view(scene, up); S.sky.tick(dt, S.t, S.x, S.z); O.surf.visible = O.snow.visible = O.dome.visible = !up; O.rays.forEach((r) => (r.visible = !up));
   S.lamp.position.set(S.x, S.y + 5, S.z + 3); S.sun.intensity = 1.0 * (1 - dark) + 0.12;
@@ -222,7 +231,7 @@ addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running 
   THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return; }
   lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding; 
-  const cv = renderer.domElement; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none"; G.stage.prepend(cv), lookAround(G, renderer);
+  const cv = renderer.domElement; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none"; G.stage.prepend(cv), (seat = lookAround(G, renderer, { modes: [{ en: "Behind the whale", es: "Detrás de la ballena" }, { en: "Through the whale's eyes", es: "Con los ojos de la ballena" }, { en: "From above", es: "Desde arriba" }, { en: "From the side", es: "De lado" }] }));
   scene = new THREE.Scene(); scene.background = lin(0x1479a8); scene.fog = new THREE.Fog(lin(0x1479a8), 10, 58); camera = new THREE.PerspectiveCamera(66, 1, 0.1, 220);
   const sun = new THREE.DirectionalLight(0xdff6ff, 1); sun.position.set(4, 12, 6); const lamp = new THREE.PointLight(0x9fdcff, 0.55, 30, 1.5); const rim = new THREE.DirectionalLight(0x5ef2ff, 0.45); rim.position.set(-8, 2, -6);
   scene.add(new THREE.HemisphereLight(0x9fdcff, 0x0a2233, 0.62), sun, rim, lamp);
@@ -232,7 +241,7 @@ addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running 
   ["pointerup", "pointercancel"].forEach((n) => cv.addEventListener(n, () => (drag = null)));
   const begin = (n) => { startLevel(n); if (S) { S.lamp = lamp; S.sun = sun; act.textContent = actLabel(); } };
   startLevelWithLights = begin;
-  const explorer = createExplorer(G, { THREE, renderer, lin, music });
+  const explorer = createExplorer(G, { THREE, renderer, lin, music, seat });
   const menu = () => { stop(); explorer.stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } G.menu(begin, { en: TX.en.intro, es: TX.es.intro }); };
   /* two ways to play: the whale missions, or a free dive round the world's seas */
   const home = () => { stop(); explorer.stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } const es = G.lang === "es", sc = G.screen(`<h2>${es ? "Canto de ballena" : "Whale Song"}</h2><p>${es ? "¿Qué quieres hacer?" : "What would you like to do?"}</p><button type="button" class="pk-btn" data-a>\uD83D\uDC0B ${es ? "Misiones de ballenas" : "Whale missions"}</button> <button type="button" class="pk-btn" data-b>\uD83C\uDF0D ${es ? "Explora los mares" : "Explore the seas"}</button>`); sc.querySelector("[data-a]").onclick = () => { G.sfx.play("click"); menu(); }; sc.querySelector("[data-b]").onclick = () => { G.sfx.play("click"); explorer.menu(home); }; };

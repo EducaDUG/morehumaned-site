@@ -17,7 +17,7 @@ const TX = {
 };
 const SEG = 46, FLOOR = -18;
 
-export function createExplorer(G, { THREE, renderer, lin, music }) {
+export function createExplorer(G, { THREE, renderer, lin, music, seat = { i: 0 } }) {
   const T = () => TX[G.lang], name = (k) => ITEMS[k][G.lang === "es" ? 1 : 0], fact = (k) => ITEMS[k][G.lang === "es" ? 3 : 2];
   const css = document.createElement("style"); css.textContent = `
   .ex{position:absolute;inset:0;z-index:8;pointer-events:none;color:#fff;font-family:system-ui;overflow:hidden}.ex button{pointer-events:auto;cursor:pointer;font-family:system-ui}
@@ -96,7 +96,7 @@ export function createExplorer(G, { THREE, renderer, lin, music }) {
     if (speed) { life(dt, iy); if (!E.breath) avoid(dt); }
     /* caves and the dive loop: everything behind comes round again ahead */
     let caveAhead = null, inCave = null;
-    E.things.forEach((o) => { if (o.z > E.z + 18) { o.z -= E.len; o.gone = false; } const rel = o.z - E.z; o.g.visible = !o.gone && rel < 16 && rel > -74; if (o.type === "cave") { if (rel < 18 && rel > -18) inCave = o; else if (rel <= -18 && rel > -52) caveAhead = o; } if (!o.g.visible) return; o.tick(E.t + o.ph);
+    E.things.forEach((o) => { if (o.z > E.z + 18) { o.z -= E.len; o.gone = false; } const rel = o.z - E.z; o.g.visible = !o.gone && rel < 16 && rel > (o.meal ? -170 : -74); if (o.meal && !o.lit) { o.lit = true; o.g.traverse((q) => { if (q.material) { q.material = q.material.clone(); q.material.fog = false; } }); } if (o.type === "cave") { if (rel < 18 && rel > -18) inCave = o; else if (rel <= -18 && rel > -52) caveAhead = o; } if (!o.g.visible) return; o.tick(E.t + o.ph);
       const swims = !o.meal && o.y > FLOOR + 0.5 && o.type !== "cave" && o.type !== "clownfish" && o.type !== "ice"; let x = o.x, y = o.y, z = o.z; if (swims) { const a = E.t * 0.22 + o.ph; x += Math.sin(a) * 3; z += Math.cos(a) * 3; y += Math.sin(E.t * 0.7 + o.ph) * 0.35; o.g.rotation.y = Math.atan2(-Math.cos(a), Math.sin(a)); } o.g.position.set(x, y, z); });
     E.sub.position.set(E.x, E.y + (E.breath ? Math.sin(E.t * 1.6) * 0.12 : 0), E.z); E.sub.rotation.set(E.breath ? Math.sin(E.t * 1.6) * 0.03 : E.vy * 0.07, -E.vx * 0.06, -E.vx * 0.035);
     const W = E.sub.userData; W.U.uPhase.value += dt * (speed ? 3.4 : 1.5); W.U.uAmp.value = speed ? 0.55 : 0.25; W.U.uGulp.value = Math.max(0, W.U.uGulp.value - dt * 1.4); W.body.userData.swim(E.t); spoutTick(W);
@@ -105,7 +105,7 @@ export function createExplorer(G, { THREE, renderer, lin, music }) {
     lamp.position.set(E.x, E.y + 1, E.z - 2); lamp.intensity = inCave ? 1.3 : 0.2;
     if (E.breath && !E.show) { v.set(E.x + 5.5, 3.9, E.z + 8.2); camera.position.lerp(v, Math.min(1, dt * 3.5)); camera.position.z -= speed * dt * 0.9; camera.lookAt(E.x - 0.5, 1.2, E.z - 5); }
     else if (E.show) { const s = (now - E.show.t0) / 1000, k = Math.min(1, s / 8), ang = k * k * (3 - 2 * k) * Math.PI * 2, rad = 7 + Math.sin(k * Math.PI) * 9; camera.position.set(E.x + Math.sin(ang) * rad, Math.min(-1, E.y + 2.5 + Math.sin(k * Math.PI) * 6), E.z + Math.cos(ang) * rad); camera.lookAt(E.x, E.y - 0.5, E.z); hemi.intensity = 0.85 + Math.sin(k * Math.PI) * 0.6; if (s > 9) { hemi.intensity = 0.85; E.show = null; root.querySelector(".ex-win").remove(); root.querySelectorAll(".ex-labs,.ex-coach,.ex-bot,.ex-top").forEach((n) => (n.style.display = "")); } }
-    else { const back = inCave ? 9 : 11.5; v.set(E.x * (inCave ? 0.7 : 0.9), Math.min(inCave ? inCave.y + 5.8 : -0.8, E.y + (inCave ? 1 : 3.6)), E.z + back); camera.position.x += (v.x - camera.position.x) * Math.min(1, dt * 4); camera.position.y += (v.y - camera.position.y) * Math.min(1, dt * 4); camera.position.z += (v.z - camera.position.z) * Math.min(1, dt * 6) - speed * dt * 0.9; camera.lookAt(E.x + E.vx * 0.2, E.y - (inCave ? 0.2 : 1.1) + E.vy * 0.2, E.z - 9); }
+    else { const back = inCave ? 9 : 11.5; const mode = inCave ? 0 : seat.i; v.set(inCave ? E.x * 0.7 : E.x, Math.min(inCave ? inCave.y + 5.8 : -0.8, E.y + (inCave ? 1 : 3.6)), E.z + back); if (mode === 1) v.set(E.x, Math.min(-0.8, E.y + 1.3), E.z - 3); else if (mode === 2) v.set(E.x, Math.min(-0.8, E.y + 11), E.z + 7); else if (mode === 3) v.set(E.x + 17, Math.min(-0.8, E.y + 1.8), E.z - 1); E.sub.visible = mode !== 1; camera.position.x += (v.x - camera.position.x) * Math.min(1, dt * 4); camera.position.y += (v.y - camera.position.y) * Math.min(1, dt * 4); camera.position.z += (v.z - camera.position.z) * Math.min(1, dt * 6) - speed * dt * 0.9; if (mode === 3) camera.lookAt(E.x, E.y, E.z); else if (mode === 2) camera.lookAt(camera.position.x, E.y - 2, E.z - 3); else camera.lookAt(camera.position.x, E.y - (inCave ? 0.2 : mode === 1 ? -0.4 : 0.6), E.z - (mode === 1 ? 20 : 12)); }
     const up = camera.position.y > 0.75; E.sky.view(scene, up); E.sky.tick(dt, E.t, E.x, E.z); E.surf.visible = !up; E.snow.visible = !up; E.rays.forEach((r) => (r.visible = !up));
     camera.updateMatrixWorld(); labels(w, h); root.querySelector(".ex-labs").style.visibility = E.breath ? "hidden" : ""; guide(caveAhead, inCave);
     renderer.render(scene, camera);
