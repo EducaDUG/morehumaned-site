@@ -7,7 +7,8 @@ import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=7";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
-import { buildHouse, W, H, D, POS } from "./house.js?v=1";
+import { buildHouse, W, H, D, POS } from "./house.js?v=2";
+import { createFX } from "./fx.js?v=1";
 import { tour } from "../../engine/pl-tour.js?v=2";
 
 const G = createGame({ id: "overload", name: { en: "Overload", es: "Sobrecarga" }, levels: 10, theme: { bg: "#0f1420", sig: "#ff9d3a" } });
@@ -27,7 +28,7 @@ const KINDS = { light: { P: 60, w: 1, dur: 30, col: 0xffe9a0 }, tv: { P: 150, w:
 const ROOMS = [{ name: 0, x: -2.4, y: 0, apps: ["light", "kettle", "oven", "fridge"], c: 0 }, { name: 1, x: 2.4, y: 0, apps: ["light", "tv", "heater", "console"], c: 0 }, { name: 2, x: -2.4, y: 3.2, apps: ["light", "heater", "tv"], c: 1 }, { name: 3, x: 2.4, y: 3.2, apps: ["light", "dryer", "rail", "washer"], c: 1 }];
 const BASIC = ["light", "kettle", "tv", "heater"], MID = ["kettle", "oven", "heater", "dryer", "tv", "rail"], ALL = ["light", "kettle", "oven", "heater", "dryer", "tv", "rail", "fridge", "console", "washer"];
 const LEVELS = [
-  { len: 60, gap: 4.6, kinds: BASIC, rat: [13, 13], init: [0, 0, 1, 1] },
+  { len: 60, gap: 4.6, kinds: ["kettle", "tv", "heater"], rat: [13], init: [0, 0, 0, 0] },
   { len: 75, gap: 4.0, kinds: [...BASIC, "dryer"], rat: [13, 13], init: [0, 0, 1, 1] },
   { len: 90, gap: 3.5, kinds: MID, rat: [13, 13], init: [0, 0, 1, 1] },
   { len: 100, gap: 3.6, kinds: MID, rat: [13, 13], init: [0, 0, 1, 1] },
@@ -46,13 +47,22 @@ Object.assign(TX.es, { names: { light: "Luces", tv: "Tele", kettle: "Hervidor", 
   goal: "Ten contenta a la familia hasta que acabe la tarde", how: ["La familia enciende cosas. Cada una gasta unos amperios.", "Cada automático solo aguanta unos amperios. Si te pasas, corta la luz.", "¿Demasiado? Toca un aparato en el cuadro para apagarlo y enciéndelo cuando haya hueco."], howTitle: "Tu tarea", start: "Empezar", views: ["Casa", "Cocina", "Salón", "Dormitorio", "Baño", "Perfil"], isOff: "apagado", empty: "nada encendido", reset: "REARMAR", moveTo: (r, c) => `Pasar ${r} al circuito ${c}`,
   cTrip: (c) => `Saltó el ${c}. Pulsa su botón rojo REARMAR`, cTripFull: (c, a) => `Saltó el ${c}. Primero apaga: ${a}`, cWait: (c) => `El ${c} se está enfriando…`, cOver: (c, a) => `¡Demasiado en ${c}! Apaga: ${a}`, cMove: (r, c) => `, o pasa ${r} a ${c}`, cBack: (c, a) => `Hay hueco en ${c}: enciende otra vez ${a}`, cOk: "Todo bien. Vigila los amperios.", cCalm: "La familia se está acomodando…", gestures: "Arrastra para girar. Pellizca para acercar. Dos dedos para moverte." });
 
+const css2 = document.createElement("style"); css2.textContent = `.ov-gauges{display:flex!important;flex-direction:column;gap:6px}.ov-g{width:100%!important;box-sizing:border-box;flex:none!important}
+.ov-h{display:flex;justify-content:space-between;align-items:baseline;font:900 15px system-ui}.ov-h b{font:900 22px system-ui;color:#fff}.ov-h b.over{color:#ff6a5a}
+.ov-track{position:relative;display:flex;height:66px;margin:6px 0 2px;border-radius:14px;background:#0c1020;border:3px solid #8a7a5a;overflow:hidden}
+.ov-track .ov-chip,.ov-asleep .ov-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0!important;min-height:0!important;height:100%;padding:0!important;margin:0!important;border-radius:9px!important;border:2px solid #fff!important;background:#2f9a5a!important;color:#fff;cursor:pointer;overflow:hidden;white-space:nowrap;box-sizing:border-box}
+.ov-track .ov-chip i{font:normal 28px/1.1 system-ui}.ov-track .ov-chip span{font:900 13px system-ui}.ov-track .ov-chip.over{background:#e03a2a!important;animation:ov-shake .25s infinite alternate}.ov-g.trip .ov-track .ov-chip{filter:grayscale(.55)}
+.ov-limit{position:absolute;top:0;bottom:0;width:5px;margin-left:-5px;background:#ffd23f;box-shadow:0 0 10px #ffd23f;pointer-events:none}
+.ov-asleep{display:flex;gap:6px;height:48px;margin-top:4px}.ov-asleep .ov-chip{flex-direction:row;gap:6px;width:auto!important;padding:0 14px!important;background:#3a3a4a!important;border-style:dashed!important}
+.ov-chip.hint{position:relative;box-shadow:0 0 0 4px #ffd23f inset!important;animation:ov-hint .5s infinite alternate!important}.ov-reset{width:100%;min-height:54px;margin-top:4px;font:900 20px system-ui!important}.ov-reset.hint{animation:ov-hint .5s infinite alternate}
+.ov-coach{font-size:19px!important;line-height:1.3!important;max-width:none!important}.ov-gauges.many .ov-g{padding:4px 8px}.ov-gauges.many .ov-h b{font-size:17px}.ov-gauges.many .ov-track{height:40px;margin:2px 0 0}.ov-gauges.many .ov-track .ov-chip{flex-direction:row;gap:3px}.ov-gauges.many .ov-track .ov-chip i{font-size:18px}.ov-gauges.many .ov-track .ov-chip span{font-size:12px}.ov-gauges.many .ov-asleep{height:34px}@keyframes ov-shake{to{transform:translateX(3px)}}@keyframes ov-hint{to{filter:brightness(1.6)}}`;
 const css = document.createElement("style"); css.textContent = `.ov-hud{position:absolute;left:8px;right:8px;top:6px;z-index:8;pointer-events:none;font:800 12px system-ui;color:#fff3dc;text-shadow:0 1px 3px #000}.ov-hap{height:10px;border-radius:9px;background:rgba(10,14,24,.85);border:2px solid #5a4632;overflow:hidden;margin:3px 0}.ov-hap i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#e5654d,#ffd23f,#7bd88f);transition:width .3s}
 .ov-views{position:absolute;left:0;right:0;top:54px;z-index:9;display:flex;gap:3px;padding:0 4px}.ov-views button,.ov-cam button,.ov-move{border:2px solid #7a5a32;background:rgba(36,22,12,.9);color:#ffe9c2;border-radius:12px;font:800 12px system-ui;cursor:pointer}.ov-views button{flex:1 1 auto;min-width:0;min-height:36px;padding:0 3px;font-size:11px}.ov-views button.on{background:#c98a2e;color:#1a1008;border-color:#ffd27a}
 .ov-cam{position:absolute;right:6px;top:98px;z-index:9;display:flex;flex-direction:column;gap:6px}.ov-cam button{width:40px;height:40px;font-size:18px}
 .ov-bottom{position:absolute;left:6px;right:6px;bottom:6px;z-index:9;display:flex;flex-direction:column;gap:6px;align-items:center}.ov-coach{background:#fff3d6;color:#2a1a0a;border-radius:14px;padding:8px 14px;font:900 14px system-ui;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}.ov-coach.hot{background:#ffd23f}.ov-coach.bad{background:#e0412f;color:#fff}.ov-move{min-height:38px;padding:0 14px}
 .ov-gauges{display:flex;gap:6px;align-self:stretch;align-items:stretch}.ov-g{flex:1;min-width:0;border:2px solid #5a4632;border-radius:14px;background:rgba(24,16,12,.94);padding:6px;font:800 11px system-ui;color:#fff3dc}.ov-g b{font:800 17px ui-monospace,monospace}.ov-g small{display:block;opacity:.75;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ov-bar{height:8px;border-radius:6px;background:#1b2440;overflow:hidden;margin:3px 0 5px}.ov-bar i{display:block;height:100%;width:0;background:#7bd88f}
 .ov-chips{display:flex;flex-wrap:wrap;gap:4px;max-height:100px;overflow-y:auto}.ov-chip{flex:1 1 66px;min-width:0;white-space:pre-line;line-height:1.2;min-height:38px;border:2px solid #4d8a5c;background:#1f4a2c;color:#fff;border-radius:10px;font:800 11px system-ui;padding:2px 6px;cursor:pointer}.ov-chip.off{border-color:#666;background:#2b2b30;color:#bbb}.ov-chip.dead{border-color:#8a4a4a;background:#3a2222}.ov-chip.hint,.ov-reset.hint{animation:ovh .6s infinite alternate;box-shadow:0 0 12px #ffd23f;border-color:#ffd23f}@keyframes ovh{to{transform:scale(1.07)}}.ov-empty{opacity:.55;font-weight:700;padding:6px 0}.ov-reset{width:100%;min-height:42px;border:2px solid #ffb0a0;background:#d8321f;color:#fff;border-radius:10px;font:900 15px system-ui;cursor:pointer;margin-bottom:4px}.ov-g.trip{border-color:#ff4a4a;background:#3a1010}
-.pk-screen{background:rgba(12,9,14,.95)!important}.pl-cap{top:100px!important;right:52px!important}.pk-toast{top:100px!important}@media (prefers-reduced-motion:reduce){.ov-chip.hint,.ov-reset.hint{animation:none}}`; document.head.append(css);
+.pk-screen{background:rgba(12,9,14,.95)!important}.pl-cap{top:100px!important;right:52px!important}.pk-toast{top:100px!important}@media (prefers-reduced-motion:reduce){.ov-chip.hint,.ov-reset.hint{animation:none}}`; document.head.append(css, css2);
 const el = (cls, parent = G.stage) => { const d = G.el("", cls); parent.append(d); return d; };
 const hud = el("ov-hud"), viewsEl = el("ov-views"), camEl = el("ov-cam"), bottom = el("ov-bottom"), coachEl = el("ov-coach", bottom), moveBtn = document.createElement("button"), gauges = el("ov-gauges", bottom);
 moveBtn.type = "button"; moveBtn.className = "ov-move"; moveBtn.hidden = true; bottom.insertBefore(moveBtn, gauges);
@@ -97,64 +107,83 @@ function startLevel(i) { lvl = i; G.closeScreen?.(); begin(i); if (i === 0) open
 /* the first evening is shown on the real house, not written as a list */
 let show = null;
 const SHOW = {
-  en: [["You watch the family", "They switch on the kettle"], ["Everything uses amps", "The kettle: 9.6 A"], ["Your fuse box", "It can only carry 13 A"], ["Then the oven comes on\u2026", "9.6 + 10.4 = 20 A. Too much!"], ["SNAP! Power cut", "The fuse protects the wires"], ["You save the evening", "Tap the oven to switch it off"]],
-  es: [["Mira a la familia", "Encienden el hervidor"], ["Todo gasta amperios", "El hervidor: 9,6 A"], ["Tu cuadro eléctrico", "Solo aguanta 13 A"], ["Ahora encienden el horno\u2026", "9,6 + 10,4 = 20 A. ¡Demasiado!"], ["¡ZAS! Sin luz", "El automático protege los cables"], ["Tú salvas la tarde", "Toca el horno para apagarlo"]]
+  en: [["The family makes tea", "The kettle switches on"], ["The kettle needs power", "It takes 10 A"], ["Your fuse box holds 13 A", "The kettle fits inside"], ["Now the heater too\u2026", "10 + 9 does NOT fit in 13"], ["SNAP! Power cut", "The fuse protects the house"], ["Your job: make it fit", "Tap the heater to switch it off"]],
+  es: [["La familia hace té", "Encienden el hervidor"], ["El hervidor gasta", "Necesita 10 A"], ["Tu cuadro aguanta 13 A", "El hervidor cabe"], ["Ahora también la estufa\u2026", "10 + 9 NO cabe en 13"], ["¡ZAS! Sin luz", "El automático protege la casa"], ["Tu misión: que quepa", "Toca la estufa para apagarla"]]
 };
-function pose(on, tripped = false, off = []) { ROOMS.forEach((R) => R.items.forEach((a) => { a.want = on.includes(a.k) && R === ROOMS[0]; a.off = off.includes(a.k); a.powered = a.want && !a.off && !(tripped && R === ROOMS[0]); a.wantedUntil = 0; })); S.circ.forEach((c, k) => { c.I = ROOMS.filter((R) => R.c === k).flatMap((R) => R.items).reduce((q, a) => q + (a.powered ? a.P / V : 0), 0); c.tripped = tripped && k === ROOMS[0].c; c.cool = 0; }); }
+function pose(on, tripped = false, off = []) { ROOMS.forEach((R) => R.items.forEach((a) => { a.want = on.includes(a.k) && (a.k === "heater" ? R === ROOMS[1] : R === ROOMS[0]); a.off = off.includes(a.k); a.powered = a.want && !a.off && !tripped; a.wantedUntil = 0; })); S.circ.forEach((c, k) => { c.I = ROOMS.filter((R) => R.c === k).flatMap((R) => R.items).reduce((q, a) => q + (a.powered ? a.P / V : 0), 0); c.tripped = tripped && k === 0; c.cool = 0; }); }
 function opening() {
-  const app = (k) => ROOMS[0].items.find((a) => a.k === k), W = SHOW[G.lang], box = () => G.stage.getBoundingClientRect();
+  const app = (k) => ROOMS.flatMap((R) => R.items).find((a) => a.k === k && (k !== "heater" || ROOMS[1].items.includes(a))), W = SHOW[G.lang], box = () => G.stage.getBoundingClientRect();
   const onThing = (k, r = 62) => () => { const a = app(k), v = a.art.group.getWorldPosition(new THREE.Vector3()); v.y += a.art.h * 0.6; v.project(camera); const b = box(); return [(v.x * 0.5 + 0.5) * b.width, (-v.y * 0.5 + 0.5) * b.height, r]; };
   const onEl = (find, r) => () => { const el = find(), b = box(); if (!el) return [b.width / 2, b.height / 2, 60]; const q = el.getBoundingClientRect(); return [q.left - b.left + q.width / 2, q.top - b.top + q.height / 2, r || Math.max(46, q.width / 2 + 8)]; };
   const fuse = () => gauges.children[ROOMS[0].c];
   const scene2 = (on, trip, off, near, snd, zoom) => () => { pose(on, trip, off); view(near); if (zoom) { const p = app(zoom).art.group.getWorldPosition(new THREE.Vector3()); Object.assign(cam.to, { x: p.x, y: p.y + app(zoom).art.h * 0.6, dist: cam.to.dist * 0.55 }); } snd && G.sfx.play(snd); };
   S.demo = true; pose([]);
   show = tour(G.stage, [
-    { line: W[0][0], small: W[0][1], enter: scene2(["light", "kettle"], false, [], 1, "click", "kettle"), at: onThing("kettle", 90) },
-    { line: W[1][0], small: W[1][1], enter: scene2(["light", "kettle"], false, [], 1, "pickup", "kettle"), at: onThing("kettle", 70) },
-    { line: W[2][0], small: W[2][1], enter: scene2(["light", "kettle"], false, [], 1), at: onEl(fuse, 96) },
-    { line: W[3][0], small: W[3][1], enter: scene2(["light", "kettle", "oven"], false, [], 1, "whoosh", "oven"), at: onThing("oven", 100) },
-    { line: W[4][0], small: W[4][1], enter: scene2(["light", "kettle", "oven"], true, [], 1, "thud"), at: onEl(fuse, 96) },
-    { line: W[5][0], small: W[5][1], tap: true, enter: scene2(["light", "kettle", "oven"], false, ["oven"], 1, "click"), at: onEl(() => [...(fuse()?.querySelectorAll(".ov-chip") || [])].find((c) => c.classList.contains("off")), 48) }
+    { line: W[0][0], small: W[0][1], enter: scene2(["kettle"], false, [], 1, "click", "kettle"), at: onThing("kettle", 90) },
+    { line: W[1][0], small: W[1][1], enter: scene2(["kettle"], false, [], 1, "pickup", "kettle"), at: onThing("kettle", 70) },
+    { line: W[2][0], small: W[2][1], enter: scene2(["kettle"], false, [], 1), at: onEl(fuse, 120) },
+    { line: W[3][0], small: W[3][1], enter: scene2(["kettle", "heater"], false, [], 2, "whoosh", "heater"), at: onThing("heater", 100) },
+    { line: W[4][0], small: W[4][1], enter: scene2(["kettle", "heater"], true, [], 1, "thud"), at: onEl(fuse, 120) },
+    { line: W[5][0], small: W[5][1], tap: true, enter: scene2(["kettle", "heater"], false, ["heater"], 1, "click"), at: onEl(() => [...(fuse()?.querySelectorAll(".ov-chip") || [])].find((c) => c.classList.contains("off")), 48) }
   ], { lang: G.lang, sfx: G.sfx, done: () => { show = null; begin(0); } });
 }
-function begin(i) { show?.close(); show = null; const looping = running; setTimeout(() => !S?.demo && voice.speak("l" + i, true), 700); const L = LEVELS[i]; ROOMS.forEach((r, k) => (r.c = L.init[k])); let seed = 17 + i * 131; const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+function begin(i) { show?.close(); show = null; const looping = running; setTimeout(() => i > 0 && !S?.demo && voice.speak("l" + i, true), 700); const L = LEVELS[i]; ROOMS.forEach((r, k) => (r.c = L.init[k])); let seed = 17 + i * 131; const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
   ROOMS.forEach((R) => R.items.forEach((a) => { a.use = L.kinds.includes(a.k); a.wantedUntil = a.k === "fridge" && a.use ? Infinity : 0; a.off = false; a.want = a.powered = false; }));
   S = { L, t: 0, hap: 60, next: 1.5, bi: 0, circ: L.rat.map((r) => ({ rating: r, trip: 0, tripped: false, cool: 0, I: 0 })), rnd, done: false, trips: 0, sig: "", hint: null };
-  gauges.innerHTML = ""; view(0); Object.assign(cam, cam.to); running = true; frame.l = 0; if (!looping) requestAnimationFrame(frame); renderer.shadowMap.needsUpdate = true; }
+  gauges.innerHTML = ""; viewsEl.style.display = camEl.style.display = i < 1 ? "none" : ""; view(0); Object.assign(cam, cam.to); running = true; frame.l = 0; if (!looping) requestAnimationFrame(frame); renderer.shadowMap.needsUpdate = true; }
 function wake(count) { const L = S.L; for (let tries = 0; tries < 14 && count > 0; tries++) { const R = ROOMS[Math.floor(S.rnd() * 4)], cand = R.items.filter((a) => a.use && a.k !== "fridge" && S.t > a.wantedUntil); if (cand.length) { const a = cand[Math.floor(S.rnd() * cand.length)]; a.wantedUntil = S.t + a.K.dur * (0.8 + S.rnd() * 0.5); a.off = false; count--; } } }
 const onCircuit = (k) => ROOMS.filter((R) => R.c === k).flatMap((R) => R.items.filter((a) => a.want));
 const biggest = (list) => list.filter((a) => a.k !== "fridge").sort((a, b) => b.P - a.P)[0] || list[0];
-function advice() { const n = T("names"), C = (k) => "ABC"[k];
-  for (let k = 0; k < S.circ.length; k++) { const c = S.circ[k]; if (!c.tripped) continue; const live = onCircuit(k).filter((a) => !a.off), load = live.reduce((q, a) => q + a.P / V, 0); if (load > c.rating) { const a = biggest(live); return { t: T("cTripFull")(C(k), n[a.k]), a, m: "bad" }; } return c.cool > 0 ? { t: T("cWait")(C(k)), m: "bad" } : { t: T("cTrip")(C(k)), reset: k, m: "bad" }; }
-  for (let k = 0; k < S.circ.length; k++) { const c = S.circ[k]; if (c.I <= c.rating) continue; const a = biggest(onCircuit(k).filter((q) => !q.off)); let t = T("cOver")(C(k), n[a.k]); const ri = ROOMS.findIndex((R) => R.items.includes(a)), load = ROOMS[ri].items.reduce((q, x) => q + (x.want && !x.off ? x.P / V : 0), 0); const next = (k + 1) % S.circ.length; if (S.circ[next].I + load <= S.circ[next].rating && !S.circ[next].tripped) t += T("cMove")(T("rooms")[ri], C(next)); return { t, a, m: "hot" }; }
-  for (const R of ROOMS) for (const a of R.items) if (a.want && a.off && S.circ[R.c].I + a.P / V <= S.circ[R.c].rating) return { t: T("cBack")(C(R.c), n[a.k]), a, m: "" };
-  return { t: ROOMS.some((R) => R.items.some((a) => a.want)) ? T("cOk") : T("cCalm"), m: "" }; }
-function paintGauges(tip) { const n = T("names"), rooms = T("rooms");
-  const sig = G.lang + S.circ.map((c, k) => `${c.tripped}${c.cool > 0}|${ROOMS.map((R) => (R.c === k ? 1 : 0)).join("")}|${onCircuit(k).map((a) => a.k + a.off + ROOMS.findIndex((R) => R.items.includes(a))).join()}`).join(";") + (tip.a ? tip.a.id : "") + (tip.reset ?? "");
-  if (sig !== S.sig || !gauges.children.length) { S.sig = sig; gauges.innerHTML = ""; S.circ.forEach((c, k) => { const box = el("ov-g" + (c.tripped ? " trip" : ""), gauges); box.innerHTML = `<span style="color:${CCSS[k]}">${T("ABC"[k])}</span><small>${ROOMS.map((R, i) => (R.c === k ? rooms[i] : "")).filter(Boolean).join(" \u00B7 ") || "\u2013"}</small><div><b></b> <span>/ ${c.rating} A</span></div><div class="ov-bar"><i></i></div>`;
-      if (c.tripped) { const b = document.createElement("button"); b.type = "button"; b.className = "ov-reset" + (tip.reset === k ? " hint" : ""); b.textContent = c.cool > 0 ? T("cool") : T("reset"); b.onclick = () => { if (c.tripped && c.cool <= 0) { c.tripped = false; c.trip = 0; G.toast(T("reset"), 900); G.sfx.play("pickup"); } }; box.append(b); }
-      const chips = el("ov-chips", box); const list = onCircuit(k); if (!list.length) chips.innerHTML = `<span class="ov-empty">${T("empty")}</span>`; list.forEach((a) => { const b = document.createElement("button"); b.type = "button"; b.className = "ov-chip" + (a.off ? " off" : c.tripped ? " dead" : "") + (tip.a === a ? " hint" : ""); b.textContent = `${n[a.k]}\n${a.off ? T("isOff") : (a.P / V).toFixed(1) + " A"}`; b.setAttribute("aria-pressed", String(!a.off)); b.onclick = () => toggle(a); chips.append(b); if (tip.a === a) requestAnimationFrame(() => (chips.scrollTop = b.offsetTop - chips.offsetTop)); }); }); }
-  [...gauges.children].forEach((box, k) => { const c = S.circ[k], f = c.I / c.rating, i = box.querySelector(".ov-bar i"); box.querySelector("b").textContent = c.I.toFixed(1); box.querySelector("b").style.color = f > 1 ? "#ff6a5a" : "#fff"; i.style.width = Math.min(1, f) * 100 + "%"; i.style.background = f > 1 ? "#ff4a4a" : f > 0.75 ? "#ffd23f" : "#7bd88f"; }); }
-function update(dt) { if (S.done) return; S.t += dt; const L = S.L, n = S.circ.length;
-  S.next -= dt; if (S.next <= 0) { S.next = L.gap * (0.6 + S.rnd() * 0.8) * (lvl === 0 ? 1.25 : 1); wake(1); }
+const ICON = { light: "\uD83D\uDCA1", tv: "\uD83D\uDCFA", kettle: "\u2615", oven: "\uD83C\uDF57", heater: "\uD83D\uDD25", dryer: "\uD83C\uDF00", rail: "\uD83E\uDDE6", fridge: "\uD83E\uDDCA", console: "\uD83D\uDCFB", washer: "\uD83E\uDDFA" };
+const SAY = {
+  en: { off: (x) => `\uD83D\uDC47 Too much! Tap ${x} to switch it off`, cut: (x) => `\uD83D\uDCA5 Power cut! Tap ${x} to take it out`, reset: "\uD83D\uDC47 Now press RESET", wait: "\u23F3 Cooling down\u2026", back: (x) => `\uD83D\uDC47 There is room. Tap ${x} to switch it on`, ok: "\uD83D\uDC4D It fits. Watch the bar", calm: "\uD83C\uDFE0 The family is coming in\u2026", holds: (n) => `Holds ${n} A`, box: "Fuse box", press: "RESET" },
+  es: { off: (x) => `\uD83D\uDC47 ¡Demasiado! Toca ${x} para apagarlo`, cut: (x) => `\uD83D\uDCA5 ¡Sin luz! Toca ${x} para quitarlo`, reset: "\uD83D\uDC47 Ahora pulsa REARMAR", wait: "\u23F3 Enfriando\u2026", back: (x) => `\uD83D\uDC47 Hay sitio. Toca ${x} para encenderlo`, ok: "\uD83D\uDC4D Cabe. Mira la barra", calm: "\uD83C\uDFE0 La familia está llegando\u2026", holds: (n) => `Aguanta ${n} A`, box: "Cuadro", press: "REARMAR" }
+};
+const label = (a) => `${ICON[a.k]} ${T("names")[a.k]}`;
+function advice() { const W = SAY[G.lang];
+  for (let k = 0; k < S.circ.length; k++) { const c = S.circ[k]; if (!c.tripped) continue; const live = onCircuit(k).filter((a) => !a.off), load = live.reduce((q, a) => q + a.P / V, 0); if (load > c.rating) { const a = biggest(live); return { t: W.cut(label(a)), a, m: "bad" }; } return c.cool > 0 ? { t: W.wait, m: "bad" } : { t: W.reset, reset: k, m: "bad" }; }
+  for (let k = 0; k < S.circ.length; k++) { const c = S.circ[k]; if (c.I <= c.rating) continue; const a = biggest(onCircuit(k).filter((q) => !q.off)); return { t: W.off(label(a)), a, m: "bad" }; }
+  for (const R of ROOMS) for (const a of R.items) if (a.want && a.off && S.circ[R.c].I + a.P / V <= S.circ[R.c].rating) return { t: W.back(label(a)), a, m: "" };
+  return { t: ROOMS.some((R) => R.items.some((a) => a.want)) ? W.ok : W.calm, m: "" }; }
+/* the fuse box is a bar that holds so many amps; everything switched on is a block inside it. Blocks past the line do not fit. */
+function paintGauges(tip) { const W = SAY[G.lang];
+  const sig = G.lang + S.circ.map((c, k) => `${c.tripped}${c.cool > 0}|${onCircuit(k).map((a) => a.k + a.off + ROOMS.findIndex((R) => R.items.includes(a))).join()}`).join(";") + (tip.a ? tip.a.k : "") + (tip.reset ?? "");
+  if (sig === S.sig && gauges.children.length) return; S.sig = sig; gauges.innerHTML = "";
+  S.circ.forEach((c, k) => {
+    const box = el("ov-g" + (c.tripped ? " trip" : ""), gauges), list = onCircuit(k), live = list.filter((a) => !a.off), load = live.reduce((q, a) => q + a.P / V, 0), full = Math.max(c.rating, load);
+    box.innerHTML = `<div class="ov-h"><span style="color:${CCSS[k]}">\u26A1 ${W.box}${S.circ.length > 1 ? " " + "ABC"[k] : ""}</span><b class="${load > c.rating ? "over" : ""}">${load.toFixed(0)} / ${c.rating} A</b></div>`;
+    const bar = el("ov-track", box); bar.dataset.holds = W.holds(c.rating);
+    const block = (parent, a, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "ov-chip " + cls + (tip.a === a ? " hint" : ""); b.innerHTML = `<i>${ICON[a.k]}</i><span>${(a.P / V).toFixed(0) === "0" ? "1" : (a.P / V).toFixed(0)} A</span>`; b.setAttribute("aria-label", `${T("names")[a.k]} ${(a.P / V).toFixed(1)} A`); b.onclick = () => toggle(a); parent.append(b); return b; };
+    let used = 0; live.sort((x, y) => x.P - y.P).forEach((a) => { const amps = a.P / V, b = block(bar, a, used + amps > c.rating + 0.01 ? "over" : ""); b.style.width = `${(amps / full) * 100}%`; used += amps; });
+    const line = el("ov-limit", bar); line.style.left = `${(c.rating / full) * 100}%`;
+    const asleep = list.filter((a) => a.off); if (asleep.length) { const row = el("ov-asleep", box); asleep.forEach((a) => block(row, a, "off")); }
+    if (c.tripped) { const b = document.createElement("button"); b.type = "button"; b.className = "ov-reset" + (tip.reset === k ? " hint" : ""); b.textContent = c.cool > 0 ? T("cool") : W.press; b.onclick = () => { if (c.tripped && c.cool <= 0) { c.tripped = false; c.trip = 0; G.toast(T("reset"), 900); G.sfx.play("pickup"); } }; box.append(b); }
+  }); }
+function update(dt) { if (S.done) return; const L = S.L, n = S.circ.length, stuck = lvl === 0 && S.circ.some((c) => c.tripped || c.I > c.rating); if (!stuck) S.t += dt;
+  S.next -= stuck ? 0 : dt; if (S.next <= 0) { S.next = L.gap * (0.6 + S.rnd() * 0.8) * (lvl === 0 ? 1.25 : 1); wake(1); }
   if (L.bursts && S.bi < L.bursts.length && S.t >= L.bursts[S.bi]) { S.bi++; wake(3); G.toast(T("guests"), 2400); G.sfx.play("whoosh"); }
   const I = new Array(n).fill(0); ROOMS.forEach((R) => R.items.forEach((a) => { a.want = a.use && S.t < a.wantedUntil; a.powered = a.want && !a.off && !S.circ[R.c].tripped; if (a.powered) I[R.c] += a.P / V; }));
-  S.circ.forEach((c, k) => { c.I = I[k]; if (c.cool > 0) c.cool -= dt; if (c.tripped) return; const r = c.I / c.rating; if (r > 1) { c.trip += dt * (r - 1) * 2.2 * (lvl === 0 ? 0.25 : 1); if (c.trip >= 1) { c.tripped = true; c.cool = 2; S.trips++; S.hap = Math.max(0, S.hap - 3); G.sfx.play("thud"); G.toast(T("trip"), 2200); voice.once("trip"); } } else c.trip = Math.max(0, c.trip - dt * 0.4); });
-  let want = 0, got = 0; ROOMS.forEach((R) => R.items.forEach((a) => { if (a.want) { want += a.K.w; if (a.powered) got += a.K.w; } })); const sat = want ? got / want : 1; S.hap = Math.max(0, Math.min(100, S.hap + (sat - 0.75) * dt * 10));
+  S.circ.forEach((c, k) => { c.I = I[k]; if (c.cool > 0) c.cool -= dt; if (c.tripped) return; const r = c.I / c.rating; if (r > 1) { c.trip += dt * (r - 1) * 2.2 * (lvl === 0 ? 0.12 : 1); if (c.trip >= 1) { c.tripped = true; c.cool = lvl === 0 ? 0 : 2; S.trips++; S.hap = Math.max(0, S.hap - 3); G.sfx.play("thud"); voice.once("trip"); } } else c.trip = Math.max(0, c.trip - dt * 0.4); });
+  let want = 0, got = 0; ROOMS.forEach((R) => R.items.forEach((a) => { if (a.want) { want += a.K.w; if (a.powered) got += a.K.w; } })); const sat = want ? got / want : 1; if (!stuck) S.hap = Math.max(0, Math.min(100, S.hap + (sat - 0.75) * dt * 10));
   music.tension(Math.max(...S.circ.map((c) => (c.tripped ? 1 : Math.min(1, c.I / c.rating)))));
   if (S.t >= L.len) { S.done = true; const stars = S.hap >= 85 ? 3 : S.hap >= 65 ? 2 : S.hap >= 45 ? 1 : 0; setTimeout(() => { running = false; voice.speak(stars ? "w" + lvl : "fail", true); G.win(lvl, stars, `${T(stars ? "done" : "fail")} ${S.hap.toFixed(0)}% \u00B7 ${S.trips} trips. ${stars ? T("L")[lvl] : ""}`, (n2) => startLevel(n2)); }, 600); } }
+let fx = null, lifted = "";
+/* keep the house above the fuse boxes, however tall they are */
+function lift() { const w = G.stage.clientWidth, h = G.stage.clientHeight, ph = bottom.offsetHeight, key = `${w} ${h} ${ph}`; if (key === lifted || !w) return; lifted = key; if (w / h < 0.8) camera.setViewOffset(w, h, 0, Math.min(h * 0.17, Math.max(h * 0.06, (ph - h * 0.25) * 0.55)), w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
 function draw(t, dt) {
-  const tip = advice(); hud.innerHTML = `${T("goal")}<div class="ov-hap"><i style="width:${S.hap}%"></i></div>${T("t")} ${Math.max(0, Math.ceil(S.L.len - S.t))}s \u00B7 ${T("happy")} ${S.hap.toFixed(0)}%`;
+  fx(ROOMS, S.circ, t); scene.traverse((o) => { if (o.isSprite && o.renderOrder === 0) o.renderOrder = 10; });
+  const tip = advice(); hud.innerHTML = `${S.hap >= 70 ? "\uD83D\uDE00" : S.hap >= 45 ? "\uD83D\uDE10" : "\uD83D\uDE20"} ${T("goal")} \u00B7 ${Math.max(0, Math.ceil(S.L.len - S.t))}s<div class="ov-hap"><i style="width:${S.hap}%"></i></div>`;
+  coachEl.style.display = S.demo ? "none" : ""; gauges.classList.toggle("many", S.circ.length > 1); lift();
   if (coachEl.textContent !== tip.t) coachEl.textContent = tip.t; coachEl.className = "ov-coach " + tip.m; paintGauges(tip);
-  const rv = cam.view >= 1 && cam.view <= 4 ? cam.view - 1 : -1; moveBtn.hidden = rv < 0; if (rv >= 0) { const txt = T("moveTo")(T("rooms")[rv], "ABC"[(ROOMS[rv].c + 1) % S.circ.length]); if (moveBtn.textContent !== txt) moveBtn.textContent = txt; }
+  const rv = cam.view >= 1 && cam.view <= 4 ? cam.view - 1 : -1; moveBtn.hidden = rv < 0 || lvl < 1; if (rv >= 0) { const txt = T("moveTo")(T("rooms")[rv], "ABC"[(ROOMS[rv].c + 1) % S.circ.length]); if (moveBtn.textContent !== txt) moveBtn.textContent = txt; }
   const near = Math.max(0.8, Math.min(1.9, cam.dist / 15));
   ROOMS.forEach((R, ri) => { const c = S.circ[R.c]; let lightOn = false;
     R.items.forEach((a) => { const on = a.powered; if (on && a.k === "light") lightOn = true; const idle = a.k === "light" ? 0.16 : 0; a.art.glow.forEach(([m, k]) => (m.emissiveIntensity = k * (on ? 1 : idle)));
-      a.tag.s.visible = a.want; if (a.want) { a.tag.draw(`${T("names")[a.k]} ${a.off ? T("isOff") : (a.P / V).toFixed(1) + " A"}`, on ? "#c8ffc8" : a.off ? "#bbbbbb" : "#ff9a8a"); a.tag.s.scale.set(a.tag.sx * near, a.tag.sy * near, 1); } });
-    house.lamps[ri].intensity = lightOn ? 1.15 : 0.3;
+      a.tag.s.visible = a.want && lvl > 0 && !S.demo; if (a.want) { a.tag.draw(`${T("names")[a.k]} ${a.off ? T("isOff") : (a.P / V).toFixed(1) + " A"}`, on ? "#c8ffc8" : a.off ? "#bbbbbb" : "#ff9a8a"); a.tag.s.scale.set(a.tag.sx * near, a.tag.sy * near, 1); } });
+    house.lamps[ri].intensity = lightOn ? 1.5 : 0.05;
     const rt = roomTags[ri]; rt.draw(`${T("rooms")[ri]} \u00B7 ${"ABC"[R.c]}`, "#fff", c.tripped ? "#8a1f14" : ["#a8611c", "#2a63b0", "#2f7f46"][R.c]); rt.s.scale.set(rt.sx * near, rt.sy * near, 1);
     const fm = house.floors[ri].material; fm.emissive.setHex(c.tripped ? 0x200000 : CCOL[R.c]); fm.emissiveIntensity = c.tripped ? 0.3 : 0.04; });
-  arrow.visible = !!tip.a; if (tip.a) { tip.a.art.group.getWorldPosition(arrow.position); arrow.position.y += tip.a.art.h + 0.75 + (still ? 0 : Math.sin(t / 150) * 0.12); arrow.position.z += 0.5; arrow.scale.set(0.7 * near, 0.7 * near, 1); }
+  arrow.visible = !!tip.a && !S.demo; if (tip.a && !S.demo) { tip.a.art.group.getWorldPosition(arrow.position); arrow.position.y += tip.a.art.h + 0.75 + (still ? 0 : Math.sin(t / 150) * 0.12); arrow.position.z += 0.5; arrow.scale.set(0.7 * near, 0.7 * near, 1); }
   if (!still) house.flames.forEach((f, i) => f.scale.set(1, 1 + Math.sin(t / 90 + i * 2) * 0.16, 1)); }
 function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; if (!S.demo) update(dt); placeCamera(dt); draw(t, dt); renderer.render(scene, camera); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed.</p>"); return false; }
@@ -166,6 +195,7 @@ async function init() { THREE = await loadThree(); try { renderer = new THREE.We
   ROOMS.forEach((R, ri) => { R.items = R.apps.map((k) => ({ k, K: KINDS[k], P: KINDS[k].P, wantedUntil: 0, off: false, use: false, want: false, powered: false })); R.items.forEach((a) => { a.art = house.apps[ri][a.k]; a.id = ri + a.k; const tg = tag(230, 52, 1.25); a.tag = tg; a.art.group.getWorldPosition(tg.s.position); tg.s.position.y += a.art.h + 0.22; tg.s.position.z += 0.5; tg.s.visible = false; scene.add(tg.s); });
     const rt = tag(250, 52, 1.5); rt.s.position.set(POS[ri][0] - 0.9, POS[ri][1] + H - 0.3, D / 2); scene.add(rt.s); roomTags.push(rt); });
   const ac = document.createElement("canvas"); ac.width = ac.height = 64; const ax = ac.getContext("2d"); ax.fillStyle = "#ffd23f"; ax.strokeStyle = "#3a2200"; ax.lineWidth = 4; ax.beginPath(); ax.moveTo(20, 6); ax.lineTo(44, 6); ax.lineTo(44, 32); ax.lineTo(58, 32); ax.lineTo(32, 60); ax.lineTo(6, 32); ax.lineTo(20, 32); ax.closePath(); ax.fill(); ax.stroke(); arrow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(ac), depthTest: false, transparent: true, toneMapped: false })); arrow.renderOrder = 9; arrow.visible = false; scene.add(arrow);
+  fx = createFX(THREE, scene, { W, H, D, POS });
   const rs = () => { const r = G.stage.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; if (camera.aspect < 0.8) camera.setViewOffset(r.width, r.height, 0, r.height * 0.06, r.width, r.height); else camera.clearViewOffset(); camera.updateProjectionMatrix(); if (cam.view !== 5) view(cam.view); renderer.shadowMap.needsUpdate = true; }; new ResizeObserver(rs).observe(G.stage); rs();
   ray = new THREE.Raycaster(); controls(renderer.domElement); Object.assign(cam, cam.to); placeCamera(1); renderer.render(scene, camera);
   G.onLang = () => { paintViews(); if (S) S.sig = ""; };
