@@ -23,7 +23,7 @@ const rnd = (a, b) => a + Math.random() * (b - a), dist = (a, b) => Math.hypot(a
    The simulation still runs on a flat ground plane (x right, y toward the camera, 60 by 84 units).
    The camera is a low perspective camera behind the nest, so you see the field, hills, trees and sky. Drag empty ground to look around. */
 let W = 60, H = 84, S = 60, st = null, drawing = null, nest = { x: 30, y: 72 };
-const S3 = await stage3d(G, { sky: 0xa6dcff, fog: [75, 215], fov: 58, sun: 1.1, amb: 0.85, shadow: 52 });
+const S3 = await stage3d(G, { sky: 0xa6dcff, fog: [75, 215], fov: 58, sun: 0.85, amb: 0.55, shadow: 52 });
 if (!S3) throw new Error("WebGL needed");
 const { THREE, scene, camera } = S3;
 const wx = (x) => x - W / 2, wz = (y) => y - H / 2;
@@ -98,13 +98,32 @@ function mkFx(f) {
 }
 const reg = new Map(), trailMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff078 }), 900), dummy = new THREE.Object3D(); trailMesh.frustumCulled = false; scene.add(trailMesh);
 const cam = { yaw: 0, pitch: 0.46, dist: 74, ty: 0 }; let camDrag = null;
+/* ant's-eye view: ride behind the ant you just sent */
+let follow = null, antView = true; try { antView = localStorage.getItem("pl-ant-view") !== "0"; } catch {}
+const eyeP = new THREE.Vector3(), eyeT = new THREE.Vector3(); let eyeSet = false;
+const eyeBtn = document.createElement("button"); eyeBtn.type = "button"; eyeBtn.style.cssText = "position:absolute;right:8px;top:54px;z-index:7;min-height:44px;padding:0 12px;border-radius:14px;border:2px solid #FFC83D;background:rgba(20,45,24,.85);color:#fff;font:800 13px system-ui";
+const paintEye = () => { eyeBtn.textContent = "\uD83D\uDC1C " + (G.lang === "es" ? "Vista hormiga" : "Ant view") + (antView ? " \u2713" : ""); eyeBtn.setAttribute("aria-pressed", String(antView)); };
+eyeBtn.onclick = () => { antView = !antView; if (!antView) follow = null; try { localStorage.setItem("pl-ant-view", antView ? "1" : "0"); } catch {} paintEye(); G.sfx.play("click"); }; paintEye(); G.stage.append(eyeBtn);
+/* life in the garden */
+const flutter = [];
+(function life() {
+  for (let i = 0; i < 14; i++) { const g = S3.group(), c = ["#ffb02a", "#8fd3ff", "#ff9bc2", "#ffffff"][i % 4], w = [-1, 1].map((q) => { const p = S3.group(0, 0, 0, g); noShadow(S3.box(1.5, 0.08, 1.7, c, q * 0.8, 0, 0, p)); return p; }), x = (r01() - 0.5) * 80, z = (r01() - 0.5) * 100, y = 6 + r01() * 9;
+    flutter.push((t) => { g.position.set(x + Math.sin(t * 0.4 + i) * 9, y + Math.sin(t * 1.7 + i) * 1.6, z + Math.cos(t * 0.31 + i * 2) * 9); g.rotation.y = t * 0.4 + i; w[0].rotation.z = Math.sin(t * 14 + i) * 0.9; w[1].rotation.z = -w[0].rotation.z; }); }
+  for (let i = 0; i < 26; i++) { let x, z; do { x = (r01() - 0.5) * 100; z = (r01() - 0.5) * 120; } while (Math.abs(x) < 33 && Math.abs(z) < 45); const s = 1.2 + r01() * 2.6; noShadow(S3.cyl(0.4 * s, 0.55 * s, 2 * s, "#f4ead8", x, s, z)); const cap = noShadow(S3.ball(1.5 * s, i % 3 ? "#e0463a" : "#e8a53a", x, 2 * s, z)); cap.scale.y = 0.55; for (let k = 0; k < 5; k++) noShadow(S3.ball(0.22 * s, "#ffffff", x + Math.cos(k * 1.26) * s, 2 * s + 0.6 * s, z + Math.sin(k * 1.26) * s)); }
+  for (let i = 0; i < 90; i++) { const x = (r01() - 0.5) * 62, z = (r01() - 0.5) * 86, d = noShadow(S3.ball(0.22 + r01() * 0.3, "#d8f4ff", x, 0.25, z)); d.material = new THREE.MeshStandardMaterial({ color: 0xd8f4ff, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.7 }); }
+  const house = S3.group(-62, 0, -104); S3.box(30, 18, 22, "#f2dcb4", 0, 9, 0, house); const roof = S3.cone(25, 14, "#b8503c", 0, 25, 0, house, 4); roof.rotation.y = Math.PI / 4; [-8, 8].forEach((x) => S3.box(6, 6, 0.4, "#ffe27a", x, 10, 11.1, house)); S3.box(5, 10, 0.4, "#7a4a2a", 0, 5, 11.1, house); house.traverse((o) => (o.castShadow = false));
+  for (let x = -90; x <= 90; x += 5) { noShadow(S3.box(1.6, 9, 0.6, "#fff4e0", x, 4.5, -82)); noShadow(S3.cone(1.15, 2, "#fff4e0", x, 10, -82, undefined, 4)); } [3, 7].forEach((y) => noShadow(S3.box(182, 0.7, 0.4, "#f4e4c8", 0, y, -82)));
+})();
 function sync(dt, tm) {
+  flutter.forEach((f) => f(tm));
+  if (follow && (!st || st.over || !st.ants.includes(follow) || (follow.state === "idle"))) follow = null;
+  eyeBtn.style.display = st && !st.over ? "" : "none";
   const seen = new Set(); const get = (o, make) => { let m = reg.get(o); if (!m) { m = make(o); reg.set(o, m); scene.add(m); } seen.add(o); return m; };
   if (st) {
     st.webs.forEach((w) => get(w, mkWeb));
     for (const a of st.ants) { const m = get(a, mkAnt), moving = a.state === "go" || a.state === "back"; let yo = 0;
       if (a.state === "act") yo = Math.abs(Math.sin(tm * 18)) * 0.9; m.position.set(wx(a.x) + (a.state === "shake" ? Math.sin(tm * 40) * 0.5 : 0), yo, wz(a.y)); m.rotation.y = -a.face + (a.stuck > 0 ? Math.sin(tm * 30) * 0.25 : 0);
-      m.userData.legs.forEach((l, i) => { l.rotation.y = moving ? Math.sin(a.phase * 0.9 + i * 1.6) * 0.55 : 0; }); const ic = m.userData.icon; ic.visible = a.state === "idle" || drawing?.ant === a; ic.position.y = 7.5 + Math.sin(tm * 3 + a.phase) * 0.5; }
+      m.userData.legs.forEach((l, i) => { l.rotation.y = moving ? Math.sin(a.phase * 0.9 + i * 1.6) * 0.55 : 0; }); const ic = m.userData.icon; ic.visible = a !== follow && (a.state === "idle" || drawing?.ant === a); ic.position.y = 7.5 + Math.sin(tm * 3 + a.phase) * 0.5; }
     for (const t of st.tasks) { const m = get(t, mkTask), u = m.userData; m.position.set(wx(t.x), t.taken ? 2.2 : 0, wz(t.y));
       if (t.type === "beetle") { m.rotation.y = -t.ang; u.legs.forEach((l, i) => { l.rotation.y = t.fight ? 0 : Math.sin(tm * 9 + i * 1.7) * 0.5; }); if (t.fight) m.position.x += Math.sin(tm * 40) * 0.5; }
       u.ring.visible = u.mk.visible = !t.taken;
@@ -119,7 +138,10 @@ function sync(dt, tm) {
   // camera: low and behind the nest. Idle menus drift slowly so the garden always feels alive.
   const portrait = S3.aspect < 1; const goalDist = portrait ? 66 : 74; if (!camDrag && (!st || st.over)) cam.yaw += (Math.sin(tm * 0.18) * 0.28 - cam.yaw) * Math.min(1, dt * 0.8);
   cam.dist += (goalDist - cam.dist) * Math.min(1, dt * 3); const cp = Math.cos(cam.pitch);
-  camera.position.set(Math.sin(cam.yaw) * cam.dist * cp, 4 + Math.sin(cam.pitch) * cam.dist, -4 + Math.cos(cam.yaw) * cam.dist * cp); camera.lookAt(0, 1, 0); 
+  const gp = new THREE.Vector3(Math.sin(cam.yaw) * cam.dist * cp, 4 + Math.sin(cam.pitch) * cam.dist, -4 + Math.cos(cam.yaw) * cam.dist * cp), gt = new THREE.Vector3(0, 1, 0);
+  if (follow) { const fx = Math.cos(follow.face), fz = Math.sin(follow.face); gp.set(wx(follow.x) - fx * 17, 11, wz(follow.y) - fz * 17); gt.set(wx(follow.x) + fx * 9, 1.5, wz(follow.y) + fz * 9); }
+  if (!eyeSet || camDrag) { eyeP.copy(gp); eyeT.copy(gt); eyeSet = true; } else { const k = Math.min(1, dt * (follow ? 3.2 : 4.5)); eyeP.lerp(gp, k); eyeT.lerp(gt, k); }
+  camera.position.copy(eyeP); camera.lookAt(eyeT);
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function groundAt(px, py) { ndc.set((px / S3.w) * 2 - 1, -(py / S3.h) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -1e-4) return null; const t = -o.y / d.y; return { x: o.x + d.x * t + W / 2, y: o.z + d.z * t + H / 2 }; }
@@ -182,11 +204,11 @@ function finish(failed) { if (st.over) return; st.over = true; const L = st.L, l
 
 S3.run((dt, tm) => { if (st && !G.paused) update(dt, tm); sync(dt, tm); });
 G.pointer(S3.el, {
-  down(px, py) { if (!st || st.over) { camDrag = { px, py, yaw: cam.yaw, pitch: cam.pitch }; return; } const p = groundAt(px, py); if (!p) return; const a = st.ants.filter((q) => q.state === "idle" && dist(q, p) < S * 0.12).sort((u, v) => dist(u, p) - dist(v, p))[0];
+  down(px, py) { if (follow) { follow = null; return; } if (!st || st.over) { camDrag = { px, py, yaw: cam.yaw, pitch: cam.pitch }; return; } const p = groundAt(px, py); if (!p) return; const a = st.ants.filter((q) => q.state === "idle" && dist(q, p) < S * 0.12).sort((u, v) => dist(u, p) - dist(v, p))[0];
     if (!a) { camDrag = { px, py, yaw: cam.yaw, pitch: cam.pitch }; return; } drawing = { ant: a, pts: [{ x: a.x, y: a.y }, p] }; G.sfx.play("click"); },
   move(px, py) { if (camDrag) { cam.yaw = clamp(camDrag.yaw - (px - camDrag.px) * 0.006, -0.8, 0.8); cam.pitch = clamp(camDrag.pitch + (py - camDrag.py) * 0.004, 0.22, 0.85); return; } if (!drawing) return; const p = groundAt(px, py); if (!p) return; const l = drawing.pts[drawing.pts.length - 1]; if (dist(l, p) > S * 0.02) drawing.pts.push(p); },
-  up() { if (camDrag) { camDrag = null; return; } if (!drawing) return; const d = drawing; drawing = null; if (d.pts.length < 3 || dist(d.pts[0], d.pts[d.pts.length - 1]) < S * 0.06) return; const a = d.ant; a.path = d.pts.slice(1); a.trail = [...d.pts].reverse(); a.state = "go"; a.freed = null; G.sfx.play("whoosh"); say("trail"); },
+  up() { if (camDrag) { camDrag = null; return; } if (!drawing) return; const d = drawing; drawing = null; if (d.pts.length < 3 || dist(d.pts[0], d.pts[d.pts.length - 1]) < S * 0.06) return; const a = d.ant; a.path = d.pts.slice(1); a.trail = [...d.pts].reverse(); a.state = "go"; a.freed = null; if (antView) follow = a; G.sfx.play("whoosh"); say("trail"); },
 });
-G.onLang = () => { if (st) refreshHud(); };
+G.onLang = () => { paintEye(); if (st) refreshHud(); };
 G.menu(startLevel, { en: "Run the colony. Draw trails. Keep the nest fed and safe.", es: "Dirige la colonia. Dibuja senderos. Mantén el nido alimentado y a salvo." });
-window.__at = { get st() { return st; }, update, cam, S3, scene };
+window.__at = { send(i, x, y) { const a = st.ants[i]; a.path = [{ x, y }]; a.trail = [{ x: a.x, y: a.y }]; a.state = "go"; if (antView) follow = a; }, startLevel, get st() { return st; }, update, cam, S3, scene };

@@ -3,6 +3,8 @@
 import { kit } from "./life.js?v=2";
 import { ITEMS, SEAS } from "./seas.js?v=2";
 import { SPECIES, buildWhale } from "./whales.js?v=2";
+import { createSurface } from "./surface.js?v=1";
+const BREATH = 6;
 
 const EATS = { krill: ["krill", "kril"], silver: ["small fish", "peces pequeños"], squid: ["squid", "calamares"] };
 /* solid things: how wide each one is, and how far up its middle sits */
@@ -10,8 +12,8 @@ const SOLID = { rocks: [3.4, 1.6], brain: [1.8, 0.8], table: [1.8, 1.4], caulifl
 const CAVE = 1.75;
 
 const TX = {
-  en: { title: "Explore the seas", pick: "Choose a sea. You are a whale that lives there: eat, breathe and discover.", rock: "Rocks ahead! Your whale swims round them", seek: "Rocks ahead! Your whale steers round them to find the way into the cave", air: "Low on air! Swim up to breathe", hungry: (f) => `Your whale is hungry. Find the ${f}`, food: (f) => `Food! ${f} ahead`, up: "Breathe", yum: (f) => `Gulp! ${f}`, breathe: "Whoosh! A fresh breath", rise: "Up you go for air", back: "Back", found: "Found", stop: "Stop and look", go: "Swim on", leave: "Other seas", over: (n) => `Over there: ${n}`, cave: "Over there! Steer into the underwater cave", inside: "You are inside the cave. Look around!", drag: "Drag to steer. Tap a label to learn.", ok: "Keep exploring", listen: "Listen", all: "You discovered this whole sea!", done: "Explorer" },
-  es: { title: "Explora los mares", pick: "Elige un mar. Eres una ballena que vive allí: come, respira y descubre.", rock: "¡Rocas! Tu ballena las rodea", seek: "¡Rocas! Tu ballena las esquiva para encontrar la entrada de la cueva", air: "¡Poco aire! Sube a respirar", hungry: (f) => `Tu ballena tiene hambre. Busca ${f}`, food: (f) => `¡Comida! ${f} delante`, up: "Respirar", yum: (f) => `¡Ñam! ${f}`, breathe: "¡Fuuu! Aire fresco", rise: "Subes a por aire", back: "Volver", found: "Descubierto", stop: "Parar y mirar", go: "Seguir", leave: "Otros mares", over: (n) => `Allí: ${n}`, cave: "¡Allí! Entra en la cueva submarina", inside: "Estás dentro de la cueva. ¡Mira!", drag: "Arrastra para dirigir. Toca una etiqueta.", ok: "Seguir explorando", listen: "Escuchar", all: "¡Has descubierto todo este mar!", done: "Explorador" }
+  en: { title: "Explore the seas", pick: "Choose a sea. You are a whale that lives there: eat, breathe and discover.", rock: "Rocks ahead! Your whale swims round them", seek: "Rocks ahead! Your whale steers round them to find the way into the cave", air: "Low on air! Swim up to breathe", hungry: (f) => `Your whale is hungry. Find the ${f}`, food: (f) => `Food! ${f} ahead`, up: "Breathe", yum: (f) => `Gulp! ${f}`, breathe: "Whoosh! A fresh breath", oxy: (n) => `Oxygenating blood at the surface\u2026 O\u2082 ${n}%`, rise: "Up you go for air", back: "Back", found: "Found", stop: "Stop and look", go: "Swim on", leave: "Other seas", over: (n) => `Over there: ${n}`, cave: "Over there! Steer into the underwater cave", inside: "You are inside the cave. Look around!", drag: "Drag to steer. Tap a label to learn.", ok: "Keep exploring", listen: "Listen", all: "You discovered this whole sea!", done: "Explorer" },
+  es: { title: "Explora los mares", pick: "Elige un mar. Eres una ballena que vive allí: come, respira y descubre.", rock: "¡Rocas! Tu ballena las rodea", seek: "¡Rocas! Tu ballena las esquiva para encontrar la entrada de la cueva", air: "¡Poco aire! Sube a respirar", hungry: (f) => `Tu ballena tiene hambre. Busca ${f}`, food: (f) => `¡Comida! ${f} delante`, up: "Respirar", yum: (f) => `¡Ñam! ${f}`, breathe: "¡Fuuu! Aire fresco", oxy: (n) => `Oxigenando la sangre en la superficie\u2026 O\u2082 ${n}%`, rise: "Subes a por aire", back: "Volver", found: "Descubierto", stop: "Parar y mirar", go: "Seguir", leave: "Otros mares", over: (n) => `Allí: ${n}`, cave: "¡Allí! Entra en la cueva submarina", inside: "Estás dentro de la cueva. ¡Mira!", drag: "Arrastra para dirigir. Toca una etiqueta.", ok: "Seguir explorando", listen: "Escuchar", all: "¡Has descubierto todo este mar!", done: "Explorador" }
 };
 const SEG = 46, FLOOR = -18;
 
@@ -65,12 +67,12 @@ export function createExplorer(G, { THREE, renderer, lin, music }) {
   }
 
   function start(sea) {
-    G.closeScreen(); closePick(); stop(); const B = build(sea), sub = whale(sea); B.world.add(sub);
+    G.closeScreen(); closePick(); stop(); const B = build(sea), sub = whale(sea); B.world.add(sub); B.sky = createSurface(THREE, B.world, sea.id, lin); camera.far = 900; camera.updateProjectionMatrix();
     root = G.el("", "ex"); root.innerHTML = `<div class="ex-top"><span><b>${sea.icon} ${sea[G.lang]}</b></span><span class="ex-m"></span><span class="ex-n"></span></div><div class="ex-labs"></div><div class="ex-coach" role="status"></div><div class="ex-bot"><button type="button" data-up>\u2B06 ${T().up}</button><button type="button" data-stop></button><button type="button" data-leave>${T().leave}</button></div>`; G.stage.append(root);
     E = { sea, ...B, sub, x: 0, y: -12, z: 0, vx: 0, vy: 0, t: 0, halt: false, card: null, found: new Set(store()[sea.id] || []), labs: new Map(), last: 0, show: null, all: kinds(sea), air: 100, fed: 60, eaten: 0, rising: false, say: "", sayT: 0 };
     root.querySelector("[data-leave]").onclick = () => { G.sfx.play("click"); menu(); };
     const hb = root.querySelector("[data-stop]"); const paintStop = () => (hb.textContent = E.halt ? "\u25B6 " + T().go : "\u23F8 " + T().stop); hb.onclick = () => { E.halt = !E.halt; G.sfx.play("click"); paintStop(); }; paintStop();
-    root.querySelector("[data-up]").onclick = () => { E.rising = true; G.sfx.play("click"); };
+    root.querySelector("[data-up]").onclick = () => { E.rising = true; E.want = true; E.dive = false; G.sfx.play("click"); };
     count(); music.start(); camera.position.set(0, -9, 10); raf = requestAnimationFrame(frame);
   }
   const count = () => (root.querySelector(".ex-n").textContent = `\u2605 ${T().found} ${E.all.filter((k) => E.found.has(k)).length}/${E.all.length}`);
@@ -89,30 +91,37 @@ export function createExplorer(G, { THREE, renderer, lin, music }) {
     if (!E) return; raf = requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (now - (E.last || now)) / 1000)); E.last = now; E.t += dt;
     const w = G.stage.clientWidth, h = G.stage.clientHeight; if (renderer.domElement.width === 0) renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.fov = camera.aspect < 0.8 ? 70 : 56; camera.updateProjectionMatrix();
     let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0); if (drag) { ix = Math.max(-1, Math.min(1, (drag.x - drag.x0) / 55)); iy = Math.max(-1, Math.min(1, -(drag.y - drag.y0) / 55)); }
-    const speed = E.card || E.halt || E.show ? 0 : 3.6; E.vx += (ix * 7 - E.vx) * Math.min(1, dt * 3); E.vy += (iy * 5 - E.vy) * Math.min(1, dt * 3);
-    E.z -= speed * dt * (E.fed < 15 ? 0.75 : 1); E.x = Math.max(-13, Math.min(13, E.x + E.vx * dt)); E.y = Math.max(FLOOR + 2, Math.min(-1.2, E.y + E.vy * dt));
-    if (speed) { life(dt, iy); avoid(dt); }
+    const speed = E.card || E.halt || E.show ? 0 : E.breath ? 1.1 : 3.6; E.vx += (ix * 7 - E.vx) * Math.min(1, dt * 3); E.vy += (iy * 5 - E.vy) * Math.min(1, dt * 3);
+    E.z -= speed * dt * (E.fed < 15 ? 0.75 : 1); E.x = Math.max(-13, Math.min(13, E.x + E.vx * dt)); if (!E.breath) E.y = Math.max(FLOOR + 2, Math.min(-1.2, E.y + E.vy * dt));
+    if (speed) { life(dt, iy); if (!E.breath) avoid(dt); }
     /* caves and the dive loop: everything behind comes round again ahead */
     let caveAhead = null, inCave = null;
     E.things.forEach((o) => { if (o.z > E.z + 18) { o.z -= E.len; o.gone = false; } const rel = o.z - E.z; o.g.visible = !o.gone && rel < 16 && rel > -74; if (o.type === "cave") { if (rel < 18 && rel > -18) inCave = o; else if (rel <= -18 && rel > -52) caveAhead = o; } if (!o.g.visible) return; o.tick(E.t + o.ph);
       const swims = !o.meal && o.y > FLOOR + 0.5 && o.type !== "cave" && o.type !== "clownfish" && o.type !== "ice"; let x = o.x, y = o.y, z = o.z; if (swims) { const a = E.t * 0.22 + o.ph; x += Math.sin(a) * 3; z += Math.cos(a) * 3; y += Math.sin(E.t * 0.7 + o.ph) * 0.35; o.g.rotation.y = Math.atan2(-Math.cos(a), Math.sin(a)); } o.g.position.set(x, y, z); });
-    E.sub.position.set(E.x, E.y, E.z); E.sub.rotation.set(E.vy * 0.07, -E.vx * 0.06, -E.vx * 0.035);
+    E.sub.position.set(E.x, E.y + (E.breath ? Math.sin(E.t * 1.6) * 0.12 : 0), E.z); E.sub.rotation.set(E.breath ? Math.sin(E.t * 1.6) * 0.03 : E.vy * 0.07, -E.vx * 0.06, -E.vx * 0.035);
     const W = E.sub.userData; W.U.uPhase.value += dt * (speed ? 3.4 : 1.5); W.U.uAmp.value = speed ? 0.55 : 0.25; W.U.uGulp.value = Math.max(0, W.U.uGulp.value - dt * 1.4); W.body.userData.swim(E.t); spoutTick(W);
     E.floor.position.z = E.z - 40; E.surf.position.z = E.z - 40; E.rays.forEach((r) => { if (r.position.z > E.z + 10) r.position.z -= 72; });
     const a = E.snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let z = a.getZ(i); if (z > E.z + 12) z -= 60; else if (z < E.z - 50) z += 60; a.setZ(i, z); } a.needsUpdate = true;
     lamp.position.set(E.x, E.y + 1, E.z - 2); lamp.intensity = inCave ? 1.3 : 0.2;
-    if (E.show) { const s = (now - E.show.t0) / 1000, k = Math.min(1, s / 8), ang = k * k * (3 - 2 * k) * Math.PI * 2, rad = 7 + Math.sin(k * Math.PI) * 9; camera.position.set(E.x + Math.sin(ang) * rad, Math.min(-1, E.y + 2.5 + Math.sin(k * Math.PI) * 6), E.z + Math.cos(ang) * rad); camera.lookAt(E.x, E.y - 0.5, E.z); hemi.intensity = 0.85 + Math.sin(k * Math.PI) * 0.6; if (s > 9) { hemi.intensity = 0.85; E.show = null; root.querySelector(".ex-win").remove(); root.querySelectorAll(".ex-labs,.ex-coach,.ex-bot,.ex-top").forEach((n) => (n.style.display = "")); } }
+    if (E.breath && !E.show) { v.set(E.x + 5.5, 3.9, E.z + 8.2); camera.position.lerp(v, Math.min(1, dt * 3.5)); camera.position.z -= speed * dt * 0.9; camera.lookAt(E.x - 0.5, 1.2, E.z - 5); }
+    else if (E.show) { const s = (now - E.show.t0) / 1000, k = Math.min(1, s / 8), ang = k * k * (3 - 2 * k) * Math.PI * 2, rad = 7 + Math.sin(k * Math.PI) * 9; camera.position.set(E.x + Math.sin(ang) * rad, Math.min(-1, E.y + 2.5 + Math.sin(k * Math.PI) * 6), E.z + Math.cos(ang) * rad); camera.lookAt(E.x, E.y - 0.5, E.z); hemi.intensity = 0.85 + Math.sin(k * Math.PI) * 0.6; if (s > 9) { hemi.intensity = 0.85; E.show = null; root.querySelector(".ex-win").remove(); root.querySelectorAll(".ex-labs,.ex-coach,.ex-bot,.ex-top").forEach((n) => (n.style.display = "")); } }
     else { const back = inCave ? 9 : 11.5; v.set(E.x * (inCave ? 0.7 : 0.9), Math.min(inCave ? inCave.y + 5.8 : -0.8, E.y + (inCave ? 1 : 3.6)), E.z + back); camera.position.x += (v.x - camera.position.x) * Math.min(1, dt * 4); camera.position.y += (v.y - camera.position.y) * Math.min(1, dt * 4); camera.position.z += (v.z - camera.position.z) * Math.min(1, dt * 6) - speed * dt * 0.9; camera.lookAt(E.x + E.vx * 0.2, E.y - (inCave ? 0.2 : 1.1) + E.vy * 0.2, E.z - 9); }
-    camera.updateMatrixWorld(); labels(w, h); guide(caveAhead, inCave);
+    const up = camera.position.y > 0.75; E.sky.view(scene, up); E.sky.tick(dt, E.t, E.x, E.z); E.surf.visible = !up; E.snow.visible = !up; E.rays.forEach((r) => (r.visible = !up));
+    camera.updateMatrixWorld(); labels(w, h); root.querySelector(".ex-labs").style.visibility = E.breath ? "hidden" : ""; guide(caveAhead, inCave);
     renderer.render(scene, camera);
   }
   /* air runs down, hunger grows; the surface and a mouthful fill them again. No fail: a tired whale just rises or slows */
   function say(text, s = 2.2) { E.say = text; E.sayT = E.t + s; }
   function life(dt, iy) {
-    E.air = Math.max(0, E.air - dt * 2.4); E.fed = Math.max(0, E.fed - dt * 1.3);
+    if (!E.breath) E.air = Math.max(0, E.air - dt * 2.4); E.fed = Math.max(0, E.fed - dt * 1.3);
     if (E.air <= 0 && !E.rising) { E.rising = true; say(T().rise); }
     if (E.rising) { E.y = Math.min(-1.2, E.y + dt * 8); if (iy < -0.4 && E.air > 0) E.rising = false; }
-    if (E.y > -2.6 && E.air < 85) { E.air = 100; E.rising = false; E.spoutAt = E.t; G.sfx.play("pickup"); say(T().breathe); }
+    /* a real breath takes time: stay at the top, blow, and let the blood fill with oxygen */
+    if (!E.breath && !E.dive && E.y > -2.6 && (E.air < 85 || E.want)) { E.breath = { t0: E.t, from: E.air, blows: 0 }; E.want = false; E.rising = false; }
+    if (E.breath) { const u = (E.t - E.breath.t0) / BREATH; E.y += (0.55 - E.y) * Math.min(1, dt * 3); E.vy = 0; E.air = Math.min(100, E.breath.from + (100 - E.breath.from) * u);
+      if (E.breath.blows < 2 && u > (E.breath.blows ? 0.52 : 0.1)) { E.breath.blows++; E.sky.blow(E.x, E.z, E.sea.whale === "sperm"); G.sfx.play("whoosh"); }
+      say(T().oxy(Math.round(E.air)), 0.3); if (u >= 1) { E.air = 100; E.breath = null; E.dive = true; G.sfx.play("pickup"); say(T().breathe); } }
+    if (E.dive) { E.y -= dt * 4; if (E.y < -6 || iy > 0.5) E.dive = false; }
     for (const m of E.meals) { if (!m.gone && Math.abs(m.z - (E.z - 3)) < 2.6 && Math.hypot(m.x - E.x, m.y - E.y) < 3.2) { m.gone = true; m.g.visible = false; E.fed = Math.min(100, E.fed + 30); E.eaten++; E.sub.userData.U.uGulp.value = 1; G.sfx.play("coin"); say(T().yum(EATS[E.sea.food][G.lang === "es" ? 1 : 0])); } }
     const m = `O\u2082 ${Math.round(E.air)}%  \uD83C\uDF74 ${E.eaten}`, el = root.querySelector(".ex-m"); if (el.textContent !== m) el.textContent = m; el.style.color = E.air < 30 || E.fed < 20 ? "#ff9a7a" : "";
   }
@@ -152,7 +161,7 @@ export function createExplorer(G, { THREE, renderer, lin, music }) {
     if (E.card) text = ""; if (coach.textContent !== text) coach.textContent = text;
   }
 
-  function stop() { cancelAnimationFrame(raf); hush(); if (E) { scene.remove(E.world); E.world.traverse((o) => o.geometry && !o.isSprite && o.geometry.dispose()); E = null; } if (root) { root.remove(); root = null; } }
+  function stop() { cancelAnimationFrame(raf); hush(); if (E) { E.sky.view(scene, false); scene.remove(E.world); E.world.traverse((o) => o.geometry && !o.isSprite && o.geometry.dispose()); E = null; } if (root) { root.remove(); root = null; } }
   function closePick() { if (pick) { pick.remove(); pick = null; } }
   let onBack = () => {};
   function menu(back) {
