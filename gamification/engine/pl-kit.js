@@ -4,7 +4,7 @@ import { sfx as rawSfx, muteButton } from "./game/audio.js?v=29";
 import { FACTS, ON } from "./facts.js?v=1";
 import { setBack } from "./back.js?v=1";
 import { resetButton } from "./reset.js?v=1";
-import { HELP } from "./help.js?v=1";
+import { HELP } from "./help.js?v=2";
 /* while the help card is open every animation loop waits, so nothing happens behind the player's back */
 const raf = window.requestAnimationFrame.bind(window); let held = null;
 window.requestAnimationFrame = (cb) => (held ? held.push(cb) : raf(cb));
