@@ -5,15 +5,18 @@ import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=6";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { meetScenes, whyScenes, doctorScenes, TIPS, STEPS, WORDS } from "./germs.js?v=2";
+import { comic } from "../../engine/pl-tour.js?v=1";
 
 const G = createGame({ id: "cell-squad", name: { en: "Cell Squad", es: "Escuadrón celular" }, levels: 6, theme: { bg: "#1a0610", sig: "#ff8aa8" }, help: {
-  en: { title: "How to play", ok: "Got it", items: [["Goal", "Stop the germs before they pass you."], ["Do this", "Drag to steer into germs and swallow them. Armoured germ? Touch it once to take a sample, then fire ANTIBODIES."], ["Tip", "The arrow points to the next germ."]] },
-  es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", "Frena a los gérmenes antes de que pasen."], ["Qué hacer", "Arrastra para chocar con los gérmenes y tragarlos. ¿Germen blindado? Tócalo para tomar una muestra y dispara ANTICUERPOS."], ["Pista", "La flecha señala el siguiente germen."]] } } });
+  en: { title: "How to play", ok: "Got it", items: [["Goal", "Stop the germs before they pass you."], ["Do this", "Drag to steer into germs and swallow them. Slimy capsule? Touch it once to take a sample, then fire ANTIBODIES. High fever? Visit the doctor."], ["Tip", "The arrow points to the next germ."]] },
+  es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", "Frena a los gérmenes antes de que pasen."], ["Qué hacer", "Arrastra para chocar con los gérmenes y tragarlos. ¿Cápsula viscosa? Tócalo para tomar una muestra y dispara ANTICUERPOS. ¿Mucha fiebre? Ve al médico."], ["Pista", "La flecha señala el siguiente germen."]] } } });
 const music = createMusic(G, { root: 50, bpm: 112, scale: [0, 3, 5, 7, 10], prog: [[0, [0, 3, 7]]], vol: 0.5 });
 const voice = createVoice(G, music);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* col, capsule, shape */
-const GERM = { A: { c: 0x8bd13f, caps: false, sh: "rod" }, B: { c: 0xffc23a, caps: true, sh: "pair" }, C: { c: 0x3fd8c8, caps: true, sh: "chain" }, B2: { c: 0xff6a2a, caps: true, sh: "spiky" } };
+const GERM = { A: { c: 0x8bd13f, caps: false, sh: "rod" }, B: { c: 0xffc23a, caps: true, sh: "pair" }, C: { c: 0x3fd8c8, caps: true, sh: "chain" }, B2: { c: 0xff6a2a, caps: true, sh: "pair" } };
+const SLIME = { B: 0x8dffc0, C: 0xd59bff, B2: 0xffa24a };
 /* waves: [germ, how many to swallow]. vaccine: germ learnt from a harmless sample before it arrives */
 const LEVELS = [
   { waves: [["A", 8]] },
@@ -21,20 +24,20 @@ const LEVELS = [
   { waves: [["C", 4], ["A", 3], ["C", 8]] },
   { vacc: "B", waves: [["B", 6], ["C", 6]] },
   { vacc: "B", waves: [["B", 5], ["B2", 7]] },
-  { vacc: "C", waves: [["A", 5], ["B", 5], ["C", 7], ["B2", 6]] }
+  { vacc: "B", waves: [["A", 5], ["B", 5], ["C", 7], ["B2", 6]] }
 ];
-const LEARN = 6;
+const LEARN = 9, FEVER = 4;
 const TX = {
-  en: { intro: "You are a white blood cell. Fly through the bloodstream and stop the invaders.", fire: "ANTIBODIES", locked: "NO ANTIBODIES YET", learning: "B-CELLS LEARNING", germ: { A: "bare germ", B: "capsule germ", C: "chain germ", B2: "mutant germ" },
+  en: { intro: "You are a white blood cell. Fly through the bloodstream and stop the invaders.", fire: "ANTIBODIES", locked: "NO ANTIBODIES YET", learning: "B-CELLS LEARNING", germ: { A: "Salmonella", B: "Pneumococcus", C: "Strep A", B2: "Pneumococcus, new coat" },
     t: ["First defence", "Capsules", "Memory", "Vaccine", "Mutation", "Outbreak"],
-    b: ["Fly into the germs to swallow them.", "These germs wear a slippery capsule. Touch one to take a sample.", "Your body remembers germs it has met. Watch the second wave.", "A vaccine is a harmless sample. Catch it before the germs arrive.", "Germs can change. Old antibodies may not fit.", "Everything at once. Use all you have learnt."],
-    end: ["Macrophages swallow anything that does not belong. It is your fast, first defence.", "Antibodies stick to a germ's capsule so that your cells can grab and swallow it.", "The first response is slow. Immune memory makes the second one fast.", "A vaccine trains your immune system before the real germ arrives.", "Mutated germs look different, so old antibodies may miss. That is why some vaccines are updated.", "Fast general cells, trained antibodies and vaccines work as a team."],
-    go: "Fly into the germ", sample: "Capsule! You bounced off. Sample taken", tag: "Press ANTIBODIES", eat: "Tagged! Now swallow it", wait: "Dodge while your B-cells learn", vac: "Catch the glowing VACCINE", learnt: (n) => `Antibodies ready: ${n}`, remember: "Memory! Antibodies ready at once", mutant: "It changed! Old antibodies do not fit", escaped: "A germ got past", left: "to stop", past: "got past" },
-  es: { intro: "Eres un glóbulo blanco. Vuela por la sangre y frena a los invasores.", fire: "ANTICUERPOS", locked: "AÚN SIN ANTICUERPOS", learning: "CÉLULAS B APRENDIENDO", germ: { A: "germen sin cápsula", B: "germen con cápsula", C: "germen en cadena", B2: "germen mutante" },
+    b: ["Fly into the germs to swallow them.", "These germs wear a slippery capsule. Touch one to take a sample.", "Your body remembers germs it has met. Watch the second wave.", "A vaccine is a harmless sample. Catch it before the germs arrive.", "Pneumococcus has about 100 capsule types. Old antibodies fit only their own.", "Everything at once. Use all you have learnt."],
+    end: ["Macrophages swallow anything that does not belong. It is your fast, first defence.", "Antibodies stick to a germ's capsule so that your cells can grab and swallow it.", "The first response is slow. Immune memory makes the second one fast.", "A vaccine trains your immune system before the real germ arrives.", "A different capsule needs different antibodies. That is why vaccines cover many types and get updated.", "Fast general cells, trained antibodies and vaccines work as a team."],
+    go: "Fly into the germ", sample: "Capsule! You bounced off. Sample taken", tag: "Press ANTIBODIES", eat: "Tagged! Now swallow it", wait: "Dodge while your B-cells learn", vac: "Catch the glowing VACCINE", learnt: (n) => `Antibodies ready: ${n}`, remember: "Memory! Antibodies ready at once", mutant: "A new capsule type! Old antibodies do not fit", escaped: "A germ got past", left: "to stop", past: "got past" },
+  es: { intro: "Eres un glóbulo blanco. Vuela por la sangre y frena a los invasores.", fire: "ANTICUERPOS", locked: "AÚN SIN ANTICUERPOS", learning: "CÉLULAS B APRENDIENDO", germ: { A: "Salmonella", B: "Neumococo", C: "Estreptococo A", B2: "Neumococo, capa nueva" },
     t: ["Primera defensa", "Cápsulas", "Memoria", "Vacuna", "Mutación", "Brote"],
-    b: ["Vuela hacia los gérmenes para tragarlos.", "Estos gérmenes llevan una cápsula resbaladiza. Toca uno para tomar muestra.", "Tu cuerpo recuerda los gérmenes que conoce. Mira la segunda oleada.", "Una vacuna es una muestra inofensiva. Atrápala antes de que lleguen.", "Los gérmenes cambian. Los anticuerpos viejos quizá no encajen.", "Todo a la vez. Usa lo aprendido."],
-    end: ["Los macrófagos tragan todo lo que no es del cuerpo. Es tu primera defensa, rápida.", "Los anticuerpos se pegan a la cápsula para que tus células puedan atrapar el germen.", "La primera respuesta es lenta. La memoria inmunitaria hace rápida la segunda.", "Una vacuna entrena tu sistema inmunitario antes de que llegue el germen.", "Los mutantes cambian de aspecto y los anticuerpos viejos fallan. Por eso se actualizan vacunas.", "Células rápidas, anticuerpos entrenados y vacunas trabajan en equipo."],
-    go: "Vuela hacia el germen", sample: "¡Cápsula! Rebotaste. Muestra tomada", tag: "Pulsa ANTICUERPOS", eat: "¡Marcado! Ahora trágalo", wait: "Esquiva mientras aprenden tus células B", vac: "Atrapa la VACUNA brillante", learnt: (n) => `Anticuerpos listos: ${n}`, remember: "¡Memoria! Anticuerpos al instante", mutant: "¡Ha cambiado! Los anticuerpos viejos no encajan", escaped: "Se escapó un germen", left: "por frenar", past: "escaparon" }
+    b: ["Vuela hacia los gérmenes para tragarlos.", "Estos gérmenes llevan una cápsula resbaladiza. Toca uno para tomar muestra.", "Tu cuerpo recuerda los gérmenes que conoce. Mira la segunda oleada.", "Una vacuna es una muestra inofensiva. Atrápala antes de que lleguen.", "El neumococo tiene unos 100 tipos de cápsula. Cada anticuerpo encaja en uno.", "Todo a la vez. Usa lo aprendido."],
+    end: ["Los macrófagos tragan todo lo que no es del cuerpo. Es tu primera defensa, rápida.", "Los anticuerpos se pegan a la cápsula para que tus células puedan atrapar el germen.", "La primera respuesta es lenta. La memoria inmunitaria hace rápida la segunda.", "Una vacuna entrena tu sistema inmunitario antes de que llegue el germen.", "Otra cápsula necesita otros anticuerpos. Por eso las vacunas cubren muchos tipos y se actualizan.", "Células rápidas, anticuerpos entrenados y vacunas trabajan en equipo."],
+    go: "Vuela hacia el germen", sample: "¡Cápsula! Rebotaste. Muestra tomada", tag: "Pulsa ANTICUERPOS", eat: "¡Marcado! Ahora trágalo", wait: "Esquiva mientras aprenden tus células B", vac: "Atrapa la VACUNA brillante", learnt: (n) => `Anticuerpos listos: ${n}`, remember: "¡Memoria! Anticuerpos al instante", mutant: "¡Una cápsula nueva! Los anticuerpos viejos no encajan", escaped: "Se escapó un germen", left: "por frenar", past: "escaparon" }
 };
 const T = (k) => TX[G.lang][k];
 
@@ -45,10 +48,33 @@ const css = document.createElement("style"); css.textContent = `
 .cq-coach{position:absolute;left:12px;right:12px;bottom:110px;z-index:6;pointer-events:none;text-align:center;font:800 15px system-ui;color:#fff;background:rgba(36,6,20,.88);border:2px solid #ffd23f;border-radius:16px;padding:8px}.cq-coach:empty{display:none}
 .cq-fire{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:7;min-width:230px;height:82px;border-radius:41px;border:4px solid #fff;background:radial-gradient(circle at 40% 25%,#cfe6ff,#2f6be0);color:#06163a;font:900 18px system-ui;cursor:pointer;touch-action:none;user-select:none;box-shadow:0 8px 24px #0009}.cq-fire.off{filter:grayscale(1) brightness(.55);color:#fff}.cq-fire.ready{animation:cq-p .7s infinite alternate}@keyframes cq-p{to{box-shadow:0 0 34px 8px #ffd23f}}.cq-fire:active{transform:translateX(-50%) scale(.95)}
 .cq-arrow{position:absolute;left:0;top:0;z-index:5;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;font:900 32px/44px system-ui;text-align:center;color:#ffd23f;text-shadow:0 0 8px #000,0 0 14px #000}
-.pl-cap{top:auto!important;bottom:168px}`; document.head.append(css);
+.pl-cap{top:auto!important;bottom:168px}
+.cq-tag{position:absolute;left:0;top:0;z-index:5;pointer-events:none;transform:translate(-50%,0);white-space:nowrap;text-align:center;font:800 12px/1.3 system-ui;color:#fff;background:rgba(20,4,14,.85);border:1px solid #ffffff66;border-radius:10px;padding:3px 8px}.cq-tag span{display:block;font-weight:600;color:#9dffd0}.cq-tag.bare span{color:#ffd6a0}
+.cq-ask{position:absolute;right:10px;top:104px;z-index:7;min-height:44px;border-radius:22px;border:2px solid #7fb4ff;background:rgba(10,20,52,.9);color:#fff;font:800 13px system-ui;padding:0 14px;cursor:pointer}`; document.head.append(css);
 const top = G.el("", "cq-top"), coach = G.el("", "cq-coach"), arrow = G.el("\u27A4", "cq-arrow"), fire = document.createElement("button"); fire.type = "button"; fire.className = "cq-fire";
-G.stage.append(top, coach, arrow, fire);
-const hudShow = (on) => [top, coach, arrow, fire].forEach((e) => (e.style.display = on ? "" : "none")); hudShow(false);
+const ask = document.createElement("button"); ask.type = "button"; ask.className = "cq-ask";
+const tags = [0, 1, 2].map(() => G.el("", "cq-tag"));
+G.stage.append(top, coach, arrow, fire, ask, ...tags);
+const hudShow = (on) => { [top, coach, arrow, fire, ask].forEach((e) => (e.style.display = on ? "" : "none")); if (!on) { tags.forEach((e) => (e.style.display = "none")); closeCard(); } };
+/* ---------- picture stories: the game waits while you watch ---------- */
+let card = null; const queue = [];
+function closeCard() { queue.length = 0; if (card) card.close(); card = null; }
+function show(scenes, o = {}) {
+  if (card) return queue.push([scenes, o]);
+  const after = (fn) => () => { card = null; fn && fn(); const next = queue.shift(); if (next) show(...next); };
+  card = comic(G.stage, scenes, { lang: G.lang, sfx: G.sfx, done: after(), ...o, buttons: o.buttons && o.buttons.map(([l, fn]) => [l, after(fn)]) });
+}
+const meet = (id) => show(meetScenes(id, G.lang), { ok: G.lang === "es" ? "¡A por ella!" : "Get it!" });
+const why = () => show(whyScenes(G.lang));
+/* very ill: the doctor visit and the antibiotic are shown, then they clear the germs. Never a fail */
+const doctor = () => show(doctorScenes(G.lang), { buttons: [[WORDS[G.lang].take, cure]] });
+function cure() {
+  if (!S) return; S.cured = 3.2; S.sincePast = 0; G.sfx.play("levelup"); G.toast(WORDS[G.lang].work, 3000);
+  S.germs.filter((g) => !g.eaten).forEach((g) => { g.eaten = S.t; if (wave() && g.id === wave()[0]) S.got++; });
+  for (let i = 0; i < 70; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.36, 10), std(i % 2 ? 0xffffff : 0xffd23f, { emissive: lin(i % 2 ? 0x446688 : 0x885500) })); m.position.set((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, 4 + Math.random() * 10); scene.add(m); S.pills.push(m); }
+  paint();
+}
+ask.addEventListener("click", () => why());
 
 /* ---------- materials and shapes ---------- */
 const canvasTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
@@ -74,7 +100,10 @@ function makeGerm(id) {
   else if (d.sh === "pair") { [-0.34, 0.34].forEach((x) => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 18), mat); s.position.x = x; inner.add(s); bumps(x, 0.46, 18); }); }
   else if (d.sh === "chain") { for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), mat); s.position.set((i - 1.5) * 0.45, Math.sin(i * 1.6) * 0.16, 0); inner.add(s); bumps(s.position.x, 0.31, 8); } }
   else { inner.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 2), mat)); for (let i = 0; i < 26; i++) { const a = i * 2.4, b = Math.acos(1 - 2 * (i + 0.5) / 26), v = new THREE.Vector3(Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)), c = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 7), dark); c.position.copy(v).multiplyScalar(0.78); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); inner.add(c); } }
-  if (d.caps) { const cap = new THREE.Mesh(new THREE.SphereGeometry(1.12, 28, 20), membrane(0xbfefff, 0x8fe6ff, 0.13, 0.05)); cap.renderOrder = 2; g.add(cap); g.userData.cap = cap; }
+  if (d.caps) { const col = SLIME[id], cap = new THREE.Mesh(new THREE.IcosahedronGeometry(1.14, 5), membrane(col, col, 0.3, 0.17)); cap.renderOrder = 2; g.add(cap); g.userData.cap = cap;
+    const goo = membrane(col, 0xffffff, 0.55, 0.04); for (let i = 0; i < 16; i++) { const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), o = new THREE.Mesh(new THREE.SphereGeometry(0.1 + Math.random() * 0.16, 12, 9), goo); o.position.copy(v).multiplyScalar(1.12); g.add(o); }
+    for (let i = 0; i < 9; i++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.2 - i * 0.017, 10, 8), goo), k = i % 3; o.position.set((k - 1) * 0.5, -0.35 - (i % 2) * 0.2, -1.2 - Math.floor(i / 3) * 0.42); g.add(o); } }
+  else for (let i = 0; i < 34; i++) { const v = new THREE.Vector3((Math.random() - 0.5) * 1.8, Math.random() - 0.5, Math.random() - 0.5).normalize(), h = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 4), dark); h.position.set(v.x * 0.62, v.y * 0.46, v.z * 0.46); h.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); inner.add(h); }
   g.userData.inner = inner; return g; }
 function antibody() { const g = new THREE.Group(), m = std(0x7fb4ff, { emissive: lin(0x2a6aff), emissiveIntensity: 0.8 }); const bar = (x, y, rz, len) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, len, 8), m); b.position.set(x, y, 0); b.rotation.z = rz; g.add(b); }; bar(0, -0.16, 0, 0.34); bar(-0.13, 0.12, 0.7, 0.36); bar(0.13, 0.12, -0.7, 0.36); [-0.26, 0.26].forEach((x) => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), m); s.position.set(x, 0.26, 0); g.add(s); }); return g; }
 function redCell() { const pts = []; for (let i = 0; i <= 20; i++) { const t = -Math.PI / 2 + (Math.PI * i) / 20, x = Math.cos(t), y = Math.sin(t) * (0.12 + 0.3 * x * x - 0.14 * Math.pow(x, 6)) * 1.5; pts.push(new THREE.Vector2(Math.max(0.001, x), y)); } const g = new THREE.LatheGeometry(pts, 24); g.computeVertexNormals(); return g; }
@@ -93,10 +122,10 @@ function makeVessel() {
 
 /* ---------- a mission ---------- */
 let vessel = null;
-function clear() { if (!S) return; [...S.germs, ...S.shots].forEach((o) => scene.remove(o.m)); S.vacc && scene.remove(S.vacc); scene.remove(S.me); }
+function clear() { if (!S) return; [...S.germs, ...S.shots].forEach((o) => scene.remove(o.m)); S.pills.forEach((m) => scene.remove(m)); S.vacc && scene.remove(S.vacc); scene.remove(S.me); }
 function startLevel(i) {
-  G.closeScreen(); clear(); const L = LEVELS[i];
-  S = { i, L, x: 0, y: 0, tx: 0, ty: 0, t: 0, wave: 0, got: 0, past: 0, germs: [], shots: [], known: new Set(), met: new Set(), learning: {}, spawnAt: L.vacc ? 6 : 2, over: false, cool: 0, bite: 0, me: makeMe(), vacc: null, note: "", noteT: 0 };
+  G.closeScreen(); closeCard(); clear(); const L = LEVELS[i];
+  S = { i, L, x: 0, y: 0, tx: 0, ty: 0, t: 0, wave: 0, got: 0, past: 0, germs: [], shots: [], known: new Set(), met: new Set(), learning: {}, spawnAt: L.vacc ? 6 : 2, over: false, cool: 0, bite: 0, me: makeMe(), vacc: null, note: "", noteT: 0, pills: [], cured: 0, sincePast: 0, seen: new Set(), told: false, tip: 0 };
   scene.add(S.me);
   if (L.vacc) { const v = makeGerm(L.vacc); v.traverse((o) => { if (o.material && !o.userData.kept) { o.material = std(0xffffff, { emissive: lin(0x44ccff), emissiveIntensity: 1.6, fog: false }); } }); v.scale.setScalar(1.25); v.position.set(2, -1, -34); scene.add(v); S.vacc = v; }
   running = true; hudShow(true); music.start(); voice.speak("q" + i, true); G.toast(`<b>${T("t")[i]}</b><br>${T("b")[i]}`, 4600); paint(); frame.l = 0; requestAnimationFrame(frame);
@@ -104,9 +133,9 @@ function startLevel(i) {
 const wave = () => S.L.waves[S.wave];
 function note(txt, ms = 2) { S.note = txt; S.noteT = ms; }
 function paint() { if (!S) return; const w = wave(); if (!w) return; const [id, n] = w, l = Object.keys(S.learning)[0];
-  top.innerHTML = `<b>${T("t")[S.i]}</b><div class="cq-row"><span>${n - S.got} ${T("left")}: ${T("germ")[id]}</span><span>${S.past} ${T("past")}</span></div>${l ? `<div class="cq-row"><span>${T("learning")}: ${T("germ")[l]}</span></div><div class="cq-bar"><i style="width:${(S.learning[l] / LEARN) * 100}%"></i></div>` : ""}`; }
+  top.innerHTML = `<b>${T("t")[S.i]}</b><div class="cq-row"><span>${n - S.got} ${T("left")}: ${T("germ")[id]}</span><span>\uD83C\uDF21 ${(37 + Math.min(2.8, S.sincePast * 0.5)).toFixed(1)} \u00B0C \u00B7 ${S.past} ${T("past")}</span></div>${l ? `<div class="cq-row"><span>${STEPS[G.lang][Math.min(2, Math.floor((S.learning[l] / LEARN) * 3))]}</span></div><div class="cq-bar"><i style="width:${(S.learning[l] / LEARN) * 100}%"></i></div>` : ""}`; }
 function learnt(id, fast) { delete S.learning[id]; S.known.add(id); G.sfx.play("levelup"); G.toast(fast ? T("remember") : T("learnt")(T("germ")[id]), 2200); paint(); }
-function spawn(id) { const m = makeGerm(id), a = Math.random() * 6.283, r = 0.8 + Math.random() * 2.2; m.position.set(Math.cos(a) * r, Math.sin(a) * r, -48 - Math.random() * 6); scene.add(m); S.germs.push({ id, m, tag: false, eaten: 0, bounced: 0, p: Math.random() * 6 }); }
+function spawn(id) { const m = makeGerm(id), a = Math.random() * 6.283, r = 0.8 + Math.random() * 2.2; m.position.set(Math.cos(a) * r, Math.sin(a) * r, -48 - Math.random() * 6); scene.add(m); S.germs.push({ id, m, tag: false, eaten: 0, bounced: 0, p: Math.random() * 6 }); if (!S.seen.has(id)) { S.seen.add(id); meet(id); } }
 function shoot() {
   if (!running || !S || S.over || S.cool > 0) return;
   const t = S.germs.filter((g) => GERM[g.id].caps && !g.tag && !g.eaten && S.known.has(g.id) && g.m.position.z < 0 && g.m.position.z > -40).sort((a, b) => b.m.position.z - a.m.position.z)[0];
@@ -118,7 +147,7 @@ function bump(g) {
   if (!d.caps || g.tag) { g.eaten = S.t; S.got++; S.bite = 1; G.sfx.play("coin"); navigator.vibrate && navigator.vibrate(25); G.fact(d.caps ? (G.lang === "es" ? "Anticuerpos permiten atraparlo" : "Antibodies let you grab it") : G.lang === "es" ? "Macrófago traga gérmenes" : "Macrophages swallow germs", "eat" + d.caps); paint(); return; }
   if (g.bounced > S.t) return; g.bounced = S.t + 1.2; g.m.position.z -= 7; G.sfx.play("thud"); S.bite = -0.6;
   if (S.known.has(g.id)) { note(T("tag")); return; }
-  G.toast(T("sample"), 2000); if (S.learning[g.id] === undefined) { S.learning[g.id] = 0; if (g.id === "B2" && S.known.has("B")) G.toast(T("mutant"), 2600); }
+  G.toast(T("sample"), 2000); if (!S.told) { S.told = true; why(); } if (S.learning[g.id] === undefined) { S.learning[g.id] = 0; if (g.id === "B2" && S.known.has("B")) G.toast(T("mutant"), 2600); }
   paint();
 }
 function finish() { S.over = true; const i = S.i, stars = S.past <= 1 ? 3 : S.past <= 4 ? 2 : 1; G.sfx.play("win"); setTimeout(() => { running = false; hudShow(false); voice.speak("x" + i, true); G.win(i, stars, T("end")[i], startLevel); }, 1400); }
@@ -149,7 +178,7 @@ function update(dt) {
     m.position.z += speed * (g.id === "A" ? 1 : 0.85) * dt; m.position.x += Math.sin(S.t * 1.3 + g.p) * dt * 0.6; m.position.y += Math.cos(S.t * 1.1 + g.p) * dt * 0.6;
     m.userData.inner.rotation.y = Math.sin(S.t + g.p) * 0.7 + (g.id === "A" ? Math.PI / 2 : 0); m.userData.inner.rotation.z = Math.sin(S.t * 0.7 + g.p) * 0.4; if (m.userData.tails) m.userData.tails.forEach((t, j) => (t.rotation.x = Math.sin(S.t * 14 + j * 2) * 0.35));
     if (Math.abs(m.position.z) < 1.2 && Math.hypot(m.position.x - S.x, m.position.y - S.y) < 1.6) bump(g);
-    else if (m.position.z > 5) { scene.remove(m); S.germs.splice(k, 1); S.past++; G.toast(T("escaped"), 1200); paint(); }
+    else if (m.position.z > 5) { scene.remove(m); S.germs.splice(k, 1); S.past++; S.sincePast++; G.toast(T("escaped"), 1200); paint(); if (S.sincePast === FEVER) doctor(); }
   }
   /* antibodies home in and stick */
   for (let k = S.shots.length - 1; k >= 0; k--) { const s = S.shots[k], to = s.t.m.position.clone().add(new THREE.Vector3(s.o, 0, 0)); const d = to.distanceTo(s.m.position); s.m.rotation.z += dt * 9;
@@ -160,12 +189,18 @@ function update(dt) {
   const V = vessel, o = dum(); V.wall.offset.y = (S.t * speed * 9 / 130) % 1;
   V.bits.forEach((b, k) => { b.z += speed * 1.15 * dt; if (b.z > 10) b.z -= 90; o.position.set(Math.cos(b.a) * b.r, Math.sin(b.a) * b.r, b.z); o.rotation.set(b.p + S.t * 0.6, b.p * 2 + S.t * 0.4, b.a); o.scale.setScalar(b.s); o.updateMatrix(); V.reds.setMatrixAt(k, o.matrix); }); V.reds.instanceMatrix.needsUpdate = true;
   const a = V.dust.geometry.attributes.position; for (let k = 0; k < a.count; k++) { let z = a.getZ(k) + speed * 1.8 * dt; if (z > 8) z -= 78; a.setZ(k, z); } a.needsUpdate = true;
+  /* antibiotic capsules streaming down the vessel */
+  S.cured -= dt; for (let k = S.pills.length - 1; k >= 0; k--) { const m = S.pills[k]; m.position.z -= 16 * dt; m.rotation.x += dt * 5; m.rotation.z += dt * 3; if (m.position.z < -45) { scene.remove(m); S.pills.splice(k, 1); } }
   /* camera just behind and above my cell */
   camera.position.x += (S.x * 0.72 - camera.position.x) * Math.min(1, dt * 5); camera.position.y += (S.y * 0.72 + 2.5 - camera.position.y) * Math.min(1, dt * 5); camera.position.z = camera.aspect < 0.8 ? 7.4 : 6.2; camera.lookAt(S.x * 0.45, S.y * 0.45 - 0.2, -9);
   lights.near.position.set(S.x + 2, S.y + 2, 3); lights.far.position.set(0, 0, -22);
   guide(near);
 }
 function guide(near) {
+  /* name tags on the closest germs */
+  const list = S.germs.filter((g) => !g.eaten && g.m.position.z < 0 && g.m.position.z > -30).sort((a, b) => b.m.position.z - a.m.position.z), vw = G.stage.clientWidth, vh = G.stage.clientHeight;
+  tags.forEach((el, i) => { const g = list[i]; if (!g) return (el.style.display = "none"); const p = g.m.position.clone(); p.y -= 1.35; p.project(camera); const caps = GERM[g.id].caps; el.style.display = "block"; el.classList.toggle("bare", !caps); el.innerHTML = `${T("germ")[g.id]}<span>${caps ? WORDS[G.lang].slime : WORDS[G.lang].bare}</span>`; el.style.left = Math.max(70, Math.min(vw - 70, (p.x * 0.5 + 0.5) * vw)) + "px"; el.style.top = Math.max(150, Math.min(vh - 190, (-p.y * 0.5 + 0.5) * vh)) + "px"; });
+  ask.style.display = S.i === 0 ? "none" : ""; if (ask.textContent !== WORDS[G.lang].ask) ask.textContent = WORDS[G.lang].ask;
   const w = wave(), ready = S.germs.some((g) => GERM[g.id].caps && !g.tag && !g.eaten && S.known.has(g.id) && g.m.position.z > -40);
   const lrn = Object.keys(S.learning)[0];
   fire.textContent = ready || (w && GERM[w[0]].caps && S.known.has(w[0])) ? T("fire") : lrn ? T("learning") : T("locked"); fire.style.display = S.i === 0 ? "none" : "";
@@ -175,7 +210,7 @@ function guide(near) {
   else if (S.vacc) { text = T("vac"); target = { m: S.vacc }; }
   else if (S.noteT > 0) text = S.note;
   else if (near && GERM[near.id].caps && !near.tag && S.known.has(near.id)) text = T("tag");
-  else if (near && near.tag) text = T("eat");
+  else if (near && near.tag) text = TIPS[G.lang][Math.floor(S.t / 4) % TIPS[G.lang].length];
   else if (near && GERM[near.id].caps && lrn === near.id) { text = T("wait"); target = null; }
   else if (near) text = `${T("go")}${GERM[near.id].caps ? " (" + T("germ")[near.id] + ")" : ""}`;
   coach.textContent = text;
@@ -185,7 +220,7 @@ function guide(near) {
 }
 
 /* ---------- start ---------- */
-function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); renderer.render(scene, camera); }
+function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; if (!card) update(dt); renderer.render(scene, camera); }
 fire.addEventListener("pointerdown", (e) => { e.preventDefault(); shoot(); }); fire.addEventListener("keydown", (e) => { if (e.key === "Enter") shoot(); });
 addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running && e.key === " ") { e.preventDefault(); shoot(); } }); addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = 0));
 (async () => {
@@ -203,5 +238,5 @@ addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running 
   ["pointerup", "pointercancel"].forEach((n) => cv.addEventListener(n, () => (drag = null)));
   const menu = () => { running = false; clear(); S = null; hudShow(false); G.menu(startLevel, { en: TX.en.intro, es: TX.es.intro }); };
   G.onLang = menu; menu();
-  window.__cs = { get S() { return S; }, startLevel, update, shoot, render: () => renderer.render(scene, camera), LEVELS };
+  window.__cs = { get S() { return S; }, get card() { return card; }, doctor, startLevel, update, shoot, render: () => renderer.render(scene, camera), LEVELS };
 })();
