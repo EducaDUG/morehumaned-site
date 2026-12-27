@@ -1,6 +1,7 @@
 /* Power Day (from Grid Commander): plan a city's energy mix from a budget and a weather forecast, then live the 24-hour day. Sun, wind,
    hydro, batteries and gas are simulated hour by hour (sim.js). Renewables are variable, batteries shift energy, gas is dependable but
    dirty, and unserved demand is a blackout. You can ask the city to save power (3 times). Many different mixes work. */
+import { intro } from "../../engine/pl-intro.js?v=2";
 import { room } from "../../engine/pl-rooms.js?v=3";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
@@ -28,7 +29,8 @@ const T = (k) => TXT[G.lang][k];
 const KEYS = ["solar", "wind", "hydro", "gas", "bat"], ICON = { solar: "\u2600\uFE0F", wind: "\uD83C\uDF2C\uFE0F", hydro: "\uD83D\uDCA7", gas: "\uD83D\uDD25", bat: "\uD83D\uDD0B" }, COL = { solar: "#ffd23f", wind: "#4ecdc4", hydro: "#4a90e2", bat: "#b388ff", gas: "#9aa5b1" };
 const cv = G.canvas(), g = cv.g; cv.c.style.cssText += ";position:absolute;inset:0;pointer-events:none"; let W = 0, H = 0, S = 0, st = null, stop = null; const mem = {};
 cv.onResize = () => { W = cv.w; H = cv.h; S = Math.min(W, H); }; cv.onResize();
-function startLevel(i) { G.closeScreen(); stop && stop(); const L = LV[i]; st = { i, L, n: mem[i] ? { ...mem[i] } : { solar: 0, wind: 0, hydro: 0, gas: 0, bat: 0 }, mode: "plan", clock: 0, cuts: [], saves: 3, res: null, t: 0 }; planUi(); stop = G.loop(update); }
+const opening = () => intro(G, "power-day", null, null, [{ xy: [0.5, 0.77], r: 108, en: ["The city needs power", "The white line shows how much"], es: ["La ciudad necesita luz", "La línea blanca dice cuánta"] }, { el: "[data-k=solar][data-d=\"1\"]", en: ["Add power stations", "Sunshine only works by day"], es: ["Añade centrales", "El sol solo sirve de día"] }, { el: "#pd-go", r: 80, en: ["Run the day", "Red means a blackout"], es: ["Empieza el día", "Rojo significa apagón"] }]);
+function startLevel(i) { if (i === 0) setTimeout(opening, 900); G.closeScreen(); stop && stop(); const L = LV[i]; st = { i, L, n: mem[i] ? { ...mem[i] } : { solar: 0, wind: 0, hydro: 0, gas: 0, bat: 0 }, mode: "plan", clock: 0, cuts: [], saves: 3, res: null, t: 0 }; planUi(); stop = G.loop(update); }
 function planUi() { const L = st.L; G.bar.hidden = false; const spent = cost(st.n), over = spent > L.budget;
   G.bar.innerHTML = `<div style="width:100%;display:flex;justify-content:space-between;font:800 13px system-ui;padding:0 6px"><span>${T("budget")}: <b style="color:${over ? "#ff6a4d" : "#ffd23f"}">${spent} / ${L.budget}</b></span><span>${T("co2")}: <b>${L.co2}</b> t</span><span>\u2600 ${Math.round(L.sun * 100)}% \u00B7 \uD83C\uDF2C ${Math.round(L.wind * 100)}%</span></div>` +
     KEYS.filter((k) => L.av[k] > 0).map((k) => `<div style="display:flex;align-items:center;gap:4px;background:#1c3350;border-radius:14px;padding:4px 6px"><span style="font-size:1.4rem">${ICON[k]}</span><div style="font:700 11px system-ui;min-width:46px">${T(k)}<br><small style="color:#9fb0b6">${COST[k]}$</small></div><button class="pk-btn alt" data-k="${k}" data-d="-1" style="min-width:40px;min-height:40px;padding:0">\u2212</button><b style="min-width:16px;text-align:center">${st.n[k]}</b><button class="pk-btn alt" data-k="${k}" data-d="1" style="min-width:40px;min-height:40px;padding:0">+</button></div>`).join("") +

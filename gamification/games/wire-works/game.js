@@ -1,6 +1,7 @@
 /* Wire Works (from Circuit Workshop): 3D construction workshop. Clients commission circuits. Pick parts from the shelf, place them on the
    workbench, solder wires between brass terminals, then press Test: the real circuit solver runs the client's checks (switch on/off, a bulb
    burning out, short circuits). Many valid builds. Three.js, warm workshop lighting, shadow casting. */
+import { intro } from "../../engine/pl-intro.js?v=2";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
@@ -155,7 +156,8 @@ function drone(now) { const t = (now - show.t0) / 1000, c = show.c, k = ease((t 
   const want = new THREE.Vector3(c.x + Math.sin(a) * rad, c.y + h, c.z + Math.cos(a) * rad), into = ease(t / 1.6); camera.position.copy(show.from).lerp(want, into); camera.lookAt(c.x, c.y + swell * 2 + 0.3, c.z);
   show.halo.forEach((sp, i) => { sp.scale.setScalar((2.6 + Math.sin(t * 5 + i) * 0.15) * (0.3 + k)); sp.material.opacity = k * 0.9; });
   if (t > 11.6) endShow(true); }
-function startLevelRun(i) { G.closeScreen?.(); startLevel(i); running = true; frame.l = 0; requestAnimationFrame(frame); }
+const opening = () => intro(G, "wire-works", null, null, [{ el: ".ww-top", r: 80, en: ["A customer needs help", "Build what they ask for"], es: ["Alguien necesita ayuda", "Construye lo que pide"] }, { el: ".ww-bot .ww-b", en: ["Take a part", "Then tap the bench to place it"], es: ["Coge una pieza", "Luego toca la mesa para ponerla"] }, { el: ".ww-b.go", en: ["Try it out", "A full loop makes it light"], es: ["Pruébalo", "Un circuito cerrado se enciende"] }]);
+function startLevelRun(i) { if (i === 0) setTimeout(opening, 900); G.closeScreen?.(); startLevel(i); running = true; frame.l = 0; requestAnimationFrame(frame); }
 function frame(t) { if (!running) return; requestAnimationFrame(frame); frame.l = t; room.update(t / 1000, !!show);
   if (show) { G.stage.querySelectorAll(".pl-cap,.pk-toast,.pk-fact").forEach((n) => (n.style.visibility = "hidden")); drone(performance.now()); } else { const por = camera.aspect < 1; if (por) { camera.position.set(Math.sin(yawA) * 10.5, 11.4 + tilt, Math.cos(yawA) * 10.5); camera.lookAt(0, 0.8, -2); } else { camera.position.set(Math.sin(yawA) * 12.5, 10 + tilt, Math.cos(yawA) * 12.5); camera.lookAt(0, 0, -0.8); } }
   refresh(); if (!show) coach(); else S.slots.forEach((s) => (s.disc.visible = false)); renderer.render(scene, camera); }

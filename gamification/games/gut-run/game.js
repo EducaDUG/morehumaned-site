@@ -1,6 +1,6 @@
 /* Gut Run: turn-based dungeon crawl through the digestive tract. Each organ has a pH; food monsters (starch, protein, fat, fibre) fall to the right enzyme only where it works.
    Pick an enzyme, then tap the monster. Energy 4, +2 a turn. Rules in sim.js (bot proof: random or single-enzyme play loses). Three.js. */
-import { intro } from "../../engine/pl-intro.js?v=1";
+import { intro } from "../../engine/pl-intro.js?v=2";
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
