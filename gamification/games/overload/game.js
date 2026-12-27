@@ -8,6 +8,7 @@ import { createGame } from "../../engine/pl-kit.js?v=6";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { buildHouse, W, H, D, POS } from "./house.js?v=1";
+import { tour } from "../../engine/pl-tour.js?v=1";
 
 const G = createGame({ id: "overload", name: { en: "Overload", es: "Sobrecarga" }, levels: 10, theme: { bg: "#0f1420", sig: "#ff9d3a" } });
 const music = createMusic(G, { root: 50, bpm: 98, scale: [0,2,3,5,7,8,10], prog: [[0,[0,3,7]],[-2,[0,4,7]],[-4,[0,4,7]],[-5,[0,3,7]]], pad: 0.03, bass: 0.1, bassType: "sawtooth", arp: { p: 0.5, every: 2, pattern: [0,2,1,3], type: "square", vol: 0.03, minT: 0.35 }, hat: 0.014, reverb: 0.25, vol: 0.5 });
@@ -92,11 +93,34 @@ function tag(w, h, sx) { const c = document.createElement("canvas"); c.width = w
   return { s, sx, sy: (sx * h) / w, draw(text, col, bg = "rgba(20,12,8,.82)") { const k = text + col + bg; if (k === key) return; key = k; x.clearRect(0, 0, w, h); x.fillStyle = bg; x.beginPath(); x.roundRect ? x.roundRect(2, 2, w - 4, h - 4, 16) : x.rect(2, 2, w - 4, h - 4); x.fill(); let fs = 30; x.font = `800 ${fs}px system-ui`; while (x.measureText(text).width > w - 14 && fs > 14) x.font = `800 ${(fs -= 2)}px system-ui`; x.fillStyle = col; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, w / 2, h / 2 + 1); tex.needsUpdate = true; } }; }
 
 /* ---------- the game ---------- */
-function startLevel(i) { lvl = i; G.closeScreen?.(); if (i === 0) { running = false; const s = G.screen(`<h2>${T("howTitle")}</h2>${T("how").map((t, n) => `<p><b>${n + 1}.</b> ${t}</p>`).join("")}<p><small>${T("gestures")}</small></p><button class="pk-btn" id="ov-start">${T("start")}</button>`); s.querySelector("#ov-start").onclick = () => { G.closeScreen(); begin(i); }; return; } begin(i); }
-function begin(i) { setTimeout(() => voice.speak("l" + i, true), 700); const L = LEVELS[i]; ROOMS.forEach((r, k) => (r.c = L.init[k])); let seed = 17 + i * 131; const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+function startLevel(i) { lvl = i; G.closeScreen?.(); begin(i); if (i === 0) opening(); }
+/* the first evening is shown on the real house, not written as a list */
+let show = null;
+const SHOW = {
+  en: [["You watch the family", "They switch on the kettle"], ["Everything uses amps", "The kettle: 9.6 A"], ["Your fuse box", "It can only carry 13 A"], ["Then the oven comes on\u2026", "9.6 + 10.4 = 20 A. Too much!"], ["SNAP! Power cut", "The fuse protects the wires"], ["You save the evening", "Tap the oven to switch it off"]],
+  es: [["Mira a la familia", "Encienden el hervidor"], ["Todo gasta amperios", "El hervidor: 9,6 A"], ["Tu cuadro eléctrico", "Solo aguanta 13 A"], ["Ahora encienden el horno\u2026", "9,6 + 10,4 = 20 A. ¡Demasiado!"], ["¡ZAS! Sin luz", "El automático protege los cables"], ["Tú salvas la tarde", "Toca el horno para apagarlo"]]
+};
+function pose(on, tripped = false, off = []) { ROOMS.forEach((R) => R.items.forEach((a) => { a.want = on.includes(a.k) && R === ROOMS[0]; a.off = off.includes(a.k); a.powered = a.want && !a.off && !(tripped && R === ROOMS[0]); a.wantedUntil = 0; })); S.circ.forEach((c, k) => { c.I = ROOMS.filter((R) => R.c === k).flatMap((R) => R.items).reduce((q, a) => q + (a.powered ? a.P / V : 0), 0); c.tripped = tripped && k === ROOMS[0].c; c.cool = 0; }); }
+function opening() {
+  const app = (k) => ROOMS[0].items.find((a) => a.k === k), W = SHOW[G.lang], box = () => G.stage.getBoundingClientRect();
+  const onThing = (k, r = 62) => () => { const a = app(k), v = a.art.group.getWorldPosition(new THREE.Vector3()); v.y += a.art.h * 0.6; v.project(camera); const b = box(); return [(v.x * 0.5 + 0.5) * b.width, (-v.y * 0.5 + 0.5) * b.height, r]; };
+  const onEl = (find, r) => () => { const el = find(), b = box(); if (!el) return [b.width / 2, b.height / 2, 60]; const q = el.getBoundingClientRect(); return [q.left - b.left + q.width / 2, q.top - b.top + q.height / 2, r || Math.max(46, q.width / 2 + 8)]; };
+  const fuse = () => gauges.children[ROOMS[0].c];
+  const scene2 = (on, trip, off, near, snd, zoom) => () => { pose(on, trip, off); view(near); if (zoom) { const p = app(zoom).art.group.getWorldPosition(new THREE.Vector3()); Object.assign(cam.to, { x: p.x, y: p.y + app(zoom).art.h * 0.6, dist: cam.to.dist * 0.55 }); } snd && G.sfx.play(snd); };
+  S.demo = true; pose([]);
+  show = tour(G.stage, [
+    { line: W[0][0], small: W[0][1], enter: scene2(["light", "kettle"], false, [], 1, "click", "kettle"), at: onThing("kettle", 90) },
+    { line: W[1][0], small: W[1][1], enter: scene2(["light", "kettle"], false, [], 1, "pickup", "kettle"), at: onThing("kettle", 70) },
+    { line: W[2][0], small: W[2][1], enter: scene2(["light", "kettle"], false, [], 1), at: onEl(fuse, 96) },
+    { line: W[3][0], small: W[3][1], enter: scene2(["light", "kettle", "oven"], false, [], 1, "whoosh", "oven"), at: onThing("oven", 100) },
+    { line: W[4][0], small: W[4][1], enter: scene2(["light", "kettle", "oven"], true, [], 1, "thud"), at: onEl(fuse, 96) },
+    { line: W[5][0], small: W[5][1], tap: true, enter: scene2(["light", "kettle", "oven"], false, ["oven"], 1, "click"), at: onEl(() => [...(fuse()?.querySelectorAll(".ov-chip") || [])].find((c) => c.classList.contains("off")), 48) }
+  ], { lang: G.lang, sfx: G.sfx, done: () => { show = null; begin(0); } });
+}
+function begin(i) { show?.close(); show = null; const looping = running; setTimeout(() => !S?.demo && voice.speak("l" + i, true), 700); const L = LEVELS[i]; ROOMS.forEach((r, k) => (r.c = L.init[k])); let seed = 17 + i * 131; const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
   ROOMS.forEach((R) => R.items.forEach((a) => { a.use = L.kinds.includes(a.k); a.wantedUntil = a.k === "fridge" && a.use ? Infinity : 0; a.off = false; a.want = a.powered = false; }));
   S = { L, t: 0, hap: 60, next: 1.5, bi: 0, circ: L.rat.map((r) => ({ rating: r, trip: 0, tripped: false, cool: 0, I: 0 })), rnd, done: false, trips: 0, sig: "", hint: null };
-  gauges.innerHTML = ""; view(0); Object.assign(cam, cam.to); running = true; frame.l = 0; requestAnimationFrame(frame); renderer.shadowMap.needsUpdate = true; }
+  gauges.innerHTML = ""; view(0); Object.assign(cam, cam.to); running = true; frame.l = 0; if (!looping) requestAnimationFrame(frame); renderer.shadowMap.needsUpdate = true; }
 function wake(count) { const L = S.L; for (let tries = 0; tries < 14 && count > 0; tries++) { const R = ROOMS[Math.floor(S.rnd() * 4)], cand = R.items.filter((a) => a.use && a.k !== "fridge" && S.t > a.wantedUntil); if (cand.length) { const a = cand[Math.floor(S.rnd() * cand.length)]; a.wantedUntil = S.t + a.K.dur * (0.8 + S.rnd() * 0.5); a.off = false; count--; } } }
 const onCircuit = (k) => ROOMS.filter((R) => R.c === k).flatMap((R) => R.items.filter((a) => a.want));
 const biggest = (list) => list.filter((a) => a.k !== "fridge").sort((a, b) => b.P - a.P)[0] || list[0];
@@ -132,7 +156,7 @@ function draw(t, dt) {
     const fm = house.floors[ri].material; fm.emissive.setHex(c.tripped ? 0x200000 : CCOL[R.c]); fm.emissiveIntensity = c.tripped ? 0.3 : 0.04; });
   arrow.visible = !!tip.a; if (tip.a) { tip.a.art.group.getWorldPosition(arrow.position); arrow.position.y += tip.a.art.h + 0.75 + (still ? 0 : Math.sin(t / 150) * 0.12); arrow.position.z += 0.5; arrow.scale.set(0.7 * near, 0.7 * near, 1); }
   if (!still) house.flames.forEach((f, i) => f.scale.set(1, 1 + Math.sin(t / 90 + i * 2) * 0.16, 1)); }
-function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); placeCamera(dt); draw(t, dt); renderer.render(scene, camera); }
+function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; if (!S.demo) update(dt); placeCamera(dt); draw(t, dt); renderer.render(scene, camera); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed.</p>"); return false; }
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; G.stage.prepend(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
   const lin = (c) => new THREE.Color(c).convertSRGBToLinear();
