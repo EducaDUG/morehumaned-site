@@ -1,8 +1,8 @@
 /* Whale Song: swim forward, seen from behind your whale, through a living ocean. Four species, each with its own body,
    food and way of hunting. Level 1 explains the two kinds of mouth. No fail state: out of air, the whale simply rises. */
-import { lookAround } from "../../engine/pl-view.js?v=2";
+import { lookAround } from "../../engine/pl-view.js?v=3";
 import { createSurface } from "./surface.js?v=1";
-import { aquarium } from "../../engine/pl-aquarium.js?v=1";
+import { createLesson } from "./lesson3d.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
@@ -198,32 +198,11 @@ function guide(mouth) {
 }
 
 /* ---------- level 1: two kinds of mouth ---------- */
-let lessonBox = null, startLevelWithLights = null;
+let lessonBox = null, startLevelWithLights = null, lesson3 = null; /* the 3D lesson and the sea behind the menus (lesson3d.js) */
 function lesson() {
-  const es = G.lang === "es"; let step = 0; const box = (lessonBox = G.el("", "ws-lesson")); G.stage.append(box); music.start();
-  const water = `<rect width="320" height="170" rx="18" fill="#0b4d70"/>`;
-  const krill = (n, x0, w) => [...Array(n)].map((_, i) => `<circle cx="${x0 + ((i * 47) % w)}" cy="${40 + ((i * 29) % 95)}" r="3.5" fill="#ff8a70"/>`).join("");
-  const next = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "pk-btn"; b.textContent = label; b.onclick = () => { G.sfx.play("click"); fn(); }; box.append(b); };
-  function baleen() {
-    box.innerHTML = `<h2>${es ? "Boca 1: barbas" : "Mouth 1: baleen"}</h2><p>${es ? "Algunas ballenas <b>no tienen dientes</b>. Tienen <b>barbas</b>: como un peine gigante. Tragan agua llena de comida." : "Some whales have <b>no teeth</b>. They have <b>baleen</b>, like a giant comb. They take in water full of food."}<br><b>${es ? "Toca la boca para empujar el agua fuera." : "Tap the mouth to push the water out."}</b></p>
-    <svg class="ws-mouth" viewBox="0 0 320 170" role="button" tabindex="0">${water}<path d="M20 45 Q150 0 250 60 L250 75 Q150 45 20 60 Z" fill="#4d7894"/><g stroke="#e8d9b0" stroke-width="3">${[...Array(18)].map((_, i) => `<path d="M${40 + i * 12} ${50 + Math.abs(i - 9) * 0.8} l4 45"/>`).join("")}</g><path class="low" d="M25 100 Q130 190 262 90 Q150 135 25 100 Z" fill="#8fb4c6" style="transition:transform .7s;transform-origin:262px 90px"/><g class="k">${krill(36, 50, 190)}</g><g class="w" style="opacity:0;transition:opacity .4s">${[0, 1, 2, 3].map((i) => `<path d="M258 ${50 + i * 22} q22 -6 46 4" stroke="#9fe8ff" stroke-width="4" fill="none"/>`).join("")}</g></svg><p class="say"></p>`;
-    const svg = box.querySelector("svg"), go = () => { svg.onclick = null; svg.querySelector(".low").style.transform = "rotate(-13deg)"; svg.querySelector(".w").style.opacity = 1; G.sfx.play("whoosh"); box.querySelector(".say").innerHTML = es ? "El agua sale entre las barbas. <b>El kril se queda dentro.</b> Así comen la ballena azul y la jorobada." : "Water leaves through the comb. <b>The krill stay inside.</b> Blue whales and humpbacks eat like this."; next(es ? "Siguiente" : "Next", teeth); };
-    svg.onclick = go; svg.onkeydown = (e) => e.key === "Enter" && svg.onclick && go();
-  }
-  function teeth() {
-    box.innerHTML = `<h2>${es ? "Boca 2: dientes" : "Mouth 2: teeth"}</h2><p>${es ? "Otras ballenas <b>tienen dientes</b>. Cazan un animal cada vez y lo buscan con el <b>eco</b> de sus chasquidos." : "Other whales <b>have teeth</b>. They hunt one animal at a time and find it with the <b>echo</b> of their clicks."}<br><b>${es ? "Toca para chasquear." : "Tap to click."}</b></p>
-    <svg class="ws-mouth" viewBox="0 0 320 170" role="button" tabindex="0">${water}<path d="M10 55 Q20 40 90 42 Q120 60 110 92 L20 100 Q8 80 10 55 Z" fill="#59585c"/><path d="M25 108 L112 100 L112 112 L30 118 Z" fill="#cfc9c6"/><g fill="#fff">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${36 + i * 12} 108 l4 -9 l4 9z"/>`).join("")}</g><circle cx="86" cy="76" r="4" fill="#000"/><g class="waves" fill="none" stroke="#5ef2ff" stroke-width="3" style="opacity:0;transition:opacity .3s">${[0, 1, 2].map((i) => `<path d="M${135 + i * 32} ${55 - i * 8} q20 ${33 + i * 8} 0 ${66 + i * 16}"/>`).join("")}</g><text class="sq" x="262" y="102" font-size="52" style="opacity:.08;transition:opacity 1s">\uD83E\uDD91</text></svg><p class="say"></p>`;
-    const svg = box.querySelector("svg"), go = () => { svg.onclick = null; G.sfx.play("click"); svg.querySelector(".waves").style.opacity = 1; setTimeout(() => { svg.querySelector(".sq").style.opacity = 1; G.sfx.play("pickup"); }, 700); box.querySelector(".say").innerHTML = es ? "El eco vuelve: <b>¡hay un calamar!</b> El cachalote come sobre todo calamares. Las orcas, peces o focas." : "The echo comes back: <b>a squid!</b> Sperm whales eat mostly squid. Orcas eat fish or seals."; next(es ? "Siguiente" : "Next", meet); };
-    svg.onclick = go; svg.onkeydown = (e) => e.key === "Enter" && svg.onclick && go();
-  }
-  function meet() {
-    box.innerHTML = `<h2>${es ? "Conoce a las cuatro" : "Meet the four"}</h2><p><b>${es ? "Toca cada ballena para ver qué come." : "Tap each whale to see what it eats."}</b></p>${ORDER.map((id) => { const s = SPECIES[id][G.lang]; return `<button type="button" class="ws-card"><b>${s.name}</b>${s.kind}<span>${s.eats}</span></button>`; }).join("")}`;
-    let seen = 0; box.querySelectorAll(".ws-card").forEach((b) => (b.onclick = () => { if (b.classList.contains("open")) return; b.classList.add("open"); G.sfx.play("pickup"); if (++seen === ORDER.length) next(es ? "¡Al agua!" : "Dive in!", () => { box.remove(); lessonBox = null; G.win(0, 3, es ? "Barbas filtran. Dientes cazan." : "Baleen filters. Teeth hunt.", startLevelWithLights); }); }));
-  }
-  baleen();
+  music.start(); lessonBox = { remove: () => lesson3.stop() };
+  lesson3.start(() => { lessonBox = null; G.win(0, 3, G.lang === "es" ? "Barbas filtran. Dientes cazan." : "Baleen filters. Teeth hunt.", startLevelWithLights); });
 }
-
-/* ---------- start ---------- */
 function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); if (S) renderer.render(scene, camera); }
 act.addEventListener("pointerdown", (e) => { e.preventDefault(); doAct(); }); act.addEventListener("keydown", (e) => { if (e.key === "Enter") doAct(); });
 addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running && e.key === " ") { e.preventDefault(); doAct(); } }); addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = 0));
@@ -245,7 +224,7 @@ addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running 
   const menu = () => { stop(); explorer.stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } G.menu(begin, { en: TX.en.intro, es: TX.es.intro }); };
   /* two ways to play: the whale missions, or a free dive round the world's seas */
   const home = () => { stop(); explorer.stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } const es = G.lang === "es", sc = G.screen(`<h2>${es ? "Canto de ballena" : "Whale Song"}</h2><p>${es ? "¿Qué quieres hacer?" : "What would you like to do?"}</p><button type="button" class="pk-btn" data-a>\uD83D\uDC0B ${es ? "Misiones de ballenas" : "Whale missions"}</button> <button type="button" class="pk-btn" data-b>\uD83C\uDF0D ${es ? "Explora los mares" : "Explore the seas"}</button>`); sc.querySelector("[data-a]").onclick = () => { G.sfx.play("click"); menu(); }; sc.querySelector("[data-b]").onclick = () => { G.sfx.play("click"); explorer.menu(home); }; };
-  aquarium(G.stage, ".pk-screen,.ex-pick");
+  lesson3 = createLesson(G, { THREE, renderer, lin }); new MutationObserver(() => { if (!running && G.stage.querySelector(".pk-screen,.ex-pick") && !lesson3.open) lesson3.sea(); }).observe(G.stage, { childList: true, subtree: true });
   G.onLang = home; home(); window.__x = explorer;
   window.__g = { get S() { return S; }, start: begin, update, act: doAct, render: () => renderer.render(scene, camera) };
 })();

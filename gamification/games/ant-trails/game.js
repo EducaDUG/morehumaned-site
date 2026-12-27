@@ -93,13 +93,13 @@ function mkWeb(w) {
 }
 const labelCache = {}; const fxLabel = (txt, color) => { const k = txt + color; if (!labelCache[k]) labelCache[k] = S3.label(txt, { color, bg: "rgba(0,0,0,0)", h: 3.2 }); const sp = labelCache[k].clone(); sp.material = labelCache[k].material.clone(); return sp; };
 function mkFx(f) {
-  if (f.k === "plus") return fxLabel("+1", "#ffffff"); if (f.k === "lost" || f.k === "wrong") return fxLabel("\u2716", "#ff6a4d");
+  if (f.k === "plus") return fxLabel("+1", "#ffffff"); if (f.k === "lost" || f.k === "wrong") return fxLabel(f.k === "wrong" ? "?" : "!", "#ffc04d");
   const m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false })); return m;
 }
 const reg = new Map(), trailMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff078 }), 900), dummy = new THREE.Object3D(); trailMesh.frustumCulled = false; scene.add(trailMesh);
 const cam = { yaw: 0, pitch: 0.46, dist: 74, ty: 0 }; let camDrag = null;
 /* ant's-eye view: ride behind the ant you just sent */
-let follow = null, antView = true; try { antView = localStorage.getItem("pl-ant-view") !== "0"; } catch {}
+let follow = null, antView = false; /* the ride behind an ant is a choice: by default the view stays calm */ try { antView = localStorage.getItem("pl-ant-view") === "1"; } catch {}
 const eyeP = new THREE.Vector3(), eyeT = new THREE.Vector3(); let eyeSet = false;
 const eyeBtn = document.createElement("button"); eyeBtn.type = "button"; eyeBtn.style.cssText = "position:absolute;right:8px;top:54px;z-index:7;min-height:44px;padding:0 12px;border-radius:14px;border:2px solid #FFC83D;background:rgba(20,45,24,.85);color:#fff;font:800 13px system-ui";
 const paintEye = () => { eyeBtn.textContent = "\uD83D\uDC1C " + (G.lang === "es" ? "Vista hormiga" : "Ant view") + (antView ? " \u2713" : ""); eyeBtn.setAttribute("aria-pressed", String(antView)); };
@@ -126,7 +126,7 @@ function sync(dt, tm) {
     for (const t of st.tasks) { const m = get(t, mkTask), u = m.userData; m.position.set(wx(t.x), t.taken ? 2.2 : 0, wz(t.y));
       if (t.type === "beetle") { m.rotation.y = -t.ang; u.legs.forEach((l, i) => { l.rotation.y = t.fight ? 0 : Math.sin(tm * 9 + i * 1.7) * 0.5; }); if (t.fight) m.position.x += Math.sin(tm * 40) * 0.5; }
       u.ring.visible = u.mk.visible = !t.taken;
-      if (!t.taken) { const f = t.type === "beetle" ? 1 : t.life / (t.type === "crumb" ? 26 : 20); u.ring.material.color.set(t.type === "beetle" ? 0xff5a46 : f > 0.35 ? 0xffffff : 0xff6a4d); u.ring.scale.setScalar(1 + Math.sin(t.pulse) * 0.07 + (f < 0.35 ? Math.sin(tm * 12) * 0.08 : 0)); u.mk.position.y = 8 + Math.sin(tm * 4 + t.pulse) * 0.7; u.mk.rotation.y = tm * 2; if (t.type !== "beetle") u.body.rotation.y += dt * 0.6; } }
+      if (!t.taken) { const f = t.type === "beetle" ? 1 : Math.min(1, t.life / t.max); u.ring.material.color.set(t.type === "beetle" ? 0xff5a46 : f > 0.2 ? 0xffffff : 0xffc04d); u.ring.scale.setScalar(1 + Math.sin(t.pulse) * 0.07 + (f < 0.35 ? Math.sin(tm * 12) * 0.08 : 0)); u.mk.position.y = 8 + Math.sin(tm * 4 + t.pulse) * 0.7; u.mk.rotation.y = tm * 2; if (t.type !== "beetle") u.body.rotation.y += dt * 0.6; } }
     for (const f of st.fx) { const m = get(f, mkFx), k = f.t / 0.9; if (f.k === "plus" || f.k === "lost" || f.k === "wrong") { m.position.set(wx(f.x), 5 + k * 6, wz(f.y)); m.material.opacity = 1 - k; } else { m.position.set(wx(f.x), 2, wz(f.y)); m.scale.setScalar(1 + k * (f.k === "web" ? 3 : 4)); m.material.opacity = 0.7 * (1 - k); } }
   }
   for (const [o, m] of reg) if (!seen.has(o)) { scene.remove(m); reg.delete(o); }
@@ -139,37 +139,39 @@ function sync(dt, tm) {
   cam.dist += (goalDist - cam.dist) * Math.min(1, dt * 3); const cp = Math.cos(cam.pitch);
   const gp = new THREE.Vector3(Math.sin(cam.yaw) * cam.dist * cp, 4 + Math.sin(cam.pitch) * cam.dist, -4 + Math.cos(cam.yaw) * cam.dist * cp), gt = new THREE.Vector3(0, 1, 0);
   if (follow) { const fx = Math.cos(follow.face), fz = Math.sin(follow.face); gp.set(wx(follow.x) - fx * 17, 11, wz(follow.y) - fz * 17); gt.set(wx(follow.x) + fx * 9, 1.5, wz(follow.y) + fz * 9); }
-  if (!eyeSet || camDrag) { eyeP.copy(gp); eyeT.copy(gt); eyeSet = true; } else { const k = Math.min(1, dt * (follow ? 3.2 : 4.5)); eyeP.lerp(gp, k); eyeT.lerp(gt, k); }
+  if (!eyeSet || camDrag) { eyeP.copy(gp); eyeT.copy(gt); eyeSet = true; } else { const k = Math.min(1, dt * (follow ? 1.8 : 4.5)); eyeP.lerp(gp, k); eyeT.lerp(gt, k); }
   camera.position.copy(eyeP); camera.lookAt(eyeT);
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function groundAt(px, py) { ndc.set((px / S3.w) * 2 - 1, -(py / S3.h) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -1e-4) return null; const t = -o.y / d.y; return { x: o.x + d.x * t + W / 2, y: o.z + d.z * t + H / 2 }; }
 function startLevel(i) {
   G.closeScreen(); const L = LV[i];
-  st = { i, L, t: 0, ants: [], tasks: [], webs: [], fx: [], spawned: 0, done: 0, lost: 0, food: 0, nextSpawn: 1.2, over: false };
+  st = { i, L, t: 0, ants: [], tasks: [], webs: [], fx: [], spawned: 0, done: 0, lost: 0, food: 0, nextSpawn: 2.5, over: false };
   let k = 0; for (const [j, c] of Object.entries(L.a)) for (let q = 0; q < c; q++) { const n = Object.values(L.a).reduce((a, b) => a + b, 0), a = { job: j, x: nest.x + (k - (n - 1) / 2) * S * 0.095, y: nest.y + S * 0.12, state: "idle", path: [], trail: [], home: null, carry: null, stuck: 0, face: -Math.PI / 2, phase: Math.random() * 6 }; a.home = { x: a.x, y: a.y }; st.ants.push(a); k++; }
   for (let q = 0; q < L.web; q++) { let p; for (let tries = 0; tries < 30; tries++) { p = { x: rnd(0.15, 0.85) * W, y: rnd(0.2, 0.6) * H, r: S * rnd(0.07, 0.11) }; if (st.webs.every((w) => dist(w, p) > w.r + p.r + S * 0.12)) break; } st.webs.push(p); }
   [...(L.hint || []), ...(i === 0 ? ["look"] : [])].forEach((h, n) => setTimeout(() => st && st.i === i && G.toast(T(h), 3600), 500 + n * 3800)); startHud();
 }
 function hudHtml() { return `<span>\uD83C\uDF3E ${st.done} / ${st.L.n}</span><span>\u26A0 ${T("lost")} ${st.lost}</span>`; }
 function startHud() { let h = G.stage.querySelector(".pk-hud"); if (!h) { h = G.el("", "pk-hud"); G.stage.append(h); } h.innerHTML = hudHtml(); }
+/* children need time to think and swipe (standards 3u) */
+const PACE = 1.6, LIFE = { f: 70, e: 60 };
 function spawnTask() {
   const L = st.L, kind = L.mix[Math.floor(Math.random() * L.mix.length)]; let p;
   for (let tries = 0; tries < 40; tries++) { p = { x: rnd(0.1, 0.9) * W, y: rnd(0.08, 0.66) * H }; if (st.webs.every((w) => dist(w, p) > w.r + S * 0.043) && st.tasks.every((t) => dist(t, p) > S * 0.1)) break; }
   const base = { x: p.x, y: p.y, taken: false, born: st.t, pulse: Math.random() * 6 };
-  if (kind === "b") { const ang = Math.atan2(nest.y - p.y, nest.x - p.x); st.tasks.push({ ...base, type: "beetle", life: 99, hp: 1, ang, sp: S * 0.055 }); }
-  else st.tasks.push({ ...base, type: kind === "f" ? "crumb" : "egg", life: kind === "f" ? 26 : 20 });
+  if (kind === "b") { const ang = Math.atan2(nest.y - p.y, nest.x - p.x); st.tasks.push({ ...base, type: "beetle", life: 99, hp: 1, ang, sp: S * 0.026, wait: 4 }); }
+  else st.tasks.push({ ...base, type: kind === "f" ? "crumb" : "egg", max: LIFE[kind], life: st.i < 2 ? 1e9 : LIFE[kind] });
   st.spawned++;
 }
 function inWeb(p) { return st.webs.find((w) => dist(w, p) < w.r * 0.92); }
 function update(dt, tm) {
   if (!st) return; const L = st.L; if (!st.over) st.t += dt;
-  if (!st.over && st.spawned < L.n) { st.nextSpawn -= dt; if (st.nextSpawn <= 0) { spawnTask(); st.nextSpawn = L.gap * rnd(0.75, 1.15); } }
+  if (!st.over && st.spawned < L.n && st.tasks.filter((t) => !t.taken).length < (st.i < 2 ? st.ants.length : st.ants.length + 1)) { st.nextSpawn -= dt; if (st.nextSpawn <= 0) { spawnTask(); st.nextSpawn = L.gap * PACE * rnd(0.85, 1.15); } }
   // ants
   for (const a of st.ants) {
     a.phase += dt * 14; if (a.stuck > 0) { a.stuck -= dt; continue; }
     if (a.state === "go" || a.state === "back") {
-      const speed = S * 0.34; let left = speed * dt; const list = a.state === "go" ? a.path : a.trail;
+      const speed = S * 0.4; let left = speed * dt; const list = a.state === "go" ? a.path : a.trail;
       while (left > 0 && list.length) { const tgt = list[0], d = dist(a, tgt); if (d <= left) { a.x = tgt.x; a.y = tgt.y; left -= d; list.shift(); } else { a.face = Math.atan2(tgt.y - a.y, tgt.x - a.x); a.x += Math.cos(a.face) * left; a.y += Math.sin(a.face) * left; left = 0; } }
       const w = inWeb(a); if (w && !a.freed?.has(w)) { a.stuck = 2.6; (a.freed ||= new Set()).add(w); G.sfx.play("wrong"); say("web"); st.fx.push({ k: "web", x: a.x, y: a.y, t: 0 }); }
       if (!list.length) { if (a.state === "go") arrive(a); else home(a); }
@@ -179,13 +181,12 @@ function update(dt, tm) {
   }
   // tasks
   for (const t of st.tasks) { t.pulse += dt * 4;
-    if (t.type === "beetle") { if (!t.taken && !t.fight) { t.x += Math.cos(t.ang) * t.sp * dt; t.y += Math.sin(t.ang) * t.sp * dt; if (dist(t, nest) < S * 0.09) { t.dead = "stole"; say("stole"); lose(t.x, t.y); } } }
-    else if (!t.taken) { t.life -= dt; if (t.life <= 0) { t.dead = "gone"; lose(t.x, t.y); } } }
+    if (t.type === "beetle") { if ((t.wait -= dt) <= 0 && !t.taken && !t.fight) { t.x += Math.cos(t.ang) * t.sp * dt; t.y += Math.sin(t.ang) * t.sp * dt; if (dist(t, nest) < S * 0.09) { t.dead = "stole"; say("stole"); lose(t.x, t.y); } } }
+    else if (!t.taken) { t.life -= dt; if (t.life <= 0) { t.dead = "gone"; st.spawned--; st.fx.push({ k: "puff", x: t.x, y: t.y, t: 0 }); } /* it blows away and comes back later: no penalty */ } }
   st.tasks = st.tasks.filter((t) => !t.dead); st.fx = st.fx.filter((f) => ((f.t += dt) < 0.9));
   for (const f of st.fx) { f.t += 0; }
   if (!st.over && st.spawned >= L.n && st.tasks.length === 0 && st.ants.every((a) => a.state === "idle")) finish();
-  if (!st.over && st.lost > 6) finish(true);
-}
+  }
 function lose(x, y) { st.lost++; G.sfx.play("wrong"); st.fx.push({ k: "lost", x, y, t: 0 }); refreshHud(); }
 function refreshHud() { const h = G.stage.querySelector(".pk-hud"); if (h) h.innerHTML = hudHtml(); }
 function home(a) { if (a.carry) { const c = a.carry; if (c.type === "crumb" || c.type === "egg") { st.done++; st.food++; G.sfx.play("pickup"); say(c.type === "egg" ? "eggHome" : "home"); st.fx.push({ k: "plus", x: nest.x, y: nest.y - S * 0.05, t: 0 }); } c.dead = "delivered"; a.carry = null; refreshHud(); }
