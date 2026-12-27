@@ -1,5 +1,6 @@
 /* Seasons Orbit: a farm on a tilted spinning planet. Choose the latitude and the planting day so day length and sun height suit each crop; the sun circles the planet
    as the days pass. Levels: no tilt, seasons, hemispheres, polar day, an alien tilt, moon phases. Rules in sim.js. Three.js. */
+import { intro } from "../../engine/pl-intro.js?v=2";
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
@@ -50,7 +51,8 @@ function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt
     const w = G.stage.clientWidth, H = G.stage.clientHeight, under = bot.offsetHeight + 8, hh = Math.max(160, H - under), asp = w / hh; if (ground.camera.aspect !== asp) { ground.camera.aspect = asp; ground.camera.fov = asp < 1 ? 90 : 70; ground.camera.updateProjectionMatrix(); }
     renderer.setViewport(0, H - hh, w, hh); ground.update(dt, { lat, dec: decl(S.L.tilt, S.day), crop: p.crop, grow: p.done ? 1 : p.planted === null ? 0 : Math.min(1, p.grow / CROPS[p.crop].need) }); renderer.render(ground.scene, ground.camera); renderer.setViewport(0, 0, w, H); }
   else renderer.render(scene, camera); }
-function startLevel(i) { lvl = i; onFarm = false; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build(i); running = true; frame.l = 0; requestAnimationFrame(frame); }
+const opening = () => intro(G, "seasons-orbit", renderer.domElement, camera, [{ at: () => new THREE.Vector3(0, 0, 0), r: 82, en: ["This is your planet", "The sun warms some parts more"], es: ["Este es tu planeta", "El sol calienta más unas zonas"] }, { el: "input[type=range]", r: 70, en: ["Move your farm", "Slide north or south"], es: ["Mueve tu granja", "Desliza al norte o al sur"] }, { el: "#so-plant", en: ["Plant here", "Palms love a high sun"], es: ["Planta aquí", "La palma quiere sol alto"] }, { el: "#so-10", en: ["Let time pass", "Watch it grow"], es: ["Deja pasar los días", "Mira cómo crece"] }]);
+function startLevel(i) { if (i === 0) setTimeout(opening, 900); lvl = i; onFarm = false; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build(i); running = true; frame.l = 0; requestAnimationFrame(frame); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
   renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block"; scene = new THREE.Scene(); scene.background = new THREE.Color(0x080c1c); camera = new THREE.PerspectiveCamera(50, 1, 0.5, 200); scene.add(new THREE.AmbientLight(0x6a7aaa, 0.35));
   sky = space(THREE, scene, { radius: 90, seed: 5 }); ground = farm(THREE);

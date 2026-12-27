@@ -1,6 +1,7 @@
 /* Resonance Run: a rhythm runner through a neon tunnel. Gates ask for a wave: MATCH its frequency and amplitude, CANCEL noise by sending the mirror wave
    (same frequency and amplitude, opposite phase: destructive interference), or find the hidden RESONANT frequency to shatter a glass barrier.
    Rules in the first block (pure, testable). Three.js tunnel plus a 2D wave scope. */
+import { intro } from "../../engine/pl-intro.js?v=2";
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
@@ -64,8 +65,10 @@ function update(dt) { if (!S || S.over) return; const L = S.L, sp = 3.4 * L.spee
   if (S.lives <= 0 && !S.over) { S.over = true; G.toast(T("fail"), 2400); setTimeout(() => S && startLevel(lvl), 2600); } else if (S.gz.every((z) => z.done) && !S.over) { S.over = true; const stars = S.lives >= S.L.lives && S.passed === S.L.gates.length ? 3 : S.lives >= 2 ? 2 : 1; setTimeout(() => { running = false; voice.speak("w" + lvl, true); G.win(lvl, stars, `${T("clear")} ${T("ls")[lvl]}`, (n) => (n === undefined ? startLevel(lvl) : startLevel(n))); }, 700); }
   scope(); }
 function burst() { for (let k = 0; k < 24; k++) { const s = new THREE.Mesh(new THREE.TetrahedronGeometry(0.2), new THREE.MeshBasicMaterial({ color: 0xaaffff })); s.position.set((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 2, -3); s.userData = { v: new THREE.Vector3((Math.random() - 0.5) * 8, Math.random() * 5, 6 + Math.random() * 6), life: 1.2 }; S.grp.add(s); shards.push(s); } }
-function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); renderer.render(scene, camera); }
-function startLevel(i) { lvl = i; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build(i); running = true; frame.l = 0; requestAnimationFrame(frame); }
+function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; if (!demo) update(dt); renderer.render(scene, camera); }
+let demo = false; /* the run waits during the opening */
+function opening() { demo = intro(G, "resonance-run", null, null, [{ xy: [0.5, 0.5], r: 92, en: ["A gate with a wave", "Your wave must look the same"], es: ["Una puerta con una onda", "Tu onda debe ser igual"] }, { el: ".rz-pad", r: 110, en: ["Drag on your wave", "Sideways: more waves. Up: taller"], es: ["Arrastra sobre tu onda", "Lado: más ondas. Arriba: más alta"] }, { el: ".rz-flip", r: 60, en: ["Flip it", "Upside down waves cancel"], es: ["Dale la vuelta", "Las ondas opuestas se anulan"] }], { done: () => (demo = false) }); }
+function startLevel(i) { demo = false; if (i === 0) setTimeout(opening, 900); lvl = i; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build(i); running = true; frame.l = 0; requestAnimationFrame(frame); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
   renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block"; scene = new THREE.Scene(); scene.background = new THREE.Color(0x080818); scene.fog = new THREE.Fog(0x080818, 20, 90); camera = new THREE.PerspectiveCamera(65, 1, 0.1, 150); camera.position.set(0, 0, 6); scene.add(new THREE.AmbientLight(0xffffff, 0.9), new THREE.PointLight(0xa98aff, 1, 40));
   const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); size2(); }; new ResizeObserver(rs).observe(G.stage); rs(); return true; }
