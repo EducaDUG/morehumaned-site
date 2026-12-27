@@ -3,6 +3,7 @@
    aortic valve, aorta, then the capillaries of the brain, a muscle or the gut (deliver oxygen). Valves open and close with the
    heartbeat, as they really do: the two inlet valves while the heart fills, the two outlet valves while it squeezes.
    A living heart diagram shows where you are, and doubles as an atlas you can travel from. No quiz, no fail state. */
+import { intro } from "../../engine/pl-intro.js?v=2";
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
@@ -211,7 +212,7 @@ function openAtlas() { if (!S || atlas) return; running = false; held(false); le
   atlas.querySelector('[data-a="go"]').onclick = () => { const loop = Math.floor(S.d / LOOP); S.d = Math.min(S.end - 30, loop * LOOP + START[pick] + 1); S.valves.forEach((v) => (v.passed = v.d < S.d)); S.forks.forEach((f) => (f.done = f.d < S.d)); S.seg = ""; const c = centre(S.d - 6.2); camera.position.set(c.x, c.y + 1.2, c.z); closeAtlas(); }; }
 map.onclick = openAtlas; map.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && openAtlas();
 
-function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); renderer.render(scene, camera); }
+function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; if (!demo) update(dt); renderer.render(scene, camera); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
   const cache = new Map(); lin = (hex) => { if (!cache.has(hex)) cache.set(hex, new THREE.Color(hex).convertSRGBToLinear()); return cache.get(hex).clone(); };
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -226,7 +227,8 @@ async function init() { THREE = await loadThree(); try { renderer = new THREE.We
   cv.addEventListener("pointermove", (e) => { if (!drag || drag.id !== e.pointerId || !S) return; const k = 14 / Math.max(280, cv.clientWidth); S.tx += (e.clientX - drag.x) * k; S.ty -= (e.clientY - drag.y) * k; drag.x = e.clientX; drag.y = e.clientY; });
   const up = (e) => { if (drag && drag.id === e.pointerId) drag = null; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   return true; }
-const run = (i, from) => { startLevel(i, from); init.own(); paintStat(); };
+let demo = false; /* the blood waits during the opening */
+const run = (i, from) => { startLevel(i, from); init.own(); paintStat(); demo = false; if (i === 0) setTimeout(() => (demo = intro(G, "heart-racer", null, null, [{ xy: [0.5, 0.45], r: 80, en: ["You ride the blood", "Drag to steer"], es: ["Viajas con la sangre", "Arrastra para girar"] }, { el: ".hr-surge", en: ["This is your heartbeat", "Each push moves you on"], es: ["Este es tu latido", "Cada empujón te mueve"] }, { el: ".hr-map", r: 60, en: ["The heart map", "See where you are"], es: ["El mapa del corazón", "Mira dónde estás"] }], { done: () => (demo = false) })), 1500); };
 (async () => { if (!(await init())) return;
   const s0 = G.screen(`<div class="hr-intro"><h2>${G.t({ en: "Heart Racer", es: "Carrera cardíaca" })}</h2>${diagram(G.lang, true)}<p>${T("intro")}</p><button class="pk-btn" id="hr-go">${T("go")}</button></div>`);
   const svg = s0.querySelector("svg"); let k = 0, f = 0; const tour = setInterval(() => { if (!svg.isConnected) return clearInterval(tour); f += 0.09; if (f > 1) { f = 0; k = (k + 1) % ORDER.length; } mark(svg, ORDER[k], f); }, 90);
