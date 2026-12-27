@@ -2,6 +2,8 @@
    landscape(THREE, scene, kind, opts) -> { tick(t) }      kinds: meadow, sunset, canyon, sea, night, cell
    orbit(THREE, camera, el, opts) -> ctl                   low tilted camera, drag to look around, ctl.moved tells taps from drags
    Engineering only: each game keeps its own rules, board and art. Nothing here is a flat view. */
+import { decorate } from "./pl-decor.js?v=1";
+
 const KINDS = {
   meadow: { top: 0x4fa6ee, hor: 0xdcf1ff, ground: 0x62a64c, hill: [0x4f9a46, 0x3f8a46, 0x6aae52], fog: [70, 260], trees: 150, cloud: 0xffffff, sun: 0xfff2d8 },
   sunset: { top: 0x2c3f86, hor: 0xffb98a, ground: 0x2e4636, hill: [0x2b3a5a, 0x3a3a68, 0x24405a], fog: [60, 250], trees: 90, cloud: 0xffd2b0, sun: 0xffc890, pine: true },
@@ -22,6 +24,8 @@ export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30,
     vertexShader: "varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
     fragmentShader: "uniform vec3 top; uniform vec3 hor; varying float h; void main(){ gl_FragColor = vec4(mix(hor, top, smoothstep(0.0, 0.55, h)), 1.0); }" }));
   dome.renderOrder = -10; grp.add(dome);
+  /* games that output sRGB need linear material colours, or the scenery looks washed out: fix once, on the first frame */
+  let deep = false; dome.onBeforeRender = (renderer) => { if (deep) return; deep = true; if (renderer.outputEncoding !== THREE.sRGBEncoding) return; const seen = new Set(); grp.traverse((o) => { const m = o.material; if (!m || seen.has(m) || !m.color) return; seen.add(m); m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); }); };
   /* ground that melts into the fog */
   const ground = new THREE.Mesh(new THREE.CircleGeometry(480, 48), new THREE.MeshStandardMaterial({ color: K.ground, roughness: K.water ? 0.25 : 1, metalness: K.water ? 0.25 : 0 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = y; ground.receiveShadow = true; grp.add(ground);
@@ -55,11 +59,14 @@ export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30,
   }
   /* ruined temple columns around a night scene */
   if (K.ruins) place(inner + 8, 70, 16, (x, z, i) => { const h = 6 + R() * 9, c = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, h, 8), std(0x8a80a8)); c.position.set(x, y + h / 2, z); c.rotation.z = (R() - 0.5) * 0.12; grp.add(c); const cap = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.8, 3.2), std(0x9a90b8)); cap.position.set(x, y + h + 0.3, z); grp.add(cap); });
+  /* villages, balloons, boats, lanterns and wildlife around the edge */
+  const charm = decorate(THREE, grp, kind, { inner, y, rand: R });
   /* drifting red cells and spores inside the body */
   let cells = null;
   if (K.cells) { const n = 70, tor = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.5, 8, 14), new THREE.MeshStandardMaterial({ color: 0xd22a48, roughness: 0.5, emissive: 0x501020 }), n), d = new THREE.Object3D(); cells = { m: tor, d, p: [] };
     for (let i = 0; i < n; i++) { const a = R() * 6.2832, r = inner + 30 + R() * 110; cells.p.push({ x: Math.cos(a) * r, y: 3 + R() * 22, z: Math.sin(a) * r, s: 1.2 + R() * 2.4, sp: 0.2 + R() * 0.6, ph: R() * 6 }); } grp.add(tor); }
   return { grp, setSky(top, hor) { dome.material.uniforms.top.value.set(top); dome.material.uniforms.hor.value.set(hor); scene.background.set(hor); scene.fog.color.set(hor); }, tick(t) {
+    charm(t);
     clouds.forEach((c) => { c.position.x += 0.02 * c.userData.v; if (c.position.x > 260) c.position.x = -260; });
     if (cells) { cells.p.forEach((p, i) => { cells.d.position.set(p.x + Math.sin(t * p.sp + p.ph) * 4, p.y + Math.sin(t * p.sp * 1.3 + p.ph) * 3, p.z); cells.d.scale.setScalar(p.s); cells.d.rotation.set(t * p.sp, t * p.sp * 0.7 + p.ph, 0); cells.d.updateMatrix(); cells.m.setMatrixAt(i, cells.d.matrix); }); cells.m.instanceMatrix.needsUpdate = true; }
   } };

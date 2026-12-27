@@ -5,7 +5,7 @@ import { createGame } from "../../engine/pl-kit.js?v=6";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { SPECIES, ORDER, buildWhale } from "./whales.js?v=2";
-import { createExplorer } from "./explore.js?v=1";
+import { createExplorer } from "./explore.js?v=2";
 
 const G = createGame({ id: "whale-song", name: { en: "Whale Song", es: "Canto de ballena" }, levels: 5, theme: { bg: "#031424", sig: "#5ef2ff" }, help: {
   en: { title: "How to play", ok: "Got it", items: [["Goal", "Feed your whale. Each species eats its own food."], ["Do this", "Drag to steer while you swim forward. Press the big button to hunt. Swim up to breathe."], ["Tip", "The arrow points to the nearest food."]] },

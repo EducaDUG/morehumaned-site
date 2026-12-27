@@ -1,4 +1,4 @@
-/* Trail Rider: a side-on motocross through red canyons. Grab the word ending that finishes the phrase, hit the lip, keep the bike level. */
+/* Trail Rider: a motocross through red canyons, seen from behind the bike. Grab the word ending that finishes the phrase, hit the lip, keep the bike level. */
 import { createGame } from "../../engine/pl-kit.js?v=6";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
@@ -33,10 +33,20 @@ function build(i) {
   let from = -40;
   for (let k = 0; k <= L.gaps; k++) { const to = k < L.gaps ? gapStart(k) : end; S3.box(to - from, 8, 7, 0xb5573a, (from + to) / 2, -4.05, 0, world); S3.box(to - from, 0.25, 7.2, 0xe09a5a, (from + to) / 2, -0.1, 0, world); from = k < L.gaps ? (k + 1) * SEG : to; }
   for (let k = 0; k < L.gaps; k++) { const gw = SEG - GAP, cx = gapStart(k) + gw / 2; S3.box(gw, 0.4, 14, 0x2fb6d8, cx, -7.6, 0, world, { emissive: 0x0a4a66, roughness: 0.15 }); for (const x of [gapStart(k) - 0.4, gapStart(k) + gw + 0.4]) { S3.cyl(0.1, 0.1, 2, 0xffffff, x, 1, -3, world); S3.box(1, 0.6, 0.1, 0xe5484d, x + 0.5, 1.8, -3, world); } const ramp = S3.box(4.2, 0.3, 4, 0x8a5232, gapStart(k) - 2, 0.25, 0, world); ramp.rotation.z = 0.13; }
-  for (let x = -30; x < end; x += 9) { const hh = 5 + rnd() * 14, m = S3.cyl(2 + rnd() * 3, 3 + rnd() * 4, hh, [0x9a3f4f, 0x7a3356, 0xa84a3a][Math.floor(rnd() * 3)], x, hh / 2 - 8, -16 - rnd() * 14, world, undefined, 7); m.castShadow = false;
-    if (rnd() < 0.5 && ((x % SEG) + SEG) % SEG < GAP - 4) { const c = S3.group(x, 0, -2.8, world); S3.cyl(0.25, 0.28, 1.8, 0x3f8a5a, 0, 0.9, 0, c); S3.cyl(0.15, 0.15, 0.8, 0x3f8a5a, 0.45, 1.3, 0, c); } }
-  const sunD = S3.ball(7, 0xffd27a, 40, 9, -55, world, { emissive: 0xff9a3a }); sunD.castShadow = false; world.userData.sun = sunD;
-  s.qs.forEach((q, k) => q.picks.forEach((p) => { const g = S3.group(k * SEG + PICK + p.dx, p.y + 1.1, 0, world); const l = S3.label(p.text, { h: 1.8, color: "#1b1b2e", bg: "#ffd54a" }); g.add(l); picks.push({ g, p, k }); }));
+  /* canyon walls on both sides, cacti, flags, rock arches to ride under, and balloons */
+  const calm = (o) => ((o.castShadow = false), o), rocks = [0x9a3f4f, 0x7a3356, 0xa84a3a, 0xc4683e];
+  for (const side of [-1, 1]) for (let x = -30; x < end + 90; x += 8) {
+    const hh = 7 + rnd() * 18, z = side * (11 + rnd() * 9), m = calm(S3.cyl(2 + rnd() * 2.5, 3.5 + rnd() * 3, hh, rocks[Math.floor(rnd() * 4)], x, hh / 2 - 8, z, world, undefined, 7)); m.rotation.y = rnd() * 3;
+    calm(S3.cyl(2.3, 2.3, 0.7, 0xe0a070, x, hh - 8.3, z, world, undefined, 7));
+    if (((x % SEG) + SEG) % SEG < GAP - 4) { const zz = side * (4.6 + rnd() * 1.5);
+      if (rnd() < 0.55) { const c = S3.group(x, 0, zz, world); calm(S3.cyl(0.25, 0.28, 1.8, 0x3f8a5a, 0, 0.9, 0, c)); calm(S3.cyl(0.15, 0.15, 0.8, 0x3f8a5a, 0.45, 1.3, 0, c)); calm(S3.ball(0.2, 0xff6ab0, 0, 1.9, 0, c)); }
+      else { const g = S3.group(x, 0, side * 3.9, world); calm(S3.cyl(0.07, 0.07, 2.6, 0xf4ead8, 0, 1.3, 0, g)); calm(S3.box(0.9, 0.55, 0.06, [0xffd54a, 0x3ac8e8, 0xff5a6a, 0x8adf5a][Math.floor(rnd() * 4)], 0.5, 2.3, 0, g)); } }
+    if (rnd() < 0.5) calm(S3.ball(0.5 + rnd(), 0x8a4a3a, x + 3, 0, side * (5 + rnd() * 3), world));
+  }
+  for (let x = 55; x < end; x += 74) { if (((x % SEG) + SEG) % SEG > GAP - 8) continue; const g = S3.group(x, 0, 0, world), { THREE } = S3; const a = new THREE.Mesh(new THREE.TorusGeometry(7.2, 1.1, 7, 20, Math.PI), S3.mat(0xc4683e, { flatShading: true })); a.rotation.y = Math.PI / 2; g.add(a); }
+  for (let k = 0; k < 6; k++) { const g = S3.group(30 + k * 55, 17 + (k % 3) * 3, (k % 2 ? 1 : -1) * (8 + k), world), c = [0xe8456a, 0x2ab8c8, 0xffb02a][k % 3]; const b = calm(S3.ball(2.2, c, 0, 0, 0, g)); b.scale.y = 1.25; calm(S3.cone(1, 1.2, c, 0, -2.8, 0, g)).rotation.x = Math.PI; calm(S3.box(0.9, 0.7, 0.9, 0x8a5a30, 0, -4.1, 0, g)); }
+  const sunD = S3.ball(7, 0xffd27a, 130, 10, -12, world, { emissive: 0xff9a3a }); sunD.castShadow = false; world.userData.sun = sunD;
+  s.qs.forEach((q, k) => q.picks.forEach((p) => { const g = S3.group(k * SEG + PICK + p.dx, p.y + 1.1, ((q.picks.indexOf(p) % 3) - 1) * 1.5, world); const l = S3.label(p.text, { h: 1.5, color: "#1b1b2e", bg: "#ffd54a" }); g.add(l); picks.push({ g, p, k }); }));
   for (const x of [end - 48]) { S3.box(0.3, 5, 0.3, 0xffffff, x, 2.5, -3.2, world); const f = S3.label("🏁", { h: 2 }); f.position.set(x, 5.6, -3.2); world.add(f); }
   bike = makeBike();
 }
@@ -63,12 +73,13 @@ function update(dt) {
   if (live && !s.air && s.respawn <= 0 && Math.random() < dt * 18) { const d = S3.ball(0.18, 0xf0c090, s.x - 1.6, 0.25, (Math.random() - 0.5), world, { transparent: true, opacity: 0.7 }); d.userData.a = 0; dust.push(d); }
   for (let i = dust.length - 1; i >= 0; i--) { const d = dust[i]; d.userData.a += dt; d.position.y += dt; d.scale.setScalar(1 + d.userData.a * 3); if (d.userData.a > 0.5) { world.remove(d); dust.splice(i, 1); } }
   picks.forEach(({ g, p, k }) => { g.visible = !p.taken && k >= s.i; g.position.y = p.y + 1.1 + Math.sin(tm * 4 + p.dx + p.y) * 0.12; });
-  const portrait = S3.aspect < 1, c = S3.camera, far = portrait ? 26 : 16, ahead = portrait ? 7 : 9, cy = Math.max(-2, s.y * 0.5);
-  c.position.set(s.x + ahead - 3, cy + 5.5, far); c.lookAt(s.x + ahead, cy + 1.4, 0);
-  world.userData.sun.position.x = s.x + 26; S3.sun.position.set(s.x + 8, 22, 14); S3.sun.target.position.set(s.x, 0, 0);
+  /* chase camera behind the rider */
+  const portrait = S3.aspect < 1, c = S3.camera, back = portrait ? 8 : 9, cy = Math.max(-2, s.y * 0.7);
+  c.position.set(s.x - back, cy + (portrait ? 4.8 : 4), 0.01); c.lookAt(s.x + 9, cy + 1.2, 0);
+  world.userData.sun.position.x = s.x + 130; S3.sun.position.set(s.x + 8, 22, 14); S3.sun.target.position.set(s.x, 0, 0);
 }
 (async () => {
-  S3 = await stage3d(G, { sky: 0xf08a6a, fog: [35, 95], fov: 48, sun: 0.95, amb: 0.65 }); if (!S3) return;
+  S3 = await stage3d(G, { sky: 0xf08a6a, fog: [55, 150], fov: 55, sun: 0.95, amb: 0.65 }); if (!S3) return;
   B = buttons(G, [{ id: "back", label: "↺", aria: T("back"), hold: true, alt: true }, { id: "jump", label: T("jump"), tap: null }, { id: "fwd", label: "↻", aria: T("fwd"), hold: true, alt: true }]);
   B.els.jump.style.minWidth = "160px"; B.els.jump.addEventListener("pointerdown", doJump); B.els.jump.addEventListener("click", (e) => { if (e.detail === 0) doJump(); });
   B.show(false); h.show(false); down = keys({ " ": doJump, ArrowUp: doJump, w: doJump });
