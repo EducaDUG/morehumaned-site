@@ -1,6 +1,7 @@
 /* Slingshot Solar: a physics flight puzzle. Drag back like a slingshot to launch a small probe through a bright toy solar system; gravity is real
    (inverse square, planets on moving rails), so paths bend and a moving planet can fling you faster (gravity assist). Burns are relative to the body
    you are orbiting, like real orbital manoeuvres. Physics lives in sim.js, where a bot proved every level solvable. Three.js. The camera rides behind the probe; "Map" looks over the whole system. */
+import { intro } from "../../engine/pl-intro.js?v=2";
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
@@ -86,7 +87,9 @@ function update(dt) { if (!S || S.over) return;
 function finish(win) { S.over = true; const L = S.L, f = L.fuel ? S.st.fuel / L.fuel : 1, stars = (L.fuel ? f >= 0.6 : S.tries <= 2) ? 3 : (L.fuel ? f >= 0.25 : S.tries <= 5) ? 2 : 1; G.sfx.play("win");
   setTimeout(() => { running = false; voice.speak("w" + lvl, true); G.win(lvl, stars, `${T("done")} ${T("ls")[lvl]}`, (n) => (n === undefined ? startLevel(lvl) : startLevel(n))); }, 700); }
 function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); renderer.render(scene, camera); }
-function startLevel(i) { lvl = i; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build(i); if (!S.L.orbitStart) predict(); running = true; frame.l = 0; requestAnimationFrame(frame); }
+function opening() { const goal = () => { const o = S.L.goal.orbs?.[0]; return o ? new THREE.Vector3(o[0], 1, o[1]) : (S.target || S.bodies[S.L.goal.body]).position.clone(); };
+  intro(G, "slingshot-solar", renderer.domElement, camera, [{ at: () => S.probe.position.clone(), r: 50, en: ["This is your ship", "Drag back, like a slingshot"], es: ["Esta es tu nave", "Arrastra atrás, como un tirachinas"] }, { at: goal, r: 46, en: ["Reach the glowing orb", "Planets pull and bend your path"], es: ["Llega a la esfera", "Los planetas tiran y curvan tu camino"] }, { el: ".ss-b.go", r: 74, en: ["Launch!", "Then gravity does the flying"], es: ["¡Despega!", "Luego la gravedad hace el resto"] }]); }
+function startLevel(i) { if (i === 0) setTimeout(opening, 900); lvl = i; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build(i); if (!S.L.orbitStart) predict(); running = true; frame.l = 0; requestAnimationFrame(frame); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
   renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x050818); camera = new THREE.PerspectiveCamera(46, 1, 0.5, 2400); scene.add(new THREE.AmbientLight(0x6a78c8, 0.55)); const sunL = new THREE.PointLight(0xfff0d0, 1.8, 0, 0.6); sunL.position.set(0, 12, 0); scene.add(sunL); const hemi = new THREE.HemisphereLight(0x9ab0ff, 0x101030, 0.5); scene.add(hemi);
