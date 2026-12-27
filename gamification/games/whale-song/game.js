@@ -5,6 +5,7 @@ import { createGame } from "../../engine/pl-kit.js?v=6";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { SPECIES, ORDER, buildWhale } from "./whales.js?v=2";
+import { createExplorer } from "./explore.js?v=1";
 
 const G = createGame({ id: "whale-song", name: { en: "Whale Song", es: "Canto de ballena" }, levels: 5, theme: { bg: "#031424", sig: "#5ef2ff" }, help: {
   en: { title: "How to play", ok: "Got it", items: [["Goal", "Feed your whale. Each species eats its own food."], ["Do this", "Drag to steer while you swim forward. Press the big button to hunt. Swim up to breathe."], ["Tip", "The arrow points to the nearest food."]] },
@@ -219,7 +220,10 @@ addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running 
   ["pointerup", "pointercancel"].forEach((n) => cv.addEventListener(n, () => (drag = null)));
   const begin = (n) => { startLevel(n); if (S) { S.lamp = lamp; S.sun = sun; act.textContent = actLabel(); } };
   startLevelWithLights = begin;
-  const menu = () => { stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } G.menu(begin, { en: TX.en.intro, es: TX.es.intro }); };
-  G.onLang = menu; menu();
+  const explorer = createExplorer(G, { THREE, renderer, lin, music });
+  const menu = () => { stop(); explorer.stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } G.menu(begin, { en: TX.en.intro, es: TX.es.intro }); };
+  /* two ways to play: the whale missions, or a free dive round the world's seas */
+  const home = () => { stop(); explorer.stop(); if (lessonBox) { lessonBox.remove(); lessonBox = null; } const es = G.lang === "es", sc = G.screen(`<h2>${es ? "Canto de ballena" : "Whale Song"}</h2><p>${es ? "¿Qué quieres hacer?" : "What would you like to do?"}</p><button type="button" class="pk-btn" data-a>\uD83D\uDC0B ${es ? "Misiones de ballenas" : "Whale missions"}</button> <button type="button" class="pk-btn" data-b>\uD83C\uDF0D ${es ? "Explora los mares" : "Explore the seas"}</button>`); sc.querySelector("[data-a]").onclick = () => { G.sfx.play("click"); menu(); }; sc.querySelector("[data-b]").onclick = () => { G.sfx.play("click"); explorer.menu(home); }; };
+  G.onLang = home; home(); window.__x = explorer;
   window.__g = { get S() { return S; }, start: begin, update, act: doAct, render: () => renderer.render(scene, camera) };
 })();
