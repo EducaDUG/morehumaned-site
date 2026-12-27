@@ -54,7 +54,7 @@ function home() {
   const recent = store.get("pl-app-recent", []).map(byId).filter(Boolean);
   return `<section class="hero" aria-label="${t().featured}"><div class="hero__track" id="track">${spotlight.map((g, i) => `
       <article class="slide" style="${tint(g.genre)}">${art(g, i === 0)}<div class="slide__text">${badge(g)}<h2>${L(g.name)}</h2><p>${L(g.blurb)}</p>
-      <div class="slide__go"><a class="go" href="../games/${g.id}/" data-play="${g.id}">${svg(ICON.play)}${t().play}</a><button type="button" class="info" data-open="${g.id}" aria-label="${L(g.name)}">i</button></div></div></article>`).join("")}
+      <div class="slide__go"><a class="go" href="../games/${g.id}/?app=1" data-play="${g.id}">${svg(ICON.play)}${t().play}</a><button type="button" class="info" data-open="${g.id}" aria-label="${L(g.name)}">i</button></div></div></article>`).join("")}
     </div><div class="dots">${spotlight.map((g, i) => `<button type="button" data-slide="${i}" style="${tint(g.genre)}" aria-label="${L(g.name)}"${i ? "" : ' class="on"'}></button>`).join("")}</div></section>
     <h2 class="pick">${t().pick}</h2><div class="tiles">${genresInUse().map((k) => `<button type="button" class="tile" style="${tint(k)}" data-genre="${k}">${svg(GENRE[k].i)}<b>${gName(k)}</b><small>${count(live.filter((g) => g.genre === k).length)}</small></button>`).join("")}</div>
     ${row(t().again, recent)}${genresInUse().map((k) => row(gName(k), live.filter((g) => g.genre === k), k)).join("")}${row(t().soon, soon)}`;
@@ -94,7 +94,7 @@ function open(id) {
   sheet.innerHTML = `<button type="button" class="x" data-close aria-label="${t().close}">${svg(ICON.close)}</button>${art(g, true)}
     <div class="sheet__body">${badge(g)}<h2 id="sheet-title">${L(g.name)}</h2><p class="verb">${G(g)[lang === "es" ? "vEs" : "vEn"]}</p><p>${L(g.blurb)}</p>
     <ul>${g.subjects.map((s) => `<li>${L(reg.taxonomy.subjects[s])}</li>`).join("")}<li>${g.minutes} ${t().min}</li></ul>
-    <div class="slide__go">${playable ? `<a class="go" href="../games/${g.id}/" data-play="${g.id}">${svg(ICON.play)}${t().play}</a>` : `<span class="go off">${t().soon}</span>`}
+    <div class="slide__go">${playable ? `<a class="go" href="../games/${g.id}/?app=1" data-play="${g.id}">${svg(ICON.play)}${t().play}</a>` : `<span class="go off">${t().soon}</span>`}
     <button type="button" class="info heart${on ? " on" : ""}" data-fav="${g.id}" aria-pressed="${on}" aria-label="${on ? t().unfav : t().fav}">${svg(ICON.heart)}</button></div></div>`;
   sheet.hidden = veil.hidden = false; document.body.classList.add("locked-scroll");
   sheet.querySelector(".go").focus?.();
