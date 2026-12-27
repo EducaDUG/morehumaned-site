@@ -4,7 +4,7 @@
    Real circuit physics (circuit.js): every reading is computed. The previous board-puzzle version is kept as game-boards.js. Three.js. */
 import { comic, pic } from "../../engine/pl-tour.js?v=2";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { solve } from "./circuit.js?v=1";
 import { startRain, thunder } from "./weather.js?v=1";
 import { decorate } from "./decor.js?v=1";

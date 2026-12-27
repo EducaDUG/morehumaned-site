@@ -1,9 +1,9 @@
 /* Rube Lab: place ramps, rough ramps and bounce pads to guide a ball into the cup. Choose the release height, then release.
    Tap the field to place the chosen part; tap a part to select, turn or remove it. Physics in sim.js. Three.js front-on view. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { room } from "../../engine/pl-rooms.js?v=3";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 import { LEVELS, R, create, release, step, pieceSeg } from "./sim.js?v=1";

@@ -1,10 +1,11 @@
 /* Carbon Valley: climate and energy city planner. Each decade spend build points on power plants, forests, batteries and efficiency, then watch ten years of CO2, temperature and
    blackouts play out in a 3D valley (smoke, turbines, forests, haze, melting ice). Rules in sim.js (a policy search showed all-coal fails, naive all-renewables blacks out, a smart mix wins). Three.js. */
+import { lookAround } from "../../engine/pl-view.js?v=1";
 import { room } from "../../engine/pl-rooms.js?v=3";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { LEVELS, UNITS, create, build, runDecade, demand, supply, temp } from "./sim.js?v=1";
 let rm = () => {};
 const G = createGame({ id: "carbon-valley", name: { en: "Carbon Valley", es: "Valle del carbono" }, levels: LEVELS.length, theme: { bg: "#10202a", sig: "#7aff9a" } });
@@ -40,7 +41,7 @@ function update(dt) { if (!S) return; tm += dt; turb.forEach((r, i) => (r.rotati
 function frame(t) { if (!running) return; rm(t / 1000); requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); renderer.render(scene, camera); }
 function startLevel(i) { lvl = i; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build3(i); running = true; frame.l = 0; requestAnimationFrame(frame); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
-  renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block"; scene = new THREE.Scene(); scene.background = new THREE.Color(0x8ac8f0); rm = room(THREE, scene, "energy", { y: 0, lin: true, s: 0.95 }); camera = new THREE.PerspectiveCamera(50, 1, 0.5, 120); scene.add(new THREE.AmbientLight(0xffffff, 0.65), new THREE.HemisphereLight(0xcfeaff, 0x3a5a2a, 0.4)); const sun = new THREE.DirectionalLight(0xfff4e0, 0.7); sun.position.set(6, 16, 10); scene.add(sun);
+  renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block"; scene = new THREE.Scene(); scene.background = new THREE.Color(0x8ac8f0); rm = room(THREE, scene, "energy", { y: 0, lin: true, s: 0.95 }); camera = new THREE.PerspectiveCamera(50, 1, 0.5, 120); scene.add(new THREE.AmbientLight(0xffffff, 0.65), new THREE.HemisphereLight(0xcfeaff, 0x3a5a2a, 0.4)); const sun = new THREE.DirectionalLight(0xfff4e0, 0.7); sun.position.set(6, 16, 10); scene.add(sun);
   const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = r.width < r.height ? 64 : 50; camera.updateProjectionMatrix(); }; new ResizeObserver(rs).observe(G.stage); rs(); return true; }
 (async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Carbon Valley", es: "Valle del carbono" })}</h2><p>${T("intro")}</p><p>${T("hint")}</p><button class="pk-btn" id="cv-go">${T("go")}</button>`); intro.querySelector("#cv-go").onclick = () => { G.sfx.play("levelup"); music.start(); voice.speak("intro", true); G.menu((n) => startLevel(n), T("intro")); }; })();
 window.__cv = { get S() { return S; }, startLevel, update, LEVELS, build: (k, d) => { build(S, k, d); rebuild(); sync(); }, run: () => { runDecade(S); rebuild(); sync(); end(); } };

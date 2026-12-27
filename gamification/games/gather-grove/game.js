@@ -1,7 +1,8 @@
 /* Gather Grove: walk a little forest, fill the basket for the village, and leave enough for tomorrow. */
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { lookAround } from "../../engine/pl-view.js?v=1";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { makeCritter } from "../../engine/chars/critters.js?v=1";
 import { LEVELS, KINDS, newForest, load, pick, pickDecoy, deposit, short, endDay, alive, stars } from "./sim.js?v=1";
@@ -100,7 +101,7 @@ function drawMap() {
   x.save(); x.translate(...p(pos.x, pos.z)); x.rotate(Math.PI - heading); x.fillStyle = "#fff"; x.beginPath(); x.moveTo(0, -7); x.lineTo(5, 6); x.lineTo(-5, 6); x.fill(); x.restore();
 }
 (async () => {
-  S3 = await stage3d(G, { sky: 0xbfe6d0, fog: [34, 75], fov: 48, sun: 0.95, amb: 0.7 }); if (!S3) return;
+  S3 = await stage3d(G, { sky: 0xbfe6d0, fog: [34, 75], fov: 48, sun: 0.95, amb: 0.7 }); lookAround(G, S3.renderer); if (!S3) return;
   map = document.createElement("canvas"); map.width = map.height = 104; map.style.cssText = "position:absolute;right:8px;top:54px;width:104px;height:104px;z-index:6;pointer-events:none;display:none"; G.stage.append(map);
   B = buttons(G, [{ id: "pick", label: "✋ " + T("pick"), hold: true, tap: doPick }]); B.els.pick.style.minWidth = "200px"; B.show(false); h.show(false); down = keys({ Enter: doPick, " ": doPick });
   S3.el.addEventListener("pointerdown", (e) => { S3.el.setPointerCapture(e.pointerId); joy = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; });

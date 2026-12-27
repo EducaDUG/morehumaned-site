@@ -4,9 +4,9 @@
    in each fuse box (or tap them in the house), tap a room floor to move it to another circuit, press RESET after a trip. A coach line always
    says the next action. The house is house.js; the camera orbits, zooms and visits each room. 10 levels. Three.js. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { buildHouse, W, H, D, POS } from "./house.js?v=2";
 import { createFX } from "./fx.js?v=1";
 import { tour } from "../../engine/pl-tour.js?v=2";

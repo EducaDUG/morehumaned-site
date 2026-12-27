@@ -2,7 +2,7 @@
    piece it crosses), tap the pieces to put them on the plate, then serve. Equal parts matter because the pieces are real geometry:
    area is measured, not guessed. Early levels show helper labels and a guide; later levels add patience timers and awkward fractions. */
 import { room } from "../../engine/pl-rooms.js?v=3";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 let rm = () => {};

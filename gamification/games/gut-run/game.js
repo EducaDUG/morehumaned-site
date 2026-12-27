@@ -1,9 +1,10 @@
 /* Gut Run: turn-based dungeon crawl through the digestive tract. Each organ has a pH; food monsters (starch, protein, fat, fibre) fall to the right enzyme only where it works.
    Pick an enzyme, then tap the monster. Energy 4, +2 a turn. Rules in sim.js (bot proof: random or single-enzyme play loses). Three.js. */
+import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { LEVELS, ABIL, create, act, endTurn } from "./sim.js?v=1";
 import { makeBody } from "./body.js?v=1";
 let body = null, lunge = 0;
@@ -51,7 +52,7 @@ function update(dt) { if (!S) return; tm += dt; const rush = body.tick(tm, dt); 
 function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); renderer.render(scene, camera); }
 function startLevel(i) { lvl = i; G.closeScreen?.(); setTimeout(() => voice.speak("l" + i, true), 700); build3(i); if (!running) { running = true; frame.l = 0; requestAnimationFrame(frame); } }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
-  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); G.stage.prepend(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none"; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, 1, 0.5, 120); body = makeBody(THREE, scene); ray = new THREE.Raycaster(); mouse = new THREE.Vector2();
+  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none"; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(50, 1, 0.5, 120); body = makeBody(THREE, scene); ray = new THREE.Raycaster(); mouse = new THREE.Vector2();
   renderer.domElement.addEventListener("pointerdown", (e) => tap(e.clientX, e.clientY));
   const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = r.width < r.height ? 66 : 50; camera.updateProjectionMatrix(); }; new ResizeObserver(rs).observe(G.stage); rs(); return true; }
 (async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Gut Run", es: "Carrera intestinal" })}</h2><p>${T("intro")}</p><p>${T("hint")}</p><button class="pk-btn" id="gr-go">${T("go")}</button>`); intro.querySelector("#gr-go").onclick = () => { G.sfx.play("levelup"); music.start(); voice.speak("intro", true); G.menu((n) => startLevel(n), T("intro")); }; })();

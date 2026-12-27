@@ -1,7 +1,7 @@
 /* Sky Courier: fly a little mail plane over an island sea. The wind carries you, and a parcel keeps flying forward as it falls. */
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { LEVELS, AIR, RADIUS, windAt, newFlight, step, drop, landing, stars } from "./sim.js?v=1";
 import { landscape } from "../../engine/pl-world.js?v=3";

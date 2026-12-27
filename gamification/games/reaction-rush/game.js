@@ -1,11 +1,12 @@
 /* Reaction Rush: a frantic top-down chemistry kitchen. Orders for molecules arrive at the window; you carry ingredient molecules from the crates to the reactor,
    and the reactor only works if what you put in is an exact multiple of a real, balanced reaction. Wrong mix: the batch spills. A recipe book and a live atom tally
    scaffold the learning. Rules in chem.js (every reaction checked for conservation of atoms). Three.js. */
+import { lookAround } from "../../engine/pl-view.js?v=1";
 import { room } from "../../engine/pl-rooms.js?v=3";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { ATOM, MOL, NAME, fmt, RECIPES, LEVELS, match, tally } from "./chem.js?v=1";
 
 const G = createGame({ id: "reaction-rush", name: { en: "Reaction Rush", es: "Prisa química" }, levels: LEVELS.length, theme: { bg: "#0d1b24", sig: "#7affc8" } });
@@ -71,7 +72,7 @@ function update(dt) { if (!S || S.over) return; S.t -= dt; const R = S.R; let ix
 function frame(t) { if (!running) return; rm(t / 1000); requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); renderer.render(scene, camera); }
 function startLevel(i) { lvl = i; G.closeScreen?.(); panel.style.display = "none"; setTimeout(() => voice.speak("l" + i, true), 700); build(i); setHand(null); running = true; frame.l = 0; requestAnimationFrame(frame); }
 async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
-  renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
+  renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1b24); rm = room(THREE, scene, "chem", { lin: renderer.outputEncoding === THREE.sRGBEncoding }); camera = new THREE.PerspectiveCamera(48, 1, 0.5, 120); scene.add(new THREE.AmbientLight(0x9ad0e0, 0.55), new THREE.HemisphereLight(0xcfeeff, 0x10202a, 0.4)); const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(-6, 18, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 12, bottom: -12, near: 1, far: 50 }); scene.add(sun);
   const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = r.width < r.height ? 78 : 48; camera.updateProjectionMatrix(); }; new ResizeObserver(rs).observe(G.stage); rs();
   const cv = renderer.domElement; cv.addEventListener("pointerdown", (e) => { const r = G.stage.getBoundingClientRect(); drag = { x: e.clientX, y: e.clientY, dx: 0, dz: 0 }; stick.style.display = "block"; stick.style.left = e.clientX - r.left - 48 + "px"; stick.style.top = e.clientY - r.top - 48 + "px"; cv.setPointerCapture(e.pointerId); });

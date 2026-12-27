@@ -1,9 +1,9 @@
 /* Reef Keeper: calm underwater ecosystem builder. Add or remove species, set a fishing quota, shade the reef from heat, and keep every population inside its healthy band
    until the hold timer fills. Rules in sim.js (food web: algae, coral, grazers, predators; bleaching). Three.js, orbiting camera. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { LEVELS, SP, create, add, step, inGoal } from "./sim.js?v=2";
 import { makeReef } from "./reef.js?v=1";
 const G = createGame({ id: "reef-keeper", name: { en: "Reef Keeper", es: "Guardián del arrecife" }, levels: LEVELS.length, theme: { bg: "#06202e", sig: "#4adfd0" } });

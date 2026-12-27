@@ -2,9 +2,9 @@
    Levels: dominance, true-breeding parents, incomplete dominance (pink), two genes, a test cross with hidden genotypes, a market order. Rules in sim.js. Three.js. */
 import { room } from "../../engine/pl-rooms.js?v=3";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=7";
+import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=3";
+import { createVoice } from "../../engine/pl-voice.js?v=4";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 import { LEVELS, create, doCross, deliver, sequence, ph, label } from "./sim.js?v=1";
 let rm = () => {};
