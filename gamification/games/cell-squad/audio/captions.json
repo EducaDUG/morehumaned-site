@@ -12,7 +12,19 @@
   "l4": "This strain has changed its surface (marked with a prime). Old memory does not match. Vaccinate against it when it appears.",
   "w4": "Germs mutate: their antigens change and old memory may not match. This is why flu vaccines are updated every year.",
   "l5": "Everything at once. Keep energy for the next strain and plan ahead.",
-  "w5": "A healthy defence combines fast general cells, trained specific cells and vaccines."
+  "w5": "A healthy defence combines fast general cells, trained specific cells and vaccines.",
+  "q0": "Fly into the germs to swallow them.",
+  "x0": "Macrophages swallow anything that does not belong. It is your fast, first defence.",
+  "q1": "These germs wear a slippery capsule. Touch one to take a sample.",
+  "x1": "Antibodies stick to a germ's capsule so that your cells can grab and swallow it.",
+  "q2": "Your body remembers germs it has met. Watch the second wave.",
+  "x2": "The first response is slow. Immune memory makes the second one fast.",
+  "q3": "A vaccine is a harmless sample. Catch it before the germs arrive.",
+  "x3": "A vaccine trains your immune system before the real germ arrives.",
+  "q4": "Germs can change. Old antibodies may not fit.",
+  "x4": "Mutated germs look different, so old antibodies may miss. That is why some vaccines are updated.",
+  "q5": "Everything at once. Use all you have learnt.",
+  "x5": "Fast general cells, trained antibodies and vaccines work as a team."
  },
  "es": {
   "intro": "Los gérmenes invaden. Construye un escuadrón inmune junto al capilar y protege el órgano. Cada lección es cómo se defiende de verdad tu cuerpo.",
@@ -27,6 +39,18 @@
   "l4": "Esta cepa cambió su superficie (marcada con prima). La memoria antigua no coincide. Vacuna contra ella cuando aparezca.",
   "w4": "Los gérmenes mutan: sus antígenos cambian y la memoria antigua puede no servir. Por eso la vacuna de la gripe se actualiza cada año.",
   "l5": "Todo a la vez. Guarda energía para la próxima cepa y planifica.",
-  "w5": "Una defensa sana combina células rápidas generales, células específicas entrenadas y vacunas."
+  "w5": "Una defensa sana combina células rápidas generales, células específicas entrenadas y vacunas.",
+  "q0": "Vuela hacia los gérmenes para tragarlos.",
+  "x0": "Los macrófagos tragan todo lo que no es del cuerpo. Es tu primera defensa, rápida.",
+  "q1": "Estos gérmenes llevan una cápsula resbaladiza. Toca uno para tomar muestra.",
+  "x1": "Los anticuerpos se pegan a la cápsula para que tus células puedan atrapar el germen.",
+  "q2": "Tu cuerpo recuerda los gérmenes que conoce. Mira la segunda oleada.",
+  "x2": "La primera respuesta es lenta. La memoria inmunitaria hace rápida la segunda.",
+  "q3": "Una vacuna es una muestra inofensiva. Atrápala antes de que lleguen.",
+  "x3": "Una vacuna entrena tu sistema inmunitario antes de que llegue el germen.",
+  "q4": "Los gérmenes cambian. Los anticuerpos viejos quizá no encajen.",
+  "x4": "Los mutantes cambian de aspecto y los anticuerpos viejos fallan. Por eso se actualizan vacunas.",
+  "q5": "Todo a la vez. Usa lo aprendido.",
+  "x5": "Células rápidas, anticuerpos entrenados y vacunas trabajan en equipo."
  }
 }

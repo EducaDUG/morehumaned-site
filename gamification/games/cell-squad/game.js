@@ -1,75 +1,207 @@
-/* Cell Squad: real-time tower defence inside human tissue. Germs travel along a capillary toward the organ. Macrophages eat anything, capsules shield some germs
-   until antibodies tag them, B-cells must MEET an antigen before they can make antibodies (slow first response), memory makes the second response instant,
-   vaccines train the squad beforehand, and mutants change their antigen so old memory fails. Rules live in sim.js, where a bot checked that each lesson matters. */
+/* Cell Squad: you ARE an immune cell, flying forward inside a blood vessel. Germs come at you.
+   Swallow the bare ones. Armoured ones (capsule) bounce off until B-cells have met them and made antibodies.
+   Six lessons: first defence, capsules, memory, vaccine, mutation, outbreak. No fail state. sim.js (old board) is unused. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=6";
-import { createMusic } from "../../engine/pl-music.js?v=2";
+import { createMusic } from "../../engine/pl-music.js?v=3";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
-import { landscape, orbit } from "../../engine/pl-world.js?v=1";
-import { LEVELS, GERM, TOWER, SLOTS, PATH, PATH_LEN, pathPos, create, place, sell, vaccinate, step, LEARN, VACC } from "./sim.js?v=1";
 
-const G = createGame({ id: "cell-squad", name: { en: "Cell Squad", es: "Escuadrón celular" }, levels: LEVELS.length, theme: { bg: "#1a0b16", sig: "#ff8aa8" } });
-const music = createMusic(G, { root: 52, bpm: 100, scale: [0, 3, 5, 7, 10], prog: [[0, [0, 3, 7]], [-2, [0, 4, 7]], [-4, [0, 4, 7]], [-5, [0, 3, 7]]], pad: 0.028, bass: 0.085, bassType: "sawtooth", arp: { p: 0.6, every: 2, pattern: [0, 2, 1, 3, 2, 1], type: "square", vol: 0.026 }, hat: 0.014, reverb: 0.28, vol: 0.5 });
-const voice = createVoice(G, music); { const c = G.stage.querySelector(".pl-cap"); if (c) c.style.cssText += ";top:auto;bottom:112px"; }
-const AG = { A: ["\u25B2", "#ff5a5a"], B: ["\u25A0", "#ffd24a"], C: ["\u25CF", "#5ae07a"], B2: ["\u25A0\u2032", "#ff9a3a"] };
+const G = createGame({ id: "cell-squad", name: { en: "Cell Squad", es: "Escuadrón celular" }, levels: 6, theme: { bg: "#1a0610", sig: "#ff8aa8" }, help: {
+  en: { title: "How to play", ok: "Got it", items: [["Goal", "Stop the germs before they pass you."], ["Do this", "Drag to steer into germs and swallow them. Armoured germ? Touch it once to take a sample, then fire ANTIBODIES."], ["Tip", "The arrow points to the next germ."]] },
+  es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", "Frena a los gérmenes antes de que pasen."], ["Qué hacer", "Arrastra para chocar con los gérmenes y tragarlos. ¿Germen blindado? Tócalo para tomar una muestra y dispara ANTICUERPOS."], ["Pista", "La flecha señala el siguiente germen."]] } } });
+const music = createMusic(G, { root: 50, bpm: 112, scale: [0, 3, 5, 7, 10], prog: [[0, [0, 3, 7]]], vol: 0.5 });
+const voice = createVoice(G, music);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* col, capsule, shape */
+const GERM = { A: { c: 0x8bd13f, caps: false, sh: "rod" }, B: { c: 0xffc23a, caps: true, sh: "pair" }, C: { c: 0x3fd8c8, caps: true, sh: "chain" }, B2: { c: 0xff6a2a, caps: true, sh: "spiky" } };
+/* waves: [germ, how many to swallow]. vaccine: germ learnt from a harmless sample before it arrives */
+const LEVELS = [
+  { waves: [["A", 8]] },
+  { waves: [["A", 3], ["B", 6]] },
+  { waves: [["C", 4], ["A", 3], ["C", 8]] },
+  { vacc: "B", waves: [["B", 6], ["C", 6]] },
+  { vacc: "B", waves: [["B", 5], ["B2", 7]] },
+  { vacc: "C", waves: [["A", 5], ["B", 5], ["C", 7], ["B2", 6]] }
+];
+const LEARN = 6;
 const TX = {
-  en: { go: "Defend the tissue", intro: "Germs are invading. Build an immune squad along the capillary and protect the organ. Each lesson here is how your body really defends itself.", mac: "Macrophage", bcell: "B-cell", vacc: "Vaccine", recycle: "Recycle", hp: "Tissue", en: "Energy", mem: "Memory", learning: "learning", speed: "x2", tag: "tagged", lose: "The organ was overrun. Try again.", won: "Infection cleared!", placed: "Tap a glowing ring to place a cell.", noE: "Not enough energy.", learned: "learned", vaccd: "Vaccinated against", unk: "?", next: "Next strain", retry: "Retry",
-    l: ["First invasion", "Capsules", "Memory", "Vaccine", "Mutation", "Outbreak"],
-    b: ["Germs invade through the wound. Place macrophages beside the capillary: they eat any germ that comes near.", "Capsules protect these germs, so macrophages barely hurt them. Add B-cells: once they meet a germ they make antibodies that tag it, and tagged germs get eaten.", "The scouts slip through while your B-cells learn (7 s). Watch the big second wave: your squad remembers.", "A big invasion arrives in 14 s. Tap a germ chip to vaccinate: it teaches your B-cells before the real germs show up.", "This strain has changed its surface (marked with a prime). Old memory does not match. Vaccinate against it when it appears.", "Everything at once. Keep energy for the next strain and plan ahead."],
-    ls: ["Macrophages are the first, non-specific defence: they attack anything that does not belong.", "Antibodies tag germs so that phagocytes can destroy them, and tagged germs also slow down.", "The first response is slow. Immune memory makes the second response fast and strong.", "A vaccine shows your immune system a harmless sample of a germ, so the real invasion meets a trained army.", "Germs mutate: their antigens change and old memory may not match. This is why flu vaccines are updated every year.", "A healthy defence combines fast general cells, trained specific cells and vaccines."] },
-  es: { go: "Defender el tejido", intro: "Los gérmenes invaden. Construye un escuadrón inmune junto al capilar y protege el órgano. Cada lección es cómo se defiende de verdad tu cuerpo.", mac: "Macrófago", bcell: "Célula B", vacc: "Vacuna", recycle: "Reciclar", hp: "Tejido", en: "Energía", mem: "Memoria", learning: "aprendiendo", speed: "x2", tag: "marcado", lose: "El órgano fue invadido. Inténtalo otra vez.", won: "¡Infección controlada!", placed: "Toca un anillo brillante para colocar una célula.", noE: "Energía insuficiente.", learned: "aprendido", vaccd: "Vacunado contra", unk: "?", next: "Próxima cepa", retry: "Reintentar",
-    l: ["Primera invasión", "Cápsulas", "Memoria", "Vacuna", "Mutación", "Brote"],
-    b: ["Los gérmenes entran por la herida. Coloca macrófagos junto al capilar: se comen cualquier germen que se acerque.", "Las cápsulas protegen a estos gérmenes, así que los macrófagos apenas los dañan. Añade células B: al conocer un germen fabrican anticuerpos que lo marcan, y los marcados se comen.", "Los exploradores se cuelan mientras tus células B aprenden (7 s). Mira la segunda oleada grande: tu escuadrón recuerda.", "Una gran invasión llega en 14 s. Toca la ficha de un germen para vacunar: entrena a tus células B antes de que lleguen.", "Esta cepa cambió su superficie (marcada con prima). La memoria antigua no coincide. Vacuna contra ella cuando aparezca.", "Todo a la vez. Guarda energía para la próxima cepa y planifica."],
-    ls: ["Los macrófagos son la primera defensa, no específica: atacan todo lo que no pertenece al cuerpo.", "Los anticuerpos marcan los gérmenes para que los fagocitos los destruyan, y los marcados también se frenan.", "La primera respuesta es lenta. La memoria inmunitaria hace la segunda rápida y fuerte.", "Una vacuna muestra a tu sistema inmune una muestra inofensiva del germen, así la invasión real encuentra un ejército entrenado.", "Los gérmenes mutan: sus antígenos cambian y la memoria antigua puede no servir. Por eso la vacuna de la gripe se actualiza cada año.", "Una defensa sana combina células rápidas generales, células específicas entrenadas y vacunas."] }
+  en: { intro: "You are a white blood cell. Fly through the bloodstream and stop the invaders.", fire: "ANTIBODIES", locked: "NO ANTIBODIES YET", learning: "B-CELLS LEARNING", germ: { A: "bare germ", B: "capsule germ", C: "chain germ", B2: "mutant germ" },
+    t: ["First defence", "Capsules", "Memory", "Vaccine", "Mutation", "Outbreak"],
+    b: ["Fly into the germs to swallow them.", "These germs wear a slippery capsule. Touch one to take a sample.", "Your body remembers germs it has met. Watch the second wave.", "A vaccine is a harmless sample. Catch it before the germs arrive.", "Germs can change. Old antibodies may not fit.", "Everything at once. Use all you have learnt."],
+    end: ["Macrophages swallow anything that does not belong. It is your fast, first defence.", "Antibodies stick to a germ's capsule so that your cells can grab and swallow it.", "The first response is slow. Immune memory makes the second one fast.", "A vaccine trains your immune system before the real germ arrives.", "Mutated germs look different, so old antibodies may miss. That is why some vaccines are updated.", "Fast general cells, trained antibodies and vaccines work as a team."],
+    go: "Fly into the germ", sample: "Capsule! You bounced off. Sample taken", tag: "Press ANTIBODIES", eat: "Tagged! Now swallow it", wait: "Dodge while your B-cells learn", vac: "Catch the glowing VACCINE", learnt: (n) => `Antibodies ready: ${n}`, remember: "Memory! Antibodies ready at once", mutant: "It changed! Old antibodies do not fit", escaped: "A germ got past", left: "to stop", past: "got past" },
+  es: { intro: "Eres un glóbulo blanco. Vuela por la sangre y frena a los invasores.", fire: "ANTICUERPOS", locked: "AÚN SIN ANTICUERPOS", learning: "CÉLULAS B APRENDIENDO", germ: { A: "germen sin cápsula", B: "germen con cápsula", C: "germen en cadena", B2: "germen mutante" },
+    t: ["Primera defensa", "Cápsulas", "Memoria", "Vacuna", "Mutación", "Brote"],
+    b: ["Vuela hacia los gérmenes para tragarlos.", "Estos gérmenes llevan una cápsula resbaladiza. Toca uno para tomar muestra.", "Tu cuerpo recuerda los gérmenes que conoce. Mira la segunda oleada.", "Una vacuna es una muestra inofensiva. Atrápala antes de que lleguen.", "Los gérmenes cambian. Los anticuerpos viejos quizá no encajen.", "Todo a la vez. Usa lo aprendido."],
+    end: ["Los macrófagos tragan todo lo que no es del cuerpo. Es tu primera defensa, rápida.", "Los anticuerpos se pegan a la cápsula para que tus células puedan atrapar el germen.", "La primera respuesta es lenta. La memoria inmunitaria hace rápida la segunda.", "Una vacuna entrena tu sistema inmunitario antes de que llegue el germen.", "Los mutantes cambian de aspecto y los anticuerpos viejos fallan. Por eso se actualizan vacunas.", "Células rápidas, anticuerpos entrenados y vacunas trabajan en equipo."],
+    go: "Vuela hacia el germen", sample: "¡Cápsula! Rebotaste. Muestra tomada", tag: "Pulsa ANTICUERPOS", eat: "¡Marcado! Ahora trágalo", wait: "Esquiva mientras aprenden tus células B", vac: "Atrapa la VACUNA brillante", learnt: (n) => `Anticuerpos listos: ${n}`, remember: "¡Memoria! Anticuerpos al instante", mutant: "¡Ha cambiado! Los anticuerpos viejos no encajan", escaped: "Se escapó un germen", left: "por frenar", past: "escaparon" }
 };
 const T = (k) => TX[G.lang][k];
-const css = document.createElement("style"); css.textContent = `.cs-top{position:absolute;left:8px;right:8px;top:8px;z-index:8;pointer-events:none;display:flex;flex-direction:column;gap:6px}.cs-card{background:rgba(26,11,22,.86);border:2px solid #7a2a52;border-radius:14px;padding:8px 12px;font:700 12.5px system-ui;color:#ffe0ec}.cs-card b{display:block;font:800 14px system-ui;color:#ff8aa8}.cs-row{display:flex;gap:8px;align-items:center;font:800 11.5px system-ui}.cs-bar{flex:1;height:10px;border-radius:6px;background:#3a1530;border:1px solid #7a2a52;overflow:hidden}.cs-bar i{display:block;height:100%}.cs-chips{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto;margin-top:6px}.cs-chip{min-width:44px;text-align:center;padding:6px 8px;border-radius:10px;border:2px solid #7a2a52;background:#2a1020;font:800 13px system-ui;color:#fff}.cs-chip.ok{border-color:#5ad07a}.cs-chip.lrn{border-color:#ffd24a;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.5}}.cs-bot{position:absolute;left:8px;right:8px;bottom:10px;z-index:8;display:flex;gap:6px;justify-content:center}.cs-b{flex:1;max-width:130px;border:2px solid #7a2a52;background:rgba(26,11,22,.92);color:#ffe0ec;border-radius:14px;padding:11px 4px;font:800 12.5px system-ui;touch-action:manipulation}.cs-b.on{background:#7a2a52;border-color:#ff8aa8}.cs-b small{display:block;font:700 10.5px system-ui;color:#ffb0c8}.cs-b[disabled]{opacity:.4}`; document.head.append(css);
-const top = G.el("", "cs-top"), card = document.createElement("div"); card.className = "cs-card"; const stat = document.createElement("div"); stat.className = "cs-card"; stat.innerHTML = `<div class="cs-row"><span id="cs-hp"></span><div class="cs-bar"><i id="cs-hpb" style="background:#ff5a7a"></i></div><span id="cs-en"></span><div class="cs-bar"><i id="cs-enb" style="background:#ffd24a"></i></div></div><div class="cs-chips" id="cs-chips"></div>`; top.append(card, stat);
-const bot = G.el("", "cs-bot"); const mk = (id) => { const b = document.createElement("button"); b.className = "cs-b"; b.id = id; bot.append(b); return b; }; const bMac = mk("cs-mac"), bB = mk("cs-b"), bRec = mk("cs-rec"), bFast = mk("cs-fast"); G.stage.append(top, bot); top.style.display = bot.style.display = "none";
 
-let THREE, renderer, scene, camera, land, cam, running = false, S = null, lvl = 0, world = null, raycaster, tool = "mac", speed = 1, rbc = [], fx = [];
-function glow(col, sz) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.scale.set(sz, sz, 1); return sp; }
-function tissueTex() { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#3a1230"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 90; i++) { const r = 20 + Math.random() * 40, px = Math.random() * 512, py = Math.random() * 512, g = x.createRadialGradient(px, py, 2, px, py, r); g.addColorStop(0, "rgba(255,120,160,.16)"); g.addColorStop(0.8, "rgba(255,90,140,.07)"); g.addColorStop(1, "rgba(60,10,40,.0)"); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); x.strokeStyle = "rgba(255,180,210,.08)"; x.lineWidth = 2; x.stroke(); x.fillStyle = "rgba(255,230,140,.12)"; x.beginPath(); x.arc(px + r * 0.1, py, 4, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); return t; }
-function germMesh(ag) { const g = GERM[ag], grp = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: g.col, roughness: 0.4, emissive: g.col, emissiveIntensity: 0.25 }); let body;
-  if (g.shape === "tri") body = new THREE.Mesh(new THREE.TetrahedronGeometry(0.9), mat); else if (g.shape === "cube" || g.shape === "cube2") body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), mat); else body = new THREE.Mesh(new THREE.SphereGeometry(0.7, 16, 12), mat);
-  body.position.y = 0.8; body.castShadow = true; grp.add(body); const sp = g.shape === "tri" ? 4 : 6; for (let i = 0; i < sp; i++) { const a = (i / sp) * 6.283, s = new THREE.Mesh(g.shape === "cube2" ? new THREE.ConeGeometry(0.14, 0.5, 6) : new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x888888 })); s.position.set(Math.cos(a) * 0.75, 0.8 + (i % 2 ? 0.35 : -0.2), Math.sin(a) * 0.75); if (g.shape === "cube2") s.rotation.z = Math.cos(a) * 0.8; grp.add(s); }
-  if (g.caps) { const cap = new THREE.Mesh(new THREE.SphereGeometry(1.25, 18, 12), new THREE.MeshStandardMaterial({ color: 0xaaf0ff, transparent: true, opacity: 0.32, roughness: 0.1 })); cap.position.y = 0.8; grp.add(cap); grp.userData.cap = cap; }
-  const tag = new THREE.Group(); for (let i = 0; i < 3; i++) { const a = (i / 3) * 6.283, y = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 3), new THREE.MeshBasicMaterial({ color: 0x66aaff })); y.position.set(Math.cos(a) * 1.0, 1.7, Math.sin(a) * 1.0); tag.add(y); } tag.visible = false; grp.add(tag); grp.userData.tag = tag; return grp; }
-function towerMesh(type) { const g = new THREE.Group(); if (type === "mac") { const b = new THREE.Mesh(new THREE.SphereGeometry(1.1, 20, 14), new THREE.MeshStandardMaterial({ color: 0xf2f0ff, roughness: 0.5, emissive: 0x6a6ab0, emissiveIntensity: 0.3 })); b.position.y = 1.1; b.scale.y = 0.8; b.castShadow = true; g.add(b); for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283, p = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), b.material); p.position.set(Math.cos(a) * 1.1, 0.7, Math.sin(a) * 1.1); g.add(p); } const n = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), new THREE.MeshStandardMaterial({ color: 0x7a5aff })); n.position.y = 1.4; g.add(n); }
-  else { const b = new THREE.Mesh(new THREE.SphereGeometry(1.0, 20, 14), new THREE.MeshStandardMaterial({ color: 0x4a8aff, roughness: 0.4, emissive: 0x1a3a9a, emissiveIntensity: 0.4 })); b.position.y = 1.0; b.castShadow = true; g.add(b); for (let i = 0; i < 3; i++) { const a = (i / 3) * 6.283, arm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.3, 6), new THREE.MeshStandardMaterial({ color: 0xbfe0ff, emissive: 0x4a6aaa })); arm.position.set(Math.cos(a) * 0.9, 2.0, Math.sin(a) * 0.9); arm.rotation.z = Math.cos(a) * 0.5; arm.rotation.x = Math.sin(a) * 0.5; g.add(arm); const v = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 4), arm.material); v.position.set(Math.cos(a) * 1.25, 2.6, Math.sin(a) * 1.25); g.add(v); } const ring = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.7, 28), new THREE.MeshBasicMaterial({ color: 0xffd24a, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.2; ring.visible = false; g.add(ring); g.userData.ring = ring; }
-  return g; }
-function build(i) { if (world) scene.remove(world); world = new THREE.Group(); scene.add(world); const L = LEVELS[i]; S = create(L);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 64), new THREE.MeshStandardMaterial({ map: tissueTex(), roughness: 0.9 })); floor.rotation.x = -Math.PI / 2; floor.position.set(8, -0.05, 24); floor.receiveShadow = true; world.add(floor);
-  const cap = new THREE.MeshStandardMaterial({ color: 0xa8203a, roughness: 0.35, transparent: true, opacity: 0.92, emissive: 0x7a1030, emissiveIntensity: 0.7 }); for (let k = 0; k < PATH.length - 1; k++) { const a = PATH[k], b = PATH[k + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.5, len + 3.2), cap); m.position.set((a[0] + b[0]) / 2, 0.2, (a[1] + b[1]) / 2); m.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); m.receiveShadow = true; world.add(m); }
-  rbc = []; for (let k = 0; k < 22; k++) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.17, 8, 14), new THREE.MeshStandardMaterial({ color: 0xff3a55, roughness: 0.5 })); m.rotation.x = Math.PI / 2; m.position.y = 0.6; m.userData = { d: (k / 22) * PATH_LEN, off: (Math.random() - 0.5) * 1.2 }; world.add(m); rbc.push(m); }
-  const wound = glow("rgba(255,60,60,.9)", 6); wound.position.set(PATH[0][0], 1, PATH[0][1] - 0.5); world.add(wound); const organ = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 16), new THREE.MeshStandardMaterial({ color: 0xff7aa0, emissive: 0xff3a6a, emissiveIntensity: 0.6, roughness: 0.4 })); organ.position.set(PATH[PATH.length - 1][0], 2.4, PATH[PATH.length - 1][1] + 3.4); world.add(organ); S.organ = organ;
-  S.slotM = []; SLOTS.slice(0, L.slots).forEach((p, k) => { const r = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.6, 28), new THREE.MeshBasicMaterial({ color: 0xffd0e0, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })); r.rotation.x = -Math.PI / 2; r.position.set(p[0], 0.1, p[1]); r.userData = { slot: k }; const hit = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.3, 14), new THREE.MeshBasicMaterial({ visible: false })); hit.userData = { slot: k }; hit.position.set(p[0], 0.3, p[1]); world.add(r, hit); S.slotM.push({ r, hit }); });
-  S.tm = {}; S.gm = {}; S.toastT = 0; tool = "mac"; speed = 1; card.innerHTML = `<b>${i + 1}/${LEVELS.length} \u00B7 ${T("l")[i]}</b>${T("b")[i]}`; top.style.display = bot.style.display = ""; syncUI(); }
-function chips() { const L = S.L, set = [...new Set(L.waves.map((w) => w[1]))], el = document.getElementById("cs-chips"); el.innerHTML = ""; set.forEach((ag) => { const first = Math.min(...L.waves.filter((w) => w[1] === ag).map((w) => w[0])), vis = !L.announce || L.announce[ag] === undefined || S.t >= first - L.announce[ag]; const c = document.createElement("button"); c.className = "cs-chip" + (S.learned.has(ag) ? " ok" : S.learning[ag] ? " lrn" : ""); c.style.color = vis ? AG[ag][1] : "#888"; c.textContent = (vis ? AG[ag][0] : T("unk")) + (S.learned.has(ag) ? " \u2713" : S.learning[ag] ? " \u2026" : ""); if (L.tools.includes("vacc") && vis && !S.learned.has(ag)) { c.onclick = () => { if (vaccinate(S, ag)) { G.sfx.play("correct"); G.toast(T("vaccd") + " " + AG[ag][0], 1400); } else G.toast(T("noE"), 1000); }; c.textContent += " \uD83D\uDC89"; } el.append(c); }); }
-function syncUI() { const L = S.L; bMac.innerHTML = `\uD83E\uDDEB ${T("mac")}<small>${TOWER.mac.cost} \u26A1</small>`; bB.innerHTML = `\uD83D\uDEE1 ${T("bcell")}<small>${TOWER.bcell.cost} \u26A1</small>`; bB.style.display = L.tools.includes("bcell") ? "" : "none"; bRec.innerHTML = `\u267B ${T("recycle")}`; bFast.innerHTML = speed === 2 ? "\u23E9 x2" : "\u25B6 x1";
-  [[bMac, "mac"], [bB, "bcell"], [bRec, "rec"]].forEach(([b, k]) => b.classList.toggle("on", tool === k)); chips(); }
-bMac.onclick = () => { tool = "mac"; syncUI(); G.toast(T("placed"), 1200); }; bB.onclick = () => { tool = "bcell"; syncUI(); G.toast(T("placed"), 1200); }; bRec.onclick = () => { tool = "rec"; syncUI(); }; bFast.onclick = () => { speed = speed === 1 ? 2 : 1; syncUI(); };
-function tapSlot(k) { if (!S || S.over) return; if (tool === "rec") { if (sell(S, k)) G.sfx.play("click"); return; } if (!place(S, k, tool)) { if (S.towers.some((t) => t.slot === k)) return; G.toast(T("noE"), 900); return; } G.sfx.play("pickup"); }
-function burst(x, y, col) { for (let k = 0; k < 7; k++) { const s = glow(col, 1.4); s.position.set(x, 1, y); s.userData = { v: [Math.random() - 0.5, 1 + Math.random() * 2, Math.random() - 0.5], life: 0.6 }; world.add(s); fx.push(s); } }
-function sync(dt) { const L = S.L;
-  S.towers.forEach((t) => { let m = S.tm[t.slot]; if (!m) { m = towerMesh(t.type); m.position.set(t.x, 0, t.y); world.add(m); S.tm[t.slot] = m; S.slotM[t.slot].r.visible = false; } const base = t.type === "mac" ? 1 : 1; m.scale.setScalar(1 + Math.sin(S.t * 3 + t.slot) * 0.04); if (t.type === "bcell") { const rg = m.userData.ring; rg.visible = !!t.learn; if (t.learn) { rg.rotation.z += dt * 2; rg.scale.setScalar(0.5 + t.learn.t / LEARN * 0.5); rg.material.color.set(AG[t.learn.ag][1]); } } });
-  Object.keys(S.tm).forEach((k) => { if (!S.towers.some((t) => t.slot === +k)) { world.remove(S.tm[k]); delete S.tm[k]; S.slotM[k].r.visible = true; } });
-  const alive = new Set(S.germs.map((g) => g.id)); S.germs.forEach((g) => { let m = S.gm[g.id]; if (!m) { m = germMesh(g.ag); world.add(m); S.gm[g.id] = m; } const p = g.pos || pathPos(g.d); m.position.set(p[0] + Math.sin(g.id * 2 + S.t * 3) * 0.3, Math.abs(Math.sin(S.t * 4 + g.id)) * 0.12, p[1]); m.rotation.y += dt * 1.5; const mx = GERM[g.ag].hp * (L.hpMul || 1); m.userData.tag.visible = g.tag > 0; m.userData.tag.rotation.y += dt * 3; if (m.userData.cap) m.userData.cap.visible = g.tag <= 0; m.scale.setScalar(0.7 + 0.3 * Math.max(0.2, g.hp / mx)); });
-  Object.keys(S.gm).forEach((id) => { if (!alive.has(+id)) { const m = S.gm[id]; burst(m.position.x, m.position.z, "rgba(255,255,255,.9)"); world.remove(m); delete S.gm[id]; } });
-  rbc.forEach((m) => { m.userData.d = (m.userData.d + 1.6 * dt) % PATH_LEN; const p = pathPos(m.userData.d); m.position.set(p[0] + m.userData.off, 0.6, p[1] + m.userData.off * 0.3); m.rotation.z += dt; });
-  S.organ.scale.setScalar(1 + Math.sin(S.t * 6) * 0.04 * (1.3 - S.hp / L.hp)); S.organ.material.emissiveIntensity = 0.3 + 0.5 * (S.hp / L.hp);
-  fx.forEach((s) => { s.userData.life -= dt; s.position.y += s.userData.v[1] * dt; s.position.x += s.userData.v[0] * dt; s.material.opacity = Math.max(0, s.userData.life * 1.8); if (s.userData.life <= 0) world.remove(s); }); fx = fx.filter((s) => s.userData.life > 0);
-  S.ev.splice(0).forEach(([k, a]) => { if (k === "learned") { G.sfx.play("correct"); G.toast(`${AG[a][0]} ${T("learned")}`, 1600); chips(); } if (k === "leak") { G.sfx.play("wrong"); } if (k === "kill") G.sfx.play("click"); });
-  document.getElementById("cs-hp").textContent = `\u2764 ${Math.max(0, S.hp)}`; document.getElementById("cs-hpb").style.width = Math.max(0, (S.hp / L.hp) * 100) + "%"; document.getElementById("cs-en").textContent = `\u26A1 ${Math.floor(S.energy)}`; document.getElementById("cs-enb").style.width = (S.energy / 14) * 100 + "%"; if (Math.floor(S.t * 2) !== S.lastChip) { S.lastChip = Math.floor(S.t * 2); chips(); } }
-function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); land.tick(t / 1000); cam.apply(dt); renderer.render(scene, camera); }
-function update(dt) { if (!S) return; for (let i = 0; i < speed; i++) step(S, dt); sync(dt); if (S.over && !S.done) { S.done = true; if (S.over === "win") { const stars = S.hp >= S.L.hp * 0.8 ? 3 : S.hp >= S.L.hp * 0.45 ? 2 : 1; G.sfx.play("win"); setTimeout(() => { running = false; voice.speak("w" + lvl, true); G.win(lvl, stars, `${T("won")} ${T("ls")[lvl]}`, (n) => (n === undefined ? startLevel(lvl) : startLevel(n))); }, 900); } else { G.sfx.play("wrong"); G.toast(T("lose"), 2400); setTimeout(() => S && startLevel(lvl), 2600); } } }
-function camFit() { const asp = camera.aspect, vf = (camera.fov * Math.PI) / 360, needV = 34 / (Math.tan(vf) * 0.78), needH = 12 / (Math.tan(vf) * asp * 0.9); const H = Math.max(needV, needH); cam.set({ dist: H * 0.95 }); }
-function startLevel(i) { lvl = i; G.closeScreen?.(); fx = []; setTimeout(() => voice.speak("l" + i, true), 700); build(i); running = true; frame.l = 0; requestAnimationFrame(frame); }
-async function init() { THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return false; }
-  renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement); renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:none";
-  scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a0b16); camera = new THREE.PerspectiveCamera(50, 1, 0.5, 900); scene.add(new THREE.AmbientLight(0xffd0e0, 0.32), new THREE.HemisphereLight(0xffc0d8, 0x30101c, 0.3)); const sun = new THREE.DirectionalLight(0xfff0f4, 0.7); sun.position.set(-4, 40, 30); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 40, bottom: -40, near: 1, far: 120 }); sun.target.position.set(8, 0, 24); scene.add(sun, sun.target);
-  land = landscape(THREE, scene, "cell", { y: -0.14, inner: 46, seed: 11, center: [8, 25] }); cam = orbit(THREE, camera, renderer.domElement, { target: [8, 0, 25], dist: 60, pitch: 0.5, pmin: 0.2, pmax: 1.25, dmin: 22, dmax: 120, ymax: 1.4 }); raycaster = new THREE.Raycaster(); const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = r.width < r.height ? 60 : 46; camera.updateProjectionMatrix(); camFit(); }; new ResizeObserver(rs).observe(G.stage); rs();
-  const cv = renderer.domElement; cv.addEventListener("pointerup", (e) => { if (!S || !world || cam.moved) return; const r = cv.getBoundingClientRect(); raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera); const objs = []; world.traverse((o) => { if (o.userData && o.userData.slot !== undefined && o.isMesh) objs.push(o); }); const hit = raycaster.intersectObjects(objs, false)[0]; if (hit) tapSlot(hit.object.userData.slot); });
-  return true; }
-(async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Cell Squad", es: "Escuadrón celular" })}</h2><p>${T("intro")}</p><button class="pk-btn" id="cs-go">${T("go")}</button>`); intro.querySelector("#cs-go").onclick = () => { G.sfx.play("levelup"); music.start(); voice.speak("intro", true); G.menu((n) => startLevel(n), T("intro")); }; })();
-window.__cs = { get S() { return S; }, startLevel, update, tapSlot, place: (k, t) => place(S, k, t), vaccinate: (a) => vaccinate(S, a), LEVELS };
+let THREE, renderer, scene, camera, lin, S = null, running = false, keys = {}, drag = null, lights = {};
+const uT = { value: 0 }, uBite = { value: 0 };
+const css = document.createElement("style"); css.textContent = `
+.cq-top{position:absolute;left:8px;right:8px;top:8px;z-index:6;pointer-events:none;color:#fff;font:600 12.5px/1.35 system-ui;background:rgba(36,6,20,.8);border:1px solid #ff8aa855;border-radius:16px;padding:8px 12px}.cq-top b{font:900 16px system-ui;color:#ff9fb6}.cq-row{display:flex;justify-content:space-between;gap:8px;font:800 13px system-ui;margin-top:4px}.cq-bar{height:9px;border-radius:6px;background:#ffffff22;overflow:hidden;margin-top:5px}.cq-bar i{display:block;height:100%;background:#ffd23f}
+.cq-coach{position:absolute;left:12px;right:12px;bottom:110px;z-index:6;pointer-events:none;text-align:center;font:800 15px system-ui;color:#fff;background:rgba(36,6,20,.88);border:2px solid #ffd23f;border-radius:16px;padding:8px}.cq-coach:empty{display:none}
+.cq-fire{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:7;min-width:230px;height:82px;border-radius:41px;border:4px solid #fff;background:radial-gradient(circle at 40% 25%,#cfe6ff,#2f6be0);color:#06163a;font:900 18px system-ui;cursor:pointer;touch-action:none;user-select:none;box-shadow:0 8px 24px #0009}.cq-fire.off{filter:grayscale(1) brightness(.55);color:#fff}.cq-fire.ready{animation:cq-p .7s infinite alternate}@keyframes cq-p{to{box-shadow:0 0 34px 8px #ffd23f}}.cq-fire:active{transform:translateX(-50%) scale(.95)}
+.cq-arrow{position:absolute;left:0;top:0;z-index:5;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;font:900 32px/44px system-ui;text-align:center;color:#ffd23f;text-shadow:0 0 8px #000,0 0 14px #000}
+.pl-cap{top:auto!important;bottom:168px}`; document.head.append(css);
+const top = G.el("", "cq-top"), coach = G.el("", "cq-coach"), arrow = G.el("\u27A4", "cq-arrow"), fire = document.createElement("button"); fire.type = "button"; fire.className = "cq-fire";
+G.stage.append(top, coach, arrow, fire);
+const hudShow = (on) => [top, coach, arrow, fire].forEach((e) => (e.style.display = on ? "" : "none")); hudShow(false);
+
+/* ---------- materials and shapes ---------- */
+const canvasTex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: lin(c), roughness: 0.35, metalness: 0.08, ...o });
+/* a living membrane: it wobbles, is see-through in the middle and glows at the rim */
+function membrane(col, rim, opacity, wob, extra = {}) { const m = new THREE.MeshStandardMaterial({ color: lin(col), transparent: true, opacity, roughness: 0.18, metalness: 0.15, emissive: lin(col).multiplyScalar(0.18), depthWrite: false, ...extra });
+  m.onBeforeCompile = (sh) => { sh.uniforms.uT = uT; sh.uniforms.uRim = { value: lin(rim) };
+    sh.vertexShader = "uniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\n transformed += normalize(position) * (sin(position.x*3.1+uT*2.4)*sin(position.y*2.7+uT*1.9)*sin(position.z*3.3+uT*2.1)) * ${wob.toFixed(3)};`);
+    sh.fragmentShader = "uniform vec3 uRim;\n" + sh.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>\n float fr = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2); gl_FragColor.rgb += uRim * fr * 1.2; gl_FragColor.a = clamp(gl_FragColor.a + fr * 0.65, 0.0, 1.0);`); };
+  return m; }
+function makeMe() {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const skin = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 5), membrane(0xcfd8ff, 0x9fc4ff, 0.42, 0.14)); body.add(skin); skin.renderOrder = 3;
+  const nuc = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.24, 16, 24, Math.PI * 1.35), std(0x6b4fd0, { emissive: lin(0x25105a) })); nuc.rotation.set(0.5, 0.3, 1); body.add(nuc);
+  for (let i = 0; i < 46; i++) { const p = new THREE.Vector3().randomDirection ? new THREE.Vector3().randomDirection() : new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(); const d = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.06, 8, 6), std(i % 3 ? 0xffb6d0 : 0x9ff0ff, { emissive: lin(0x442233) })); d.position.copy(p.multiplyScalar(0.4 + Math.random() * 0.55)); body.add(d); }
+  const pods = [...Array(7)].map((_, i) => { const a = (i / 7) * 6.283, h = new THREE.Group(), tube = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.3, 1, 10, 1, true), membrane(0xcfd8ff, 0x9fc4ff, 0.4, 0.05)); tube.position.y = 0.5; h.add(tube); h.userData.dir = new THREE.Vector3(Math.cos(a), Math.sin(a), -0.55).normalize(); h.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), h.userData.dir); h.position.copy(h.userData.dir).multiplyScalar(0.8); body.add(h); return h; });
+  g.userData = { body, pods }; return g; }
+function capsuleShape(r, len, mat) { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 18, 1, true), mat); c.rotation.z = Math.PI / 2; g.add(c); [-1, 1].forEach((s) => { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), mat); e.position.x = s * len / 2; g.add(e); }); return g; }
+function makeGerm(id) {
+  const d = GERM[id], g = new THREE.Group(), mat = std(d.c, { roughness: 0.55, emissive: lin(d.c).multiplyScalar(0.16) }), dark = std(d.c, { emissive: lin(d.c).multiplyScalar(0.4) }), inner = new THREE.Group(); g.add(inner);
+  const bumps = (cx, r, n) => { for (let i = 0; i < n; i++) { const a = i * 2.4, b = Math.acos(1 - 2 * (i + 0.5) / n), m = new THREE.Mesh(new THREE.SphereGeometry(r * 0.13, 8, 6), dark); m.position.set(cx + r * Math.sin(b) * Math.cos(a), r * Math.cos(b), r * Math.sin(b) * Math.sin(a)); inner.add(m); } };
+  if (d.sh === "rod") { inner.add(capsuleShape(0.36, 0.8, mat)); g.userData.tails = [0, 1, 2].map((k) => { const pts = [...Array(9)].map((_, i) => new THREE.Vector3(-0.75 - i * 0.2, Math.sin(i + k * 2) * 0.14, (k - 1) * 0.12 * i)); const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.028, 5), dark); inner.add(t); return t; }); }
+  else if (d.sh === "pair") { [-0.34, 0.34].forEach((x) => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 18), mat); s.position.x = x; inner.add(s); bumps(x, 0.46, 18); }); }
+  else if (d.sh === "chain") { for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), mat); s.position.set((i - 1.5) * 0.45, Math.sin(i * 1.6) * 0.16, 0); inner.add(s); bumps(s.position.x, 0.31, 8); } }
+  else { inner.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 2), mat)); for (let i = 0; i < 26; i++) { const a = i * 2.4, b = Math.acos(1 - 2 * (i + 0.5) / 26), v = new THREE.Vector3(Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)), c = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 7), dark); c.position.copy(v).multiplyScalar(0.78); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); inner.add(c); } }
+  if (d.caps) { const cap = new THREE.Mesh(new THREE.SphereGeometry(1.12, 28, 20), membrane(0xbfefff, 0x8fe6ff, 0.13, 0.05)); cap.renderOrder = 2; g.add(cap); g.userData.cap = cap; }
+  g.userData.inner = inner; return g; }
+function antibody() { const g = new THREE.Group(), m = std(0x7fb4ff, { emissive: lin(0x2a6aff), emissiveIntensity: 0.8 }); const bar = (x, y, rz, len) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, len, 8), m); b.position.set(x, y, 0); b.rotation.z = rz; g.add(b); }; bar(0, -0.16, 0, 0.34); bar(-0.13, 0.12, 0.7, 0.36); bar(0.13, 0.12, -0.7, 0.36); [-0.26, 0.26].forEach((x) => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), m); s.position.set(x, 0.26, 0); g.add(s); }); return g; }
+function redCell() { const pts = []; for (let i = 0; i <= 20; i++) { const t = -Math.PI / 2 + (Math.PI * i) / 20, x = Math.cos(t), y = Math.sin(t) * (0.12 + 0.3 * x * x - 0.14 * Math.pow(x, 6)) * 1.5; pts.push(new THREE.Vector2(Math.max(0.001, x), y)); } const g = new THREE.LatheGeometry(pts, 24); g.computeVertexNormals(); return g; }
+function makeVessel() {
+  const wall = canvasTex(512, 512, (x) => { x.fillStyle = "#8f1f3c"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 300; i++) { const px = Math.random() * 512, py = Math.random() * 512, r = 10 + Math.random() * 34, gr = x.createRadialGradient(px, py, 2, px, py, r); const c = Math.random() < 0.5 ? "255,110,130" : "60,5,25"; gr.addColorStop(0, `rgba(${c},.4)`); gr.addColorStop(1, `rgba(${c},0)`); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2); }
+    /* the flat lining cells of a real vessel, long along the flow, each with its nucleus */
+    for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) { const cx = col * 64 + (row % 2) * 32, cy = row * 64 + 32; [0, 512].forEach((o) => { x.strokeStyle = "rgba(255,170,180,.34)"; x.lineWidth = 2.5; x.beginPath(); x.ellipse((cx % 512) - o, cy, 27, 40, 0, 0, 7); x.stroke(); x.fillStyle = "rgba(70,0,40,.5)"; x.beginPath(); x.ellipse((cx % 512) - o, cy, 7, 13, 0, 0, 7); x.fill(); }); } });
+  wall.wrapS = wall.wrapT = THREE.RepeatWrapping; wall.repeat.set(3, 9);
+  const len = 130, geo = new THREE.CylinderGeometry(7.4, 7.4, len, 48, 130, true); geo.rotateX(Math.PI / 2); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(y, x), k = 1 + Math.sin(z * 0.97) * 0.035 + Math.sin(a * 6 + z * 0.35) * 0.04 - Math.pow(Math.max(0, Math.sin(z * 0.29)), 12) * 0.09; p.setXY(i, x * k, y * k); } geo.computeVertexNormals();
+  const tube = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: wall, side: THREE.BackSide, roughness: 0.4, metalness: 0.1, emissive: lin(0x2a0512) })); tube.position.z = -len / 2 + 14; scene.add(tube);
+  const reds = new THREE.InstancedMesh(redCell(), std(0xd81f38, { roughness: 0.42, emissive: lin(0x3a0410) }), 70); reds.frustumCulled = false; scene.add(reds);
+  const bits = [...Array(70)].map(() => ({ a: Math.random() * 6.283, r: 3.6 + Math.random() * 2.8, z: -Math.random() * 90, s: 0.45 + Math.random() * 0.45, p: Math.random() * 6 }));
+  const n = 500, sp = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.random() * 6.5; sp.set([Math.cos(a) * r, Math.sin(a) * r, -Math.random() * 70], i * 3); } const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+  const dust = new THREE.Points(sg, new THREE.PointsMaterial({ map: canvasTex(32, 32, (x) => { const gr = x.createRadialGradient(16, 16, 0, 16, 16, 15); gr.addColorStop(0, "#ffd9e0"); gr.addColorStop(1, "rgba(255,200,210,0)"); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); }), size: 0.14, transparent: true, depthWrite: false })); dust.frustumCulled = false; scene.add(dust);
+  return { tube, wall, reds, bits, dust }; }
+
+/* ---------- a mission ---------- */
+let vessel = null;
+function clear() { if (!S) return; [...S.germs, ...S.shots].forEach((o) => scene.remove(o.m)); S.vacc && scene.remove(S.vacc); scene.remove(S.me); }
+function startLevel(i) {
+  G.closeScreen(); clear(); const L = LEVELS[i];
+  S = { i, L, x: 0, y: 0, tx: 0, ty: 0, t: 0, wave: 0, got: 0, past: 0, germs: [], shots: [], known: new Set(), met: new Set(), learning: {}, spawnAt: L.vacc ? 6 : 2, over: false, cool: 0, bite: 0, me: makeMe(), vacc: null, note: "", noteT: 0 };
+  scene.add(S.me);
+  if (L.vacc) { const v = makeGerm(L.vacc); v.traverse((o) => { if (o.material && !o.userData.kept) { o.material = std(0xffffff, { emissive: lin(0x44ccff), emissiveIntensity: 1.6, fog: false }); } }); v.scale.setScalar(1.25); v.position.set(2, -1, -34); scene.add(v); S.vacc = v; }
+  running = true; hudShow(true); music.start(); voice.speak("q" + i, true); G.toast(`<b>${T("t")[i]}</b><br>${T("b")[i]}`, 4600); paint(); frame.l = 0; requestAnimationFrame(frame);
+}
+const wave = () => S.L.waves[S.wave];
+function note(txt, ms = 2) { S.note = txt; S.noteT = ms; }
+function paint() { if (!S) return; const w = wave(); if (!w) return; const [id, n] = w, l = Object.keys(S.learning)[0];
+  top.innerHTML = `<b>${T("t")[S.i]}</b><div class="cq-row"><span>${n - S.got} ${T("left")}: ${T("germ")[id]}</span><span>${S.past} ${T("past")}</span></div>${l ? `<div class="cq-row"><span>${T("learning")}: ${T("germ")[l]}</span></div><div class="cq-bar"><i style="width:${(S.learning[l] / LEARN) * 100}%"></i></div>` : ""}`; }
+function learnt(id, fast) { delete S.learning[id]; S.known.add(id); G.sfx.play("levelup"); G.toast(fast ? T("remember") : T("learnt")(T("germ")[id]), 2200); paint(); }
+function spawn(id) { const m = makeGerm(id), a = Math.random() * 6.283, r = 0.8 + Math.random() * 2.2; m.position.set(Math.cos(a) * r, Math.sin(a) * r, -48 - Math.random() * 6); scene.add(m); S.germs.push({ id, m, tag: false, eaten: 0, bounced: 0, p: Math.random() * 6 }); }
+function shoot() {
+  if (!running || !S || S.over || S.cool > 0) return;
+  const t = S.germs.filter((g) => GERM[g.id].caps && !g.tag && !g.eaten && S.known.has(g.id) && g.m.position.z < 0 && g.m.position.z > -40).sort((a, b) => b.m.position.z - a.m.position.z)[0];
+  if (!t) { const unknown = S.germs.find((g) => GERM[g.id].caps && !S.known.has(g.id)); note(unknown ? (S.learning[unknown.id] !== undefined ? T("wait") : T("go")) : T("go")); G.sfx.play("click"); return; }
+  S.cool = 0.35; G.sfx.play("whoosh"); [-0.5, 0, 0.5].forEach((o) => { const m = antibody(); m.position.set(S.x + o, S.y, -1); scene.add(m); S.shots.push({ m, t, o }); });
+}
+function bump(g) {
+  const d = GERM[g.id];
+  if (!d.caps || g.tag) { g.eaten = S.t; S.got++; S.bite = 1; G.sfx.play("coin"); navigator.vibrate && navigator.vibrate(25); G.fact(d.caps ? (G.lang === "es" ? "Anticuerpos permiten atraparlo" : "Antibodies let you grab it") : G.lang === "es" ? "Macrófago traga gérmenes" : "Macrophages swallow germs", "eat" + d.caps); paint(); return; }
+  if (g.bounced > S.t) return; g.bounced = S.t + 1.2; g.m.position.z -= 7; G.sfx.play("thud"); S.bite = -0.6;
+  if (S.known.has(g.id)) { note(T("tag")); return; }
+  G.toast(T("sample"), 2000); if (S.learning[g.id] === undefined) { S.learning[g.id] = 0; if (g.id === "B2" && S.known.has("B")) G.toast(T("mutant"), 2600); }
+  paint();
+}
+function finish() { S.over = true; const i = S.i, stars = S.past <= 1 ? 3 : S.past <= 4 ? 2 : 1; G.sfx.play("win"); setTimeout(() => { running = false; hudShow(false); voice.speak("x" + i, true); G.win(i, stars, T("end")[i], startLevel); }, 1400); }
+
+const dum = () => dum.o || (dum.o = new THREE.Object3D());
+function update(dt) {
+  if (!S) return; S.t += dt; uT.value += dt * (still ? 0.3 : 1);
+  const speed = 7; S.cool -= dt; S.noteT -= dt;
+  const kx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), ky = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
+  S.tx += kx * dt * 6; S.ty += ky * dt * 6; const len = Math.hypot(S.tx, S.ty); if (len > 3.8) { S.tx *= 3.8 / len; S.ty *= 3.8 / len; }
+  S.x += (S.tx - S.x) * Math.min(1, dt * 7); S.y += (S.ty - S.y) * Math.min(1, dt * 7);
+  /* my cell: it stretches its feet towards the nearest germ and gulps */
+  S.bite += -S.bite * Math.min(1, dt * 5); const me = S.me; me.position.set(S.x, S.y, 0); me.userData.body.scale.setScalar(0.72 + S.bite * 0.18); me.rotation.set((S.ty - S.y) * 0.25, -(S.tx - S.x) * 0.25, Math.sin(S.t * 1.4) * 0.06);
+  const near = S.germs.filter((g) => !g.eaten && g.m.position.z < 1).sort((a, b) => b.m.position.z - a.m.position.z)[0];
+  me.userData.pods.forEach((h, k) => { const dir = h.userData.dir, toward = near ? Math.max(0, dir.dot(near.m.position.clone().sub(me.position).normalize())) * Math.max(0, 1 + near.m.position.z / 14) : 0; h.scale.set(1, 0.45 + Math.sin(S.t * 3 + k * 1.7) * 0.12 + toward * 1.1, 1); });
+  /* learning takes time the first time */
+  for (const id of Object.keys(S.learning)) { S.learning[id] += dt; if (S.learning[id] >= LEARN) { S.met.add(id); learnt(id, false); } }
+  if (Object.keys(S.learning).length) paint();
+  /* vaccine */
+  if (S.vacc) { const v = S.vacc; v.position.z += speed * 0.55 * dt; v.rotation.y += dt * 1.5; if (v.position.z > -1.6 && Math.hypot(v.position.x - S.x, v.position.y - S.y) < 1.9) { scene.remove(v); S.vacc = null; S.spawnAt = S.t + 1.5; learnt(S.L.vacc, false); G.fact(G.lang === "es" ? "La vacuna entrena sin enfermar" : "Vaccines train without illness", "vac"); } else if (v.position.z > 4) v.position.set((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4, -34); }
+  /* germs */
+  const w = wave();
+  if (w && !S.over && !S.vacc && S.t >= S.spawnAt && S.germs.filter((g) => !g.eaten).length < Math.min(4, w[1] - S.got)) { spawn(w[0]); S.spawnAt = S.t + 1.5; }
+  if (w && !S.over && S.got >= w[1]) { S.wave++; S.got = 0; const nx = wave(); if (!nx) finish(); else { S.spawnAt = S.t + 2.5; const id = nx[0]; if (GERM[id].caps && S.known.has(id)) G.toast(T("remember"), 2400); else G.toast(T("germ")[id], 2000); } paint(); }
+  for (let k = S.germs.length - 1; k >= 0; k--) {
+    const g = S.germs[k], m = g.m;
+    if (g.eaten) { const a = S.t - g.eaten; m.position.lerp(me.position, Math.min(1, dt * 14)); m.scale.multiplyScalar(Math.max(0, 1 - dt * 6)); if (a > 0.5) { scene.remove(m); S.germs.splice(k, 1); } continue; }
+    m.position.z += speed * (g.id === "A" ? 1 : 0.85) * dt; m.position.x += Math.sin(S.t * 1.3 + g.p) * dt * 0.6; m.position.y += Math.cos(S.t * 1.1 + g.p) * dt * 0.6;
+    m.userData.inner.rotation.y = Math.sin(S.t + g.p) * 0.7 + (g.id === "A" ? Math.PI / 2 : 0); m.userData.inner.rotation.z = Math.sin(S.t * 0.7 + g.p) * 0.4; if (m.userData.tails) m.userData.tails.forEach((t, j) => (t.rotation.x = Math.sin(S.t * 14 + j * 2) * 0.35));
+    if (Math.abs(m.position.z) < 1.2 && Math.hypot(m.position.x - S.x, m.position.y - S.y) < 1.6) bump(g);
+    else if (m.position.z > 5) { scene.remove(m); S.germs.splice(k, 1); S.past++; G.toast(T("escaped"), 1200); paint(); }
+  }
+  /* antibodies home in and stick */
+  for (let k = S.shots.length - 1; k >= 0; k--) { const s = S.shots[k], to = s.t.m.position.clone().add(new THREE.Vector3(s.o, 0, 0)); const d = to.distanceTo(s.m.position); s.m.rotation.z += dt * 9;
+    if (s.t.eaten || !S.germs.includes(s.t)) { scene.remove(s.m); S.shots.splice(k, 1); continue; }
+    if (d < 0.6) { scene.remove(s.m); S.shots.splice(k, 1); if (!s.t.tag) { s.t.tag = true; G.sfx.play("pickup"); [0, 1, 2, 3, 4].forEach((j) => { const a = antibody(), an = (j / 5) * 6.283; a.position.set(Math.cos(an) * 1.15, Math.sin(an) * 1.15, 0.2); a.rotation.z = an + Math.PI / 2; s.t.m.add(a); }); if (s.t.m.userData.cap) s.t.m.userData.cap.material.color.copy(lin(0x3f7cff)); } continue; }
+    s.m.position.add(to.sub(s.m.position).normalize().multiplyScalar(Math.min(d, 34 * dt))); }
+  /* the river of blood */
+  const V = vessel, o = dum(); V.wall.offset.y = (S.t * speed * 9 / 130) % 1;
+  V.bits.forEach((b, k) => { b.z += speed * 1.15 * dt; if (b.z > 10) b.z -= 90; o.position.set(Math.cos(b.a) * b.r, Math.sin(b.a) * b.r, b.z); o.rotation.set(b.p + S.t * 0.6, b.p * 2 + S.t * 0.4, b.a); o.scale.setScalar(b.s); o.updateMatrix(); V.reds.setMatrixAt(k, o.matrix); }); V.reds.instanceMatrix.needsUpdate = true;
+  const a = V.dust.geometry.attributes.position; for (let k = 0; k < a.count; k++) { let z = a.getZ(k) + speed * 1.8 * dt; if (z > 8) z -= 78; a.setZ(k, z); } a.needsUpdate = true;
+  /* camera just behind and above my cell */
+  camera.position.x += (S.x * 0.72 - camera.position.x) * Math.min(1, dt * 5); camera.position.y += (S.y * 0.72 + 2.5 - camera.position.y) * Math.min(1, dt * 5); camera.position.z = camera.aspect < 0.8 ? 7.4 : 6.2; camera.lookAt(S.x * 0.45, S.y * 0.45 - 0.2, -9);
+  lights.near.position.set(S.x + 2, S.y + 2, 3); lights.far.position.set(0, 0, -22);
+  guide(near);
+}
+function guide(near) {
+  const w = wave(), ready = S.germs.some((g) => GERM[g.id].caps && !g.tag && !g.eaten && S.known.has(g.id) && g.m.position.z > -40);
+  const lrn = Object.keys(S.learning)[0];
+  fire.textContent = ready || (w && GERM[w[0]].caps && S.known.has(w[0])) ? T("fire") : lrn ? T("learning") : T("locked"); fire.style.display = S.i === 0 ? "none" : "";
+  fire.classList.toggle("off", !(w && S.known.has(w[0]))); fire.classList.toggle("ready", ready);
+  let text = "", target = near;
+  if (S.over) target = null;
+  else if (S.vacc) { text = T("vac"); target = { m: S.vacc }; }
+  else if (S.noteT > 0) text = S.note;
+  else if (near && GERM[near.id].caps && !near.tag && S.known.has(near.id)) text = T("tag");
+  else if (near && near.tag) text = T("eat");
+  else if (near && GERM[near.id].caps && lrn === near.id) { text = T("wait"); target = null; }
+  else if (near) text = `${T("go")}${GERM[near.id].caps ? " (" + T("germ")[near.id] + ")" : ""}`;
+  coach.textContent = text;
+  if (!target) { arrow.style.display = "none"; return; }
+  const v = target.m.position.clone().project(camera), W = G.stage.clientWidth, H = G.stage.clientHeight; arrow.style.display = v.z < 1 ? "block" : "none";
+  arrow.style.transform = `translate(${Math.max(24, Math.min(W - 24, (v.x * 0.5 + 0.5) * W))}px,${Math.max(110, (-v.y * 0.5 + 0.5) * H - 52 + Math.sin(S.t * 6) * 5)}px) rotate(90deg)`;
+}
+
+/* ---------- start ---------- */
+function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; update(dt); renderer.render(scene, camera); }
+fire.addEventListener("pointerdown", (e) => { e.preventDefault(); shoot(); }); fire.addEventListener("keydown", (e) => { if (e.key === "Enter") shoot(); });
+addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running && e.key === " ") { e.preventDefault(); shoot(); } }); addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = 0));
+(async () => {
+  THREE = await loadThree(); try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { G.screen("<h2>3D</h2><p>WebGL is needed for this game.</p>"); return; }
+  lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding;
+  const cv = renderer.domElement; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none"; G.stage.prepend(cv);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a0614); scene.fog = new THREE.Fog(0x2a0614, 9, 52); camera = new THREE.PerspectiveCamera(70, 1, 0.1, 200);
+  lights.near = new THREE.PointLight(0xffe8f0, 0.9, 24, 1.4); lights.far = new THREE.PointLight(0xff7a90, 1.1, 40, 1.3); const key = new THREE.DirectionalLight(0xfff0f4, 0.55); key.position.set(3, 6, 4);
+  scene.add(new THREE.HemisphereLight(0xffc4d4, 0x3a0a1a, 0.6), key, lights.near, lights.far);
+  vessel = makeVessel();
+  const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = camera.aspect < 0.8 ? 74 : 60; camera.updateProjectionMatrix(); }; new ResizeObserver(rs).observe(G.stage); rs();
+  cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+  cv.addEventListener("pointermove", (e) => { if (!drag || drag.id !== e.pointerId || !S) return; const k = 11 / Math.max(280, cv.clientWidth); S.tx += (e.clientX - drag.x) * k; S.ty -= (e.clientY - drag.y) * k; drag.x = e.clientX; drag.y = e.clientY; });
+  ["pointerup", "pointercancel"].forEach((n) => cv.addEventListener(n, () => (drag = null)));
+  const menu = () => { running = false; clear(); S = null; hudShow(false); G.menu(startLevel, { en: TX.en.intro, es: TX.es.intro }); };
+  G.onLang = menu; menu();
+  window.__cs = { get S() { return S; }, startLevel, update, shoot, render: () => renderer.render(scene, camera), LEVELS };
+})();
