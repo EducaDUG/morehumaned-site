@@ -2,7 +2,7 @@
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { LEVELS, SEG, PICK, GAP, newRide, step, jump, stars, gapStart } from "./sim.js?v=1";
 const G = createGame({ id: "trail-rider", name: { en: "Trail Rider", es: "Rutas en moto" }, levels: LEVELS.length, theme: { bg: "#3a1430", sig: "#ffb84d" } });

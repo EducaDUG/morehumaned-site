@@ -6,7 +6,7 @@ import { room } from "../../engine/pl-rooms.js?v=3";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { LEVELS, UNITS, create, build, runDecade, demand, supply, temp } from "./sim.js?v=1";
 let rm = () => {};
 const G = createGame({ id: "carbon-valley", name: { en: "Carbon Valley", es: "Valle del carbono" }, levels: LEVELS.length, theme: { bg: "#10202a", sig: "#7aff9a" } });

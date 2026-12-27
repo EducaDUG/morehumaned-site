@@ -1,77 +1,71 @@
-/* Level 1 of Packet Post: the idea, before any flying. Four short hands-on scenes:
-   an address, cutting the photo into numbered packets, being the router, rebuilding the photo. */
-const L = {
-  en: { n: ["Send a photo", "Cut it up", "You are the router", "Rebuild it"],
-    s1: "You want to send this photo to Mia. Her computer has an <b>address</b>, a number like a street address: <b>20.5.1.8</b>.", b1: "Send it to Mia",
-    s2: "A photo is too big to send in one go. <b>Tap the photo</b> to cut it into small <b>packets</b>.", s2b: "Each packet gets two things written on it: <b>where to go</b> (the address) and <b>its number</b> (1, 2, 3, 4).", next: "Next",
-    s3: "A <b>router</b> is like a post sorting office. It reads the address on a packet and picks the matching cable. <b>Tap the right cable.</b>", s3no: "That cable goes to Leo. Read the address on the packet.", s3ok: "Right. Same address, so that way.", s3end: "Packets can take different paths, so they arrive <b>out of order</b>.",
-    s4: "These reached Mia mixed up. The numbers tell her computer how to rebuild the photo. <b>Tap 1, then 2, 3, 4.</b>", s4end: "That is the Internet: cut, address, route, rebuild.", fly: "Finish", mia: "Mia", leo: "Leo", you: "You", router: "ROUTER", to: "To" },
-  es: { n: ["Enviar una foto", "Cortarla", "Tú eres el router", "Reconstruirla"],
-    s1: "Quieres enviar esta foto a Mia. Su ordenador tiene una <b>dirección</b>, un número como la dirección de una casa: <b>20.5.1.8</b>.", b1: "Enviar a Mia",
-    s2: "Una foto es demasiado grande para enviarla entera. <b>Toca la foto</b> para cortarla en <b>paquetes</b>.", s2b: "Cada paquete lleva escrito <b>a dónde va</b> (la dirección) y <b>su número</b> (1, 2, 3, 4).", next: "Siguiente",
-    s3: "Un <b>router</b> es como una oficina de correos. Lee la dirección del paquete y elige el cable que coincide. <b>Toca el cable correcto.</b>", s3no: "Ese cable va a Leo. Lee la dirección del paquete.", s3ok: "Bien. Misma dirección, por ahí.", s3end: "Los paquetes pueden ir por caminos distintos y llegan <b>desordenados</b>.",
-    s4: "Estos le llegaron a Mia mezclados. Los números permiten reconstruir la foto. <b>Toca 1, luego 2, 3, 4.</b>", s4end: "Así es Internet: cortar, dirigir, encaminar y reconstruir.", fly: "Terminar", mia: "Mia", leo: "Leo", you: "Tú", router: "ROUTER", to: "Para" }
-};
-const CSS = `
-.pl1{position:absolute;inset:0;z-index:15;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;color:#fff;font:600 16px/1.45 system-ui;text-align:center;background:radial-gradient(120% 80% at 50% 0,#1b2466,#050720 70%)}
-.pl1-steps{display:flex;gap:6px}.pl1-steps i{width:34px;height:6px;border-radius:4px;background:#ffffff2e}.pl1-steps i.on{background:#ffd23f;box-shadow:0 0 10px #ffd23f}
-.pl1 h2{margin:0;font:900 22px system-ui;color:#ffd23f}.pl1 p{margin:0;max-width:30rem;min-height:4.3em}.pl1 p b{color:#7fe9ff}
-.pl1-scene{position:relative;width:min(340px,100%);height:330px;flex:none}
-.pl1-node{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;font:800 13px system-ui}
-.pl1-node .ic{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;font-size:38px;background:linear-gradient(145deg,#26337f,#111a4d);border:2px solid #6f86ff;box-shadow:0 10px 24px #0008,0 0 18px #4a62ff55}
-.pl1-node code{background:#000a;border-radius:8px;padding:2px 8px;font:800 13px ui-monospace,monospace;color:#ffd23f}
-.pl1-photo{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border:0;padding:0;background:none;cursor:pointer;display:grid;grid-template-columns:1fr 1fr;gap:0;transition:gap .5s}
-.pl1-photo.cut{gap:30px;width:230px;height:230px;margin:-115px 0 0 -115px}
-.pl1-pk{position:relative;border-radius:8px;background-size:200% 200%;transition:box-shadow .3s}.pl1-photo.cut .pl1-pk{box-shadow:0 0 0 3px #ffd23f,0 8px 18px #000a}
-.pl1-pk em{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);white-space:nowrap;font:800 11px ui-monospace,monospace;background:#fff7df;color:#3a2a00;border-radius:6px;padding:1px 6px;opacity:0;transition:opacity .4s .3s;font-style:normal}.pl1-photo.cut em{opacity:1}
-.pl1-wire{position:absolute;inset:0;width:100%;height:100%}.pl1-wire path{fill:none;stroke-width:10;stroke-linecap:round;opacity:.55}.pl1-wire path.flow{stroke-width:3;stroke-dasharray:4 14;opacity:1;animation:pl1f .8s linear infinite}@keyframes pl1f{to{stroke-dashoffset:-18}}
-.pl1-mail{position:absolute;width:74px;margin:-30px 0 0 -37px;background:#fff7df;color:#3a2a00;border-radius:10px;border:3px solid #e3a21f;font:900 12px system-ui;padding:4px 2px;box-shadow:0 8px 20px #000a;transition:left .7s cubic-bezier(.4,.1,.3,1),top .7s cubic-bezier(.4,.1,.3,1),opacity .2s .65s}
-.pl1-mail code{display:block;font:800 11px ui-monospace,monospace}
-.pl1-cable{position:absolute;transform:translate(-50%,-50%);min-width:112px;min-height:64px;border-radius:16px;border:3px solid var(--c);background:#0b1033f0;color:#fff;font:800 13px system-ui;cursor:pointer;box-shadow:0 0 16px var(--c)}.pl1-cable code{display:block;font:800 14px ui-monospace,monospace;color:var(--c)}
-.pl1-cable.no{animation:pp-no .3s}
-.pl1-grid{position:absolute;left:50%;top:4px;transform:translateX(-50%);width:180px;height:180px;display:grid;grid-template-columns:1fr 1fr;gap:4px}.pl1-grid span{border:2px dashed #ffffff55;border-radius:8px;display:grid;place-items:center;color:#ffffff77;font-weight:900;background-size:200% 200%}
-.pl1-tray{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:10px}.pl1-tray button{width:70px;height:70px;border-radius:12px;border:3px solid #ffd23f;background-size:200% 200%;color:#fff;font:900 26px system-ui;text-shadow:0 0 6px #000,0 0 10px #000;cursor:pointer}.pl1-tray button.no{animation:pp-no .3s}
-@media (prefers-reduced-motion:reduce){.pl1-wire path.flow{animation:none}.pl1-mail{transition:none}}`;
+/* Level 1 of Packet Post: the idea, before any flying. A 3D lesson, one zoom and one line at a time (standards 3v),
+   with three things to do by hand: cut the photo, be the router, rebuild the photo. */
+import { story3d } from "../../engine/pl-story3d.js?v=1";
 
-export function runLesson(G, { url, done }) {
-  if (!document.getElementById("pl1-css")) { const s = document.createElement("style"); s.id = "pl1-css"; s.textContent = CSS; document.head.append(s); }
-  const t = L[G.lang], box = G.el("", "pl1"); G.stage.append(box);
-  const bg = (k) => `background-image:url(${url});background-position:${(k % 2) * 100}% ${Math.floor(k / 2) * 100}%`;
-  const node = (x, y, icon, name, addr = "") => `<div class="pl1-node" style="left:${x}%;top:${y}%"><div class="ic">${icon}</div>${name}${addr ? `<code>${addr}</code>` : ""}</div>`;
-  const scene = (step, html) => { box.innerHTML = `<div class="pl1-steps">${[0, 1, 2, 3].map((i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div><h2>${t.n[step]}</h2><p aria-live="polite"></p><div class="pl1-scene">${html}</div><div class="pl1-act"></div>`; return { say: (h) => (box.querySelector("p").innerHTML = h), sc: box.querySelector(".pl1-scene"), act: box.querySelector(".pl1-act") }; };
-  const button = (host, label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "pk-btn"; b.textContent = label; b.onclick = () => { G.sfx.play("click"); fn(); }; host.append(b); };
+export function runLesson(G, { THREE, url, done }) {
+  const es = G.lang === "es";
+  const tex = new THREE.TextureLoader().load(url); tex.encoding = THREE.sRGBEncoding;
+  /* one quarter of the photo as a thick tile: 0 top left, 1 top right, 2 bottom left, 3 bottom right */
+  const tile = (k, k3) => { const g = new THREE.Group(), geo = new THREE.PlaneGeometry(1.5, 1.5), uv = geo.attributes.uv;
+    for (let n = 0; n < uv.count; n++) uv.setXY(n, (uv.getX(n) + (k % 2)) / 2, (uv.getY(n) + (k < 2 ? 1 : 0)) / 2);
+    const face = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex })); face.position.z = 0.13;
+    g.add(k3.box(1.56, 1.56, 0.22, 0xffd23f), face); return g; };
+  const screen = () => new THREE.MeshBasicMaterial({ color: 0x7fdcff });
+  const computer = (k, name, addr, col) => { const g = new THREE.Group();
+    g.add(k.box(1.9, 1.25, 0.16, 0x2a3170), k.mesh(new THREE.PlaneGeometry(1.7, 1.05), screen(), 0, 0, 0.09), k.box(0.22, 0.42, 0.14, 0xb9c2e8, 0, -0.82, -0.02), k.box(1, 0.1, 0.6, 0xb9c2e8, 0, -1.04, 0.1));
+    const who = k.label(name, 0.5, { fg: "#fff" }); who.position.set(0, 0.05, 0.3); const a = k.label(addr, 0.46, { fg: col }); a.position.set(0, 1, 0.2); g.add(who, a); return g; };
+  const envelope = (k, n) => { const g = new THREE.Group(); g.add(k.box(1.3, 0.85, 0.3, 0xfff1cf));
+    [[-0.3, -0.5], [0.3, 0.5]].forEach(([x, r]) => { const b = k.box(0.8, 0.07, 0.04, 0xe3a21f, x, 0.2, 0.17); b.rotation.z = r; g.add(b); });
+    const l = k.label(`${n} \u2192 20.5.1.8`, 0.4); l.position.set(0, -0.18, 0.3); g.add(l); return g; };
 
-  function address() {
-    const s = scene(0, `<svg class="pl1-wire" viewBox="0 0 340 330"><path d="M60 250 C60 120 280 220 280 80" stroke="#6f86ff"/><path class="flow" d="M60 250 C60 120 280 220 280 80" stroke="#7fe9ff"/></svg>${node(18, 76, "\uD83D\uDCF1", t.you)}${node(82, 24, "\uD83D\uDCBB", t.mia, "20.5.1.8")}<img src="${url}" alt="" style="position:absolute;left:8%;top:30%;width:92px;border-radius:12px;border:3px solid #fff;rotate:-6deg">`);
-    s.say(t.s1); button(s.act, t.b1, cut);
-  }
-  function cut() {
-    const s = scene(1, `<button type="button" class="pl1-photo" aria-label="${t.n[1]}">${[0, 1, 2, 3].map((k) => `<span class="pl1-pk" style="${bg(k)}"><em>${k + 1} \u2192 20.5.1.8</em></span>`).join("")}</button>`);
-    s.say(t.s2); const ph = s.sc.querySelector(".pl1-photo");
-    ph.onclick = () => { ph.onclick = null; ph.classList.add("cut"); G.sfx.play("levelup"); s.say(t.s2b); button(s.act, t.next, route); };
-  }
-  function route() {
-    const s = scene(2, `<svg class="pl1-wire" viewBox="0 0 340 330"><path d="M170 290 L170 180" stroke="#6f86ff"/><path d="M170 180 C120 150 80 130 70 60" stroke="#35e07a"/><path d="M170 180 C220 150 260 130 270 60" stroke="#ff5fd2"/></svg>${node(21, 13, "\uD83D\uDCBB", t.mia)}${node(79, 13, "\uD83D\uDDA5\uFE0F", t.leo)}<div class="pl1-node" style="left:50%;top:56%"><div class="ic" style="border-color:#ffd23f">\uD83D\uDCE1</div>${t.router}</div>
-      <button type="button" class="pl1-cable" style="left:19%;top:39%;--c:#35e07a" data-ok="1">${t.mia}<code>20.5.1.8</code></button><button type="button" class="pl1-cable" style="left:81%;top:39%;--c:#ff5fd2">${t.leo}<code>31.9.4.2</code></button>`);
-    s.say(t.s3); const order = [3, 1, 4, 2]; let i = 0, busy = false, mail;
-    const load = () => { mail = document.createElement("div"); mail.className = "pl1-mail"; mail.style.left = "50%"; mail.style.top = "89%"; mail.innerHTML = `\u2709 ${order[i]}<code>${t.to} 20.5.1.8</code>`; s.sc.append(mail); };
-    load();
-    s.sc.querySelectorAll(".pl1-cable").forEach((b) => (b.onclick = () => {
-      if (busy) return;
-      if (!b.dataset.ok) { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); G.sfx.play("wrong"); s.say(t.s3no); return; }
-      busy = true; G.sfx.play("pickup"); s.say(t.s3ok); const m = mail; m.style.left = "21%"; m.style.top = "13%"; m.style.opacity = 0;
-      setTimeout(() => { m.remove(); if (++i < order.length) { busy = false; load(); } else { s.say(t.s3end); button(s.act, t.next, build); } }, 800);
-    }));
-  }
-  function build() {
-    const s = scene(3, `<div class="pl1-grid">${[0, 1, 2, 3].map((k) => `<span>${k + 1}</span>`).join("")}</div><div class="pl1-tray">${[2, 0, 3, 1].map((k) => `<button type="button" data-k="${k}" style="${bg(k)}">${k + 1}</button>`).join("")}</div>`);
-    s.say(t.s4); let next = 0; const slots = s.sc.querySelectorAll(".pl1-grid span");
-    s.sc.querySelectorAll(".pl1-tray button").forEach((b) => (b.onclick = () => {
-      const k = +b.dataset.k; if (k !== next) { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); G.sfx.play("wrong"); return; }
-      b.style.visibility = "hidden"; slots[k].textContent = ""; slots[k].style.cssText = bg(k) + ";border:0"; G.sfx.play("pickup");
-      if (++next === 4) { G.sfx.play("levelup"); s.say(t.s4end); button(s.act, t.fly, () => { box.remove(); done(); }); }
-    }));
-  }
-  address();
-  return () => box.remove();
+  const sets = {
+    net: (k) => { const g = new THREE.Group();
+      const mia = computer(k, "Mia", "20.5.1.8", "#35e07a"); mia.position.set(-2, 2.6, 0); mia.userData.tap = "mia";
+      const leo = computer(k, "Leo", "31.9.4.2", "#ff7ae0"); leo.position.set(2, 2.6, 0); leo.userData.tap = "leo";
+      const phone = new THREE.Group(); phone.position.set(0, -3, 0); phone.add(k.box(1.15, 2.1, 0.22, 0x1b1f3a), k.mesh(new THREE.PlaneGeometry(0.95, 1.8), screen(), 0, 0, 0.12));
+      const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshBasicMaterial({ map: tex })); pic.position.z = 0.14; phone.add(pic);
+      const router = new THREE.Group(); router.add(k.box(2, 0.6, 1, 0x343c86));
+      [-0.75, 0.75].forEach((x) => router.add(k.cyl(0.05, 1, 0xc9d0f5, x, 0.75, -0.2), k.ball(0.11, 0xffd23f, x, 1.27, -0.2)));
+      const lamps = [-0.6, -0.2, 0.2, 0.6].map((x) => { const b = k.ball(0.09, new THREE.MeshBasicMaterial({ color: 0x3dff8a }), x, 0, 0.52); router.add(b); return b; });
+      const sign = k.label("ROUTER", 0.45, { fg: "#fff" }); sign.position.set(0, -0.65, 0.5); router.add(sign);
+      const road = (pts, col, key) => { const t = k.tube(pts, 0.14, k.mat(col, { emissive: k.lin(col), emissiveIntensity: 0.5 })); if (key) t.userData.tap = key; return t; };
+      g.add(mia, leo, phone, router, road([[0, -2, 0], [0, -1, -0.3], [0, -0.2, 0]], 0x6f86ff), road([[-0.5, 0.2, 0], [-1.7, 0.5, 0.2], [-2, 1.5, 0]], 0x35e07a, "mia"), road([[0.5, 0.2, 0], [1.7, 0.5, 0.2], [2, 1.5, 0]], 0xff5fd2, "leo"));
+      let mail = null, from = 0;
+      const set = { group: g, order: [3, 1, 4, 2], n: 0, busy: false,
+        load() { set.clear(); mail = envelope(k, set.order[set.n]); mail.position.set(0, -1.1, 0.8); g.add(mail); from = 0; },
+        send(t) { from = t; }, clear() { if (mail) g.remove(mail); mail = null; },
+        tick(t) { lamps.forEach((l, n) => (l.visible = Math.sin(t * 6 + n * 1.7) > -0.3));
+          if (!mail) return; if (from) { const f = Math.min(1, (t - from) / 0.7); mail.position.set(-2 * f, -1.1 + 3.4 * f, 0.8); mail.scale.setScalar(1 - f * 0.5); } else mail.position.y = -1.1 + Math.sin(t * 4) * 0.08; } };
+      return set; },
+    photo: (k) => { const g = new THREE.Group(), bits = [0, 1, 2, 3].map((n) => { const m = tile(n, k); m.userData.tap = "photo"; const l = k.label(`${n + 1} \u2192 20.5.1.8`, 0.34); l.position.set(0, -0.52, 0.4); l.visible = false; m.add(l); g.add(m); return { m, l, x: n % 2 ? 1 : -1, y: n < 2 ? 1 : -1 }; });
+      const set = { group: g, cut: 0, tick(t) { const f = set.cut ? Math.min(1, (t - set.cut) / 0.8) : 0; bits.forEach((b) => { b.m.position.set(b.x * (0.78 + f * 0.45), b.y * (0.78 + f * 0.45), 0); b.m.rotation.y = f * b.x * 0.18; b.l.visible = f > 0.6; }); } };
+      return set; },
+    tray: (k) => { const g = new THREE.Group(), slot = (n) => [n % 2 ? 0.8 : -0.8, n < 2 ? 3 : 1.4, 0];
+      [0, 1, 2, 3].forEach((n) => { const s = k.box(1.54, 1.54, 0.06, k.mat(0x2a3170, { transparent: true, opacity: 0.55 })); s.position.set(...slot(n)); const l = k.label(String(n + 1), 0.6, { fg: "#8f9bdc" }); l.position.set(0, 0, 0.2); s.add(l); g.add(s); });
+      const bits = [2, 0, 3, 1].map((n, i) => { const m = tile(n, k); m.userData.tap = "p" + n; const l = k.label(String(n + 1), 0.55); l.position.set(0, 0, 0.45); m.add(l); g.add(m); const home = [(i - 1.5) * 1.18, -0.6 + (i % 2 ? -0.35 : 0.35), 0]; m.position.set(...home); m.scale.setScalar(0.66); return { n, m, l, home, placed: false, no: -9 }; });
+      return { group: g, next: 0, place(n) { bits.find((b) => b.n === n).placed = true; }, shake(n, t) { bits.find((b) => b.n === n).no = t; },
+        tick(t, age, step, dt) { bits.forEach((b, i) => { const to = b.placed ? slot(b.n) : b.home, e = Math.min(1, dt * 8), p = b.m.position; p.x += (to[0] - p.x) * e; p.y += (to[1] - p.y) * e; p.z += ((b.placed ? 0.1 : 0.3) - p.z) * e;
+          b.m.scale.setScalar(b.m.scale.x + ((b.placed ? 1 : 0.66) - b.m.scale.x) * e); b.l.visible = !b.placed; b.m.rotation.z = b.placed ? 0 : Math.sin(t * 1.6 + i * 2) * 0.12 + (t - b.no < 0.4 ? Math.sin(t * 45) * 0.2 : 0); }); } }; }
+  };
+
+  const steps = [
+    { set: "net", at: [0, 0, 0], r: 4.4, dir: [0, 0.15, 1], en: ["Send a photo to Mia", "From your phone, far away"], es: ["Envía una foto a Mia", "Desde tu móvil, muy lejos"] },
+    { set: "net", at: [-2, 2.8, 0], r: 1.6, dir: [0.2, 0.1, 1], en: ["Every computer has an address", "Mia's is 20.5.1.8"], es: ["Cada ordenador tiene dirección", "La de Mia es 20.5.1.8"] },
+    { set: "photo", at: [0, 0, 0], r: 2.4, dir: [-0.2, 0.15, 1], en: ["Too big to send whole", "Tap the photo to cut it"], es: ["Demasiado grande para enviarla", "Toca la foto para cortarla"],
+      tap: (key, api, set) => { set.cut = api.t; G.sfx.play("levelup"); api.say(es ? "¡Cuatro paquetes!" : "Four packets!", es ? "Ahora caben por el cable" : "Now they fit down the cable"); return true; } },
+    { set: "photo", at: [-1.2, 1.2, 0], r: 1.25, dir: [0.15, 0.05, 1], en: ["Each packet has a label", "Where to go, and its number"], es: ["Cada paquete lleva etiqueta", "A dónde va y su número"] },
+    { set: "net", at: [0, 0, 0], r: 1.7, dir: [-0.3, 0.3, 1], enter: (set) => set.clear(), en: ["This is a router", "It reads the address"], es: ["Esto es un router", "Lee la dirección"] },
+    { set: "net", at: [0, 0.6, 0], r: 3.4, dir: [0, 0.2, 1], enter: (set) => { set.n = 0; set.load(); }, en: ["You are the router", "Tap the way to 20.5.1.8"], es: ["Tú eres el router", "Toca el camino a 20.5.1.8"],
+      tap: (key, api, set) => { if (set.busy) return; if (key !== "mia") { G.sfx.play("wrong"); api.say(es ? "Ese va a Leo" : "That one goes to Leo", es ? "Busca 20.5.1.8" : "Look for 20.5.1.8"); return; }
+        G.sfx.play("pickup"); set.send(api.t);
+        if (set.n === 3) { api.say(es ? "¡Todos enviados!" : "All sent!", es ? "Misma dirección, mismo camino" : "Same address, same way"); return true; }
+        set.busy = true; setTimeout(() => { set.busy = false; if (!api.open) return; set.n++; set.load(); api.say(es ? "¡Bien! Otro más" : "Yes! Another one", es ? `Quedan ${4 - set.n}` : `${4 - set.n} to go`); }, 800); } },
+    { set: "tray", at: [0, 1, 0], r: 2.9, dir: [0, 0.1, 1], en: ["They arrive mixed up", "Some were faster than others"], es: ["Llegan desordenados", "Unos corrieron más que otros"] },
+    { set: "tray", at: [0, 1, 0], r: 2.9, dir: [0, 0.1, 1], en: ["Tap 1, then 2, 3, 4", "The numbers rebuild the photo"], es: ["Toca 1, luego 2, 3, 4", "Los números rehacen la foto"],
+      tap: (key, api, set) => { const n = +key.slice(1); if (n !== set.next) { set.shake(n, api.t); G.sfx.play("wrong"); return; } set.place(n); set.next++; G.sfx.play("pickup");
+        if (set.next === 4) { G.sfx.play("levelup"); api.say(es ? "¡La foto ha llegado!" : "The photo is there!", es ? "Así funciona Internet" : "That is how the Internet works"); return true; } } },
+    { set: "tray", at: [0, 2.2, 0], r: 2.2, dir: [0.2, 0.1, 1], en: ["Cut, address, send, rebuild", "Now you fly as a packet"], es: ["Cortar, dirigir, enviar, unir", "Ahora vuelas como paquete"] }
+  ];
+  const s = story3d(G, { THREE, id: "packet-post", sets, steps, done, ok: es ? "¡A volar!" : "Fly!" });
+  return () => s.close();
 }

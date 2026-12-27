@@ -5,7 +5,7 @@ import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { LEVELS, ABIL, create, act, endTurn } from "./sim.js?v=1";
 import { makeBody } from "./body.js?v=1";
 let body = null, lunge = 0;

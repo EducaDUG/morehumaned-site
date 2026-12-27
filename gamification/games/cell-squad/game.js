@@ -5,9 +5,10 @@ import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
-import { meetScenes, whyScenes, doctorScenes, TIPS, STEPS, WORDS } from "./germs.js?v=2";
-import { comic } from "../../engine/pl-tour.js?v=2";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
+import { TIPS, STEPS, WORDS } from "./germs.js?v=2";
+import { story3d } from "../../engine/pl-story3d.js?v=1";
+import { scenes } from "./story.js?v=1";
 
 const G = createGame({ id: "cell-squad", name: { en: "Cell Squad", es: "Escuadrón celular" }, levels: 6, theme: { bg: "#1a0610", sig: "#ff8aa8" }, help: {
   en: { title: "How to play", ok: "Got it", items: [["Goal", "Stop the germs before they pass you."], ["Do this", "Drag to steer into germs and swallow them. Slimy capsule? Touch it once to take a sample, then fire ANTIBODIES. High fever? Visit the doctor."], ["Tip", "The arrow points to the next germ."]] },
@@ -60,15 +61,16 @@ const hudShow = (on) => { [top, coach, arrow, fire, ask].forEach((e) => (e.style
 /* ---------- picture stories: the game waits while you watch ---------- */
 let card = null; const queue = [];
 function closeCard() { queue.length = 0; if (card) card.close(); card = null; }
-function show(scenes, o = {}) {
-  if (card) return queue.push([scenes, o]);
+function show(kind, id, o = {}) {
+  if (card) return queue.push([kind, id, o]);
   const after = (fn) => () => { card = null; fn && fn(); const next = queue.shift(); if (next) show(...next); };
-  card = comic(G.stage, scenes, { lang: G.lang, sfx: G.sfx, done: after(), ...o, buttons: o.buttons && o.buttons.map(([l, fn]) => [l, after(fn)]) });
+  const s = scenes({ makeGerm, makeMe, antibody, uT }, G.lang)[kind](id);
+  card = story3d(G, { THREE, id: kind + (id || ""), ...s, ok: o.ok, done: after(o.done), bg: 0x2a0a1e });
 }
-const meet = (id) => show(meetScenes(id, G.lang), { ok: G.lang === "es" ? "¡A por ella!" : "Get it!" });
-const why = () => show(whyScenes(G.lang));
+const meet = (id) => show("meet", id, { ok: G.lang === "es" ? "¡A por ella!" : "Get it!" });
+const why = () => show("why");
 /* very ill: the doctor visit and the antibiotic are shown, then they clear the germs. Never a fail */
-const doctor = () => show(doctorScenes(G.lang), { buttons: [[WORDS[G.lang].take, cure]] });
+const doctor = () => show("doctor", null, { ok: WORDS[G.lang].take, done: cure });
 function cure() {
   if (!S) return; S.cured = 3.2; S.sincePast = 0; G.sfx.play("levelup"); G.toast(WORDS[G.lang].work, 3000);
   S.germs.filter((g) => !g.eaten).forEach((g) => { g.eaten = S.t; if (wave() && g.id === wave()[0]) S.got++; });
@@ -221,7 +223,7 @@ function guide(near) {
 }
 
 /* ---------- start ---------- */
-function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; if (!card) update(dt); renderer.render(scene, camera); }
+function frame(t) { if (!running) return; requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.05, (t - (frame.l || t)) / 1000)); frame.l = t; if (card) return; update(dt); renderer.render(scene, camera); }
 fire.addEventListener("pointerdown", (e) => { e.preventDefault(); shoot(); }); fire.addEventListener("keydown", (e) => { if (e.key === "Enter") shoot(); });
 addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = 1; if (running && e.key === " ") { e.preventDefault(); shoot(); } }); addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = 0));
 (async () => {

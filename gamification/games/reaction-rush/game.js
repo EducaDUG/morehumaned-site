@@ -7,7 +7,7 @@ import { room } from "../../engine/pl-rooms.js?v=3";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { ATOM, MOL, NAME, fmt, RECIPES, LEVELS, match, tally } from "./chem.js?v=1";
 
 const G = createGame({ id: "reaction-rush", name: { en: "Reaction Rush", es: "Prisa química" }, levels: LEVELS.length, theme: { bg: "#0d1b24", sig: "#7affc8" } });

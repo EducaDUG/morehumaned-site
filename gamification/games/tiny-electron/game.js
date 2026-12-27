@@ -6,9 +6,11 @@
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { dress } from "./world.js?v=1";
 import { ride } from "./ride.js?v=3";
+import { electronStory } from "./story.js?v=1";
+import { firstTime } from "../../engine/pl-story3d.js?v=1";
 
 const G = createGame({ id: "tiny-electron", name: { en: "Tiny Electron", es: "Electrón diminuto" }, levels: 12, theme: { bg: "#04121a", sig: "#5df2ff" } });
 const music = createMusic(G, { root: 57, bpm: 116, scale: [0,3,5,7,10], prog: [[0,[0,3,7]],[-4,[0,4,7]],[-2,[0,4,7]],[-5,[0,3,7]]], pad: 0.025, bass: 0.09, bassType: "sawtooth", arp: { p: 0.8, every: 1, pattern: [0,1,2,1,3,2,1,2], type: "square", vol: 0.028 }, hat: 0.018, reverb: 0.3, vol: 0.5 });
@@ -159,5 +161,5 @@ async function init() { THREE = await loadThree(); try { renderer = new THREE.We
     if (two.size > 1) { const p = [...two.values()], mx = (p[0][0] + p[1][0]) / 2, my = (p[0][1] + p[1][1]) / 2; if (pinch) { eye.yaw += (mx - pinch[0]) * 0.008; if (Math.abs(my - pinch[1]) > 40) { eye.i = Math.max(0, Math.min(2, eye.i + (my > pinch[1] ? 1 : -1))); pinch = [mx, my]; return; } pinch[0] = mx; } else pinch = [mx, my]; return; }
     if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, m = Math.min(1, Math.hypot(dx, dy) / 45); const a = Math.atan2(dy, dx); drag.dx = Math.cos(a) * m; drag.dz = Math.sin(a) * m; stick.firstChild.style.transform = `translate(${Math.cos(a) * m * 28}px,${Math.sin(a) * m * 28}px)`; });
   const up = (e) => { two.delete(e.pointerId); pinch = null; stop(); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); viewButtons(); return true; }
-(async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Tiny Electron", es: "Electrón diminuto" })}</h2><p>${T("intro")}</p><button class="pk-btn" id="te-go">${T("go")}</button>`); intro.querySelector("#te-go").onclick = () => { G.sfx.play("levelup"); music.start(); voice.speak("intro", true); G.menu((n) => startLevel(n), T("intro")); }; })();
+(async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Tiny Electron", es: "Electrón diminuto" })}</h2><button class="pk-btn" id="te-go">${T("go")}</button>`); intro.querySelector("#te-go").onclick = () => { G.sfx.play("levelup"); music.start(); const menu = () => G.menu((n) => startLevel(n), G.t({ en: "Roll to the LED and light it", es: "Rueda hasta el LED y enciéndelo" })); if (firstTime("tiny-electron")) { G.closeScreen?.(); electronStory(G, THREE, menu); } else menu(); }; })();
 window.__te = { get S() { return S; }, startLevel, update, onEdge, solveNet, LV };

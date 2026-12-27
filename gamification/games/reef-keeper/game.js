@@ -3,7 +3,7 @@
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { LEVELS, SP, create, add, step, inGoal } from "./sim.js?v=2";
 import { makeReef } from "./reef.js?v=1";
 const G = createGame({ id: "reef-keeper", name: { en: "Reef Keeper", es: "Guardián del arrecife" }, levels: LEVELS.length, theme: { bg: "#06202e", sig: "#4adfd0" } });

@@ -1,7 +1,7 @@
 /* Volt Courier: ride an e-bike through a hilly night city, seen from behind. Choose each turn; every street costs real energy. */
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { LEVELS, N, MODES, city, adjacent, leg, stars } from "./sim.js?v=1";
 import { buildCity } from "./city3d.js?v=1";

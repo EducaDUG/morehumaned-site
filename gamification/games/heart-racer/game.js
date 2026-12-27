@@ -8,8 +8,10 @@ import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { ORDER, PARTS, diagram, mark } from "./atlas.js?v=2";
+import { heartStory } from "./story.js?v=1";
+import { firstTime } from "../../engine/pl-story3d.js?v=1";
 
 const G = createGame({ id: "heart-racer", name: { en: "Heart Racer", es: "Carrera cardíaca" }, levels: 6, theme: { bg: "#1a050c", sig: "#ff5a72" } });
 const music = createMusic(G, { root: 45, bpm: 110, vol: 0.45, reverb: 0.4, scale: [0, 2, 3, 5, 7, 8, 10], prog: [[0, [0, 3, 7]], [-4, [0, 4, 7]], [-2, [0, 4, 7]], [-5, [0, 3, 7]]], pad: 0.04, bass: 0.13, arp: { p: 0.6, every: 2, pattern: [0, 2, 1, 3, 2, 4], vol: 0.035 }, hat: 0.012 });
@@ -230,9 +232,9 @@ async function init() { THREE = await loadThree(); try { renderer = new THREE.We
 let demo = false; /* the blood waits during the opening */
 const run = (i, from) => { startLevel(i, from); init.own(); paintStat(); demo = false; if (i === 0) setTimeout(() => (demo = intro(G, "heart-racer", null, null, [{ xy: [0.5, 0.45], r: 80, en: ["You ride the blood", "Drag to steer"], es: ["Viajas con la sangre", "Arrastra para girar"] }, { el: ".hr-surge", en: ["This is your heartbeat", "Each push moves you on"], es: ["Este es tu latido", "Cada empujón te mueve"] }, { el: ".hr-map", r: 60, en: ["The heart map", "See where you are"], es: ["El mapa del corazón", "Mira dónde estás"] }], { done: () => (demo = false) })), 1500); };
 (async () => { if (!(await init())) return;
-  const s0 = G.screen(`<div class="hr-intro"><h2>${G.t({ en: "Heart Racer", es: "Carrera cardíaca" })}</h2>${diagram(G.lang, true)}<p>${T("intro")}</p><button class="pk-btn" id="hr-go">${T("go")}</button></div>`);
+  const s0 = G.screen(`<div class="hr-intro"><h2>${G.t({ en: "Heart Racer", es: "Carrera cardíaca" })}</h2>${diagram(G.lang, true)}<button class="pk-btn" id="hr-go">${T("go")}</button></div>`);
   const svg = s0.querySelector("svg"); let k = 0, f = 0; const tour = setInterval(() => { if (!svg.isConnected) return clearInterval(tour); f += 0.09; if (f > 1) { f = 0; k = (k + 1) % ORDER.length; } mark(svg, ORDER[k], f); }, 90);
-  s0.querySelector("#hr-go").onclick = () => { G.sfx.play("levelup"); music.start(); G.menu((n) => run(n), T("intro")); }; })();
+  s0.querySelector("#hr-go").onclick = () => { G.sfx.play("levelup"); music.start(); const menu = () => G.menu((n) => run(n), G.t({ en: "Ride the blood round your body", es: "Viaja en la sangre por tu cuerpo" })); if (firstTime("heart-racer")) { G.closeScreen(); heartStory(G, THREE, menu); } else menu(); }; })();
 /* menu and win screens call startLevel directly, so give it the lights and the meter too */
 const baseStart = startLevel; startLevel = function (i, from) { baseStart(i, from); init.own(); paintStat(); };
 window.__hr = { get S() { return S; }, snap: (id, off) => { S.d = START[id] + off; S.seg = ""; S.valves.forEach((v) => (v.passed = v.d < S.d)); S.forks.forEach((f) => (f.done = f.d < S.d)); const c = centre(S.d - 6.2); camera.position.set(c.x, c.y + 1.2, c.z); update(0.016); scene.fog.color.copy(lin(SEG[S.seg][3])); scene.background.copy(scene.fog.color); renderer.render(scene, camera); return S.seg; }, startLevel: (i, from) => startLevel(i, from), update, openAtlas, START, LOOP };

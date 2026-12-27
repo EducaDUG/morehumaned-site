@@ -2,10 +2,11 @@
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { LEVELS, height, slope, newRun, step, stars } from "./sim.js?v=1";
 import { street } from "./street.js?v=1";
+import { science } from "../../engine/pl-science.js?v=1";
 let town = null, lane = -2.3, want = -2.3, dragX = null;
 const G = createGame({ id: "fuel-run", name: { en: "Fuel Run", es: "Ruta de combustible" }, levels: LEVELS.length, theme: { bg: "#f6b26b", sig: "#ffd54a" } });
 const music = createMusic(G, { root: 55, bpm: 104, scale: [0, 2, 4, 7, 9], prog: [[0, [0, 4, 7]], [5, [0, 4, 7]], [-3, [0, 3, 7]], [7, [0, 4, 7]]], pad: 0.025, bass: 0.09, arp: { p: 0.6, every: 2, pattern: [0, 2, 4, 1, 3], type: "triangle", vol: 0.04 }, hat: 0.012, vol: 0.5 });
@@ -68,7 +69,7 @@ function update(dt) {
     for (const e of step(L, run, pedal, dt)) { if (e === "empty") { G.toast(T("empty"), 2100); G.sfx.play("wrong"); } if (e === "station") { G.toast(T("station")); G.sfx.play("correct"); } if (e === "refuelled") G.sfx.play("pickup"); if (e === "finish") { G.sfx.play("win"); finish(); } }
     if (pedal === "gas" && run.fuel > 0 && Math.random() < dt * 14) { const p = S3.ball(0.22, 0xdddddd, run.x - 1.9, height(L, run.x) + 0.7, lane, world, { transparent: true, opacity: 0.6 }); p.userData.a = 0; puffs.push(p); }
     const st = run.stations.find((q) => !q.done && q.x - run.x > 0 && q.x - run.x < 60);
-    h.set(`⛽ ${Math.round(run.fuel)} <i style="display:inline-block;width:64px;height:9px;border-radius:5px;background:linear-gradient(90deg,${run.fuel < 20 ? "#ff5a3d" : "#3fb6a8"} ${(run.fuel / L.fuel) * 100}%,#0006 0)"></i>`, `⏱ ${Math.round(run.t)}s`, `🏁 ${Math.max(0, Math.round(L.len - run.x))} m`, L.wind ? `💨 ←` : "", L.cargo ? "📦" : "");
+    h.set(`⛽ ${Math.round(run.fuel)} mL <i style="display:inline-block;width:64px;height:9px;border-radius:5px;background:linear-gradient(90deg,${run.fuel < 20 ? "#ff5a3d" : "#3fb6a8"} ${(run.fuel / L.fuel) * 100}%,#0006 0)"></i>`, `⏱ ${Math.round(run.t)}s`, `🏁 ${Math.max(0, Math.round(L.len - run.x))} m`, L.wind ? `💨 ←` : "", L.cargo ? "📦" : "");
     h.tip(st ? T("st") : lvl === 0 && run.t < 14 ? T("hint") : slope(L, run.x) < -0.08 ? "↘" : "");
   }
   for (let i = puffs.length - 1; i >= 0; i--) { const p = puffs[i]; p.userData.a += dt; p.position.y += dt; p.scale.setScalar(1 + p.userData.a * 2); if (p.userData.a > 0.7) { world.remove(p); puffs.splice(i, 1); } }
@@ -88,5 +89,13 @@ function update(dt) {
   G.onLang = () => { B.els.gas.textContent = T("gas"); B.els.brake.textContent = T("brake"); if (!live) menu(); };
   const menu = () => G.menu(start, { en: TX.en.intro, es: TX.es.intro });
   L = LEVELS[0]; build(0); run = newRun(L); S3.run(update); menu();
+  /* the science of the drive: one unit of fuel is one millilitre, which gives real car figures */
+  science(G, (u) => { if (!live || !run) return null; const gas = (B.held.gas || down.ArrowRight || down.d || down[" "]) && run.fuel > 0, used = run.used.roll + run.used.air + run.used.climb;
+    const now = gas && run.v > 1 ? (9.5 * 0.026 + 0.35 / run.v) * 100 : 0, trip = run.x > 5 ? (used / run.x) * 100 : 0;
+    return [
+      { k: { en: "Speed", es: "Velocidad" }, v: u.speed(run.v), f: { en: "right now", es: "ahora" }, u: 1, why: { en: "Speed is how far you go in each unit of time", es: "La velocidad es cuánto avanzas en cada unidad de tiempo" } },
+      { k: { en: "Average", es: "Media" }, v: u.speed(run.t > 0 ? run.x / run.t : 0), f: `${u.dist(run.x)} ÷ ${u.n(run.t)} s`, why: { en: "Average speed = total distance ÷ total time", es: "Velocidad media = distancia total ÷ tiempo total" } },
+      { k: { en: "Fuel use", es: "Consumo" }, v: run.x > 5 ? u.economy(trip) : "–", f: { en: `now ${now ? u.economy(now) : "0, coasting"}`, es: `ahora ${now ? u.economy(now) : "0, rodando"}` }, why: u.imperial ? { en: "Miles per gallon: how far one gallon takes you. Bigger is better", es: "Millas por galón: cuánto avanzas con un galón. Más es mejor" } : { en: "L per 100 km: fuel needed for 100 kilometres. Smaller is better", es: "L cada 100 km: gasolina para 100 kilómetros. Menos es mejor" } }
+    ]; });
   window.__g = { get run() { return run; }, start, update, LEVELS };
 })();
