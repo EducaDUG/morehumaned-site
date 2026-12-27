@@ -1,92 +1,120 @@
-/* Trail Rider: a motocross through red canyons, seen from behind the bike. Grab the word ending that finishes the phrase, hit the lip, keep the bike level. */
-import { lookAround } from "../../engine/pl-view.js?v=1";
+/* Trail Rider: a motorbike on a wild mountain road. Steer, gas and brake, and watch height turn into speed. */
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
-import { LEVELS, SEG, PICK, GAP, newRide, step, jump, stars, gapStart } from "./sim.js?v=1";
-const G = createGame({ id: "trail-rider", name: { en: "Trail Rider", es: "Rutas en moto" }, levels: LEVELS.length, theme: { bg: "#3a1430", sig: "#ffb84d" } });
-const music = createMusic(G, { root: 50, bpm: 138, scale: [0, 3, 5, 7, 10], prog: [[0, [0, 7, 12]], [-2, [0, 7, 12]], [-4, [0, 7, 12]], [-2, [0, 7, 12]]], pad: 0.012, bass: 0.11, bassType: "sawtooth", arp: { p: 0.7, every: 2, pattern: [0, 1, 2, 1], type: "square", vol: 0.022 }, hat: 0.03, vol: 0.45 });
-const voice = createVoice(G, music);
+import { units } from "../../engine/pl-science.js?v=1";
+import { firstTime } from "../../engine/pl-story3d.js?v=1";
+import { unbox } from "../../engine/pl-mystery.js?v=1";
+import { kit, particles } from "../sky-courier/world.js?v=1";
+import { LEVELS, STEP, HALF, buildRoad, obstacles, newRide, step, at, safeSpeed, ke, pe, stars } from "./sim.js?v=2";
+import { mountain, motorbike, place } from "./world.js?v=1";
+import { energyStory } from "./story.js?v=1";
+
+const G = createGame({ id: "trail-rider", name: { en: "Trail Rider", es: "Rutas en moto" }, levels: LEVELS.length, theme: { bg: "#1c3550", sig: "#ffb545" } });
+const music = createMusic(G, {});
 const TX = {
-  en: { intro: "Ride the canyon and learn Spanish. Grab the piece that completes the words to charge your turbo.", jump: "JUMP", back: "Lean back", fwd: "Lean forward", hint: "Ride into the low piece, or JUMP for the high one. In the air, lean to keep level.", gorge: "Gorge", right: "Turbo charged!", wrong: "Not that one", splash: "Splash!", ans: "It was", clean: "Perfect landing", wobble: "Wobbly landing", won: "Trail complete.",
-    l: ["First trail", "Three choices", "He and she", "Mixed canyon", "-ER ridge", "We together", "El or la", "Champion pass"] },
-  es: { intro: "Recorre el cañón y aprende inglés. Recoge la pieza que completa las palabras para cargar el turbo.", jump: "SALTAR", back: "Inclinar atrás", fwd: "Inclinar adelante", hint: "Pasa por la pieza baja o SALTA por la alta. En el aire, inclínate para nivelar.", gorge: "Barranco", right: "¡Turbo cargado!", wrong: "Esa no", splash: "¡Al agua!", ans: "Era", clean: "Aterrizaje perfecto", wobble: "Aterrizaje torcido", won: "Ruta completada.",
-    l: ["Primera ruta", "Tres opciones", "Con -es", "Cañón mixto", "Ahora mismo", "Ayer", "Plurales", "Paso de campeones"] },
+  en: { intro: "Ride the mountain road. Turn height into speed, and do not fly off the edge.", gas: "GAS", brake: "BRAKE", left: "Left", right: "Right", names: ["First climb", "The wooden bridge", "Tunnel pass", "Hairpin peak", "Cloud road", "The impossible road"],
+    fall: "Over the edge! Brake before bends", back: "Back at the last flag", scrape: "Ouch, the rock wall", "crash-bus": "You hit the bus!", "crash-truck": "You hit the truck!", "crash-rock": "Rock! Speed lost as heat", "crash-goat": "The goat is not impressed", checkpoint: "Flag saved", empty: "No fuel! Roll on your height energy", refill: "Refilled at the last flag", slow: "Too fast for this bend: BRAKE", won: "You made it!", free: "FREE SPEED: height is pushing you",
+    hint: "Hold GAS. Drag or use arrows to steer.", ke: "Moving", pe: "Height", fuel: "Fuel", heat: "Heat lost", whyK: "Kinetic energy = ½ × mass × speed². Twice the speed, four times the energy", whyP: "Potential energy = mass × 9.8 × height. Going down turns it into speed", whyF: "The engine turns fuel energy into movement and height", whyH: "Brakes, air and tyres turn movement into heat. Energy never vanishes" },
+  es: { intro: "Recorre la carretera de montaña. Convierte la altura en velocidad y no te salgas.", gas: "GAS", brake: "FRENO", left: "Izquierda", right: "Derecha", names: ["Primera subida", "El puente de madera", "Paso del túnel", "Pico de curvas", "Camino de nubes", "La ruta imposible"],
+    fall: "¡Al vacío! Frena antes de las curvas", back: "De vuelta a la última bandera", scrape: "¡Ay, la pared!", "crash-bus": "¡Chocaste con el autobús!", "crash-truck": "¡Chocaste con el camión!", "crash-rock": "¡Roca! Velocidad perdida en calor", "crash-goat": "La cabra no está contenta", checkpoint: "Bandera guardada", empty: "¡Sin gasolina! Rueda con tu altura", refill: "Depósito lleno en la última bandera", slow: "Muy rápido para la curva: FRENA", won: "¡Lo lograste!", free: "VELOCIDAD GRATIS: la altura te empuja",
+    hint: "Mantén GAS. Arrastra o usa las flechas.", ke: "Movimiento", pe: "Altura", fuel: "Gasolina", heat: "Calor", whyK: "Energía cinética = ½ × masa × velocidad². Doble velocidad, cuatro veces más energía", whyP: "Energía potencial = masa × 9,8 × altura. Al bajar se vuelve velocidad", whyF: "El motor convierte la energía de la gasolina en movimiento y altura", whyH: "Frenos, aire y ruedas convierten el movimiento en calor. La energía no desaparece" },
 };
 const T = (k) => TX[G.lang][k];
-const h = hud(G); let S3, L, s, lvl = 0, world, bike, wheels = [], rider, picks = [], live = false, tm = 0, B, down, dust = [];
-const full = (q) => (q.stem.includes("__") ? q.stem.replace("__", q.right) : q.stem.startsWith("__") ? q.right + q.stem.slice(2) : q.stem + q.right);
-const prompt = (q, got) => (q.stem.includes("__") ? q.stem.replace("__", got || "___") : q.stem + (got || "___"));
-function makeBike() {
-  const g = S3.group(0, 0, 0, world), body = S3.group(0, 0, 0, g);
-  wheels = [-1.05, 1.05].map((x) => { const w = S3.group(x, 0.55, 0, body); S3.cyl(0.55, 0.55, 0.35, 0x17171c, 0, 0, 0, w, undefined, 20).rotation.x = Math.PI / 2; S3.cyl(0.25, 0.25, 0.38, 0xc8ced8, 0, 0, 0, w, { metalness: 0.7, roughness: 0.3 }).rotation.x = Math.PI / 2; S3.box(0.9, 0.07, 0.4, 0x666a72, 0, 0, 0, w); return w; });
-  const o = { roughness: 0.3, metalness: 0.25 };
-  S3.box(1.3, 0.42, 0.55, 0xff7a1a, 0.1, 1.05, 0, body, o); S3.box(0.9, 0.2, 0.45, 0x1b1b2e, -0.65, 1.3, 0, body); S3.box(0.7, 0.5, 0.5, 0x55585f, 0, 0.7, 0, body, { metalness: 0.6 });
-  const fork = S3.cyl(0.07, 0.07, 1.3, 0xc8ced8, 0.86, 1.05, 0, body); fork.rotation.z = 0.35; S3.box(0.15, 0.12, 0.9, 0x1b1b2e, 0.62, 1.66, 0, body);
-  rider = S3.group(-0.25, 1.35, 0, body); const torso = S3.box(0.5, 0.95, 0.6, 0x2f6fd0, 0.15, 0.5, 0, rider); torso.rotation.z = -0.4; S3.ball(0.36, 0xfff3d6, 0.5, 1.2, 0, rider); S3.box(0.2, 0.18, 0.55, 0x1b1b2e, 0.78, 1.2, 0, rider);
-  const leg = S3.box(0.75, 0.24, 0.66, 0x24314f, 0.3, 0, 0, rider); leg.rotation.z = -0.15; const arm = S3.box(0.85, 0.17, 0.72, 0x2f6fd0, 0.62, 0.55, 0, rider); arm.rotation.z = -0.3;
-  return g;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const h = hud(G); let S3, K, L, q, road, obs, land, bike, fx, lvl = 0, live = false, tm = 0, B, down, drag = 0, camPos = null, camLook = null, shake = 0, lastWarn = 0, lastPanel = 0;
+
+/* ---------- the energy bars, in their own strip under the road ---------- */
+const css = document.createElement("style"); css.textContent = `
+.tr-en{flex:none;background:#0b1020;border-top:2px solid #ffb54566;color:#fff;font:700 11px system-ui;padding:4px 8px 5px}
+.tr-en[hidden]{display:none}
+.tr-en .top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px}.tr-en .top b{font:900 17px system-ui;color:#ffd23f}
+.tr-en button{font:inherit;color:inherit;border:1px solid #ffffff33;background:#151d38;border-radius:8px;min-width:44px;min-height:26px;cursor:pointer}
+.tr-en .row{display:grid;grid-template-columns:78px 1fr 58px;align-items:center;gap:6px;width:100%;border:0;background:none;padding:0;min-height:17px;text-align:left}
+.tr-en .row i{height:10px;border-radius:6px;background:#ffffff1e;overflow:hidden;display:block}.tr-en .row i u{display:block;height:100%;width:0;border-radius:6px;transition:width .12s linear}
+.tr-en .row em{font-style:normal;text-align:right;color:#cfe9ff}
+.tr-why{position:absolute;left:8px;right:8px;top:26%;z-index:45;pointer-events:none;text-align:center;font:800 15px/1.35 system-ui;color:#fff;background:rgba(8,10,26,.95);border:2px solid #ffb545;border-radius:14px;padding:10px}`;
+document.head.append(css);
+const panel = document.createElement("div"); panel.className = "tr-en"; panel.hidden = true; G.stage.after(panel);
+const ROWS = [["ke", "#3fd0ff", "whyK"], ["pe", "#ffd23f", "whyP"], ["fuel", "#6fe06f", "whyF"], ["heat", "#ff6a4a", "whyH"]];
+function buildPanel() {
+  panel.innerHTML = `<div class="top"><span class="sp"></span><span class="ht"></span><button type="button" class="u"></button></div>` + ROWS.map(([k, c]) => `<button type="button" class="row" data-k="${k}"><span>${T(k)}</span><i><u style="background:${c}"></u></i><em></em></button>`).join("");
 }
+panel.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.classList.contains("u")) { try { localStorage.setItem("pl-units", units.imperial ? "metric" : "imperial"); } catch {} location.reload(); return; }
+  const why = ROWS.find((r) => r[0] === b.dataset.k)?.[2]; if (!why) return; document.querySelectorAll(".tr-why").forEach((x) => x.remove()); const d = G.el(T(why), "tr-why"); G.stage.append(d); setTimeout(() => d.remove(), 5000); };
+function paintPanel() {
+  if (tm - lastPanel < 0.1) return; lastPanel = tm; const p = at(road, q.s), K0 = ke(q.v), P0 = pe(p.h), top = Math.max(pe(q.top), ke(25)) * 1.05, kj = (v) => `${Math.round(v / 1000)} kJ`;
+  panel.querySelector(".sp").innerHTML = `<b>${units.speed(Math.abs(q.v))}</b>`; panel.querySelector(".ht").innerHTML = `${T("pe")} <b>${units.dist(p.h)}</b>`; panel.querySelector(".u").textContent = units.imperial ? "⇄ km" : "⇄ mi";
+  const vals = [[K0 / top, kj(K0)], [P0 / top, kj(P0)], [q.fuel / (L.fuel * 1000), kj(q.fuel)], [q.heat / (L.fuel * 1000), kj(q.heat)]];
+  panel.querySelectorAll(".row").forEach((row, i) => { row.querySelector("u").style.width = Math.min(100, vals[i][0] * 100) + "%"; row.querySelector("em").textContent = vals[i][1]; });
+}
+
+/* ---------- engine sound ---------- */
+let ac = null, motor = null;
+function audio() { if (ac) return ac.resume(); const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = "sawtooth"; f.type = "lowpass"; f.frequency.value = 500; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(ac.destination); o.start(); motor = { o, g }; }
+
 function build(i) {
-  if (world) S3.scene.remove(world); world = S3.group(); L = LEVELS[i]; dust = []; picks = [];
-  let r = 5; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, end = L.gaps * SEG + 60;
-  let from = -40;
-  for (let k = 0; k <= L.gaps; k++) { const to = k < L.gaps ? gapStart(k) : end; S3.box(to - from, 8, 7, 0xb5573a, (from + to) / 2, -4.05, 0, world); S3.box(to - from, 0.25, 7.2, 0xe09a5a, (from + to) / 2, -0.1, 0, world); from = k < L.gaps ? (k + 1) * SEG : to; }
-  for (let k = 0; k < L.gaps; k++) { const gw = SEG - GAP, cx = gapStart(k) + gw / 2; S3.box(gw, 0.4, 14, 0x2fb6d8, cx, -7.6, 0, world, { emissive: 0x0a4a66, roughness: 0.15 }); for (const x of [gapStart(k) - 0.4, gapStart(k) + gw + 0.4]) { S3.cyl(0.1, 0.1, 2, 0xffffff, x, 1, -3, world); S3.box(1, 0.6, 0.1, 0xe5484d, x + 0.5, 1.8, -3, world); } const ramp = S3.box(4.2, 0.3, 4, 0x8a5232, gapStart(k) - 2, 0.25, 0, world); ramp.rotation.z = 0.13; }
-  /* canyon walls on both sides, cacti, flags, rock arches to ride under, and balloons */
-  const calm = (o) => ((o.castShadow = false), o), rocks = [0x9a3f4f, 0x7a3356, 0xa84a3a, 0xc4683e];
-  for (const side of [-1, 1]) for (let x = -30; x < end + 90; x += 8) {
-    const hh = 7 + rnd() * 18, z = side * (11 + rnd() * 9), m = calm(S3.cyl(2 + rnd() * 2.5, 3.5 + rnd() * 3, hh, rocks[Math.floor(rnd() * 4)], x, hh / 2 - 8, z, world, undefined, 7)); m.rotation.y = rnd() * 3;
-    calm(S3.cyl(2.3, 2.3, 0.7, 0xe0a070, x, hh - 8.3, z, world, undefined, 7));
-    if (((x % SEG) + SEG) % SEG < GAP - 4) { const zz = side * (4.6 + rnd() * 1.5);
-      if (rnd() < 0.55) { const c = S3.group(x, 0, zz, world); calm(S3.cyl(0.25, 0.28, 1.8, 0x3f8a5a, 0, 0.9, 0, c)); calm(S3.cyl(0.15, 0.15, 0.8, 0x3f8a5a, 0.45, 1.3, 0, c)); calm(S3.ball(0.2, 0xff6ab0, 0, 1.9, 0, c)); }
-      else { const g = S3.group(x, 0, side * 3.9, world); calm(S3.cyl(0.07, 0.07, 2.6, 0xf4ead8, 0, 1.3, 0, g)); calm(S3.box(0.9, 0.55, 0.06, [0xffd54a, 0x3ac8e8, 0xff5a6a, 0x8adf5a][Math.floor(rnd() * 4)], 0.5, 2.3, 0, g)); } }
-    if (rnd() < 0.5) calm(S3.ball(0.5 + rnd(), 0x8a4a3a, x + 3, 0, side * (5 + rnd() * 3), world));
-  }
-  for (let x = 55; x < end; x += 74) { if (((x % SEG) + SEG) % SEG > GAP - 8) continue; const g = S3.group(x, 0, 0, world), { THREE } = S3; const a = new THREE.Mesh(new THREE.TorusGeometry(7.2, 1.1, 7, 20, Math.PI), S3.mat(0xc4683e, { flatShading: true })); a.rotation.y = Math.PI / 2; g.add(a); }
-  for (let k = 0; k < 6; k++) { const g = S3.group(30 + k * 55, 17 + (k % 3) * 3, (k % 2 ? 1 : -1) * (8 + k), world), c = [0xe8456a, 0x2ab8c8, 0xffb02a][k % 3]; const b = calm(S3.ball(2.2, c, 0, 0, 0, g)); b.scale.y = 1.25; calm(S3.cone(1, 1.2, c, 0, -2.8, 0, g)).rotation.x = Math.PI; calm(S3.box(0.9, 0.7, 0.9, 0x8a5a30, 0, -4.1, 0, g)); }
-  const sunD = S3.ball(7, 0xffd27a, 130, 10, -12, world, { emissive: 0xff9a3a }); sunD.castShadow = false; world.userData.sun = sunD;
-  s.qs.forEach((q, k) => q.picks.forEach((p) => { const g = S3.group(k * SEG + PICK + p.dx, p.y + 1.1, ((q.picks.indexOf(p) % 3) - 1) * 1.5, world); const l = S3.label(p.text, { h: 1.5, color: "#1b1b2e", bg: "#ffd54a" }); g.add(l); picks.push({ g, p, k }); }));
-  for (const x of [end - 48]) { S3.box(0.3, 5, 0.3, 0xffffff, x, 2.5, -3.2, world); const f = S3.label("🏁", { h: 2 }); f.position.set(x, 5.6, -3.2); world.add(f); }
-  bike = makeBike();
+  if (land) S3.scene.remove(land.world); L = LEVELS[i]; road = buildRoad(L); obs = obstacles(L, road); q = newRide(L); q.top = Math.max(...road.map((p) => p.h)); camPos = camLook = null;
+  land = mountain(K, road, obs, S3.scene);
+  for (const sg of land.signs) land.signAt(sg, units.speed(sg.v).split(" ")[0], units.speed(sg.v).split(" ")[1]);
+  bike = motorbike(K); land.world.add(bike.g); fx = particles(K, land.world);
 }
-function doJump() { if (live && jump(s)) G.sfx.play("jump"); }
-function start(i) { lvl = i; G.closeScreen(); L = LEVELS[i]; s = newRide(L, G.lang === "es" ? "en" : "es"); build(i); live = true; h.show(true); B.show(true); music.start(); voice.speak("l" + i, true); G.toast(`<b>${T("l")[i]}</b><br>${s.qs[0].rule}`, 5200); }
+function start(i) {
+  lvl = i; G.closeScreen(); document.querySelectorAll(".tr-why").forEach((x) => x.remove()); build(i); live = false;
+  const go = () => { live = true; h.show(true); B.show(true); buildPanel(); panel.hidden = false; lastPanel = -1; music.start(); G.toast(`<b>${T("names")[i]}</b>`, 2400); };
+  if (firstTime("trail-rider")) energyStory(G, S3.THREE, go); else go();
+}
+const puff = (color, n, spread = 1, life = 0.9, up = 1) => { for (let k = 0; k < n; k++) fx.add(...place(road, q.s - 0.8, q.d, 0.3), { color, size: 0.3 + Math.random() * 0.4, grow: 1.6, vx: (Math.random() - 0.5) * 3 * spread, vz: (Math.random() - 0.5) * 3 * spread, vy: Math.random() * up, life, opacity: 0.6 }); };
+function handle(e) {
+  if (e === "fall") { G.toast(T("fall"), 2200); G.sfx.play("wrong"); shake = 0.8; }
+  else if (e === "win") { live = false; G.sfx.play("win"); const s = stars(L, q); setTimeout(() => { h.show(false); B.show(false); panel.hidden = true; unbox(G, S3.THREE, () => G.win(lvl, s, `${T("won")} ${T("fuel")} ${Math.round(q.used / 1000)} kJ · ${T("heat")} ${Math.round(q.heat / 1000)} kJ`, start)); }, 900); }
+  else if (e === "checkpoint") { G.toast(T(e), 1200); G.sfx.play("pickup"); }
+  else { G.toast(T(e), 1800); if (e.startsWith("crash") || e === "scrape") { G.sfx.play("thud"); shake = 0.5; puff(0xcbb890, 14, 2.5, 0.8, 3); } }
+}
 function update(dt) {
-  if (!s || !bike) return; tm += dt;
+  if (!q || !bike) return; tm += dt;
+  const key = (down.ArrowLeft || down.a || B.held.left ? 1 : 0) - (down.ArrowRight || down.d || B.held.right ? 1 : 0), steer = Math.max(-1, Math.min(1, key - drag));
+  const gas = live && (B.held.gas || down.ArrowUp || down.w || down[" "]), brake = live && (B.held.brake || down.ArrowDown || down.s);
   if (live) {
-    const lean = (B.held.back || down.ArrowLeft || down.a ? 1 : 0) - (B.held.fwd || down.ArrowRight || down.d ? 1 : 0), q = s.qs[s.i];
-    for (const e of step(L, s, lean, dt)) {
-      if (e === "right") { G.sfx.play("correct"); G.toast(`${T("right")}<br><b>${full(q)}</b>`, 1500); }
-      if (e === "wrong") { G.sfx.play("wrong"); G.toast(`${T("wrong")}. ${T("ans")} <b>${full(q)}</b>`, 2600); }
-      if (e === "launch") G.sfx.play("levelup");
-      if (e === "splash") { G.sfx.play("thud"); G.toast(`${T("splash")} <b>${full(q)}</b><br>${q.rule}`, 2400); }
-      if (e === "clean") { G.sfx.play("coin"); G.toast(T("clean"), 900); }
-      if (e === "wobble") { G.sfx.play("thud"); G.toast(T("wobble"), 1100); }
-      if (e === "finish") { live = false; G.sfx.play("win"); const st = stars(s), rule = s.qs[0].rule; setTimeout(() => { h.show(false); B.show(false); G.win(lvl, st, `${T("won")} ${rule}`, start); }, 800); }
-    }
-    const cur = s.qs[s.i];
-    h.set(cur ? `<span style="font-size:1.25rem">${prompt(cur, s.got)}</span>` : "🏁", `${T("gorge")} ${Math.min(s.i + 1, L.gaps)}/${L.gaps}`, `💦 ${s.splashes}`);
-    h.tip(lvl === 0 && s.t < 12 ? T("hint") : cur && L.show ? cur.rule : "");
+    for (const e of step(road, obs, q, { gas, brake, steer }, dt)) handle(e);
+    const p = at(road, q.s), ahead = at(road, q.s + 22), warn = q.v > safeSpeed(ahead.bend) + 2 || q.v > safeSpeed(p.bend) + 2;
+    if (warn && tm - lastWarn > 3.5 && !q.fallen) { lastWarn = tm; G.toast(T("slow"), 1500); G.sfx.play("click"); }
+    h.set(`🏁 ${units.dist(Math.max(0, (road.length - 1) * STEP - 6 - q.s))}`, q.falls ? `🪂 ${q.falls}` : "", warn ? `<b style="color:#ff8a6a">⚠️</b>` : "");
+    h.tip(lvl === 0 && q.t < 8 ? T("hint") : !gas && !brake && p.slope < -0.06 && q.v > 4 ? T("free") : "");
+    paintPanel();
   }
-  bike.position.set(s.x, s.y, 0); bike.rotation.z = s.tilt; wheels.forEach((w) => (w.rotation.z -= dt * L.speed * (s.turbo ? 2 : 1.6))); rider.position.y = 1.35 + (s.air ? 0.18 : Math.sin(tm * 22) * 0.02);
-  if (live && !s.air && s.respawn <= 0 && Math.random() < dt * 18) { const d = S3.ball(0.18, 0xf0c090, s.x - 1.6, 0.25, (Math.random() - 0.5), world, { transparent: true, opacity: 0.7 }); d.userData.a = 0; dust.push(d); }
-  for (let i = dust.length - 1; i >= 0; i--) { const d = dust[i]; d.userData.a += dt; d.position.y += dt; d.scale.setScalar(1 + d.userData.a * 3); if (d.userData.a > 0.5) { world.remove(d); dust.splice(i, 1); } }
-  picks.forEach(({ g, p, k }) => { g.visible = !p.taken && k >= s.i; g.position.y = p.y + 1.1 + Math.sin(tm * 4 + p.dx + p.y) * 0.12; });
-  /* chase camera behind the rider */
-  const portrait = S3.aspect < 1, c = S3.camera, back = portrait ? 8 : 9, cy = Math.max(-2, s.y * 0.7);
-  c.position.set(s.x - back, cy + (portrait ? 4.8 : 4), 0.01); c.lookAt(s.x + 9, cy + 1.2, 0);
-  world.userData.sun.position.x = s.x + 130; S3.sun.position.set(s.x + 8, 22, 14); S3.sun.target.position.set(s.x, 0, 0);
+  const p = at(road, q.s), falling = q.fallen > 0, fk = falling ? 2.4 - q.fallen : 0;
+  bike.g.position.set(...place(road, q.s, q.d + (falling ? Math.sign(q.d) * fk * 2.5 : 0), 0.05 - fk * fk * 6));
+  bike.g.rotation.order = "YXZ"; bike.g.rotation.y = -p.head + steer * 0.18; bike.g.rotation.x = Math.atan(p.slope);
+  bike.lean.rotation.z += (steer * 0.4 + Math.max(-0.5, Math.min(0.5, p.bend * q.v * q.v * 0.05)) - bike.lean.rotation.z) * Math.min(1, dt * 7); if (falling) bike.lean.rotation.z = fk * 4;
+  bike.wheels.forEach((w) => (w.rotation.x -= (q.v * dt) / 0.45));
+  if (live && gas && q.fuel > 0 && Math.random() < dt * 12) puff(0x9a9aa4, 1);
+  if (live && brake && q.v > 6) { if (Math.random() < dt * 30) fx.add(...place(road, q.s - 0.9, q.d, 0.25), { color: Math.random() < 0.5 ? 0xffb02a : 0xff5a1a, size: 0.35, grow: -0.5, vy: 1 + Math.random(), life: 0.4, add: true }); }
+  else if (live && Math.abs(q.d) > HALF - 0.6 && q.v > 5 && Math.random() < dt * 20) puff(0xcbb890, 1);
+  for (const { o, m } of land.models) if (o.kind === "goat") { m.position.set(...place(road, o.s, o.d, 0)); m.rotation.y = -at(road, o.s).head + (Math.cos(q.t * 0.7 + o.ph) > 0 ? Math.PI / 2 : -Math.PI / 2); }
+  if (motor) { motor.g.gain.setTargetAtTime(live && G.sfx.isOn() && q.fuel > 0 ? (gas ? 0.07 : 0.025) : 0, ac.currentTime, 0.08); motor.o.frequency.setTargetAtTime(48 + Math.abs(q.v) * 5 + (gas ? 14 : 0), ac.currentTime, 0.08); }
+  fx.tick(dt);
+  /* camera behind and above, looking well up the road; lower inside tunnels */
+  const tall = S3.aspect < 1, c = S3.camera, tunnel = at(road, q.s - 7).extra === "tunnel" || p.extra === "tunnel", back = tunnel ? 6 : 7.5 + Math.abs(q.v) * 0.08, up = tunnel ? 2.6 : tall ? 5.3 : 4;
+  const from = place(road, Math.max(0, q.s - back), q.d * 0.6, up), to = place(road, q.s + 11, q.d * 0.3, 0.8);
+  if (q.s < back) { const a = at(road, 0); from[0] -= Math.sin(a.head) * (back - q.s); from[2] += Math.cos(a.head) * (back - q.s); }
+  if (!falling) { if (!camPos) { camPos = new S3.THREE.Vector3(...from); camLook = new S3.THREE.Vector3(...to); } camPos.lerp(new S3.THREE.Vector3(...from), Math.min(1, dt * 7)); camLook.lerp(new S3.THREE.Vector3(...to), Math.min(1, dt * 7)); } else camLook.lerp(bike.g.position, Math.min(1, dt * 4));
+  c.position.copy(camPos); shake = Math.max(0, shake - dt); if (!still && shake > 0) { c.position.x += Math.sin(tm * 40) * shake * 0.4; c.position.y += Math.sin(tm * 33) * shake * 0.3; }
+  c.lookAt(camLook); const f = c.fov, want = (tall ? 72 : 55) + (still ? 0 : Math.max(0, Math.abs(q.v) - 12) * 0.7); if (Math.abs(want - f) > 0.3) { c.fov = f + (want - f) * Math.min(1, dt * 3); c.updateProjectionMatrix(); }
+  S3.sun.position.set(bike.g.position.x + 14, bike.g.position.y + 30, bike.g.position.z + 8); S3.sun.target.position.copy(bike.g.position);
 }
+
 (async () => {
-  S3 = await stage3d(G, { sky: 0xf08a6a, fog: [55, 150], fov: 55, sun: 0.95, amb: 0.65 }); lookAround(G, S3.renderer); if (!S3) return;
-  B = buttons(G, [{ id: "back", label: "↺", aria: T("back"), hold: true, alt: true }, { id: "jump", label: T("jump"), tap: null }, { id: "fwd", label: "↻", aria: T("fwd"), hold: true, alt: true }]);
-  B.els.jump.style.minWidth = "160px"; B.els.jump.addEventListener("pointerdown", doJump); B.els.jump.addEventListener("click", (e) => { if (e.detail === 0) doJump(); });
-  B.show(false); h.show(false); down = keys({ " ": doJump, ArrowUp: doJump, w: doJump });
-  S3.el.addEventListener("pointerdown", doJump);
-  const menu = () => G.menu(start, { en: TX.en.intro, es: TX.es.intro });
-  G.onLang = () => { B.els.jump.textContent = T("jump"); live = false; h.show(false); B.show(false); menu(); };
-  L = LEVELS[0]; s = newRide(L, G.lang === "es" ? "en" : "es"); build(0); S3.run(update); menu();
-  window.__g = { get s() { return s; }, start, update, jump: doJump, LEVELS };
+  S3 = await stage3d(G, { sky: 0xbfe0f8, fog: [70, 520], fov: 55, sun: 0.95, amb: 0.7, shadow: 30 }); if (!S3) return;
+  S3.camera.far = 1400; S3.camera.updateProjectionMatrix(); K = kit(S3.THREE);
+  B = buttons(G, [{ id: "left", label: "◀", aria: T("left"), hold: true, alt: true }, { id: "brake", label: T("brake"), hold: true, alt: true }, { id: "gas", label: T("gas"), hold: true }, { id: "right", label: "▶", aria: T("right"), hold: true, alt: true }]);
+  B.els.gas.style.minWidth = "110px"; B.show(false); h.show(false); down = keys();
+  /* drag anywhere on the road view to steer */
+  let from = null; const end = () => { from = null; drag = 0; };
+  S3.el.addEventListener("pointerdown", (e) => { from = e.clientX; S3.el.setPointerCapture(e.pointerId); }); S3.el.addEventListener("pointermove", (e) => { if (from !== null) { const dx = e.clientX - from; drag = Math.abs(dx) < 6 ? 0 : Math.max(-1, Math.min(1, dx / 55)); } }); S3.el.addEventListener("pointerup", end); S3.el.addEventListener("pointercancel", end);
+  addEventListener("pointerdown", audio);
+  const menu = () => { panel.hidden = true; G.menu(start, { en: TX.en.intro, es: TX.es.intro }); };
+  G.onLang = () => { B.els.gas.textContent = T("gas"); B.els.brake.textContent = T("brake"); if (!live) menu(); else buildPanel(); };
+  build(0); S3.run(update); menu();
+  window.__g = { get q() { return q; }, get road() { return road; }, get obs() { return obs; }, start, LEVELS };
 })();

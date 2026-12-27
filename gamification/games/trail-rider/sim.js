@@ -1,68 +1,77 @@
-/* Trail Rider rules (pure). A motorbike trail with gorges. Before each gorge the rider picks up word pieces that float at two heights
-   (ride through the low one, or JUMP for the high one). The right piece finishes the word and charges the turbo that clears the gorge.
-   In the air you keep the bike level so you land on two wheels. A wrong piece means a splash, the answer, and another go. */
-// pieces: [stem, right ending, wrong endings], shown with a cue. Learner language is the OTHER one from the interface.
-export const SETS = {
-  es: [ // interface in English, learning Spanish
-    { rule: "-AR verbs: yo takes -o, tú takes -as.", items: [["yo habl", "o", "as", "a"], ["tú habl", "as", "o", "an"], ["yo cant", "o", "a", "as"], ["tú salt", "as", "o", "a"]] },
-    { rule: "él and ella take -a. ellos take -an.", items: [["ella habl", "a", "o", "an"], ["ellos cant", "an", "a", "as"], ["él mir", "a", "as", "o"], ["ellas salt", "an", "o", "a"]] },
-    { rule: "-ER verbs: -o, -es, -e, -en.", items: [["yo com", "o", "e", "es"], ["tú beb", "es", "as", "o"], ["ella corr", "e", "a", "en"], ["ellos le", "en", "an", "es"]] },
-    { rule: "nosotros: -amos for -AR, -emos for -ER.", items: [["nosotros habl", "amos", "emos", "an"], ["nosotros com", "emos", "amos", "en"], ["nosotros cant", "amos", "as", "emos"], ["nosotros beb", "emos", "amos", "es"]] },
-    { rule: "el goes with masculine words, la with feminine.", items: [["__ casa", "la", "el", "los"], ["__ perro", "el", "la", "las"], ["__ mesa", "la", "el", "los"], ["__ libro", "el", "la", "las"]] },
-    { rule: "Plurals: add -s after a vowel, -es after a consonant.", items: [["gato", "s", "es", "n"], ["árbol", "es", "s", "as"], ["moto", "s", "es", "n"], ["flor", "es", "s", "as"]] },
-  ],
-  en: [ // interface in Spanish, learning English
-    { rule: "Con he, she, it el verbo añade -s.", items: [["she run", "s", "ing", "ed"], ["he jump", "s", "ing", "ed"], ["it rain", "s", "ed", "ing"], ["she sing", "s", "ed", "ing"]] },
-    { rule: "Terminados en ch, sh, o: añade -es.", items: [["he watch", "es", "s", "ing"], ["she go", "es", "s", "ed"], ["it wash", "es", "s", "ing"], ["he teach", "es", "s", "ed"]] },
-    { rule: "Ahora mismo: am, is, are + -ing.", items: [["I am rid", "ing", "es", "ed"], ["we are play", "ing", "s", "ed"], ["he is read", "ing", "ed", "s"], ["they are swimm", "ing", "s", "ed"]] },
-    { rule: "Pasado regular: añade -ed.", items: [["yesterday I walk", "ed", "s", "ing"], ["last week we play", "ed", "ing", "s"], ["yesterday she clean", "ed", "s", "ing"], ["last night he call", "ed", "ing", "s"]] },
-    { rule: "Plurales: -s, o -es tras x, ch, sh.", items: [["two bike", "s", "es", "ing"], ["two box", "es", "s", "ed"], ["two car", "s", "es", "ed"], ["two brush", "es", "s", "ing"]] },
-    { rule: "Comparar: corto + -er, superlativo + -est.", items: [["fast__ than me", "er", "est", "ed"], ["the tall__ of all", "est", "er", "ing"], ["cold__ than ice", "er", "est", "s"], ["the big__g of all", "est", "er", "s"]] },
-  ],
-};
+/* Trail Rider rules (pure): a motorbike on a mountain road. Metres, seconds, kilograms, joules.
+   Kinetic energy 1/2 m v^2, potential energy m g h. The engine puts energy in, brakes, air and tyres turn it to heat,
+   and going downhill swaps height for speed. Fast bends push you outwards. */
+export const MASS = 180, G = 9.81, THRUST = 1000, BRAKE = 1700, ROLL = 30, DRAG = 0.32, HALF = 4, STEP = 2;
+export const ke = (v) => 0.5 * MASS * v * v, pe = (h) => MASS * G * Math.max(0, h);
+
+/* road pieces: [length, bend (1/radius, + = left), slope (rise per metre), extra] ; extra: "bridge", "tunnel" */
+const S = (l, b = 0, s = 0, x = "") => [l, b, s, x];
 export const LEVELS = [
-  { set: 0, speed: 11, gaps: 3, choices: 2, show: true }, { set: 0, speed: 12, gaps: 4, choices: 3 }, { set: 1, speed: 12, gaps: 4, choices: 2, show: true },
-  { set: 1, speed: 13.5, gaps: 5, choices: 3, mix: 1 }, { set: 2, speed: 13, gaps: 5, choices: 3, show: true }, { set: 3, speed: 14, gaps: 5, choices: 3, mix: 3 },
-  { set: 4, speed: 15, gaps: 6, choices: 3, mix: 2 }, { set: 5, speed: 16, gaps: 7, choices: 3, mix: 5 },
+  { fuel: 260, start: 8, road: [S(60), S(60, 0, 0.08), S(50, 0.012, 0.08), S(50), S(120, 0, -0.14), S(50, -0.012, -0.05), S(80), S(60, 0, 0.07), S(100, 0, -0.1), S(50)], rocks: 0, buses: 1, trucks: 0, goats: 0 },
+  { fuel: 300, start: 10, road: [S(40), S(90, 0, 0.11), S(45, 0.025, 0.06), S(45, -0.025, 0.06), S(40), S(150, 0, -0.15), S(40, 0, -0.02, "bridge"), S(60, 0.02), S(90, 0, 0.09), S(60, -0.02, -0.11), S(60)], rocks: 3, buses: 1, trucks: 1, goats: 0 },
+  { fuel: 330, start: 12, road: [S(40), S(70, 0.018, 0.1), S(70, -0.018, 0.1), S(30), S(50, 0.038), S(180, 0, -0.16), S(50, -0.035, -0.04), S(50, 0, 0, "tunnel"), S(100, 0.012, 0.1), S(120, -0.012, -0.12), S(60)], rocks: 4, buses: 2, trucks: 1, goats: 2 },
+  { fuel: 360, start: 14, road: [S(40), S(150, 0, 0.13), S(45, 0.042, 0.04), S(45, -0.042, 0.04), S(200, 0, -0.17), S(60, 0, -0.02, "bridge"), S(120, 0.015, 0.11), S(45, -0.045), S(160, 0, -0.14), S(60, 0.02), S(60)], rocks: 6, buses: 2, trucks: 2, goats: 3 },
+  { fuel: 380, start: 16, road: [S(40), S(80, 0.022, 0.12), S(80, -0.022, 0.12), S(80, 0.022, 0.12), S(40, -0.04), S(220, 0, -0.18), S(50, 0.045, -0.03), S(60, 0, 0, "tunnel"), S(80, -0.03, 0.1), S(70, 0, 0.02, "bridge"), S(180, 0.01, -0.16), S(60)], rocks: 8, buses: 3, trucks: 2, goats: 3 },
+  { fuel: 420, start: 20, road: [S(40), S(200, 0, 0.15), S(45, 0.05), S(45, -0.05), S(45, 0.05), S(260, 0, -0.19), S(60, -0.03, -0.02, "bridge"), S(120, 0, 0.14), S(50, 0.048), S(50, 0, 0, "tunnel"), S(220, -0.012, -0.17), S(80)], rocks: 10, buses: 3, trucks: 3, goats: 4 },
 ];
-export const SEG = 64, PICK = 10, GAP = 48, GRAV = 34, JUMP = 13, HIGH_Y = 2.6;
-export function question(L, lang, i, rnd = Math.random) {
-  const sets = SETS[lang], set = L.mix && i % 2 ? sets[Math.floor(rnd() * (L.set + 1))] : sets[L.set];
-  const it = set.items[(i + (L.mix || 0)) % set.items.length], [stem, right, ...wrong] = it, opts = [right, ...wrong.slice(0, L.choices - 1)];
-  // one piece after another along the trail: ground, high, ground. Ride into it, or jump to take or skip it
-  const order = opts.map((o) => [rnd(), o]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
-  const slots = [{ dx: 0, y: 0 }, { dx: 14, y: HIGH_Y }, { dx: 28, y: 0 }];
-  return { stem, right, rule: set.rule, picks: order.map((o, k) => ({ text: o, ...slots[k], taken: false })) };
+
+/* turn the pieces into points every STEP metres, with soft joins */
+export function buildRoad(L) {
+  const raw = []; for (const [len, b, s, x] of L.road) for (let d = 0; d < len; d += STEP) raw.push({ b, s, x });
+  const soft = (i, k, w = 7) => { let t = 0, n = 0; for (let j = -w; j <= w; j++) { const q = raw[i + j]; if (q) { t += q[k]; n++; } } return t / n; };
+  let x = 0, z = 0, h = L.start, head = 0;
+  return raw.map((r, i) => { const bend = soft(i, "b"), slope = soft(i, "s"), p = { x, z, h, head, bend, slope, extra: r.x, s: i * STEP }; head += bend * STEP; x += Math.sin(head) * STEP; z -= Math.cos(head) * STEP; h = Math.max(2, h + slope * STEP); return p; });
 }
-export function newRide(L, lang, rnd = Math.random) { const qs = []; for (let i = 0; i < L.gaps; i++) qs.push(question(L, lang, i, rnd)); return { x: 0, y: 0, vy: 0, tilt: 0, air: false, qs, i: 0, got: null, splashes: 0, wobbles: 0, coins: 0, t: 0, done: false, respawn: 0, turbo: false }; }
-export const gapStart = (i) => i * SEG + GAP;
-export function jump(s) { if (s.air || s.respawn > 0 || s.done) return false; s.vy = JUMP; s.air = true; return true; }
-export function step(L, s, lean, dt) {
-  const ev = []; if (s.done) return ev; s.t += dt;
-  if (s.respawn > 0) { s.respawn -= dt; if (s.respawn <= 0) { s.x = s.i * SEG + 6; s.y = 0; s.vy = 0; s.tilt = 0; s.air = false; s.got = null; s.turbo = false; s.qs[s.i].picks.forEach((p) => (p.taken = false)); ev.push("retry"); } return ev; }
-  const q = s.qs[s.i], base = s.i * SEG, g0 = gapStart(s.i), sp = L.speed * (s.turbo ? 1.45 : 1);
-  const prev = s.x; s.x += sp * dt;
-  if (s.air) { s.vy -= GRAV * dt; s.y += s.vy * dt; s.tilt += (lean * 2.4 - (s.vy > 0 ? -0.35 : 0.55)) * dt; }
-  else s.tilt *= Math.pow(0.02, dt);
-  if (q && !s.got) for (const p of q.picks) { const px = base + PICK + p.dx; if (!p.taken && prev < px + 0.9 && s.x >= px - 0.9 && Math.abs(s.y - p.y) < 1.3) { p.taken = true; s.got = p.text; ev.push(p.text === q.right ? "right" : "wrong"); break; } }
-  if (q && !s.turbo && prev < g0 && s.x >= g0) { // lip of the gorge
-    const ok = s.got === q.right; s.turbo = true; s.boost = ok; s.air = true; s.vy = ok ? (GRAV * (SEG - GAP + 3)) / (2 * L.speed * 1.45) : 5.5; s.y = Math.max(s.y, 0.1); s.tilt = 0.45; ev.push(ok ? "launch" : "weak");
+export const at = (road, s) => { const i = Math.max(0, Math.min(road.length - 1.001, s / STEP)), a = road[Math.floor(i)], b = road[Math.floor(i) + 1] || a, f = i % 1, m = (k) => a[k] + (b[k] - a[k]) * f; return { x: m("x"), z: m("z"), h: m("h"), head: m("head"), bend: m("bend"), slope: m("slope"), extra: a.extra }; };
+/* the fastest a bend can be taken while still being able to hold the inside */
+export const safeSpeed = (bend) => (Math.abs(bend) < 0.008 ? 99 : Math.sqrt(8 / (Math.abs(bend) * 0.75)));
+
+export function obstacles(L, road) {
+  let r = 31 + road.length; const R = () => (r = (r * 16807) % 2147483647) / 2147483647, out = [], len = (road.length - 1) * STEP;
+  const spot = () => { for (let k = 0; k < 60; k++) { const s = 90 + R() * (len - 140); if (!out.some((o) => Math.abs(o.s - s) < 28) && Math.abs(at(road, s).bend) < 0.02) return s; } return null; };
+  for (const [kind, n, w, l] of [["bus", L.buses, 2.6, 8], ["truck", L.trucks, 2.4, 6], ["rock", L.rocks, 1.4, 1.4], ["goat", L.goats, 1.2, 1.2]]) for (let i = 0; i < n; i++) { const s = spot(); if (s === null) continue; out.push({ kind, s, d: (R() < 0.5 ? -1 : 1) * (kind === "goat" ? 1 : HALF - w / 2 - 0.2), w, l, ph: R() * 6 }); }
+  return out;
+}
+
+export function newRide(L) { return { s: 4, d: 0, v: 0, fuel: L.fuel * 1000, used: 0, heat: 0, t: 0, falls: 0, bumps: 0, check: 4, fallen: 0, stall: 0, done: false, top: 0 }; }
+export function step(road, obs, q, input, dt) {
+  const ev = []; if (q.done) return ev; const len = (road.length - 1) * STEP;
+  if (q.fallen > 0) { q.fallen -= dt; if (q.fallen <= 0) { q.fallen = 0; q.s = q.check; q.d = 0; q.v = 0; q.fuel = Math.max(q.fuel, 90000); ev.push("back"); } return ev; }
+  q.t += dt; const p = at(road, q.s), sin = p.slope / Math.hypot(1, p.slope), gas = input.gas && q.fuel > 0;
+  const push = gas ? Math.min(THRUST, 26000 / Math.max(1, q.v)) : 0, brake = input.brake && q.v > 0 ? BRAKE : 0, drag = q.v > 0.05 ? ROLL + DRAG * q.v * q.v : 0;
+  let v = q.v + ((push - brake - drag) / MASS - G * sin) * dt; if (v < 0) v = input.brake || q.fuel <= 0 ? 0 : Math.max(-3, v);
+  const dist = ((q.v + v) / 2) * dt; q.v = v;
+  if (gas) { const w = push * Math.max(0, dist) + 500 * dt; q.fuel = Math.max(0, q.fuel - w); q.used += w; if (!q.fuel) ev.push("empty"); }
+  q.heat += (brake + drag) * Math.abs(dist);
+  q.s = Math.max(2, Math.min(len, q.s + dist));
+  /* steering, and the outward push of a bend */
+  const need = p.bend * q.v * q.v;
+  q.d += (-(input.steer || 0) * 7 + need * 0.75) * dt * Math.min(1, Math.abs(q.v) / 5);
+  const side = sideAt(road, q.s), off = Math.abs(q.d) > HALF;
+  if (off) {
+    const open = p.extra === "bridge" || Math.sign(q.d) === -side; /* the valley side */
+    if (p.extra === "tunnel" || !open) { q.d = Math.sign(q.d) * HALF; if (q.v > 6) { q.v *= 0.55; q.bumps++; ev.push("scrape"); } }
+    else if (Math.abs(q.d) > HALF + 0.9) { q.fallen = 2.4; q.falls++; ev.push("fall"); return ev; }
   }
-  if (s.turbo && s.y <= 0 && s.vy < 0) {
-    if (!s.boost) { if (s.y < -6) { s.splashes++; s.respawn = 2.4; ev.push("splash"); } return ev; }
-    s.y = 0; s.vy = 0; s.air = false; s.turbo = false; if (Math.abs(s.tilt) > 0.5) { s.wobbles++; ev.push("wobble"); } else { s.coins += 1; ev.push("clean"); } s.tilt = 0; s.got = null; s.i++;
-  } else if (!s.turbo && s.y <= 0 && s.air) { s.y = 0; s.vy = 0; s.air = false; if (Math.abs(s.tilt) > 0.9) { s.wobbles++; ev.push("wobble"); } s.tilt = 0; }
-  if (s.i >= s.qs.length && s.x >= s.qs.length * SEG + 12) { s.done = true; ev.push("finish"); }
+  for (const o of obs) {
+    if (o.kind === "goat") o.d = Math.sin(q.t * 0.7 + o.ph) * 2.4;
+    if (Math.abs(q.s - o.s) < o.l / 2 + 0.8 && Math.abs(q.d - o.d) < o.w / 2 + 0.45 && !(o.hit > q.t)) { o.hit = q.t + 2; q.heat += ke(q.v) * 0.9; q.v = Math.min(q.v * 0.25, 4); q.s = Math.max(2, o.s - o.l / 2 - 1); q.d += q.d >= o.d ? 0.9 : -0.9; q.d = Math.max(-HALF, Math.min(HALF, q.d)); q.bumps++; ev.push("crash-" + o.kind); }
+  }
+  if (q.s - q.check > 160 && Math.abs(p.bend) < 0.01 && p.slope < 0.02) { q.check = q.s; ev.push("checkpoint"); }
+  if (q.fuel <= 0 && Math.abs(q.v) < 0.6) { q.stall += dt; if (q.stall > 2) { q.stall = 0; q.fuel = 110000; q.s = q.check; q.d = 0; q.falls++; ev.push("refill"); } } else q.stall = 0;
+  if (q.s >= len - 6) { q.done = true; ev.push("win"); }
   return ev;
 }
-export const stars = (s) => (s.splashes === 0 && s.wobbles <= 1 ? 3 : s.splashes <= 1 ? 2 : 1);
-export function autoRide(L, lang) {
-  const s = newRide(L, lang); let guard = 0;
-  while (!s.done && guard++ < 40000) {
-    const q = s.qs[s.i], p = q && q.picks.find((p) => p.text === q.right);
-    if (p && !s.got && !s.air) { // apex over the high piece we want, or over any ground piece we want to skip
-      for (const o of q.picks) { const d = s.i * SEG + PICK + o.dx - s.x, lead = (L.speed * JUMP) / GRAV; if (o.dx <= p.dx && (o === p ? p.y > 0 : o.y === 0) && d > 0 && d <= lead) jump(s); } }
-    step(L, s, s.tilt < -0.05 ? 1 : s.tilt > 0.05 ? -1 : 0, 1 / 60);
+/* which side the mountain is on: +1 right, -1 left. It changes only on gentle, straight road */
+export function sideAt(road, s) { const i = Math.floor(s / STEP / 90); return i % 2 ? -1 : 1; }
+export const stars = (L, q) => (q.falls ? 1 : (q.used / 1000) <= L.fuel * 0.7 && q.bumps <= 1 ? 3 : q.bumps <= 4 ? 2 : 1);
+/* test rider: keep to the middle, slow for bends, dodge what is ahead */
+export function autoRide(L) {
+  const road = buildRoad(L), obs = obstacles(L, road), q = newRide(L); let guard = 0;
+  while (!q.done && guard++ < 30000) {
+    const p = at(road, q.s), ahead = Math.min(safeSpeed(p.bend), safeSpeed(at(road, q.s + 25).bend), safeSpeed(at(road, q.s + 50).bend) + 4, 19);
+    const o = obs.find((o) => o.s > q.s - 4 && o.s - q.s < 30), aim = o ? (o.d > 0 ? -2.6 : 2.6) : 0;
+    step(road, obs, q, { gas: q.v < ahead, brake: q.v > ahead + 1.5, steer: Math.max(-1, Math.min(1, (q.d - aim) * 0.8 + (p.bend * q.v * q.v * 0.75) / 7)) }, 1 / 30);
   }
-  return s;
+  return q;
 }
