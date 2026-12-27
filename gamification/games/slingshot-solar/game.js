@@ -6,7 +6,7 @@ import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { LEVELS, G as GC, VLAND, step, initState, bodyPos, goalStep, hitBody, relTo, dominant } from "./sim.js?v=1";
 import { space, planetSkin } from "../../engine/pl-space.js?v=1";
 let sky = null, mapView = false; const look = { p: null, t: null, f: null };

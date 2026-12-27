@@ -6,7 +6,7 @@ import { createLesson } from "./lesson3d.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { SPECIES, ORDER, buildWhale } from "./whales.js?v=2";
 import { createExplorer } from "./explore.js?v=4";
 

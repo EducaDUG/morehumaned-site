@@ -5,7 +5,7 @@
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=1";
-import { runLesson } from "./lesson.js?v=1";
+import { runLesson } from "./lesson.js?v=2";
 
 const THREE = window.THREE;
 const G = createGame({ id: "packet-post-v2", name: { en: "Packet Post", es: "Correo de paquetes" }, levels: 7, theme: { bg: "#050720", sig: "#ffd23f" }, help: {
@@ -142,7 +142,7 @@ function wash(color) { flash.style.transition = "none"; flash.style.background =
 
 function startLevel(n) {
   G.closeScreen(); stop && stop(); closeLesson && closeLesson(); closeLesson = null; labels.innerHTML = ""; hud.innerHTML = ""; coach.innerHTML = "";
-  if (n === 0) { st = null; gate.visible = false; music.start(); closeLesson = runLesson(G, { url: photo(0), done: () => { closeLesson = null; G.win(0, 3, G.lang === "es" ? "Ahora vuela como un paquete." : "Now fly as a packet.", startLevel); } }); return; }
+  if (n === 0) { st = null; gate.visible = false; music.start(); closeLesson = runLesson(G, { THREE, url: photo(0), done: () => { closeLesson = null; G.win(0, 3, G.lang === "es" ? "Ahora vuela como un paquete." : "Now fly as a packet.", startLevel); } }); return; }
   const i = n - 1, L = LV[i];
   const s = G.screen(`<h2>${G.t(L.t)}</h2><p>${G.t(L.i)}</p><p>${i ? T("steer") : T("table")}</p><button type="button" class="pk-btn" id="pp-go">${T("start")}</button>`);
   s.querySelector("#pp-go").onclick = () => { G.closeScreen(); music.start(); fly(i); };

@@ -6,7 +6,7 @@ import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 
 export const TOLF = 0.4, TOLA = 0.16, RES_W = 0.5, RES_NEED = 1.4;
 export const LEVELS = [

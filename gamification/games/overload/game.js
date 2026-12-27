@@ -6,7 +6,7 @@
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { buildHouse, W, H, D, POS } from "./house.js?v=2";
 import { createFX } from "./fx.js?v=1";
 import { tour } from "../../engine/pl-tour.js?v=2";

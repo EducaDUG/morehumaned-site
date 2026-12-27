@@ -4,7 +4,7 @@
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
-import { createVoice } from "../../engine/pl-voice.js?v=4";
+import { createVoice } from "../../engine/pl-voice.js?v=5";
 
 const G = createGame({ id: "lightkeeper", name: { en: "Lightkeeper", es: "El farero" }, levels: 3, theme: { bg: "#050a16", sig: "#ffd23f" } });
 const music = createMusic(G, { root: 52, bpm: 58, scale: [0,2,3,7,9], prog: [[0,[0,3,7]],[-4,[0,4,7]],[-7,[0,4,7]],[-2,[0,3,7]]], pad: 0.05, bass: 0.05, bassType: "sine", bell: 0.35, reverb: 0.6, vol: 0.55 });
