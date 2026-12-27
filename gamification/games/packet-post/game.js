@@ -4,22 +4,27 @@
    for anything lost or damaged to be sent again. No fail state: a wrong tunnel costs one hop of TTL. */
 import { createGame } from "../../engine/pl-kit.js?v=6";
 import { createMusic } from "../../engine/pl-music.js?v=1";
+import { runLesson } from "./lesson.js?v=1";
 
 const THREE = window.THREE;
-const G = createGame({ id: "packet-post-v2", name: { en: "Packet Post", es: "Correo de paquetes" }, levels: 6, theme: { bg: "#050720", sig: "#ffd23f" } });
+const G = createGame({ id: "packet-post-v2", name: { en: "Packet Post", es: "Correo de paquetes" }, levels: 7, theme: { bg: "#050720", sig: "#ffd23f" }, help: {
+  en: { title: "How to play", ok: "Got it", items: [["Goal", "Get every packet of your photo to Mia."], ["Do this", "You are a packet. At each router, fly into the ring whose address matches SEND TO. Then tap the packets in number order."], ["Tip", "20.x means any address that starts with 20."]] },
+  es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", "Lleva todos los paquetes de tu foto a Mia."], ["Qué hacer", "Eres un paquete. En cada router, entra en el aro cuya dirección coincide con ENVIAR A. Luego toca los paquetes en orden."], ["Pista", "20.x es cualquier dirección que empieza por 20."]] } } });
+/* level 1 is the lesson; the flights are levels 2 to 7 */
+let closeLesson = null;
 const music = createMusic(G, { root: 45, bpm: 112, vol: 0.45, reverb: 0.45, scale: [0, 3, 5, 7, 10], prog: [[0, [0, 3, 7]], [-4, [0, 4, 7]], [3, [0, 4, 7]], [-2, [0, 4, 7]]], pad: 0.05, bass: 0.11, arp: { p: 0.75, every: 2, pattern: [0, 2, 1, 3, 2, 4, 3, 5], vol: 0.035 }, hat: 0.014, bell: 0.03 });
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch { /* not supported */ } };
 
 const TXT = {
-  en: { send: "SEND TO", hops: "Router", ttl: "Hops left", steer: "Drag to steer into a tunnel", table: "Each tunnel shows which addresses live that way.",
+  en: { send: "SEND TO", hops: "Router", ttl: "Tries left", steer: "Drag: fly into the ring with your address", table: "You are a packet now. Each ring is a cable out of the router, labelled with the addresses it reaches.",
     broken: "BROKEN", jam: "JAMMED", other: "anything else", ok: "Right way", resent: "Out of hops. The packet was dropped, so your phone sent a fresh copy.",
-    noise: "Noise damaged a packet", miss: "Missed the tunnel", arrive: "Arrived", build: "Rebuild the photo", order: "Packets arrive out of order. Tap them by their number: 1 first.",
+    noise: "Noise damaged a packet", miss: "Missed the tunnel", arrive: "Arrived", build: "Rebuild the photo", order: "Packets take different paths, so they arrive mixed up. Their numbers show how to rebuild the photo. Tap 1 first.", coach: "Fly into the ring that matches",
     lost: "is missing", bad: "is damaged. Its checksum is wrong.", again: "Ask to send again", done: "Photo delivered", start: "Launch", nowebgl: "This game needs 3D graphics, which this browser could not start.",
     why: { exact: "goes where the address matches.", range: "starts with the same numbers as the range.", def: "No range matches, so it takes the default tunnel.", spec: "Two ranges match. The longer, more exact one wins.", broken: "That cable is cut. Networks keep a second path.", jam: "That link is jammed. Another path is quicker." } },
-  es: { send: "ENVIAR A", hops: "Router", ttl: "Saltos", steer: "Arrastra para entrar en un túnel", table: "Cada túnel muestra qué direcciones hay por ese lado.",
+  es: { send: "ENVIAR A", hops: "Router", ttl: "Intentos", steer: "Arrastra: entra en el aro con tu dirección", table: "Ahora eres un paquete. Cada aro es un cable del router, con las direcciones a las que llega.",
     broken: "ROTO", jam: "ATASCADO", other: "todo lo demás", ok: "Buen camino", resent: "Sin saltos. El paquete se descartó y tu móvil envió una copia nueva.",
-    noise: "El ruido dañó un paquete", miss: "Fallaste el túnel", arrive: "Has llegado", build: "Reconstruye la foto", order: "Los paquetes llegan desordenados. Tócalos por su número: primero el 1.",
+    noise: "El ruido dañó un paquete", miss: "Fallaste el túnel", arrive: "Has llegado", build: "Reconstruye la foto", order: "Los paquetes van por caminos distintos y llegan mezclados. Sus números permiten reconstruir la foto. Toca primero el 1.", coach: "Entra en el aro que coincide con",
     lost: "se ha perdido", bad: "está dañado. Su suma de control no coincide.", again: "Pedir que lo reenvíen", done: "Foto entregada", start: "Despegar", nowebgl: "Este juego necesita gráficos 3D y este navegador no pudo iniciarlos.",
     why: { exact: "va donde la dirección coincide.", range: "empieza con los mismos números que el rango.", def: "Ningún rango coincide, así que va por el túnel por defecto.", spec: "Dos rangos coinciden. Gana el más largo y exacto.", broken: "Ese cable está cortado. Las redes tienen otro camino.", jam: "Ese enlace está atascado. Otro camino es más rápido." } },
 };
@@ -84,7 +89,9 @@ const bursts = [];
 function burst(x, y, z, color, n = 26) { if (still) n = 6; for (let i = 0; i < n; i++) { const s = glow(color, 0.5, 1); s.position.set(x, y, z); const a = Math.random() * 7, v = 2 + Math.random() * 6; scene.add(s); bursts.push({ s, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: (Math.random() - 0.5) * 5, t: 0 }); } }
 
 const hud = G.el("", "pp-hud"), labels = G.el("", "pp-labels"), flash = G.el("", "pp-flash"); G.stage.append(labels, flash, hud);
+const coach = G.el("", "pp-coach"); G.stage.append(coach);
 const css = document.createElement("style"); css.textContent = `
+.pp-coach{position:absolute;left:12px;right:12px;bottom:14px;z-index:5;pointer-events:none;text-align:center;font:700 1rem "Chakra Petch",system-ui;color:#fff;background:#0b1033e6;border:2px solid #ffd23f;border-radius:16px;padding:.55rem}.pp-coach b{color:#ffd23f}.pp-coach:empty{display:none}
 .pp-hud{position:absolute;left:0;right:0;top:0;display:flex;gap:.5rem;justify-content:space-between;padding:.6rem .7rem;pointer-events:none;font:700 .8rem "Chakra Petch",system-ui;color:#fff}
 .pp-hud div{background:#0b1033d9;border:1px solid #ffffff30;border-radius:14px;padding:.35rem .7rem;text-align:center}
 .pp-hud b{display:block;font-size:1.15rem;color:#ffd23f;letter-spacing:.03em}
@@ -129,12 +136,13 @@ function buildGate() {
   gate.position.z = st.z;
 }
 
-function hudPaint() { const L = st.L; hud.innerHTML = `<div>${T("hops")}<b>${st.hop + 1}/${L.hops.length}</b></div><div>${T("send")}<b>${L.to}</b></div><div>${T("ttl")}<b>${[0, 1, 2].map((i) => `<i class="${i < st.ttl ? "" : "off"}"></i>`).join("")}</b></div>`; }
+function hudPaint() { const L = st.L; coach.innerHTML = `\u261D ${T("coach")} <b>${L.to}</b>`; hud.innerHTML = `<div>${T("hops")}<b>${st.hop + 1}/${L.hops.length}</b></div><div>${T("send")}<b>${L.to}</b></div><div>${T("ttl")}<b>${[0, 1, 2].map((i) => `<i class="${i < st.ttl ? "" : "off"}"></i>`).join("")}</b></div>`; }
 function wash(color) { flash.style.transition = "none"; flash.style.background = `radial-gradient(transparent 35%, ${color})`; flash.style.opacity = still ? 0.35 : 0.85; requestAnimationFrame(() => { flash.style.transition = "opacity .7s"; flash.style.opacity = 0; }); }
 
-function startLevel(i) {
-  G.closeScreen(); stop && stop();
-  const L = LV[i];
+function startLevel(n) {
+  G.closeScreen(); stop && stop(); closeLesson && closeLesson(); closeLesson = null; labels.innerHTML = ""; hud.innerHTML = ""; coach.innerHTML = "";
+  if (n === 0) { st = null; gate.visible = false; music.start(); closeLesson = runLesson(G, { url: photo(0), done: () => { closeLesson = null; G.win(0, 3, G.lang === "es" ? "Ahora vuela como un paquete." : "Now fly as a packet.", startLevel); } }); return; }
+  const i = n - 1, L = LV[i];
   const s = G.screen(`<h2>${G.t(L.t)}</h2><p>${G.t(L.i)}</p><p>${i ? T("steer") : T("table")}</p><button type="button" class="pk-btn" id="pp-go">${T("start")}</button>`);
   s.querySelector("#pp-go").onclick = () => { G.closeScreen(); music.start(); fly(i); };
 }
@@ -170,7 +178,7 @@ function pass() {
 }
 
 function arrive() {
-  st.over = true; labels.innerHTML = ""; gate.visible = false; G.sfx.play("levelup"); buzz([30, 30, 90]); burst(0, 0, -3, 0xffd23f, 60); wash("#ffd23f"); G.toast(T("arrive"), 1200);
+  st.over = true; labels.innerHTML = ""; coach.innerHTML = ""; gate.visible = false; G.sfx.play("levelup"); buzz([30, 30, 90]); burst(0, 0, -3, 0xffd23f, 60); wash("#ffd23f"); G.toast(T("arrive"), 1200);
   setTimeout(rebuild, 1100);
 }
 
@@ -208,7 +216,7 @@ function rebuild() {
     if (b.classList.contains("bad")) { G.sfx.play("wrong"); b.remove(); damaged.delete(k); resend(k, T("bad")); return; }
     if (k !== next) { slips++; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); G.sfx.play("wrong"); return; }
     b.remove(); slots[k].textContent = ""; slots[k].style.cssText = bg(k); slots[k].classList.add("in"); G.sfx.play("pickup"); buzz(15); next++;
-    if (next === n) { const bad = st.wrong + st.hit + slips; setTimeout(() => G.win(st.i, bad <= 1 ? 3 : bad <= 4 ? 2 : 1, `<img src="${url}" alt="" width="160" height="160" style="border-radius:14px;display:block;margin:0 auto .4rem">${T("done")} → ${L.to}`, startLevel), 700); } else check();
+    if (next === n) { const bad = st.wrong + st.hit + slips; setTimeout(() => G.win(st.i + 1, bad <= 1 ? 3 : bad <= 4 ? 2 : 1, `<img src="${url}" alt="" width="160" height="160" style="border-radius:14px;display:block;margin:0 auto .4rem">${T("done")} → ${L.to}`, startLevel), 700); } else check();
   }
   order.filter((k) => !missing.has(k)).forEach((k) => add(k, damaged.has(k)));
   check();
@@ -247,7 +255,11 @@ function update(dt) {
   tags.forEach((tg, i) => {
     v.set(tg.x, tg.y - 1.12, gate.position.z).project(camera);
     const near = Math.max(0, Math.min(1, (gate.position.z + 55) / 30));
-    tg.el.style.left = Math.max(46, Math.min(w - 46, (v.x * 0.5 + 0.5) * w)) + "px"; tg.el.style.top = (-v.y * 0.5 + 0.5) * h + "px";
+    /* far away the rings bunch together: keep their addresses apart so all can be read */
+    let sx = (v.x * 0.5 + 0.5) * w, sy = (-v.y * 0.5 + 0.5) * h; const half = tg.el.offsetWidth / 2;
+    if (tg.x < 0) sx = Math.min(sx, w / 2 - half - 6); else if (tg.x > 0) sx = Math.max(sx, w / 2 + half + 6);
+    if (tags.length > 2) sy = tg.y > 0 ? Math.min(sy, h * 0.47) : Math.max(sy, h * 0.55);
+    tg.el.style.left = Math.max(half + 2, Math.min(w - half - 2, sx)) + "px"; tg.el.style.top = sy + "px";
     tg.el.style.opacity = st.over ? 0 : Math.max(0.55, near); tg.el.style.scale = 0.85 + near * 0.15;
     if (guide && st.L.hops[st.hop]?.a === i) tg.ring.scale.setScalar(1 + Math.sin(st.t * 6) * 0.07);
   });
@@ -262,7 +274,7 @@ canvas.addEventListener("pointermove", (e) => { if (!grab) return; const k = 6.5
 ["pointerup", "pointercancel"].forEach((n) => canvas.addEventListener(n, () => (grab = null)));
 addEventListener("keydown", (e) => { const d = { ArrowLeft: [-0.7, 0], ArrowRight: [0.7, 0], ArrowUp: [0, 0.7], ArrowDown: [0, -0.7] }[e.key]; if (d) { e.preventDefault(); aim.x += d[0]; aim.y += d[1]; clampAim(); } });
 
-const menu = () => { stop && stop(); st = null; labels.innerHTML = ""; hud.innerHTML = ""; flash.style.opacity = 0; G.menu(startLevel, { en: "You are the data. Fly your photo across the network and get every packet home.", es: "Tú eres los datos. Lleva tu foto por la red y haz llegar todos los paquetes." }); };
+const menu = () => { stop && stop(); closeLesson && closeLesson(); closeLesson = null; st = null; labels.innerHTML = ""; hud.innerHTML = ""; coach.innerHTML = ""; flash.style.opacity = 0; G.menu(startLevel, { en: "You are the data. Fly your photo across the network and get every packet home.", es: "Tú eres los datos. Lleva tu foto por la red y haz llegar todos los paquetes." }); };
 G.onLang = menu;
 menu();
 window.__pp = { get st() { return st; }, aim, update, spots: SPOTS, fly, levels: LV };
