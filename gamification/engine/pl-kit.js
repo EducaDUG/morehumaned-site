@@ -5,6 +5,10 @@ import { FACTS, ON } from "./facts.js?v=1";
 import { setBack } from "./back.js?v=1";
 import { resetButton } from "./reset.js?v=1";
 import { HELP } from "./help.js?v=2";
+import * as show from "./showtime.js?v=1";
+import { createMusic } from "./pl-music.js?v=3";
+/* games that do not start a soundtrack themselves get theirs from the shell */
+const AUTO_MUSIC = new Set(["ant-trails", "blackout-house", "power-day", "slice-shop", "spark-lab"]);
 /* while the help card is open every animation loop waits, so nothing happens behind the player's back */
 const raf = window.requestAnimationFrame.bind(window); let held = null;
 window.requestAnimationFrame = (cb) => (held ? held.push(cb) : raf(cb));
@@ -43,7 +47,7 @@ export function createGame({ id, name, levels, theme = {}, sub, help }) {
   G.el = (html, cls = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; return d; };
   let screenEl = null;
   G.screen = (html) => { G.closeScreen(); screenEl = G.el(`<div class="pk-card">${html}</div>`, "pk-screen"); stage.append(screenEl); return screenEl; };
-  G.closeScreen = () => { screenEl && screenEl.remove(); screenEl = null; };
+  G.closeScreen = () => { show.cancel(); screenEl && screenEl.remove(); screenEl = null; };
   G.toast = (txt, ms = 2200) => { stage.querySelectorAll(".pk-toast").forEach((e) => e.remove()); const t = G.el(txt, "pk-toast"); stage.append(t); setTimeout(() => t.remove(), ms); };
   G.menu = (onPick, intro) => {
     const next = [...Array(levels).keys()].find((i) => G.stars(i) === 0) ?? 0;
@@ -51,10 +55,15 @@ export function createGame({ id, name, levels, theme = {}, sub, help }) {
     s.querySelector(".pk-card").append(resetButton(lang, [key], G.total() > 0));
     s.querySelectorAll(".pk-lv").forEach((b) => (b.onclick = () => { G.closeScreen(); sfx.play("click"); onPick(+b.dataset.i); }));
   };
+  show.watch(id);
+  if (AUTO_MUSIC.has(id)) { let music = null; addEventListener("pointerdown", () => { music = music || createMusic(G, {}); music.start(); }, { once: true }); }
   G.win = (i, stars, msg, onPick) => { G.setStars(i, stars); sfx.play(stars ? "levelup" : "wrong");
+    const card = () => {
     const hasNext = i + 1 < levels, L = lang === "es" ? { again: "Otra vez", next: "Siguiente", menu: "Niveles", fail: "Casi. Inténtalo otra vez." } : { again: "Again", next: "Next", menu: "Levels", fail: "So close. Try again." };
     const s = G.screen(`<div class="pk-stars">${[1, 2, 3].map((n) => (n <= stars ? "<b>\u2605</b>" : "\u2605")).join("")}</div><h2>${stars ? "" : L.fail}</h2><p>${msg ? G.t(msg) : ""}</p><div class="pk-bar" style="background:none;border:0"><button class="pk-btn alt" data-a="menu">${L.menu}</button><button class="pk-btn alt" data-a="again">${L.again}</button>${stars && hasNext ? `<button class="pk-btn" data-a="next">${L.next}</button>` : ""}</div>`);
     s.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => { G.closeScreen(); const a = b.dataset.a; if (a === "menu") G.menu(onPick); else onPick(a === "next" ? i + 1 : i); }));
+    };
+    G.closeScreen(); if (!(stars && show.play(G, card))) card();
   };
   /* a canvas that fills the stage at device resolution */
   G.canvas = () => { const c = document.createElement("canvas"); stage.prepend(c); const o = { c, g: c.getContext("2d"), w: 0, h: 0, dpr: 1, onResize: null }; const rs = () => { o.dpr = Math.min(1.5, devicePixelRatio || 1); const r = c.getBoundingClientRect(); o.w = r.width; o.h = r.height; c.width = Math.round(r.width * o.dpr); c.height = Math.round(r.height * o.dpr); o.g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); o.onResize && o.onResize(); }; new ResizeObserver(rs).observe(c); rs(); return o; };

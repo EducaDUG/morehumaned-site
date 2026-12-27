@@ -4,6 +4,9 @@ import { createWorld, step, paint, setAllTone, toneAt, conspicuity, sample, hist
 import { createView3D, rgbOf } from "./view3d.js?v=4";
 import { createView2D } from "./view2d.js?v=1";
 import { sfx, muteButton } from "../../engine/game/audio.js?v=29";
+import { createMusic } from "../../engine/pl-music.js?v=3";
+const music = createMusic({ id: "selection-pressure", sfx }, {});
+addEventListener("pointerdown", () => music.start(), { once: true });
 import { setBack } from "../../engine/back.js?v=1";
 import { resetButton } from "../../engine/reset.js?v=1";
 

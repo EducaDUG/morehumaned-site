@@ -143,6 +143,7 @@ export function kit(THREE, lin) {
     silver: () => T.school({ col: ["#8aa8b8", "#f0f8ff"] }),
     icefish() { const f = fish(1.8, ["#b8c8d0", "#eef6fa"], { tall: 0.11 }); return f; },
     cod() { return fish(2, ["#2a5a8a", "#c8e0e8"], { tall: 0.17, spots: "#143048" }); },
+    squid() { const g = grp(null), m = mat("#ff9a8a", 0.4, 0.1, 0.55), list = [...Array(9)].map(() => { const q = grp(g, R(-1.6, 1.6), R(-1, 1), R(-1.6, 1.6)); ball(q, 0.22, m, 0, 0, 0, 0.8, 0.8, 1.8); put(q, new THREE.ConeGeometry(0.3, 0.35, 4), m, 0, 0, -0.45).rotation.x = -Math.PI / 2; eyes(q, 0.15, 0.04, 0.25, 0.055); for (let i = 0; i < 6; i++) cyl(q, 0.012, 0.035, 0.6, m, Math.cos(i * 1.047) * 0.09, Math.sin(i * 1.047) * 0.09, 0.62, 4).rotation.x = Math.PI / 2; return q; }); return { g, h: 2, tick: (t) => list.forEach((q, i) => (q.position.y += Math.sin(t * 2 + i) * 0.006)) }; },
     krill() { const n = 500, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([R(-2.5, 2.5) * Math.random(), R(-1.6, 1.6) * Math.random(), R(-2.5, 2.5) * Math.random()], i * 3); const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(p, 3)); const g = grp(null); g.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: lin("#ff7a5a"), size: 0.16 }))); return { g, h: 2, tick: (t) => (g.rotation.y = t * 0.2) }; }
   };
   return (type) => { const x = T[type](); x.tick = x.tick || (() => {}); return x; };
