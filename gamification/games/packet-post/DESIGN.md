@@ -10,3 +10,6 @@ Replaces the flat tree-and-envelopes version, which Diego rejected: matching col
 - **Scaffolding:** level 1 pulses the right tunnel on the first two routers. A wrong tunnel explains why, costs one hop (time to live) and loops back. Out of hops, a fresh copy is sent. No fail state.
 - **Simplifications:** real routers forward each packet on its own and packets of one photo may take different paths. The request to resend stands for what TCP does. Addresses are examples.
 - **Not done:** narration (ElevenLabs credits are out), test on a real phone.
+
+## 2026-12-27: lesson level
+Level 1 (lesson.js) teaches from zero before any flying: the address, cutting into numbered packets, being the router, rebuilding the photo. Flights are levels 2 to 7, with the next action always on screen.
