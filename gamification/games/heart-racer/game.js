@@ -7,6 +7,7 @@ import { intro } from "../../engine/pl-intro.js?v=2";
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
+import { science } from "../../engine/pl-science.js?v=1";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { ORDER, PARTS, diagram, mark } from "./atlas.js?v=2";
@@ -237,4 +238,10 @@ const run = (i, from) => { startLevel(i, from); init.own(); paintStat(); demo = 
   s0.querySelector("#hr-go").onclick = () => { G.sfx.play("levelup"); music.start(); const menu = () => G.menu((n) => run(n), G.t({ en: "Ride the blood round your body", es: "Viaja en la sangre por tu cuerpo" })); if (firstTime("heart-racer")) { G.closeScreen(); heartStory(G, THREE, menu); } else menu(); }; })();
 /* menu and win screens call startLevel directly, so give it the lights and the meter too */
 const baseStart = startLevel; startLevel = function (i, from) { baseStart(i, from); init.own(); paintStat(); };
+science(G, () => { if (!running || !S || S.over) return null; const bpm = S.L.bpm;
+  return [
+    { k: { en: "Heart rate", es: "Pulso" }, v: `${bpm}`, f: { en: "beats a minute", es: "latidos por minuto" }, why: { en: "Your heart beats faster when your muscles need more oxygen", es: "El corazón late más rápido cuando los músculos piden oxígeno" } },
+    { k: { en: "Blood pumped", es: "Sangre bombeada" }, v: `${(bpm * 0.07).toFixed(1)} L`, f: { en: `a minute: ${bpm} × 70 mL`, es: `por minuto: ${bpm} × 70 mL` }, why: { en: "A grown-up heart pushes about 70 mL with each beat", es: "Un corazón adulto empuja unos 70 mL en cada latido" } },
+    { k: { en: "One full lap", es: "Una vuelta" }, v: "≈ 1 min", f: { en: "in your body", es: "en tu cuerpo" }, why: { en: "A red blood cell goes all the way round in about a minute", es: "Un glóbulo rojo da la vuelta completa en un minuto" } },
+  ]; });
 window.__hr = { get S() { return S; }, snap: (id, off) => { S.d = START[id] + off; S.seg = ""; S.valves.forEach((v) => (v.passed = v.d < S.d)); S.forks.forEach((f) => (f.done = f.d < S.d)); const c = centre(S.d - 6.2); camera.position.set(c.x, c.y + 1.2, c.z); update(0.016); scene.fog.color.copy(lin(SEG[S.seg][3])); scene.background.copy(scene.fog.color); renderer.render(scene, camera); return S.seg; }, startLevel: (i, from) => startLevel(i, from), update, openAtlas, START, LOOP };

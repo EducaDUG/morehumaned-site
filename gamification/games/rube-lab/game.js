@@ -2,6 +2,7 @@
    Tap the field to place the chosen part; tap a part to select, turn or remove it. Physics in sim.js. Three.js front-on view. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
+import { science } from "../../engine/pl-science.js?v=1";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { room } from "../../engine/pl-rooms.js?v=3";
@@ -50,4 +51,9 @@ async function init() { THREE = await loadThree(); try { renderer = new THREE.We
   renderer.domElement.addEventListener("pointerup", (e) => { if (!cam.moved) tap(e.clientX, e.clientY); });
   const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = r.width < r.height ? 62 : 46; camera.updateProjectionMatrix(); cam.set({ dist: r.width < r.height ? 46 : 34 }); }; new ResizeObserver(rs).observe(G.stage); rs(); return true; }
 (async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Rube Lab", es: "Laboratorio Rube" })}</h2><p>${T("intro")}</p><p>${T("hint")}</p><button class="pk-btn" id="rl-start">${T("go")}</button>`); intro.querySelector("#rl-start").onclick = () => { G.sfx.play("levelup"); music.start(); voice.speak("intro", true); G.menu((n) => startLevel(n), T("intro")); }; })();
+science(G, (u) => { if (!running || !S) return null; const b = S.ball, h = Math.max(0, (b ? b.y : dropH) - 0.4), v = b ? Math.hypot(b.vx, b.vy) : 0;
+  return [
+    { k: { en: "Height", es: "Altura" }, v: u.dist(h), f: { en: `${u.n(9.8 * h)} J per kg`, es: `${u.n(9.8 * h)} J por kg` }, u: 1, why: { en: "Height stores energy: 9.8 × height for every kilogram", es: "La altura guarda energía: 9,8 × altura por cada kilo" } },
+    { k: { en: "Speed", es: "Velocidad" }, v: u.speed(v), f: { en: `${u.n(v * v / 2)} J per kg`, es: `${u.n(v * v / 2)} J por kg` }, why: { en: "Falling turns height energy into moving energy, speed² ÷ 2 for every kilogram", es: "Al caer, la altura se vuelve movimiento: velocidad² ÷ 2 por kilo" } },
+  ]; });
 window.__rl = { get S() { return S; }, startLevel, update, LEVELS, place: (k, x, y, a) => { S.pieces.push({ kind: k, x, y, ang: a }); rebuildPieces(); upd(); }, setH: (h) => { dropH = h; document.getElementById("rl-sl").value = h; ballM.position.set(S.L.x0, h, 0); upd(); }, go: () => document.getElementById("rl-go").click(), tap };
