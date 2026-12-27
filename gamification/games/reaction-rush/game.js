@@ -1,7 +1,7 @@
 /* Reaction Rush: a frantic top-down chemistry kitchen. Orders for molecules arrive at the window; you carry ingredient molecules from the crates to the reactor,
    and the reactor only works if what you put in is an exact multiple of a real, balanced reaction. Wrong mix: the batch spills. A recipe book and a live atom tally
    scaffold the learning. Rules in chem.js (every reaction checked for conservation of atoms). Three.js. */
-import { room } from "../../engine/pl-rooms.js?v=1";
+import { room } from "../../engine/pl-rooms.js?v=3";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=7";
 import { createMusic } from "../../engine/pl-music.js?v=2";

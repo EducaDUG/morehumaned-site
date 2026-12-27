@@ -1,9 +1,11 @@
 /* Slice Shop (from Fraction Bakery): customers order a fraction of a pizza or tray. Swipe real cut lines on a 3D counter (a pizza cutter slices every
    piece it crosses), tap the pieces to put them on the plate, then serve. Equal parts matter because the pieces are real geometry:
    area is measured, not guessed. Early levels show helper labels and a guide; later levels add patience timers and awkward fractions. */
+import { room } from "../../engine/pl-rooms.js?v=3";
 import { createGame } from "../../engine/pl-kit.js?v=7";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
+let rm = () => {};
 const G = createGame({ id: "slice-shop", name: { en: "Slice Shop", es: "Tienda de porciones" }, levels: 12, theme: { bg: "#3b2417", sig: "#ffbf47" } });
 const TXT = { en: { want: "I'd like", serve: "Serve", reset: "New", swipe: "Swipe to cut. Tap pieces to pick them.", perfect: "Perfect!", close: "Close enough!", nope: "Not quite", gave: "You served", wanted: "wanted", late: "Too slow! The customer left.", done: "Shop closed for today", pick: "Pick some pieces first", of: "of the" }, es: { want: "Quisiera", serve: "Servir", reset: "Nueva", swipe: "Desliza para cortar. Toca los trozos para elegirlos.", perfect: "¡Perfecto!", close: "¡Casi exacto!", nope: "No del todo", gave: "Serviste", wanted: "querían", late: "¡Muy lento! El cliente se fue.", done: "Tienda cerrada por hoy", pick: "Elige trozos primero", of: "del" } };
 const T = (k) => TXT[G.lang][k];
@@ -27,7 +29,7 @@ const R0 = 10, TW = 36, TH = 24, K = 28;
 const S3 = await stage3d(G, { sky: 0xbfe3ff, fog: [80, 280], fov: 48, sun: 1.1, amb: 0.7, shadow: 36 });
 if (!S3) throw new Error("no webgl");
 const { THREE, scene, camera } = S3, cam = orbit(THREE, camera, S3.el, { target: [0, 0, 1.5], dist: 33, pitch: 0.5, pmin: 0.3, pmax: 1.2, dmin: 16, dmax: 48, ymax: 0.7, drag: false, drift: 0.05 });
-const land = landscape(THREE, scene, "meadow", { y: -9, inner: 30, seed: 31 });
+const land = landscape(THREE, scene, "meadow", { y: -9, inner: 30, seed: 31 }); rm = room(THREE, scene, "pizzeria", { y: -9, lin: false, s: 1.6 });
 const pickPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitV = new THREE.Vector3();
 function planeAt(px, py) { ndc.set((px / S3.w) * 2 - 1, -(py / S3.h) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(pickPlane, hitV) ? { x: hitV.x, y: hitV.z } : null; }
 /* the bakery table: gingham cloth, legs, shelf of loaves behind, all standing on a hill above the meadow */
@@ -102,5 +104,5 @@ G.pointer(S3.el, { down(px, py) { down0 = { px, py, cam: false }; if (!st || st.
     if (spx < 20) { const q = planeAt(px, py); if (!q) return; const hit = [...st.pieces].reverse().find((p) => inside(p.poly, q.x - p.off.x, q.y - p.off.y)); if (hit) { hit.sel = !hit.sel; G.sfx.play("click"); } } else doCut(c.a, c.b); } });
 
 G.menu(startLevel, { en: "Cut it exactly. Serve the right fraction.", es: "Córtalo con exactitud. Sirve la fracción correcta." });
-S3.run((dt, tm) => { if (st && !G.paused) sync(dt); cam.apply(dt); land.tick(tm); });
+S3.run((dt, tm) => { if (st && !G.paused) sync(dt); cam.apply(dt); land.tick(tm); rm(tm); });
 window.__ss = { get st() { return st; }, doCut, serve, update };

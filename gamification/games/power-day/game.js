@@ -1,10 +1,12 @@
 /* Power Day (from Grid Commander): plan a city's energy mix from a budget and a weather forecast, then live the 24-hour day. Sun, wind,
    hydro, batteries and gas are simulated hour by hour (sim.js). Renewables are variable, batteries shift energy, gas is dependable but
    dirty, and unserved demand is a blackout. You can ask the city to save power (3 times). Many different mixes work. */
+import { room } from "../../engine/pl-rooms.js?v=3";
 import { createGame } from "../../engine/pl-kit.js?v=7";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 import { LV, COST, DEMAND, runDay, stars, cost, sunAt, windAt, demandAt } from "./sim.js?v=1";
+let rm = () => {};
 const HELP = {
   en: { title: "How to play", ok: "Got it", items: [
     ["Your goal", "Power a city for one whole day. No blackouts, and keep CO\u2082 under the limit."],
@@ -42,7 +44,7 @@ function finish() { const o = st.res, s = stars(st.L, o); G.bar.hidden = true; s
 const S3 = await stage3d(G, { sky: 0xbfe3ff, fog: [90, 300], fov: 52, sun: 1.0, amb: 0.6, shadow: 60 });
 if (!S3) throw new Error("no webgl");
 const { THREE, scene, camera } = S3, cam = orbit(THREE, camera, S3.el, { target: [0, 3, 3], dist: 58, pitch: 0.34, pmin: 0.08, pmax: 0.9, dmin: 30, dmax: 110, ymax: 0.9 });
-const land = landscape(THREE, scene, "meadow", { y: -0.05, inner: 50, seed: 21 });
+const land = landscape(THREE, scene, "meadow", { y: -0.05, inner: 50, seed: 21 }); rm = room(THREE, scene, "energy", { y: -0.05, lin: false, s: 2.4 });
 scene.children.forEach((o) => { if (o.isDirectionalLight) { o.shadow.camera.far = 220; o.shadow.camera.updateProjectionMatrix(); } });
 const TWO = new THREE.Color(), cA = new THREE.Color(), cB = new THREE.Color();
 const starPts = (() => { const n = 400, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, e = 0.15 + Math.random() * 1.3; pos[i * 3] = Math.cos(a) * Math.cos(e) * 480; pos[i * 3 + 1] = Math.sin(e) * 480; pos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * 480; } const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const m = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0 })); scene.add(m); return m; })();
@@ -98,4 +100,4 @@ function draw() { g.clearRect(0, 0, W, H); const h = st.mode === "plan" ? 12 : s
 const D = 0;
 G.menu(startLevel, { en: "Keep the lights on all day. Clean power, smart storage, a fixed budget.", es: "Mantén las luces encendidas todo el día. Energía limpia, almacenamiento inteligente, presupuesto fijo." });
 window.__pd = { get st() { return st; }, startDay, update };
-S3.run((dt) => { cam.apply(dt); land.tick(performance.now() / 1000); });
+S3.run((dt) => { cam.apply(dt); land.tick(performance.now() / 1000); rm(performance.now() / 1000); });
