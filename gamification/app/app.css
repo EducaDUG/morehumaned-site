@@ -33,7 +33,8 @@ main { max-width: 70rem; margin: 0 auto; }
 .hero__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .slide { flex: 0 0 100%; scroll-snap-align: center; padding: .4rem 1.1rem .8rem; position: relative; }
 .slide .art { height: min(62vh, 31rem); min-height: 24rem; border-radius: 30px; border: 2px solid var(--c); box-shadow: 0 0 34px color-mix(in srgb, var(--c) 55%, transparent); }
-.slide .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 32%, #07081acc 62%, #07081a 100%); }
+.slide .art img { bottom: auto; height: 72%; object-position: center top; }
+.slide .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 52%, #07081ae6 72%, #07081a 100%); }
 .slide__text { position: absolute; left: 2.3rem; right: 2.3rem; bottom: 2rem; }
 .slide h2 { font: 400 clamp(2rem, 9vw, 3.4rem)/1.02 "Russo One", sans-serif; margin: .55rem 0 .35rem; text-shadow: 0 4px 20px #000; }
 .slide p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #dfe2ff; max-width: 34rem; }
