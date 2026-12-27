@@ -4,6 +4,10 @@ import { sfx as rawSfx, muteButton } from "./game/audio.js?v=29";
 import { FACTS, ON } from "./facts.js?v=1";
 import { setBack } from "./back.js?v=1";
 import { resetButton } from "./reset.js?v=1";
+import { HELP } from "./help.js?v=1";
+/* while the help card is open every animation loop waits, so nothing happens behind the player's back */
+const raf = window.requestAnimationFrame.bind(window); let held = null;
+window.requestAnimationFrame = (cb) => (held ? held.push(cb) : raf(cb));
 const qs = new URLSearchParams(location.search);
 export function createGame({ id, name, levels, theme = {}, sub, help }) {
   let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
@@ -21,15 +25,16 @@ export function createGame({ id, name, levels, theme = {}, sub, help }) {
   const paint = () => { document.documentElement.lang = lang; $("h1").textContent = G.t(name); document.title = G.t(name) + " | Play Lab"; $("#pk-lang").textContent = lang === "es" ? "EN" : "ES"; setBack($("#pk-back"), lang); try { localStorage.setItem("pl-lang", lang); } catch {} };
   $("#pk-lang").onclick = () => { lang = lang === "es" ? "en" : "es"; paint(); G.onLang && G.onLang(); };
   $("#pk-mute").append(muteButton(lang)); paint();
-  /* optional "i" button: how to play, any time. help = { en: { title, ok, items: [[heading, text]] }, es: ... }. The game pauses while open. */
+  help = help || HELP[id];
+  /* "i" button: how to play, any time. help = { en: { title, ok, items: [[heading, text]] }, es: ... }. The game pauses while open. */
   if (help) {
     const b = document.createElement("button"); b.type = "button"; b.id = "pk-help"; b.textContent = "i"; $("#pk-lang").before(b);
     let box = null; const seen = () => { try { return localStorage.getItem("pl-help-" + id); } catch { return 1; } };
     if (!seen()) b.classList.add("new");
-    const close = () => { box && box.remove(); box = null; G.paused = false; };
+    const close = () => { box && box.remove(); box = null; G.paused = false; const q = held; held = null; q && q.forEach(raf); };
     const open = () => { const h = help[lang]; box && box.remove(); box = document.createElement("div"); box.className = "pk-help"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", h.title);
       box.innerHTML = `<div class="pk-card"><h2>${h.title}</h2><dl>${h.items.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><button type="button" class="pk-btn">${h.ok}</button></div>`;
-      document.body.append(box); G.paused = true; const ok = box.querySelector("button"); ok.onclick = close; ok.focus({ preventScroll: true }); box.onclick = (e) => e.target === box && close();
+      document.body.append(box); G.paused = true; held = held || []; const ok = box.querySelector("button"); ok.onclick = close; ok.focus({ preventScroll: true }); box.onclick = (e) => e.target === box && close();
       b.classList.remove("new"); try { localStorage.setItem("pl-help-" + id, "1"); } catch {} };
     const label = () => b.setAttribute("aria-label", lang === "es" ? "Cómo se juega" : "How to play"); label();
     b.onclick = () => (box ? close() : open()); addEventListener("keydown", (e) => e.key === "Escape" && close());

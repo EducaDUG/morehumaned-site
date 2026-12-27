@@ -2,7 +2,7 @@
    until antibodies tag them, B-cells must MEET an antigen before they can make antibodies (slow first response), memory makes the second response instant,
    vaccines train the squad beforehand, and mutants change their antigen so old memory fails. Rules live in sim.js, where a bot checked that each lesson matters. */
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { createGame } from "../../engine/pl-kit.js?v=5";
+import { createGame } from "../../engine/pl-kit.js?v=6";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";

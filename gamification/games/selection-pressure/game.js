@@ -141,6 +141,10 @@ $("#lang").addEventListener("click", () => { lang = lang === "es" ? "en" : "es";
 $("#go").addEventListener("click", () => { $("#intro").hidden = true; started = true; sfx.play("levelup"); sfx.music(true); });
 document.addEventListener("keydown", (e) => { if (e.code === "Space" && started) { e.preventDefault(); const next = speed === 0 ? 1 : 0; document.querySelector(`.sp-time [data-speed="${next}"]`).click(); } });
 $("#mute").append(muteButton(lang));
+/* "i" button: how to play. Time stands still while the card is open. */
+const HOW = { en: { title: "How to play", ok: "Got it", items: [["Goal", "Watch the beetles change over generations."], ["Do this", "Drag to paint the ground. Add or remove hawks and change the food. Tap a beetle to inspect it."], ["Tip", "Beetles that match the ground are harder to see."]] }, es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", "Observa cómo cambian los escarabajos con las generaciones."], ["Qué hacer", "Arrastra para pintar el suelo. Añade o quita halcones y cambia la comida. Toca un escarabajo para verlo."], ["Pista", "Los que se parecen al suelo se ven menos."]] } };
+const helpBtn = document.createElement("button"); helpBtn.type = "button"; helpBtn.textContent = "i"; helpBtn.className = "sp-help-btn"; helpBtn.setAttribute("aria-label", HOW[lang].title); $("#lang").before(helpBtn);
+helpBtn.addEventListener("click", () => { const h = HOW[lang], was = document.querySelector('[data-speed][aria-pressed="true"]'); document.querySelector('[data-speed="0"]').click(); const box = document.createElement("div"); box.className = "sp-help"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.innerHTML = `<div><h2>${h.title}</h2>${h.items.map(([k, v]) => `<p><b>${k}</b><br>${v}</p>`).join("")}<button type="button" class="sp-go">${h.ok}</button></div>`; document.body.append(box); const ok = box.querySelector("button"); ok.focus(); ok.onclick = () => { box.remove(); was && was.click(); }; });
 
 // ---------- main loop ----------
 let last = performance.now(), acc = 0, hudT = 0;
