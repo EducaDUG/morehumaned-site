@@ -3,6 +3,7 @@
    so series vs parallel, shared voltage and short circuits are felt, not quizzed. Match each bulb's target (bright / dim / off). */
 import { createGame } from "../../engine/pl-kit.js?v=7";
 import { stage3d, hud as mkHud } from "../../engine/pl-3d.js?v=1";
+import { room } from "../../engine/pl-rooms.js?v=1";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 const G = createGame({ id: "spark-lab", name: { en: "Spark Lab", es: "Laboratorio de chispas" }, levels: 10, theme: { bg: "#0b1d33", sig: "#ffd23f" } });
 const TXT = { en: { hint1: "Swipe from one peg to another to lay a wire.", hint2: "Tap the switch to flip it.", hint3: "Tap a wire's dot to remove it.", short: "SHORT CIRCUIT! Wire straight across a battery wastes it.", ok: "All bulbs match!", wires: "Wires" }, es: { hint1: "Desliza de un clavija a otra para poner un cable.", hint2: "Toca el interruptor para accionarlo.", hint3: "Toca el punto de un cable para quitarlo.", short: "¡CORTOCIRCUITO! Un cable directo a la pila la desperdicia.", ok: "¡Todas las bombillas coinciden!", wires: "Cables" } };
@@ -37,6 +38,7 @@ const S3 = await stage3d(G, { sky: 0x2c3f86, fog: [70, 260], fov: 50, sun: 0.9, 
 if (!S3) throw new Error("no webgl");
 const { THREE, scene, camera } = S3, cam = orbit(THREE, camera, S3.el, { target: [0, 0, 1], dist: 29, pitch: 0.8, pmin: 0.5, pmax: 1.2, dmin: 22, dmax: 60, ymax: 0.5, drag: false, drift: 0.06 });
 const land = landscape(THREE, scene, "sunset", { y: -9, inner: 30, seed: 17 });
+const rm = room(THREE, scene, "invent", { y: -1.6, lin: false });
 const pickPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitV = new THREE.Vector3();
 function planeAt(px, py) { ndc.set((px / S3.w) * 2 - 1, -(py / S3.h) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(pickPlane, hitV) ? { x: hitV.x, y: hitV.z } : null; }
 const glowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, "rgba(255,236,150,1)"); gr.addColorStop(0.4, "rgba(255,200,70,.45)"); gr.addColorStop(1, "rgba(255,200,60,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -80,5 +82,5 @@ G.pointer(S3.el, { down(px, py) { if (!st || st.over) return; const q = planeAt(
   move(px, py) { if (drag) { const q = planeAt(px, py); if (q) { drag.x = q.x; drag.y = q.y; } } }, up(px, py) { if (!drag) return; const d = drag; drag = null; if (d.m) { fxG.remove(d.m); d.m.geometry.dispose(); } const q = planeAt(px, py); if (!q) return; const t = nearTerm(q.x, q.y); if (t !== null && t !== d.a && !st.wires.some((w) => (w.a === d.a && w.b === t) || (w.a === t && w.b === d.a))) { st.wires.push({ a: d.a, b: t }); G.sfx.play("pickup"); solve(); rebuildWires(); } } });
 { const sh = G.el("", "pl-short"); sh.id = "sl-short"; sh.style.cssText = "position:absolute;left:10px;right:10px;top:84px;text-align:center;background:rgba(200,40,20,.85);color:#fff;font:800 14px system-ui;padding:8px;border-radius:12px;display:none;z-index:6;pointer-events:none"; sh.textContent = T("short"); G.stage.append(sh); }
 G.menu(startLevel, { en: "Wire it up. Make every bulb match its target.", es: "Conéctalo. Haz que cada bombilla cumpla su objetivo." });
-S3.run((dt, tm) => { if (st && !G.paused) sync(dt); cam.apply(dt); land.tick(tm); cam.dist += ((S3.aspect < 1 ? 42 : 29) - cam.dist) * 0.1; });
+S3.run((dt, tm) => { if (st && !G.paused) sync(dt); cam.apply(dt); land.tick(tm); rm(tm); cam.dist += ((S3.aspect < 1 ? 42 : 29) - cam.dist) * 0.1; });
 window.__sl = { S3, get st() { return st; }, solve, update, rebuildWires };
