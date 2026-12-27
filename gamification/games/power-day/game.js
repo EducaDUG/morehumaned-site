@@ -4,6 +4,7 @@
 import { intro } from "../../engine/pl-intro.js?v=2";
 import { room } from "../../engine/pl-rooms.js?v=3";
 import { createGame } from "../../engine/pl-kit.js?v=8";
+import { science } from "../../engine/pl-science.js?v=1";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 import { LV, COST, DEMAND, runDay, stars, cost, sunAt, windAt, demandAt } from "./sim.js?v=1";
@@ -101,5 +102,12 @@ function draw() { g.clearRect(0, 0, W, H); const h = st.mode === "plan" ? 12 : s
   g.fillStyle = "#cfe3ff"; g.font = "700 11px system-ui"; g.textAlign = "left"; g.fillText(st.mode === "plan" ? T("plan") : `${String(Math.floor(h)).padStart(2, "0")}:00   CO\u2082 ${st.res ? Math.round(st.res.hours.slice(0, Math.floor(h) + 1).reduce((s, q) => s + q.gas * 0.5, 0)) : 0}/${st.L.co2} t`, 8, cy0 - 3); }
 const D = 0;
 G.menu(startLevel, { en: "Keep the lights on all day. Clean power, smart storage, a fixed budget.", es: "Mantén las luces encendidas todo el día. Energía limpia, almacenamiento inteligente, presupuesto fijo." });
+science(G, () => { if (!st || st.mode !== "run") return null; const hr = Math.min(23, Math.floor(st.clock)), pc = (x) => `${Math.round(x * 100)}%`;
+  return [
+    { k: { en: "Time", es: "Hora" }, v: `${String(hr).padStart(2, "0")}:00`, f: { en: "one day", es: "un día" }, why: { en: "A power grid must match supply to demand every second", es: "La red debe igualar oferta y demanda cada segundo" } },
+    { k: { en: "Demand", es: "Demanda" }, v: pc(DEMAND[hr]), f: { en: "of the evening peak", es: "del pico de la tarde" }, why: { en: "People use most electricity in the early evening", es: "Se gasta más electricidad al caer la tarde" } },
+    { k: { en: "Sun", es: "Sol" }, v: pc(sunAt(st.L, hr)), f: { en: "solar output", es: "placas solares" }, why: { en: "Solar panels make nothing at night: store energy or use another source", es: "De noche no hay sol: guarda energía o usa otra fuente" } },
+    { k: { en: "Wind", es: "Viento" }, v: pc(windAt(st.L, hr)), f: { en: "turbine output", es: "aerogeneradores" }, why: { en: "Wind comes and goes, so grids mix several sources", es: "El viento va y viene: por eso se mezclan fuentes" } },
+  ]; });
 window.__pd = { get st() { return st; }, startDay, update };
 S3.run((dt) => { cam.apply(dt); land.tick(performance.now() / 1000); rm(performance.now() / 1000); });

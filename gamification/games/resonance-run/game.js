@@ -5,6 +5,7 @@ import { intro } from "../../engine/pl-intro.js?v=2";
 import { lookAround } from "../../engine/pl-view.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
+import { science } from "../../engine/pl-science.js?v=1";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 
@@ -73,4 +74,10 @@ async function init() { THREE = await loadThree(); try { renderer = new THREE.We
   renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; G.stage.prepend(renderer.domElement), lookAround(G, renderer); renderer.domElement.style.cssText = "width:100%;height:100%;display:block"; scene = new THREE.Scene(); scene.background = new THREE.Color(0x080818); scene.fog = new THREE.Fog(0x080818, 20, 90); camera = new THREE.PerspectiveCamera(65, 1, 0.1, 150); camera.position.set(0, 0, 6); scene.add(new THREE.AmbientLight(0xffffff, 0.9), new THREE.PointLight(0xa98aff, 1, 40));
   const rs = () => { const r = G.stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); size2(); }; new ResizeObserver(rs).observe(G.stage); rs(); return true; }
 (async () => { if (!(await init())) return; const intro = G.screen(`<h2>${G.t({ en: "Resonance Run", es: "Carrera de resonancia" })}</h2><p>${T("intro")}</p><p>${T("hint")}</p><button class="pk-btn" id="rz-go">${T("go")}</button>`); intro.querySelector("#rz-go").onclick = () => { G.sfx.play("levelup"); music.start(); voice.speak("intro", true); G.menu((n) => startLevel(n), T("intro")); }; })();
+science(G, () => { if (!running || !S || S.over) return null; const f = S.p.f;
+  return [
+    { k: { en: "Frequency", es: "Frecuencia" }, v: `${f.toFixed(1)} Hz`, f: { en: "waves each second", es: "ondas por segundo" }, why: { en: "Higher frequency means a higher note", es: "Más frecuencia, sonido más agudo" } },
+    { k: { en: "Period", es: "Periodo" }, v: `${(1 / Math.max(0.1, f)).toFixed(2)} s`, f: { en: "1 ÷ frequency", es: "1 ÷ frecuencia" }, why: { en: "The period is the time for one whole wave", es: "El periodo es el tiempo de una onda entera" } },
+    { k: { en: "Amplitude", es: "Amplitud" }, v: S.p.a.toFixed(2), f: { en: "how tall", es: "la altura" }, why: { en: "A taller wave carries more energy: a louder sound", es: "Una onda más alta lleva más energía: suena más fuerte" } },
+  ]; });
 window.__rz = { get S() { return S; }, startLevel, update, ok, resp, LEVELS };
