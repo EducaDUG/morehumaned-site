@@ -1,5 +1,6 @@
 /* Above the water: sky and sun, a rolling sea, the coast of each place on the horizon, seabirds and the whale's blow.
    createSurface(THREE, parent, kind, lin) -> { tick(dt, t, x, z), view(scene, above), blow(x, z, sperm), remove() } */
+import { basque } from "./basque.js?v=1";
 export function createSurface(THREE, parent, kind, lin) {
   const root = new THREE.Group(), above = new THREE.Group(), land = new THREE.Group(); parent.add(root); root.add(above); above.add(land); above.visible = false;
   let r = 29; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, movers = [];
@@ -36,12 +37,13 @@ export function createSurface(THREE, parent, kind, lin) {
   } else if (kind === "gulf") {
     for (let i = 0; i < 26; i++) { const [x, z] = spot(-170 + i * 13.5, 170 + rnd() * 50), h = 14 + rnd() * 24, w = 14 + rnd() * 14; put(cyl(w * 0.55, w, h, 7), M([0xb8603a, 0xa84e30, 0xd0844e][i % 3]), x, h / 2 - 2, z); put(cyl(w * 0.57, w * 0.57, 2, 7), M(0xe0a870), x, h - 2, z); }
     for (const [a, d] of [[-32, 92], [22, 110], [-85, 100], [90, 120]]) { const [x, z] = spot(a, d); hill(x, z, 16, 4.5, 0xd8b070); for (let i = 0; i < 9; i++) { const cx = x + (rnd() - 0.5) * 22, cz = z + 6 + rnd() * 3, h = 3 + rnd() * 4, g = M(0x3f7f46); put(cyl(0.45, 0.5, h), g, cx, 1 + h / 2, cz); for (const e of [-1, 1]) { put(box(1.1, 0.4, 0.4), g, cx + e * 0.8, 1 + h * (0.45 + e * 0.1), cz); put(cyl(0.3, 0.3, h * 0.4), g, cx + e * 1.3, 1 + h * (0.66 + e * 0.1), cz); } } }
-  } else if (kind === "nz" || kind === "biscay") {
-    for (let i = 0; i < 16; i++) { const [x, z] = spot(-160 + i * 21, 220 + rnd() * 40); peak(x, z, 34 + rnd() * 22, 38 + rnd() * 34, kind === "nz" ? 0x40606a : 0x4a6a58, kind === "nz"); }
+  } else if (kind === "biscay") {
+    basque({ THREE, lin, land, rnd, movers, spot });
+  } else if (kind === "nz") {
+    for (let i = 0; i < 16; i++) { const [x, z] = spot(-160 + i * 21, 220 + rnd() * 40); peak(x, z, 34 + rnd() * 22, 38 + rnd() * 34, 0x40606a, true); }
     for (let i = 0; i < 18; i++) { const [x, z] = spot(-140 + i * 16, 125 + rnd() * 30); hill(x, z, 18 + rnd() * 14, 9 + rnd() * 10, [0x2f7a3e, 0x3f8a40, 0x55904a][i % 3]); }
     for (let i = 0; i < 90; i++) { const [x, z] = spot(-80 + rnd() * 130, 96 + rnd() * 18), h = 2.5 + rnd() * 3; put(cone(1.2, h), M(i % 3 ? 0x1f5a34 : 0x2f7040), x, h / 2 + 1, z); }
-    { const [x, z] = spot(-34, 82); hill(x, z, 13, 7, kind === "biscay" ? 0xb8a888 : 0x5a6a58); put(cyl(9, 10, 2.4, 9), M(0x6a7a58), x, 5.6, z); lighthouse(x, z, 6); }
-    if (kind === "biscay") for (let i = 0; i < 16; i++) { const [x, z] = spot(-6 + i * 2.6, 104 + (i % 3) * 4); hill(x, z, 6, 2.6, 0x9a8a70); house(x, 1.4 + (i % 3) * 0.5, z + 2, [0xfff6e4, 0xf4d8b0, 0xd8e4f0][i % 3]); }
+    { const [x, z] = spot(-34, 82); hill(x, z, 13, 7, 0x5a6a58); put(cyl(9, 10, 2.4, 9), M(0x6a7a58), x, 5.6, z); lighthouse(x, z, 6); }
   } else {
     for (let i = 0; i < 24; i++) { const [x, z] = spot(-170 + i * 14.5, 200 + rnd() * 40), h = 24 + rnd() * 34; peak(x, z, 22 + rnd() * 18, h, kind === "arctic" ? 0x56687c : 0x7a8ea8, true); }
     if (kind === "antarctica") for (let i = 0; i < 40; i++) { const [x, z] = spot(-60 + i * 4.2, 140 + Math.sin(i) * 6), h = 8 + rnd() * 5; put(box(12, h, 7), M(i % 2 ? 0xe4f6ff : 0xcfeafa, { emissive: lin(0x14304a) }), x, h / 2 - 1, z).rotation.y = rnd() * 0.4; }
