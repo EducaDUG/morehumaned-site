@@ -57,7 +57,7 @@ export const mood = (want, price) => (price > want * 1.15 ? "dear" : price > wan
 
 /* the levels. stages: inspect, place, harvest, stall, books */
 export const LEVELS = [
-  { id: 1, name: { en: "Open a hive", es: "Abre una colmena" }, stages: ["inspect", "stall"], hives: 1, cash: 100, jars: 8, jarQ: 0.7, customers: 6, target: 40, need: 2, orchard: false, spray: false, mites: false, eco: 0, family: 0, hint: 1, fixed: true, pads: ["yard"] },
+  { id: 1, name: { en: "Open a hive", es: "Abre una colmena" }, stages: ["fly", "inspect", "stall"], secs: 45, hives: 1, cash: 100, jars: 8, jarQ: 0.7, customers: 6, target: 40, need: 2, orchard: false, spray: false, mites: false, eco: 0, family: 0, hint: 1, fixed: true, pads: ["yard"] },
   { id: 2, name: { en: "Bees at work", es: "Las abejas trabajan" }, stages: ["place", "books"], hives: 3, cash: 120, need: 2, orchard: true, spray: false, mites: false, eco: 0, family: 0, target: 70, hint: 1, pads: ["yard", "orchard", "bare"] },
   { id: 3, name: { en: "Harvest day", es: "Día de cosecha" }, stages: ["harvest", "stall"], hives: 2, cash: 100, jars: 0, kg: 16, customers: 8, target: 70, need: 2, orchard: false, spray: false, mites: false, eco: 0, family: 0, hint: 1, pads: ["yard"] },
   { id: 4, name: { en: "The honey stall", es: "El puesto de miel" }, stages: ["stall", "books"], hives: 3, cash: 150, jars: 20, jarQ: 0.85, customers: 12, target: 150, need: 2, orchard: false, spray: false, mites: false, eco: 0, family: 0, hint: 2, pads: ["meadow"] },
