@@ -3,7 +3,8 @@
 import { kit } from "./life.js?v=2";
 import { ITEMS, SEAS } from "./seas.js?v=2";
 import { SPECIES, buildWhale } from "./whales.js?v=2";
-import { createSurface } from "./surface.js?v=1";
+import { createSurface } from "./surface.js?v=2";
+import { WHALE, LOOK, AIR } from "./info.js?v=1";
 const BREATH = 6;
 
 const EATS = { krill: ["krill", "kril"], silver: ["small fish", "peces pequeños"], squid: ["squid", "calamares"] };
@@ -12,8 +13,8 @@ const SOLID = { rocks: [3.4, 1.6], brain: [1.8, 0.8], table: [1.8, 1.4], caulifl
 const CAVE = 1.75;
 
 const TX = {
-  en: { title: "Explore the seas", pick: "Choose a sea. You are a whale that lives there: eat, breathe and discover.", rock: "Rocks ahead! Your whale swims round them", seek: "Rocks ahead! Your whale steers round them to find the way into the cave", air: "Low on air! Swim up to breathe", hungry: (f) => `Your whale is hungry. Find the ${f}`, food: (f) => `Food! ${f} ahead`, up: "Breathe", yum: (f) => `Gulp! ${f}`, breathe: "Whoosh! A fresh breath", oxy: (n) => `Oxygenating blood at the surface\u2026 O\u2082 ${n}%`, rise: "Up you go for air", back: "Back", found: "Found", stop: "Stop and look", go: "Swim on", leave: "Other seas", over: (n) => `Over there: ${n}`, cave: "Over there! Steer into the underwater cave", inside: "You are inside the cave. Look around!", drag: "Drag to steer. Tap a label to learn.", ok: "Keep exploring", listen: "Listen", all: "You discovered this whole sea!", done: "Explorer" },
-  es: { title: "Explora los mares", pick: "Elige un mar. Eres una ballena que vive allí: come, respira y descubre.", rock: "¡Rocas! Tu ballena las rodea", seek: "¡Rocas! Tu ballena las esquiva para encontrar la entrada de la cueva", air: "¡Poco aire! Sube a respirar", hungry: (f) => `Tu ballena tiene hambre. Busca ${f}`, food: (f) => `¡Comida! ${f} delante`, up: "Respirar", yum: (f) => `¡Ñam! ${f}`, breathe: "¡Fuuu! Aire fresco", oxy: (n) => `Oxigenando la sangre en la superficie\u2026 O\u2082 ${n}%`, rise: "Subes a por aire", back: "Volver", found: "Descubierto", stop: "Parar y mirar", go: "Seguir", leave: "Otros mares", over: (n) => `Allí: ${n}`, cave: "¡Allí! Entra en la cueva submarina", inside: "Estás dentro de la cueva. ¡Mira!", drag: "Arrastra para dirigir. Toca una etiqueta.", ok: "Seguir explorando", listen: "Escuchar", all: "¡Has descubierto todo este mar!", done: "Explorador" }
+  en: { title: "Explore the seas", pick: "Choose a sea. You are a whale that lives there: eat, breathe and discover.", rock: "Rocks ahead! Your whale swims round them", seek: "Rocks ahead! Your whale steers round them to find the way into the cave", air: "Low on air! Swim up to breathe", hungry: (f) => `Your whale is hungry. Find the ${f}`, food: (f) => `Food! ${f} ahead`, up: "Breathe", yum: (f) => `Gulp! ${f}`, breathe: "Whoosh! A fresh breath", oxy: (n) => `Oxygenating blood at the surface\u2026 O\u2082 ${n}%`, rise: "Up you go for air", back: "Back", found: "Found", stop: "Stop and look", go: "Swim on", leave: "Other seas", over: (n) => `Over there: ${n}`, cave: "Over there! Steer into the underwater cave", inside: "You are inside the cave. Look around!", drag: "Drag to steer. Tap a label to learn.", ok: "Keep exploring", listen: "Listen", you: (n) => `You are a ${n.toLowerCase()}`, all: "You discovered this whole sea!", done: "Explorer" },
+  es: { title: "Explora los mares", pick: "Elige un mar. Eres una ballena que vive allí: come, respira y descubre.", rock: "¡Rocas! Tu ballena las rodea", seek: "¡Rocas! Tu ballena las esquiva para encontrar la entrada de la cueva", air: "¡Poco aire! Sube a respirar", hungry: (f) => `Tu ballena tiene hambre. Busca ${f}`, food: (f) => `¡Comida! ${f} delante`, up: "Respirar", yum: (f) => `¡Ñam! ${f}`, breathe: "¡Fuuu! Aire fresco", oxy: (n) => `Oxigenando la sangre en la superficie\u2026 O\u2082 ${n}%`, rise: "Subes a por aire", back: "Volver", found: "Descubierto", stop: "Parar y mirar", go: "Seguir", leave: "Otros mares", over: (n) => `Allí: ${n}`, cave: "¡Allí! Entra en la cueva submarina", inside: "Estás dentro de la cueva. ¡Mira!", drag: "Arrastra para dirigir. Toca una etiqueta.", ok: "Seguir explorando", listen: "Escuchar", you: (n) => `Eres ${n === "Orca" || n.startsWith("Ballena") ? "una" : "un"} ${n.toLowerCase()}`, all: "¡Has descubierto todo este mar!", done: "Explorador" }
 };
 const SEG = 46, FLOOR = -18;
 
@@ -21,7 +22,7 @@ export function createExplorer(G, { THREE, renderer, lin, music, seat = { i: 0 }
   const T = () => TX[G.lang], name = (k) => ITEMS[k][G.lang === "es" ? 1 : 0], fact = (k) => ITEMS[k][G.lang === "es" ? 3 : 2];
   const css = document.createElement("style"); css.textContent = `
   .ex{position:absolute;inset:0;z-index:8;pointer-events:none;color:#fff;font-family:system-ui;overflow:hidden}.ex button{pointer-events:auto;cursor:pointer;font-family:system-ui}
-  .ex-top{position:absolute;left:8px;right:8px;top:8px;background:rgba(3,18,34,.8);border:1px solid #5ef2ff66;border-radius:16px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 14px system-ui}.ex-top b{color:#5ef2ff}
+  .ex-top{position:absolute;left:8px;right:8px;top:8px;background:rgba(3,18,34,.8);border:1px solid #5ef2ff66;border-radius:16px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 14px system-ui}.ex-top b{color:#5ef2ff}.ex-top{flex-wrap:wrap}.ex-top button{background:none;border:0;padding:4px 0;color:inherit;font:inherit}.ex-top .ex-who{flex-basis:100%;border:1.5px solid #ffd23f;border-radius:999px;color:#ffe9a0;padding:6px}
   .ex-lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);border:2px solid #5ef2ff;background:rgba(3,18,34,.86);color:#fff;border-radius:999px;padding:7px 12px;font:800 12.5px system-ui;white-space:nowrap}.ex-lab:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:14px;background:#5ef2ff}.ex-lab.got{border-color:#ffd23f;color:#ffe9a0}
   .ex-coach{position:absolute;left:12px;right:12px;bottom:78px;text-align:center;font:800 14px system-ui;background:rgba(3,18,34,.86);border:2px solid #ffd23f;border-radius:14px;padding:8px}.ex-coach:empty{display:none}
   .ex-bot{position:absolute;left:8px;right:8px;bottom:12px;display:flex;gap:8px;justify-content:center}.ex-bot button,.ex-card button{border:2px solid #5ef2ff;background:rgba(3,18,34,.92);color:#fff;border-radius:999px;padding:10px 12px;font:900 13px system-ui;white-space:nowrap}
@@ -68,8 +69,9 @@ export function createExplorer(G, { THREE, renderer, lin, music, seat = { i: 0 }
 
   function start(sea) {
     G.closeScreen(); closePick(); stop(); const B = build(sea), sub = whale(sea); B.world.add(sub); B.sky = createSurface(THREE, B.world, sea.id, lin); camera.far = 900; camera.updateProjectionMatrix();
-    root = G.el("", "ex"); root.innerHTML = `<div class="ex-top"><span><b>${sea.icon} ${sea[G.lang]}</b></span><span class="ex-m"></span><span class="ex-n"></span></div><div class="ex-labs"></div><div class="ex-coach" role="status"></div><div class="ex-bot"><button type="button" data-up>\u2B06 ${T().up}</button><button type="button" data-stop></button><button type="button" data-leave>${T().leave}</button></div>`; G.stage.append(root);
+    root = G.el("", "ex"); root.innerHTML = `<div class="ex-top"><button type="button" class="ex-sn"><b>${sea.icon} ${sea[G.lang]} \u24D8</b></button><button type="button" class="ex-m"></button><span class="ex-n"></span><button type="button" class="ex-who">\uD83D\uDC0B ${T().you(WHALE[sea.whale][G.lang][0])} \u24D8</button></div><div class="ex-labs"></div><div class="ex-coach" role="status"></div><div class="ex-bot"><button type="button" data-up>\u2B06 ${T().up}</button><button type="button" data-stop></button><button type="button" data-leave>${T().leave}</button></div>`; G.stage.append(root);
     E = { sea, ...B, sub, x: 0, y: -12, z: 0, vx: 0, vy: 0, t: 0, halt: false, card: null, found: new Set(store()[sea.id] || []), labs: new Map(), last: 0, show: null, all: kinds(sea), air: 100, fed: 60, eaten: 0, rising: false, say: "", sayT: 0 };
+    root.querySelector(".ex-who").onclick = () => info(...WHALE[sea.whale][G.lang]); root.querySelector(".ex-sn").onclick = () => info(sea[G.lang], LOOK[sea.id][G.lang]); root.querySelector(".ex-m").onclick = () => info(...AIR[G.lang]);
     root.querySelector("[data-leave]").onclick = () => { G.sfx.play("click"); menu(); };
     const hb = root.querySelector("[data-stop]"); const paintStop = () => (hb.textContent = E.halt ? "\u25B6 " + T().go : "\u23F8 " + T().stop); hb.onclick = () => { E.halt = !E.halt; G.sfx.play("click"); paintStop(); }; paintStop();
     root.querySelector("[data-up]").onclick = () => { E.rising = true; E.want = true; E.dive = false; G.sfx.play("click"); };
@@ -78,9 +80,12 @@ export function createExplorer(G, { THREE, renderer, lin, music, seat = { i: 0 }
   const count = () => (root.querySelector(".ex-n").textContent = `\u2605 ${T().found} ${E.all.filter((k) => E.found.has(k)).length}/${E.all.length}`);
   function hush() { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); }
   function open(type) {
-    if (!E || E.show) return; if (E.card) E.card.remove(); hush(); const fresh = !E.found.has(type); E.found.add(type); save(E.sea.id, E.found); count(); G.sfx.play(fresh ? "coin" : "click");
-    const card = (E.card = document.createElement("div")); card.className = "ex-card"; card.setAttribute("role", "dialog"); card.innerHTML = `<h3>${name(type)}</h3><div>${fact(type)}</div><button type="button" data-say>\uD83D\uDD0A ${T().listen}</button><button type="button" data-ok>${T().ok}</button>`; root.append(card);
-    card.querySelector("[data-say]").onclick = () => { if (!G.sfx.isOn() || typeof speechSynthesis === "undefined") return G.toast("\uD83D\uDD07", 1200); hush(); const u = new SpeechSynthesisUtterance(`${name(type)}. ${fact(type)}`); u.lang = G.lang === "es" ? "es-ES" : "en-GB"; u.rate = 0.95; speechSynthesis.speak(u); };
+    if (!E || E.show) return; const fresh = !E.found.has(type); E.found.add(type); save(E.sea.id, E.found); count(); info(name(type), fact(type), fresh ? "coin" : "click");
+  }
+  function info(title, text, sound = "click") {
+    if (!E || E.show) return; if (E.card) E.card.remove(); hush(); G.sfx.play(sound);
+    const card = (E.card = document.createElement("div")); card.className = "ex-card"; card.setAttribute("role", "dialog"); card.innerHTML = `<h3>${title}</h3><div>${text}</div><button type="button" data-say>\uD83D\uDD0A ${T().listen}</button><button type="button" data-ok>${T().ok}</button>`; root.append(card);
+    card.querySelector("[data-say]").onclick = () => { if (!G.sfx.isOn() || typeof speechSynthesis === "undefined") return G.toast("\uD83D\uDD07", 1200); hush(); const u = new SpeechSynthesisUtterance(`${title}. ${text}`); u.lang = G.lang === "es" ? "es-ES" : "en-GB"; u.rate = 0.95; speechSynthesis.speak(u); };
     card.querySelector("[data-ok]").onclick = () => { hush(); card.remove(); E.card = null; if (E.all.every((k) => E.found.has(k)) && !E.done) celebrate(); };
   }
   /* everything found: the camera flies all the way round your submarine while the sea lights up */
@@ -93,6 +98,7 @@ export function createExplorer(G, { THREE, renderer, lin, music, seat = { i: 0 }
     let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), iy = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0); if (drag) { ix = Math.max(-1, Math.min(1, (drag.x - drag.x0) / 55)); iy = Math.max(-1, Math.min(1, -(drag.y - drag.y0) / 55)); }
     const speed = E.card || E.halt || E.show ? 0 : E.breath ? 1.1 : 3.6; E.vx += (ix * 7 - E.vx) * Math.min(1, dt * 3); E.vy += (iy * 5 - E.vy) * Math.min(1, dt * 3);
     E.z -= speed * dt * (E.fed < 15 ? 0.75 : 1); E.x = Math.max(-13, Math.min(13, E.x + E.vx * dt)); if (!E.breath) E.y = Math.max(FLOOR + 2, Math.min(-1.2, E.y + E.vy * dt));
+    if (E.breath && !speed) E.breath.t0 += dt;
     if (speed) { life(dt, iy); if (!E.breath) avoid(dt); }
     /* caves and the dive loop: everything behind comes round again ahead */
     let caveAhead = null, inCave = null;
@@ -148,7 +154,7 @@ export function createExplorer(G, { THREE, renderer, lin, music, seat = { i: 0 }
   /* at most five labels, nearest first, never on top of each other */
   function labels(w, h) {
     const box = root.querySelector(".ex-labs"), shown = [], used = new Set(), list = E.things.filter((o) => o.label && o.g.visible).map((o) => ({ o, d: E.z - o.z })).filter((c) => c.d > -3 && c.d < 34).sort((p, q) => (E.found.has(p.o.type) - E.found.has(q.o.type)) || p.d - q.d);
-    if (!E.card && !E.show) for (const { o } of list) { if (shown.length >= 5 || used.has(o.type)) continue; v.copy(o.g.position); v.y += o.type === "cave" ? 6.4 : Math.min(o.h, 6); v.project(camera); const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h; if (v.z > 1 || x < 20 || x > w - 20 || y < 90 || y > h - 140) continue; const half = name(o.type).length * 3.8 + 16, cx = Math.max(half + 4, Math.min(w - half - 4, x)); if (shown.some((s) => Math.abs(s.x - cx) < half + s.half && Math.abs(s.y - y) < 40)) continue; shown.push({ x: cx, y, half, type: o.type }); used.add(o.type); }
+    if (!E.card && !E.show) for (const { o } of list) { if (shown.length >= 5 || used.has(o.type)) continue; v.copy(o.g.position); v.y += o.type === "cave" ? 6.4 : Math.min(o.h, 6); v.project(camera); const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h; if (v.z > 1 || x < 20 || x > w - 20 || y < 140 || y > h - 140) continue; const half = name(o.type).length * 3.8 + 16, cx = Math.max(half + 4, Math.min(w - half - 4, x)); if (shown.some((s) => Math.abs(s.x - cx) < half + s.half && Math.abs(s.y - y) < 40)) continue; shown.push({ x: cx, y, half, type: o.type }); used.add(o.type); }
     E.labs.forEach((el, type) => { if (!used.has(type)) el.style.display = "none"; });
     shown.forEach((s) => { let el = E.labs.get(s.type); if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "ex-lab"; el.onclick = () => open(s.type); box.append(el); E.labs.set(s.type, el); } const got = E.found.has(s.type), txt = (got ? "\u2713 " : "\uD83D\uDD0D ") + name(s.type); if (el.textContent !== txt) el.textContent = txt; el.classList.toggle("got", got); el.style.display = ""; el.style.left = s.x + "px"; el.style.top = s.y - 12 + "px"; });
   }
@@ -158,6 +164,7 @@ export function createExplorer(G, { THREE, renderer, lin, music, seat = { i: 0 }
     const food = EATS[E.sea.food][G.lang === "es" ? 1 : 0], meal = E.meals.filter((m) => !m.gone && E.z - m.z > 5 && E.z - m.z < 42).sort((p, q) => q.z - p.z)[0], arrow = (o) => (o.x < E.x - 2.5 ? " \u2B05" : o.x > E.x + 2.5 ? " \u27A1" : "") + (o.y > E.y + 2.5 ? " \u2B06" : o.y < E.y - 2.5 ? " \u2B07" : "");
     if (E.sayT > E.t) text = E.say; else if (E.air < 30) text = T().air + " \u2B06"; else if (inCave) text = T().inside; else if (meal && E.fed < 45) text = T().hungry(food) + arrow(meal); else if (meal && E.z - meal.z < 22) text = T().food(food) + arrow(meal); else if (cave) text = T().cave + (Math.abs(E.x) > 3 ? (E.x > 0 ? " \u2B05" : " \u27A1") : "") + (E.y > FLOOR + 6 ? " \u2B07" : "");
     else if (E.t >= 6) { const next = E.things.filter((o) => o.label && !E.found.has(o.type) && E.z - o.z > 8 && E.z - o.z < 40).sort((p, q) => q.z - p.z)[0]; if (next) text = T().over(name(next.type)) + (next.x < E.x - 3 ? " \u2B05" : next.x > E.x + 3 ? " \u27A1" : " \u2B06"); }
+    if (E.breath && E.sea.id === "biscay") text = "\uD83D\uDCCD Hondarribia \u00B7 " + (E.halt ? (G.lang === "es" ? "Pa\u00EDs Vasco" : "Basque Country") : T().oxy(Math.round(E.air)));
     if (E.card) text = ""; if (coach.textContent !== text) coach.textContent = text;
   }
 
