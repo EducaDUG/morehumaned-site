@@ -16,6 +16,8 @@ body{display:flex;flex-direction:column;min-height:100dvh}
 .pk-btn{min-height:48px;min-width:48px;padding:0 18px;border-radius:14px;border:0;background:var(--sig);color:#1a1a1a;font:800 1rem system-ui;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .pk-btn.alt{background:#2c3942;color:var(--ink)}.pk-btn.sel{outline:3px solid #fff}.pk-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .pk-btn:disabled{opacity:.4}
+/* menu buttons never touch each other (standards 3h) */
+.pk-card .pk-btn{margin:10px 6px}.pk-card .pk-bar{gap:14px}
 .pk-screen{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(22,28,33,.6),rgba(8,11,14,.94));display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;z-index:20;overflow:auto}
 .pk-card{max-width:34rem;width:100%}.pk-card h2{margin:0 0 8px;font:800 clamp(1.5rem,5vw,2.2rem) var(--font-display,system-ui)}.pk-card p{color:#d4dee0;line-height:1.5;margin:0 0 14px}
 .pk-levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px;margin:14px 0}

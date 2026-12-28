@@ -6,7 +6,8 @@ import { comic, pic } from "../../engine/pl-tour.js?v=2";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { solve } from "./circuit.js?v=1";
-import { startRain, thunder } from "./weather.js?v=1";
+import { thunder } from "./weather.js?v=2";
+import { startRain } from "../../engine/pl-rain.js?v=1";
 import { decorate } from "./decor.js?v=1";
 
 const G = createGame({ id: "blackout-house", name: { en: "Blackout House", es: "Casa a oscuras" }, levels: 10, theme: { bg: "#06080d", sig: "#ffd23f" } });
@@ -33,14 +34,14 @@ const css = document.createElement("style"); css.textContent = `.bh-meter{positi
 let decor = null, S_mg = null, S_drone = null, S_warm = 0;
 const ambience = (() => { let ctx, master, ok = false; const buf = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
   return { start() { if (ok) return; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } ok = true; master = ctx.createGain(); master.gain.value = G.sfx.isOn() ? 1 : 0; master.connect(ctx.destination); G.sfx.onChange((on) => master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.05));
-    startRain(ctx, master);
+    startRain(ctx, master, 0.45);
     const wind = ctx.createBufferSource(); wind.buffer = buf(); wind.loop = true; const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 300; const wg = ctx.createGain(); wg.gain.value = 0.07; const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.12; lg.gain.value = 0.05; lfo.connect(lg); lg.connect(wg.gain); lfo.start(); wind.connect(lp); lp.connect(wg); wg.connect(master); wind.start();
     const mg = ctx.createGain(); mg.gain.value = 0.55; mg.connect(master); S_mg = mg; const ir = ctx.createBuffer(2, ctx.sampleRate * 3, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.5); }
     const conv = ctx.createConvolver(); conv.buffer = ir; const rv = ctx.createGain(); rv.gain.value = 0.55; conv.connect(rv); rv.connect(mg); const dry = ctx.createGain(); dry.gain.value = 0.75; dry.connect(mg); const bus = ctx.createGain(); bus.connect(dry); bus.connect(conv);
     const droneF = []; [55, 55.3, 82.4].forEach((f) => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 170; const g = ctx.createGain(); g.gain.value = 0.045; o.connect(lp); lp.connect(g); g.connect(bus); o.start(); droneF.push(lp); }); S_drone = droneF;
     const voice = (f, t, dur, vol, type = "sine", att = 2.2) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.linearRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.1); };
     const DARK = [[220, 261.63, 329.63], [174.61, 220, 261.63], [146.83, 174.61, 220], [164.81, 207.65, 246.94]], LIGHT = [[261.63, 329.63, 392], [174.61, 220, 261.63], [196, 246.94, 293.66], [220, 261.63, 329.63]]; let step = 0, nextT = ctx.currentTime + 0.4;
-    const tick = () => { while (nextT < ctx.currentTime + 1.6) { const set = S_warm > 0.5 ? LIGHT : DARK, ch = set[step % 4]; ch.forEach((f, i) => voice(f, nextT + i * 0.06, 7.8, 0.03 + S_warm * 0.02)); const sc = S_warm > 0.5 ? [0, 2, 4, 7, 9, 12] : [0, 3, 5, 7, 10, 12]; for (let k = 0; k < 3; k++) if (Math.random() < 0.75) { const f = 440 * Math.pow(2, sc[Math.floor(Math.random() * sc.length)] / 12); voice(f, nextT + k * 2.4 + Math.random() * 1.2, 2.6, 0.04, "triangle", 0.02); } step++; nextT += 7.5; } };
+    const tick = () => { while (nextT < ctx.currentTime + 1.6) { const set = S_warm > 0.5 ? LIGHT : DARK, ch = set[step % 4]; ch.forEach((f, i) => voice(f, nextT + i * 0.06, 7.8, 0.03 + S_warm * 0.02)); const sc = S_warm > 0.5 ? [0, 2, 4, 7, 9, 12] : [0, 3, 5, 7, 10, 12]; for (let k = 0; k < 3; k++) if (Math.random() < 0.75) { const f = 440 * Math.pow(2, sc[Math.floor(Math.random() * sc.length)] / 12); voice(f, nextT + k * 2.4 + Math.random() * 1.2, 4.2, 0.018, "sine", 1.4); } step++; nextT += 7.5; } };
     setInterval(tick, 400); tick(); },
     warm(w) { S_warm = w; if (S_drone && ctx) S_drone.forEach((lp) => lp.frequency.setTargetAtTime(170 + w * 520, ctx.currentTime, 1.5)); },
     duck(on) { if (S_mg && ctx) S_mg.gain.setTargetAtTime(on ? 0.2 : 0.55, ctx.currentTime, 0.25); },
