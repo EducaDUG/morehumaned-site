@@ -25,6 +25,7 @@
 #list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 #list li a{display:flex;gap:10px;padding:10px;background:#f4ecd8;color:var(--ink);border-radius:10px;border:1px solid var(--brass);text-decoration:none;min-height:64px;align-items:center}
 #list li a.soon{opacity:.6;pointer-events:none}#list li svg{flex:0 0 52px;width:52px;height:52px}#list li b{display:block}#list li small{color:#5a4a36}
+#nogl[hidden]{display:none}
 #nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:3}
 @media(max-width:700px){.lbl{display:none}.title{font-size:.95rem}.card{flex-direction:row}.cbadge{flex-basis:64px}.cbadge svg{width:64px;height:64px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -38,3 +39,6 @@ body.embed #back{display:none}
 body.embed .hint{bottom:14px}
 .card{bottom:calc(14px + env(safe-area-inset-bottom))}
 @media(pointer:coarse){.hint{bottom:calc(170px + env(safe-area-inset-bottom))}.card{bottom:calc(14px + env(safe-area-inset-bottom))}#wingtabs{bottom:calc(170px + env(safe-area-inset-bottom))}}
+
+.turn{position:fixed;top:45%;z-index:4;width:56px;height:56px;border-radius:50%;font-size:1.7rem;touch-action:none;user-select:none}
+#turnl{left:12px}#turnr{right:12px}
