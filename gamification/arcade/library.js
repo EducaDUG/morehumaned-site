@@ -9,10 +9,10 @@ const $ = (s) => document.querySelector(s);
 const qs = new URLSearchParams(location.search);
 let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
 const I = {
-  en: { lobby: "Lobby", turn: "Other side", muted: "Muted", sound: "Sound on", list: "List", hall: "The Play Lab Library", play: "Play", soon: "Coming soon", min: "min",
+  en: { lobby: "Lobby", turn: "Other side", muted: "Muted", sound: "Sound on", list: "List", room: "3D room", hall: "The Play Lab Library", play: "Play", soon: "Coming soon", min: "min",
     hintHall: "Walk with the stick, jump with the arrow, drag to look. Tap a case to open it.", hintRoom: "Drag or use left and right arrows to look around. Up arrow or W walks. Click a case to open it.", hintLobby: "Drag or use left and right arrows to look around. Walk to a door, or pick a wing below.", games: "games", back: "Back", nogl: "Your device could not start 3D. The list view shows every game.",
     wings: { physics: "Physics and Electricity", biology: "Biology and Life", chemistry: "Chemistry", science: "Earth and Science", other: "Maths, Computing and Languages" } },
-  es: { lobby: "Vestíbulo", turn: "Otro lado", muted: "Sin sonido", sound: "Con sonido", list: "Lista", hall: "La Biblioteca de Play Lab", play: "Jugar", soon: "Próximamente", min: "min",
+  es: { lobby: "Vestíbulo", turn: "Otro lado", muted: "Sin sonido", sound: "Con sonido", list: "Lista", room: "Sala 3D", hall: "La Biblioteca de Play Lab", play: "Jugar", soon: "Próximamente", min: "min",
     hintHall: "Camina con el joystick, salta con la flecha, arrastra para mirar. Toca una vitrina.", hintRoom: "Arrastra o usa las flechas izquierda y derecha para mirar. Flecha arriba o W para caminar. Haz clic en una vitrina.", hintLobby: "Arrastra o usa las flechas izquierda y derecha para mirar. Camina hasta una puerta o elige un ala abajo.", games: "juegos", back: "Volver", nogl: "Tu dispositivo no pudo iniciar el 3D. La lista muestra todos los juegos.",
     wings: { physics: "Física y electricidad", biology: "Biología y vida", chemistry: "Química", science: "Tierra y ciencias", other: "Matemáticas, informática e idiomas" } }
 };
@@ -42,7 +42,8 @@ function buildList() {
     el.appendChild(ul);
   }
 }
-function showList(on) { $("#list").hidden = !on; $("#listbtn").setAttribute("aria-pressed", on); if (on) closeCard(); }
+function showList(on) { $("#list").hidden = !on; $("#listbtn").setAttribute("aria-pressed", on); paintListBtn(); if (on) closeCard(); }
+function paintListBtn() { $("#listbtn").textContent = $("#list").hidden ? t("list") : "\u2190 " + t("room"); }
 $("#listbtn").onclick = () => showList($("#list").hidden);
 
 /* ---------- text + chrome ---------- */
@@ -51,7 +52,7 @@ function paintChrome() {
   document.querySelectorAll("[data-i]").forEach((n) => { const k = n.dataset.i; n.textContent = k === "muted" ? (muted ? t("muted") : t("sound")) : t(k); });
   $("#lang").textContent = lang === "es" ? "EN" : "ES";
   $("#back").href = lang === "es" ? "../es/" : "../";
-  buildList(); updateTitle(); if (cardGame) openCard(cardGame, true);
+  buildList(); paintListBtn(); updateTitle(); if (cardGame) openCard(cardGame, true);
   try { localStorage.setItem("pl-lang", lang); } catch {}
 }
 $("#lang").onclick = () => { lang = lang === "es" ? "en" : "es"; paintChrome(); rebuildLabels && rebuildLabels(); };
@@ -137,8 +138,8 @@ function makeCase(g, wing) {
   const frame = new THREE.Mesh(new THREE.BoxGeometry(CASE, CASE, 0.16), live ? wood : woodDark); grp.add(frame);
   const mount = quad(CASE - 0.1, CASE - 0.1, live ? cream : mat(0xbfb8a6)); mount.position.z = 0.085; grp.add(mount);
   const badge = quad(CASE - 0.24, CASE - 0.24, new THREE.MeshBasicMaterial({ visible: false })); badge.position.z = 0.09; grp.add(badge); badgeTexture(g, badge);
-  const glass = quad(CASE - 0.08, CASE - 0.08, new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.1 })); glass.position.z = 0.1; glass.userData.game = g; grp.add(glass); hits.push(glass);
-  const lab = quad(CASE, 0.17, new THREE.MeshBasicMaterial({ map: plate(L(g.name), 1, 0.22) })); lab.position.set(0, -CASE / 2 - 0.12, 0.05); grp.add(lab); labelJobs.push({ lab, g });
+  const glass = quad(CASE - 0.08, CASE - 0.08, new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.1, depthWrite: false })); glass.renderOrder = 1; glass.position.z = 0.1; glass.userData.game = g; grp.add(glass); hits.push(glass);
+  const lab = quad(CASE, 0.17, new THREE.MeshBasicMaterial({ map: plate(L(g.name), 1, 0.22) })); lab.position.set(0, -CASE / 2 - 0.12, 0.05); lab.userData.game = g; hits.push(lab); grp.add(lab); labelJobs.push({ lab, g });
   if (played(g.id)) { const rib = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.02), mat(0xb3262f)); rib.position.set(CASE / 2 - 0.12, CASE / 2 - 0.04, 0.12); grp.add(rib); const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 12), brass); tip.rotation.x = Math.PI / 2; tip.position.set(CASE / 2 - 0.12, CASE / 2 - 0.17, 0.13); grp.add(tip); }
   if (!live) { const tag = quad(0.5, 0.12, new THREE.MeshBasicMaterial({ map: plate(t("soon"), 1, 0.24) })); tag.position.set(0, -0.2, 0.13); grp.add(tag); }
   const dim = quad(CASE, CASE + 0.3, new THREE.MeshBasicMaterial({ color: 0x0b140f, transparent: true, opacity: 0.74, depthWrite: false })); dim.position.set(0, -0.1, 0.14); dim.visible = false; grp.add(dim);
@@ -208,7 +209,7 @@ else wings.forEach((w) => { const g = buildWing(w, 0, { back: true, front: true 
 
 
 /* ======================= walking (third person) ======================= */
-const embed = qs.get("embed") === "1"; if (embed) document.body.classList.add("embed");
+const embed = qs.get("embed") === "1"; if (embed) { document.body.classList.add("embed"); document.addEventListener("click", (e) => { const a = e.target.closest("a.play, #list a"); if (a && a.getAttribute("href") !== "#") a.target = "_top"; }, true); }
 const RL = 3.7; // lobby radius
 let state = mode === "hall" ? "hall" : "lobby", curLen = hallLen, colliders = [], focusCam = null;
 const P = { x: 0, y: 0, z: -1.2, vy: 0, face: 0, walkT: 0, speed: 0 };
@@ -278,12 +279,12 @@ addEventListener("message", (e) => { const d = e.data; if (d && d.type === "pl-f
 
 /* ---------- input ---------- */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let drag = null; const keys = {};
-canvas.addEventListener("pointerdown", (e) => { startAudio(); canvas.focus({ preventScroll: true }); try { canvas.setPointerCapture(e.pointerId); } catch {} drag = { lx: e.clientX, ly: e.clientY, moved: 0 }; });
+canvas.addEventListener("pointerdown", (e) => { startAudio(); canvas.focus({ preventScroll: true }); try { canvas.setPointerCapture(e.pointerId); } catch {} drag = { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0 }; });
 canvas.addEventListener("pointermove", (e) => {
-  if (drag) { const dx = e.clientX - drag.lx; drag.moved += Math.abs(dx) + Math.abs(e.clientY - drag.ly); const dy = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY; if (drag.moved > 6) { cy += dx * 0.006; pitch = Math.max(-0.45, Math.min(0.6, pitch + dy * 0.004)); if (cardGame) closeCard(); } }
+  if (drag) { const dx = e.clientX - drag.lx; drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0)); const dy = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY; if (drag.moved > 12) { cy += dx * 0.006; pitch = Math.max(-0.45, Math.min(0.6, pitch + dy * 0.004)); if (cardGame) closeCard(); } }
   else if (!coarse) hover(e);
 });
-canvas.addEventListener("pointerup", (e) => { const d = drag; drag = null; if (d && d.moved <= 6) pick(e); });
+canvas.addEventListener("pointerup", (e) => { const d = drag; drag = null; if (d && d.moved <= 12) pick(e); });
 function rayFrom(e) { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam); }
 const visibleHits = () => hits.filter((m) => { let o = m; while (o) { if (o.visible === false) return false; o = o.parent; } return true; });
 function pick(e) { rayFrom(e); if (state === "lobby") { const h = ray.intersectObjects(doors, false)[0]; if (h) enterWing(h.object.userData.door); return; } const h = ray.intersectObjects(visibleHits(), false)[0]; if (h) openCard(h.object.userData.game); else closeCard(); }
