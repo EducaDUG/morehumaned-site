@@ -49,6 +49,18 @@ export const LOGOS = {
     r(80, 124, 34, 28, T, 5) + r(94, 124, 6, 28, R, 2) + r(80, 134, 34, 5, R, 2) + s("M86 124L90 106M108 124L104 106", K, 3) +
     sparkle(40, 40, 1.1) + sparkle(176, 120, 0.8)],
 
+  /* Outback Pizza Express: a pizza with a slice lifted out, over red outback dunes */
+  "outback-pizza": ["hex", "#FFB347", "#E5484D",
+    c(150, 54, 22, "#FFE08A") + p("M0 150Q50 120 100 140T200 130V200H0Z", "#C2562B") + p("M0 172Q60 150 120 168T200 160V200H0Z", "#8F3A1C") +
+    c(100, 104, 46, "#E0A458") + c(100, 104, 39, "#E5484D") + c(100, 104, 33, "#FFD54A") +
+    c(84, 92, 7, "#B3261E") + c(112, 88, 7, "#B3261E") + c(96, 118, 7, "#B3261E") + c(120, 112, 6, "#B3261E") +
+    p("M100 104L146 104A46 46 0 0 0 133 71Z", "#8F3A1C") + p("M104 100L158 100A54 54 0 0 0 142 62Z", "#FFD54A") + sparkle(40, 50, 1) + sparkle(168, 120, 0.7)],
+
+  /* Honey Keeper: a honey bee over golden honeycomb */
+  "honey-keeper": ["hex", "#FFC933", "#7A4A0E",
+    c(100, 100, 90, "#FFE08A") + c(64, 70, 22, "#F5A300") + c(106, 62, 22, "#FFB820") + c(150, 98, 22, "#F5A300") + c(86, 118, 22, "#FFB820") + c(132, 140, 22, "#F5A300") + c(54, 134, 22, "#FFB820") +
+    c(100, 100, 24, "#3B2406") + c(100, 100, 18, "#FFC933") + p("M70 100Q60 70 90 78Q100 90 92 104Z", "#FFFFFF") + p("M130 100Q140 70 110 78Q100 90 108 104Z", "#FFFFFF") + p("M86 96H114V104H86ZM88 110H112V118H88Z", "#3B2406") + sparkle(40, 40, 1) + sparkle(166, 160, 0.7)],
+
   /* Trail Rider: a motorbike jumping a hill at sunset */
   "trail-rider": ["shield", "#FFB84D", "#F43F5E",
     c(60, 52, 24, "#FFE08A") + c(60, 52, 16, "#FFF6CC") + hill(150, "#7C4A2D") + hill(172, "#5B3320") + p("M0 168L200 150V200H0Z", "#3E2316") +

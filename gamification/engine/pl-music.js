@@ -38,6 +38,8 @@ const STYLES = {
   "spark-lab": [98, 52, C.hope, "bell", "0...2.4.....5...4.2.....0.......", "x.....f.........", "shaker", "choir", LYD],
   "blackout-house": [64, 45, C.dusk, "piano", "0.......3...2...0.......4.......", "x...............", "none", "warm", DOR],
   "selection-pressure": [78, 53, C.deep, "kalimba", "0..2..3.....5...3..2..0.........", "x.........f.....", "tribal", "choir", DOR],
+  "outback-pizza": [104, 50, C.hope, "pluck", "0.2.4...2.4.7...4.2.0...2.4.2...", "x...f...x...o...", "brush", "warm", MAJ],
+  "honey-keeper": [92, 52, C.hope, "pluck", "0.4.7.4.9.7.4.2.0.4.7.9.7.4.2.4.", "x...f...o...f...", "brush", "warm", MAJ],
   "volt-courier": [90, 48, C.dusk, "epiano", "..4..2..0.......5..3..2..4......", "x......f.x....o.", "brush", "warm", DOR]
 };
 
