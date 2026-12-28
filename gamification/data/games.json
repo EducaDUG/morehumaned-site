@@ -127,7 +127,8 @@
       "precision-slicing",
       "circuit-wiring",
       "grid-planning",
-      "packet-routing", "network-flight",
+      "packet-routing",
+      "network-flight",
       "balanced-recipes",
       "breeding-puzzle",
       "circuit-building",
@@ -146,7 +147,9 @@
       "triangulation",
       "tunnel-run",
       "turn-based-crawl",
-      "wave-run"
+      "wave-run",
+      "fraction-delivery",
+      "hive-management"
     ]
   },
   "games": [
@@ -1185,6 +1188,71 @@
         "computer"
       ],
       "logo": "wire-works"
+    },
+    {
+      "id": "outback-pizza",
+      "name": {
+        "en": "Outback Pizza Express",
+        "es": "Pizza Express del Outback"
+      },
+      "blurb": {
+        "en": "Ride a motorbike across the outback with hot pizza. Fill the tank, box the right fractions, deliver, and watch your money.",
+        "es": "Cruza el desierto en moto con pizza caliente. Llena el depósito, prepara las fracciones, entrega y cuida tu dinero."
+      },
+      "status": "live",
+      "genre": "driving",
+      "vehicle": "motorbike",
+      "subjects": [
+        "maths"
+      ],
+      "ageBands": [
+        "primary",
+        "lower-secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "fraction-delivery",
+      "minutes": 15,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "outback-pizza"
+    },
+    {
+      "id": "honey-keeper",
+      "name": {
+        "en": "Honey Keeper",
+        "es": "Apicultor"
+      },
+      "blurb": {
+        "en": "Open a hive, place your bees near the flowers, harvest, run a honey stall and balance the books while looking after nature.",
+        "es": "Abre una colmena, pon tus abejas cerca de las flores, cosecha, atiende un puesto de miel y cuida las cuentas y la naturaleza."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "valley",
+      "subjects": [
+        "biology",
+        "science"
+      ],
+      "ageBands": [
+        "primary",
+        "lower-secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "hive-management",
+      "minutes": 20,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "honey-keeper"
     }
   ]
 }
