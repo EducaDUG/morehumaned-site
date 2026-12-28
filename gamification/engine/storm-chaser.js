@@ -4,6 +4,7 @@
    to the thunder (3 seconds per km), then drive through the gate of the critter whose sign shows the right distance and deliver the
    umbrella. R1-2 teach (hint), R3-4 apply, R5-6 predict (honk the horn when the thunder should land). The weather darkens as it
    gets harder. A miss never ends the run. Keyboard, drag, on-screen buttons. No WebGL or failed load: button quiz. EN + ES. */
+import { startRain } from "./pl-rain.js?v=1";
 import { createShell, stage3d, fitModel, COLORS, LETTERS, MODELS, loadModel, cloneModel, sfx } from "./game/common.js?v=29";
 import { makeCritter } from "./chars/critters.js?v=1";
 
@@ -37,8 +38,7 @@ function ac() {
 const nbuf = (dur) => { const n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; } return b; };
 function startBeds() {
   if (!ac() || rainG) return; if (ctx.state === "suspended") ctx.resume();
-  const src = ctx.createBufferSource(), b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  src.buffer = b; src.loop = true; const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1800; rainG = ctx.createGain(); rainG.gain.value = 0; src.connect(hp).connect(rainG).connect(master); src.start();
+  rainG = ctx.createGain(); rainG.gain.value = 0; rainG.connect(master); startRain(ctx, rainG, 1);
   engO = ctx.createOscillator(); engO.type = "sawtooth"; engO.frequency.value = 55; const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 240; engG = ctx.createGain(); engG.gain.value = 0.04; engO.connect(lp).connect(engG).connect(master); engO.start();
   const major = [[130.8, 164.8, 196], [174.6, 220, 261.6], [196, 246.9, 293.7], [130.8, 164.8, 196]], minor = [[110, 130.8, 164.8], [87.3, 110, 130.8], [98, 123.5, 146.8], [110, 130.8, 164.8]]; let step = 0;
   musicT = setInterval(() => { if (!ctx || !sfx.isOn() || ctx.state !== "running") return; const t = ctx.currentTime, bar = Math.floor(step / 8) % 4, ch = (weatherK > 0.55 ? minor : major)[bar];
@@ -178,7 +178,7 @@ export async function mountStormChaser(host, opts = {}) {
     kCur += (kTarget - kCur) * Math.min(1, dt * 0.8); weatherK = kCur;
     col.set(WEATHER.sunny.bg).lerp(colB.set(WEATHER.storm.bg), kCur); scene.background.copy(col); scene.fog.color.copy(col.set(WEATHER.sunny.fog).lerp(colB.set(WEATHER.storm.fog), kCur));
     st.hemi.intensity = (WEATHER.sunny.hemi + (WEATHER.storm.hemi - WEATHER.sunny.hemi) * kCur) + flashFade * 1.2; st.sun.intensity = WEATHER.sunny.sun + (WEATHER.storm.sun - WEATHER.sunny.sun) * kCur;
-    cloudMat.color.set(WEATHER.sunny.cloud).lerp(colB.set(WEATHER.storm.cloud), kCur); rainMat.opacity = Math.min(0.85, Math.max(0, (kCur - 0.2) * 1.6)); if (rainG && ctx) rainG.gain.setTargetAtTime(Math.max(0, (kCur - 0.2) * 0.14), ctx.currentTime, 0.3);
+    cloudMat.color.set(WEATHER.sunny.cloud).lerp(colB.set(WEATHER.storm.cloud), kCur); rainMat.opacity = Math.min(0.85, Math.max(0, (kCur - 0.2) * 1.6)); if (rainG && ctx) rainG.gain.setTargetAtTime(Math.max(0, (kCur - 0.2) * 0.5), ctx.currentTime, 0.3);
     // world recycling
     for (const d of dashes) if (d.position.z > z + 12) d.position.z -= 320;
     for (const p of props) if (p.position.z > z + 20) { p.position.z -= SPAN; p.position.x = (p.position.x < 0 ? -1 : 1) * (14 + Math.random() * 16); }
