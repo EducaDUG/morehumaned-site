@@ -3,7 +3,7 @@
 import { kit } from "./life.js?v=2";
 import { ITEMS, SEAS } from "./seas.js?v=2";
 import { SPECIES, buildWhale } from "./whales.js?v=2";
-import { createSurface } from "./surface.js?v=2";
+import { createSurface } from "./surface.js?v=3";
 import { WHALE, LOOK, AIR } from "./info.js?v=1";
 const BREATH = 6;
 

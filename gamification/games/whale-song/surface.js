@@ -68,16 +68,16 @@ export function createSurface(THREE, parent, kind, lin) {
   const mist = new THREE.Points(bg, new THREE.PointsMaterial({ map: puffT, size: 0.75, transparent: true, depthWrite: false })); mist.frustumCulled = false; mist.visible = false; root.add(mist);
   const seeds = [...Array(NB)].map(() => [rnd() * 6.283, rnd(), rnd(), rnd()]); let B = null;
   const rings = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; above.add(m); return m; });
-  const kept = {}; let isAbove = false;
+  const kept = {}; let isAbove = false, coast = null; /* where the coast is pinned while the whale is up, so it can be swum towards */
   return {
     blow(x, z, sperm) { B = { x, z, sperm, t: 0 }; },
     view(scene, on) {
       if (on && !isAbove) { kept.bg = scene.background; kept.fog = [scene.fog.color.clone(), scene.fog.near, scene.fog.far]; }
       if (!on && isAbove) { scene.background = kept.bg; scene.fog.color.copy(kept.fog[0]); scene.fog.near = kept.fog[1]; scene.fog.far = kept.fog[2]; }
-      isAbove = on; above.visible = on; if (on) { scene.background = low; scene.fog.color.copy(low); scene.fog.near = 90; scene.fog.far = 560; }
+      isAbove = on; above.visible = on; if (!on) coast = null; if (on) { scene.background = low; scene.fog.color.copy(low); scene.fog.near = 90; scene.fog.far = 560; }
     },
     tick(dt, t, x, z) {
-      if (above.visible) { const step = SIZE / N, cx = Math.round(x / step) * step, cz = Math.round(z / step) * step; roll(t, cx, cz); far.position.x = cx; far.position.z = cz; land.position.set(0, 0, z); movers.forEach((f) => f(t, dt)); rings.forEach((m, i) => { const u = (t * 0.45 + i / 3) % 1; m.position.set(x, 0.62 + 0.18, z); m.scale.set(1.3 + u * 4, 2.6 + u * 4.6, 1); m.material.opacity = 0.5 * (1 - u); }); }
+      if (above.visible) { const step = SIZE / N, cx = Math.round(x / step) * step, cz = Math.round(z / step) * step; roll(t, cx, cz); far.position.x = cx; far.position.z = cz; if (coast === null || Math.abs(z - coast) > 250) coast = z; land.position.set(0, 0, coast); movers.forEach((f) => f(t, dt)); rings.forEach((m, i) => { const u = (t * 0.45 + i / 3) % 1; m.position.set(x, 0.62 + 0.18, z); m.scale.set(1.3 + u * 4, 2.6 + u * 4.6, 1); m.material.opacity = 0.5 * (1 - u); }); }
       mist.visible = !!B; if (!B) return; B.t += dt; if (B.t > 2.4) { B = null; mist.visible = false; return; }
       for (let i = 0; i < NB; i++) { const [a, u, v, w] = seeds[i], age = Math.max(0, B.t - u * 0.7), up = 7.5 + v * 3, y = 0.8 + up * age - 4.6 * age * age, spread = (0.15 + w * 0.9) * age; bp[i * 3] = B.x + Math.cos(a) * spread - (B.sperm ? age * 2.2 : 0); bp[i * 3 + 1] = age > 0 && y > 0.4 ? y : -40; bp[i * 3 + 2] = B.z - 1.4 + Math.sin(a) * spread - (B.sperm ? age * 2.2 : 0); }
       mist.material.opacity = Math.min(1, (2.4 - B.t) * 1.2); bg.attributes.position.needsUpdate = true;

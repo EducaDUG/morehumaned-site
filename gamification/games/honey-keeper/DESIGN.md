@@ -4,3 +4,4 @@
 - **Learning drives the game:** quality comes from sealed honey and care, price from quality and an eco label, yield from flowers, spray and mites, income from fair prices. Wrong choices cost money or bees, never end the run.
 - **Levels:** 1 Open a hive, 2 Bees at work (pollination), 3 Harvest day, 4 The honey stall, 5 Nature positive (spray, mites, strips, donation), 6 Family farm (helper, jobs, family needs).
 - **Facts shown:** brood about 35 degrees, forager reach about 6 km, sealed honey about 17 percent water, 9.5 mm bee space.
+- **2026-12-28 rebuild of the season (Diego: too slow, only watching):** the player drives the hive truck and flies a forager bee: sip, carry pollen home, pollinate blossom into apples, dodge wasps and spray. Zoom in every stage.

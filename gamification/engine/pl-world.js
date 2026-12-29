@@ -15,7 +15,7 @@ const KINDS = {
 
 function rng(seed) { let s = seed >>> 0 || 7; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30, seed = 5, far = 700, center = [0, 0] } = {}) {
+export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30, seed = 5, far = 700, center = [0, 0], travel = false } = {}) {
   const K = KINDS[kind] || KINDS.meadow, R = rng(seed), grp = new THREE.Group(); grp.position.set(center[0], 0, center[1]); scene.add(grp);
   scene.background = new THREE.Color(K.hor); scene.fog = new THREE.Fog(K.hor, K.fog[0], K.fog[1]);
   const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true, ...o });
@@ -29,9 +29,11 @@ export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30,
   /* ground that melts into the fog */
   const ground = new THREE.Mesh(new THREE.CircleGeometry(480, 48), new THREE.MeshStandardMaterial({ color: K.ground, roughness: K.water ? 0.25 : 1, metalness: K.water ? 0.25 : 0 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = y; ground.receiveShadow = true; grp.add(ground);
-  /* hills (or mesas) ringed around the play area, close ones low, far ones tall */
+  /* hills (or mesas) ringed around the play area, close ones low, far ones tall.
+     travel: true is for games that move across the land and carry this group with the camera: only sky, ground and clouds are built,
+     and the game fixes its own scenery in the world, so mountains can be reached and passed */
   const place = (d0, d1, n, fn) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + R() * 0.4, d = d0 + R() * (d1 - d0); fn(Math.cos(a) * d, Math.sin(a) * d, i); } };
-  if (K.mesa) {
+  if (travel) { /* scenery belongs to the game */ } else if (K.mesa) {
     place(Math.max(100, inner * 2.2), 230, 22, (x, z, i) => { const h = 14 + R() * 30, r = 8 + R() * 14, m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r, h, 7), std(K.hill[i % 3])); m.position.set(x, y + h / 2 - 1, z); m.rotation.y = R() * 3; grp.add(m);
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.78, r * 0.78, 2.4, 7), std(0xe0b078)); cap.position.set(x, y + h - 0.2, z); cap.rotation.y = m.rotation.y; grp.add(cap); });
     place(inner + 25, 90, 30, (x, z, i) => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(2 + R() * 3.5), std(K.hill[i % 3])); m.position.set(x, y + 0.8, z); m.scale.y = 0.6; m.rotation.set(R() * 3, R() * 3, 0); grp.add(m); });
@@ -41,7 +43,7 @@ export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30,
     place(inner + 22, 100, 14, (x, z, i) => { const r = 6 + R() * 10, m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), std(K.hill[i % 3])); m.scale.set(r, r * (0.2 + R() * 0.25), r); m.position.set(x, y - 0.4, z); grp.add(m); });
   }
   /* trees: instanced trunks + two foliage shapes */
-  if (K.trees) {
+  if (K.trees && !travel) {
     const n = K.trees, tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.28, 0.4, 2.2, 6), std(0x6b4a2a), n), co = new THREE.InstancedMesh(new THREE.ConeGeometry(1.7, 4.2, 7), std(K.pine ? 0x1f5a45 : 0x2f7a3e), n), ba = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 0), std(0x4f9a3e), n), d = new THREE.Object3D();
     let k = 0; place(inner + 6, 170, n, (x, z) => { const s = 0.8 + R() * 1.3, ball = R() < 0.45 && !K.pine; d.position.set(x, y + 1.1 * s, z); d.scale.set(s, s, s); d.rotation.set(0, 0, 0); d.updateMatrix(); tr.setMatrixAt(k, d.matrix);
       d.position.set(x, y + (ball ? 3.6 : 4.0) * s, z); d.scale.set(ball ? 0.01 : s, ball ? 0.01 : s, ball ? 0.01 : s); d.updateMatrix(); co.setMatrixAt(k, d.matrix);
@@ -60,7 +62,7 @@ export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30,
   /* ruined temple columns around a night scene */
   if (K.ruins) place(inner + 8, 70, 16, (x, z, i) => { const h = 6 + R() * 9, c = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, h, 8), std(0x8a80a8)); c.position.set(x, y + h / 2, z); c.rotation.z = (R() - 0.5) * 0.12; grp.add(c); const cap = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.8, 3.2), std(0x9a90b8)); cap.position.set(x, y + h + 0.3, z); grp.add(cap); });
   /* villages, balloons, boats, lanterns and wildlife around the edge */
-  const charm = decorate(THREE, grp, kind, { inner, y, rand: R });
+  const charm = travel ? () => {} : decorate(THREE, grp, kind, { inner, y, rand: R });
   /* drifting red cells and spores inside the body */
   let cells = null;
   if (K.cells) { const n = 70, tor = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.5, 8, 14), new THREE.MeshStandardMaterial({ color: 0xd22a48, roughness: 0.5, emissive: 0x501020 }), n), d = new THREE.Object3D(); cells = { m: tor, d, p: [] };
