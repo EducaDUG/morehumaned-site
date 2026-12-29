@@ -142,7 +142,7 @@ $("#drought").addEventListener("click", () => { drought = { on: true, end: world
 $("#reset").addEventListener("click", () => { const keepH = world.levers.hawks, keepF = world.levers.food; world = createWorld({ tone: 0.7, hawks: keepH, food: keepF }); startColour = sample(world).colour; predict = null; changed = false; bothSince = null; droughtCheck = null; selected = null; $("#tip").hidden = true; soilDirty = true; paintPredict(); note("noteStart", true); sfx.play("click"); });
 document.querySelectorAll(".sp-time button").forEach((b) => b.addEventListener("click", () => { speed = +b.dataset.speed; document.querySelectorAll(".sp-time button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
 $("#lang").addEventListener("click", () => { lang = lang === "es" ? "en" : "es"; applyLang(); paintGoals(); paintPredict(); noteEl.textContent = T()[[...seen].pop() || "noteStart"] || T().noteStart; });
-$("#go").addEventListener("click", () => { $("#intro").hidden = true; started = true; sfx.play("levelup"); sfx.music(true); });
+$("#go").addEventListener("click", () => { $("#intro").hidden = true; started = true; sfx.play("levelup"); });
 document.addEventListener("keydown", (e) => { if (e.code === "Space" && started) { e.preventDefault(); const next = speed === 0 ? 1 : 0; document.querySelector(`.sp-time [data-speed="${next}"]`).click(); } });
 $("#mute").append(muteButton(lang));
 /* "i" button: how to play. Time stands still while the card is open. */
