@@ -189,6 +189,9 @@ import hashlib
 def AV(rel):
     return hashlib.sha1(open(os.path.join(ROOT, "assets", rel), "rb").read()).hexdigest()[:8]
 
+COPYRIGHT = {"en": "© 2026 Diego Urrutia Guevara, More Human Ed. All rights reserved.",
+             "es": "© 2026 Diego Urrutia Guevara, More Human Ed. Todos los derechos reservados."}
+
 def head_and_shell(lang, fname, title, desc, body, scripts=""):
     c = UI[lang]
     other = "es" if lang == "en" else "en"
@@ -266,7 +269,8 @@ def head_and_shell(lang, fname, title, desc, body, scripts=""):
 <div><a class="wordmark" href="index.html">{MARK}<span class="wordmark__text">MoreHuman&nbsp;Ed</span></a>
 <p style="margin-top:1rem">{c["tag"]}</p><p style="margin-top:.5rem;font-size:.85rem">{c["foot_note"]}</p></div>
 {foot}
-</div></footer>
+</div>
+<p class="shell site-copy" style="margin-top:1.5rem;font-size:.8rem">{COPYRIGHT[lang]}</p></footer>
 <script src="../assets/site.js?v=3" defer></script>
 <script src="../assets/motion.js?v=3" defer></script>
 <script src="../assets/brandplus.js?v=3" defer></script>
@@ -824,7 +828,7 @@ w("404.html", '''<!doctype html>
 <link rel="stylesheet" href="/assets/tokens.css?v=3"><link rel="stylesheet" href="/assets/site.css?v=3"></head>
 <body><main id="main"><section class="hero"><div class="shell"><span class="eyebrow">404</span>
 <h1 style="margin-top:1rem">That page wandered off.</h1>
-<p class="hero__lede">Try the <a href="/">home page</a>, <a href="/en/explore.html">explore something new</a>, or la <a href="/es/index.html">página en español</a>.</p></div></section></main></body></html>
+<p class="hero__lede">Try the <a href="/">home page</a>, <a href="/en/explore.html">explore something new</a>, or la <a href="/es/index.html">página en español</a>.</p><p style="margin-top:2rem;font-size:.8rem">© 2026 Diego Urrutia Guevara, More Human Ed. All rights reserved.</p></div></section></main></body></html>
 ''')
 
 urls = [f"{DOMAIN}/"] + [f"{DOMAIN}/{l}/{f}" for l, f, *_ in pages if (l, f) != ("en", "index.html")] + [DL]
