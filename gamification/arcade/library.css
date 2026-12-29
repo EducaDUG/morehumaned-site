@@ -58,3 +58,6 @@ body.embed .hint{bottom:14px}
 #warp b{font:700 1.5rem Georgia,serif;color:var(--ink);background:var(--cream);border-radius:12px;padding:8px 16px}
 @media(max-width:760px){#wingtabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}#wingtabs .b{flex:0 0 auto}}
 @media(pointer:coarse),(max-width:760px){body.embed .hint{bottom:calc(214px + env(safe-area-inset-bottom))}.hint{bottom:calc(214px + env(safe-area-inset-bottom))}}
+
+/* the Library fills the screen, so the copyright line sits along the bottom edge */
+.pl-copy{position:fixed;left:0;right:0;bottom:0;z-index:5;text-shadow:0 1px 2px #000}
