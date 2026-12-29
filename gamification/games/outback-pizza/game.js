@@ -14,14 +14,14 @@ const G = createGame({ id: "outback-pizza", name: { en: "Outback Pizza Express",
 const music = createMusic(G, {}); addEventListener("pointerdown", () => music.start(), { once: true });
 const TX = {
   en: { intro: "Fill the tank, box the right fractions, ride, deliver, get paid.", go: "GO", slow: "SLOW", left: "Left", right: "Right", knock: "Knock on the door", load: "Load the bike", cut: "Cut", pump: "Pay and ride", hint: "Hint",
-    c0: "Tap a pizza to bring it to the board", c1: "Tap slices to put them in the box", c2: "Box ready? Load the bike", ride: "Hold GO to ride. Slow down for bends", fuelLow: "Fuel is low. Stop at the petrol station", stop: "Pull in", park: "Park", home: "Park at the pizzeria",
+    c0: "Tap a pizza to bring it to the board", c1: "Tap slices to put them in the box", c2: "Box ready? Load the bike", ride: "Put your finger on the road: hold to ride, slide left or right to steer, pull down to brake", fuelLow: "Fuel is low. Stop at the petrol station", stop: "Pull in", park: "Park", home: "Park at the pizzeria",
     walk: "Carrying the pizza to the door", knockC: "Tap to knock", fall: "Ouch! You took the bend too fast", weed: "A tumbleweed! Steer around it", dry: "Out of petrol! Joe tows you to the pump", cantAfford: "That is all the money you have for petrol",
     decoy: "That one is not on this order", empty: "The box is empty", engine: "Engine trouble! Joe tows you to the garage", ok: "OK", fixed: "Fix it and ride", withTyres: "Fix it and new tyres", back: "Wrong fractions: ride back to the pizzeria to fix it",
     next: "Next house", payd: "Paid", noPay: "Not paid: wrong amount", gaveUp: "The customer gave up on this one", allGood: "Perfect order!", level: "Level", profit: "Profit", target: "Target", doctor: "The doctor", hurt: "Three bruises: see the doctor in town", tipT: "Tip",
     ticket: "Order", wants: "wants", hint1: "take", slices: "slices", of: "of", cutInto: "Cut into", pizzaOf: "of one pizza", price: "Full tank", fill: "Fill to", trip: "Trip needs", roundTrip: "Round trip", tankLasts: "A full tank lasts", between: "over", bend: "BEND", tyres: "Tyres", bruises: "Bruises", spare: "Add a little spare for hills and speed.",
     sales: "Pizza sales", tips: "Tips", fuel: "Petrol used", tyreWear: "Tyre wear", repairs: "Repairs", tow: "Tow", doc: "Doctor", cash: "Cash", hello: ["G'day mate!", "Ripper, thanks!", "Oi, that's wrong!", "Not what I ordered!"], wanted: "Wanted", got: "You brought", garage: "Joe's Garage", parts: "Parts", work: "Work", bill: "Bill", tank: "tank", newTyres: "New tyres", fuelTap: "Tap Stop to fill up with petrol", parkTap: "Tap Park at the house" },
   es: { intro: "Llena el depósito, prepara las fracciones, conduce, entrega y cobra.", go: "IR", slow: "FRENAR", left: "Izquierda", right: "Derecha", knock: "Llamar a la puerta", load: "Cargar la moto", cut: "Cortar", pump: "Pagar y salir", hint: "Pista",
-    c0: "Toca una pizza para llevarla a la tabla", c1: "Toca los trozos para meterlos en la caja", c2: "¿Caja lista? Carga la moto", ride: "Mantén IR para avanzar. Frena en las curvas", fuelLow: "Poca gasolina. Para en la gasolinera", stop: "Parar", park: "Aparcar", home: "Aparca en la pizzería",
+    c0: "Toca una pizza para llevarla a la tabla", c1: "Toca los trozos para meterlos en la caja", c2: "¿Caja lista? Carga la moto", ride: "Pon el dedo en la carretera: mantén para avanzar, desliza para girar y tira hacia abajo para frenar", fuelLow: "Poca gasolina. Para en la gasolinera", stop: "Parar", park: "Aparcar", home: "Aparca en la pizzería",
     walk: "Llevando la pizza a la puerta", knockC: "Toca para llamar", fall: "¡Ay! Tomaste la curva muy rápido", weed: "¡Una bola de maleza! Esquívala", dry: "¡Sin gasolina! Joe te remolca al surtidor", cantAfford: "Es todo el dinero que tienes para gasolina",
     decoy: "Esa no está en este pedido", empty: "La caja está vacía", engine: "¡Fallo del motor! Joe te remolca al taller", ok: "OK", fixed: "Arreglar y salir", withTyres: "Arreglar y ruedas nuevas", back: "Fracciones mal: vuelve a la pizzería a corregirlo",
     next: "Siguiente casa", payd: "Pagado", noPay: "No se paga: cantidad incorrecta", gaveUp: "El cliente se rindió con este", allGood: "¡Pedido perfecto!", level: "Nivel", profit: "Ganancia", target: "Meta", doctor: "El doctor", hurt: "Tres moretones: ve al doctor del pueblo", tipT: "Propina",
@@ -64,6 +64,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .op-card h3{margin:0 0 6px;font:900 18px system-ui}.op-card .row{display:flex;align-items:center;gap:8px;justify-content:center;margin:5px 0;font:800 14px system-ui;text-align:left}.op-card .no{color:#b3261e}.op-card .yes{color:#2a7a2e}.op-card p{margin:6px 0;font:700 14px/1.3 system-ui}
 .sum{display:flex;justify-content:space-between;font:800 14px system-ui;padding:2px 6px;border-bottom:1px dashed #7a4a1a66}.sum.t{border:0;font-size:16px;font-weight:900}
 .op-fade{position:absolute;inset:0;background:#1a0d05;opacity:0;transition:opacity .28s;z-index:8}.op-fade.on{opacity:1}
+.op-stick{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid #fff9;background:#0002;pointer-events:none;z-index:5}.op-stick i{position:absolute;left:30px;top:30px;width:38px;height:38px;border-radius:50%;background:#ffd24a;border:2px solid #fff}
 .op-ctl{position:absolute;right:8px;bottom:62px;display:flex;gap:6px;pointer-events:none}
 @media(max-width:480px){.op-card{font-size:13px}}
 </style>`);
@@ -227,6 +228,18 @@ function rideBar() {
   bars.els.ctx.hidden = true; for (const id of ["left", "right"]) bars.els[id].style.minWidth = "50px"; bars.els.ctx.style.minWidth = "84px";
 }
 
+/* ---------- the finger (standards 3mm): hold the road to ride, slide to steer, pull down to brake, push up to go faster ---------- */
+const finger = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, CRUISE = 60;
+const ring = el("op-stick", "<i></i>"); ring.hidden = true;
+const lift = () => { finger.id = null; finger.dx = finger.dy = 0; ring.hidden = true; };
+function fingerOn(cv) {
+  cv.style.touchAction = "none";
+  cv.addEventListener("pointerdown", (e) => { if (phase !== "ride" || finger.id !== null) return; finger.id = e.pointerId; finger.x = e.clientX; finger.y = e.clientY; finger.dx = finger.dy = 0; const r = UI.getBoundingClientRect(); ring.style.left = e.clientX - r.left + "px"; ring.style.top = e.clientY - r.top + "px"; ring.firstChild.style.transform = ""; ring.hidden = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener("pointermove", (e) => { if (e.pointerId !== finger.id) return; const dx = e.clientX - finger.x, dy = e.clientY - finger.y, m = Math.max(1, Math.hypot(dx, dy) / 42); finger.dx = dx; finger.dy = dy; ring.firstChild.style.transform = `translate(${dx / m}px,${dy / m}px)`; });
+  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) cv.addEventListener(n, (e) => e.pointerId === finger.id && lift());
+  addEventListener("blur", lift);
+}
+
 /* ---------- cameras ---------- */
 function camMode(m) { shot = m === "ride" ? null : m; if (m === "counter") { camPos = null; } }
 function camera(dt) {
@@ -263,8 +276,10 @@ const ctxInfo = () => {
 };
 function ctxTap() { const c = ctxInfo(); if (!c) return; G.sfx.play("click"); st.curStop = c; const to = stopS(c.kind, c.j), side = stopSide(c.kind, c.j), T0 = Math.min(3.6, Math.max(1.3, Math.abs(to - st.s) / 70)); st.pull = { t: 0, T: T0, s0: st.s, s1: to, l0: st.lat, l1: side * parkLat(c.kind) * st.dir, v0: st.v, kind: c.kind, j: c.j }; }
 function updateRide(dt) {
-  const hold = bars.held, kb = down, gas = hold.gas || kb.ArrowUp || kb.w, brake = hold.slow || kb.ArrowDown || kb.s;
-  const steer = (hold.right || kb.ArrowRight || kb.d ? 1 : 0) - (hold.left || kb.ArrowLeft || kb.a ? 1 : 0), pl = st.pull;
+  const hold = bars.held, kb = down, touch = finger.id !== null, brake = hold.slow || kb.ArrowDown || kb.s || (touch && finger.dy > 34);
+  const gas = !brake && (hold.gas || kb.ArrowUp || kb.w || (touch && (finger.dy < -34 || st.vT < CRUISE)));
+  const slide = touch && Math.abs(finger.dx) > 7 ? Math.max(-1, Math.min(1, finger.dx / 55)) : 0;
+  const steer = Math.max(-1, Math.min(1, slide + (hold.right || kb.ArrowRight || kb.d ? 1 : 0) - (hold.left || kb.ArrowLeft || kb.a ? 1 : 0))), pl = st.pull;
   let moved = 0;
   if (pl) {
     pl.t += dt; const u = Math.min(1, pl.t / pl.T), e = 1 - (1 - u) ** 2.2, prev = st.s; st.s = pl.s0 + (pl.s1 - pl.s0) * e; st.lat = pl.l0 + (pl.l1 - pl.l0) * e; moved = Math.abs(st.s - prev); st.v = Math.abs(st.s - prev) / Math.max(dt, 1e-3) * 1.5;
@@ -416,6 +431,7 @@ function drawMap() {
 /* ---------- frame ---------- */
 function frame(dt) {
   tm += dt; if (!bike || !st) return;
+  if (phase !== "ride" && finger.id !== null) lift();
   if (phase === "ride" || phase === "tow") updateRide(dt); if (phase === "walk") updateWalk(dt);
   if (phase === "ride" || phase === "tow" || phase === "pump" || phase === "walk" || phase === "mech") { const sl = Math.atan(sim.roadSlope(L.bend, st.s)); if (phase !== "ride" && phase !== "tow") { bike.position.set(X(st.s) + st.dir * st.lat, 0, -st.s); bike.rotation.y = (st.dir > 0 ? 0 : Math.PI) - sl; } }
   /* tumbleweeds roll across the road all the time */
@@ -449,7 +465,7 @@ function engine() { if (engineA) return; const C = window.AudioContext || window
   S3 = await stage3d(G, { sky: 0xf0d3a6, fov: 58, sun: 1.15, amb: 0.8, shadow: 40 }); if (!S3) return; S3.camera.far = 900; S3.camera.updateProjectionMatrix(); K = kit(S3); down = keys({ " ": () => 0 });
   view = lookAround(G, S3.renderer, { modes: [{ en: "Behind the bike", es: "Detrás de la moto" }, { en: "From above", es: "Desde arriba" }, { en: "Through the rider's eyes", es: "Con los ojos del motorista" }] });
   addEventListener("pointerdown", () => { engine(); engineA && engineA.c.resume(); }, { once: true });
-  G.pointer(S3.el, { down: (x, y) => { ptr.x = x; ptr.y = y; ptr.d = performance.now(); }, up: (x, y) => { if (phase === "counter" && Math.hypot(x - ptr.x, y - ptr.y) < 14) counterTap(x, y); } });
+  fingerOn(S3.el); G.pointer(S3.el, { down: (x, y) => { ptr.x = x; ptr.y = y; ptr.d = performance.now(); }, up: (x, y) => { if (phase === "counter" && Math.hypot(x - ptr.x, y - ptr.y) < 14) counterTap(x, y); } });
   build(0); st = mkState(); S3.run((dt) => frame(dt));
   G.onLang = () => { if (phase === "menu") menu(); else if (phase === "counter") { counterUI(); say(sayCounter(), true); } };
   menu(); window.__op = { get st() { return st; }, start, S3, sim, get cnt() { return cnt; }, ctxTap, takeSlice, loadBike, selectPizza, knock, doCut, get phase() { return phase; }, arrive };

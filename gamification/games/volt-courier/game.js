@@ -103,6 +103,11 @@ function update(dt) {
   map = document.createElement("canvas"); map.width = map.height = 116; map.style.cssText = "position:absolute;right:8px;top:56px;width:116px;height:116px;border-radius:14px;border:2px solid #5ef2ff88;z-index:6;pointer-events:none;display:none"; G.stage.append(map);
   B.show(false); h.show(false);
   keys({ ArrowLeft: () => go(3), ArrowUp: () => go(0), ArrowRight: () => go(1), ArrowDown: () => go(2) });
+  /* a finger swipe on the street steers too (standards 3mm) */
+  let from = null; S3.el.style.touchAction = "none";
+  S3.el.addEventListener("pointerdown", (e) => (from = [e.clientX, e.clientY, e.pointerId]));
+  addEventListener("pointerup", (e) => { if (!from || e.pointerId !== from[2]) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (Math.max(Math.abs(dx), Math.abs(dy)) > 30) go(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2); });
+  addEventListener("pointercancel", () => (from = null));
   const menu = () => G.menu(start, { en: TX.en.intro, es: TX.es.intro });
   G.onLang = () => { if (live) paintButtons(); else menu(); };
   build(0); S3.run(update); menu();
