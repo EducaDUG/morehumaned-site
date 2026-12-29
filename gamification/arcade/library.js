@@ -29,6 +29,7 @@ const stars = (id) => { let n = 0; for (const k of ["pl-prog-", "pl-progress-"])
 const played = (id) => stars(id) > 0;
 const gameHref = (g) => `../games/${g.id}/index.html?lang=${lang}`;
 const wingName = (id) => I[lang].wings[id];
+const ageText = (g) => (g.fromAge ? `${lang === "es" ? "Edad" : "Age"} ${g.fromAge}+` : "");
 
 /* ---------- list view (also the fallback) ---------- */
 function buildList() {
@@ -36,9 +37,9 @@ function buildList() {
   for (const w of wings.filter((x) => x.games.length)) {
     const h = document.createElement("h2"); h.textContent = `${wingName(w.id)} (${w.games.length})`; el.appendChild(h);
     const ul = document.createElement("ul");
-    for (const g of w.games) {
+    for (const g of [...w.games].sort((a, b) => (b.status === "live") - (a.status === "live") || (a.fromAge || 99) - (b.fromAge || 99))) {
       const li = document.createElement("li"), live = g.status === "live";
-      li.innerHTML = `<a href="${live ? gameHref(g) : "#"}" class="${live ? "" : "soon"}">${logoSVG(g.logo, 52, L(g.name))}<span><b>${L(g.name)}</b><small>${live ? g.minutes + " " + t("min") : t("soon")}</small></span></a>`;
+      li.innerHTML = `<a href="${live ? gameHref(g) : "#"}" class="${live ? "" : "soon"}">${logoSVG(g.logo, 52, L(g.name))}<span><b>${L(g.name)}</b><small>${live ? [ageText(g), g.minutes + " " + t("min")].filter(Boolean).join(" · ") : t("soon")}</small></span></a>`;
       ul.appendChild(li);
     }
     el.appendChild(ul);
@@ -94,7 +95,7 @@ function openCard(g, quiet) {
   cardGame = g; const live = g.status === "live", c = $("#card");
   $("#cbadge").innerHTML = logoSVG(g.logo, 84, L(g.name)); $("#cwing").textContent = wingName(wingOf(g));
   $("#ctitle").textContent = L(g.name); $("#cblurb").textContent = L(g.blurb);
-  $("#cmeta").textContent = `${live ? g.minutes + " " + t("min") + " · " : ""}${g.ageBands.map((a) => L(reg.taxonomy.ageBands[a]).split(",")[0]).join(", ")}`;
+  $("#cmeta").textContent = [ageText(g), live ? g.minutes + " " + t("min") : ""].filter(Boolean).join(" · ");
   const p = $("#play"); p.textContent = live ? t("play") : t("soon"); p.href = live ? gameHref(g) : "#"; p.classList.toggle("soon", !live);
   c.hidden = false; $("#hint").style.opacity = 0; if (!quiet && onFocus) onFocus(g);
 }
