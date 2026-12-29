@@ -5,6 +5,7 @@
 /* ONE SOUNDTRACK PER GAME (Diego, 2026-12-27). Each game id gets its own instruments, groove, melody, key and tempo.
    A new game must add its own line here. Tiny Electron keeps the original relaxing sound, so it has no line.
    [bpm, root, chords, lead instrument, melody (32 steps: scale degree 0-9 or .), bass (16 steps: x root, f fifth, o octave), drums, pad] */
+import { createPlayer, playlist } from "./music-library.js?v=1";
 const C = { calm: [[0, [0, 4, 7]], [5, [0, 4, 7]], [-3, [0, 3, 7]], [7, [0, 4, 7]]], deep: [[0, [0, 3, 7]], [-4, [0, 4, 7]], [-2, [0, 4, 7]], [-5, [0, 3, 7]]], hope: [[0, [0, 4, 7]], [7, [0, 4, 7]], [9, [0, 3, 7]], [5, [0, 4, 7]]], dusk: [[0, [0, 3, 7, 10]], [5, [0, 3, 7]], [-2, [0, 4, 7]], [3, [0, 4, 7, 11]]], drone: [[0, [0, 7, 12]], [0, [0, 5, 12]], [-2, [0, 7, 12]], [0, [0, 7, 14]]] };
 const MAJ = [0, 2, 4, 7, 9], MIN = [0, 3, 5, 7, 10], DOR = [0, 2, 3, 7, 9], EGY = [0, 1, 4, 7, 8], JPN = [0, 2, 3, 7, 8], LYD = [0, 4, 6, 7, 11];
 const STYLES = {
@@ -44,7 +45,39 @@ const STYLES = {
   "volt-courier": [90, 48, C.dusk, "epiano", "..4..2..0.......5..3..2..4......", "x......f.x....o.", "brush", "warm", DOR]
 };
 
+/* Every game now plays its own tracks from the 100-song library (engine/music-library.js). STYLES below is retired.
+   Only games without a playlist (Tiny Electron) still use the pad synth further down. */
+function libraryMusic(G, cfg, list) {
+  const VOL = Math.min(0.9, (cfg.vol ?? 0.45) * 1.7);
+  let ctx, master, player, timer = null, started = false, tens = 0, step = 0, next = 0, at = 0;
+  const level = (duck) => (G.sfx.isOn() ? VOL * (duck ? 0.4 : 1) : 0);
+  const key = "pl-song-" + G.id;
+  function sched() {
+    if (ctx.state !== "running") return;
+    const track = () => list[at % list.length], sd = () => 60 / (track().bpm * (1 + 0.2 * tens)) / 2;
+    while (next < ctx.currentTime + 0.5) {
+      if (step >= 704) { at++; step = 0; player.load(track(), next, 4); } // about four minutes a song, then a soft change
+      player.step(step, Math.max(next, ctx.currentTime), sd(), tens); next += sd(); step++;
+    }
+  }
+  return {
+    start() {
+      if (started) return; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } started = true;
+      master = ctx.createGain(); master.gain.value = level(); master.connect(ctx.destination); G.sfx.onChange(() => { if (started) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.05); });
+      try { at = +localStorage.getItem(key) || 0; localStorage.setItem(key, (at + 1) % list.length); } catch {} // each visit opens on the next song
+      player = createPlayer(ctx, master); step = 0; next = ctx.currentTime + 0.3; player.load(list[at % list.length], next);
+      timer = setInterval(sched, 120); sched();
+      document.addEventListener("visibilitychange", () => { if (ctx.state !== "closed") document.hidden ? ctx.suspend() : ctx.resume(); });
+    },
+    duck(on) { if (master) master.gain.setTargetAtTime(level(on), ctx.currentTime, 0.25); },
+    tension(x) { tens = Math.max(0, Math.min(1, x)); },
+    stop() { if (timer) clearInterval(timer); timer = null; if (ctx && started) ctx.close(); started = false; }
+  };
+}
+
 export function createMusic(G, cfg) {
+  const list = playlist(G.id);
+  if (list) return libraryMusic(G, cfg, list);
   const st = STYLES[G.id];
   if (st) cfg = { ...cfg, bpm: st[0], root: st[1], prog: st[2], lead: st[3], melody: st[4], bassLine: st[5], drums: st[6], padKind: st[7], scale: st[8], pad: 0.035, bass: 0.1, arp: null, bell: 0, hat: 0, reverb: ["none", "soft"].includes(st[6]) ? 0.6 : 0.3, vol: cfg.vol ?? 0.45 };
   let ctx, master, bus, mg, started = false, tens = 0, step = 0, next = 0, timer = null, nbuf;

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Play Lab Music Library</title>
+<style>
+body{margin:0;font:16px/1.4 system-ui,sans-serif;background:linear-gradient(180deg,#171b33,#2B3036 60%,#1d3b3a);color:#fff;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+h1{margin:8px 0 4px;color:#E3B230}a{color:#9fe3df}
+button{font:inherit;color:#fff;background:#3a414b;border:0;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+#fam{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}button[aria-pressed=true]{background:#2F7F7C}
+ol{list-style:none;padding:0}li button{display:flex;gap:12px;width:100%;text-align:left;margin:5px 0;align-items:center}
+li b{flex:1}li small{opacity:.7;text-align:right}
+footer{position:fixed;bottom:0;left:0;right:0;background:#111522ee;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center}
+</style></head><body><main>
+<a href="../">&larr; Play Lab</a> · <button id="lang" type="button"></button>
+<h1 id="h"></h1><p id="sub"></p><div id="fam"></div><ol id="list"></ol></main>
+<footer><button id="prev" type="button" aria-label="Previous">⏮</button><button id="play" type="button" aria-label="Play or stop">▶</button><button id="next" type="button" aria-label="Next">⏭</button><span id="now" aria-live="polite"></span></footer>
+<script type="module">
+import { TRACKS, FAMILIES, PLAYLISTS, createPlayer } from "../engine/music-library.js?v=1";
+const $ = (s) => document.querySelector(s);
+let lang = new URLSearchParams(location.search).get("lang") === "es" ? "es" : "en", fam = "all", cur = 0, ctx, player, timer, playing = false, step = 0, next = 0;
+const used = {}; Object.entries(PLAYLISTS).forEach(([g, ids]) => ids.forEach((i) => (used[i] = g.replace(/-/g, " "))));
+const shown = () => TRACKS.filter((t) => fam === "all" || t.family === fam);
+function paint() {
+  const es = lang === "es"; document.documentElement.lang = lang;
+  $("#lang").textContent = es ? "English" : "Español";
+  $("#h").textContent = es ? "Biblioteca de música" : "Music library";
+  $("#sub").textContent = es ? "100 canciones para concentrarse, sin voces. Toca una para escucharla." : "100 songs for focus, no singing. Tap one to listen.";
+  $("#fam").replaceChildren(...[["all", "All", "Todas"], ...FAMILIES].map(([id, en, sp]) => { const b = document.createElement("button"); b.textContent = es ? sp : en; b.setAttribute("aria-pressed", fam === id); b.onclick = () => { fam = id; paint(); }; return b; }));
+  $("#list").replaceChildren(...shown().map((t) => { const li = document.createElement("li"), b = document.createElement("button"); b.innerHTML = `<span>${t.id}</span><b>${t.title}</b><small>${used[t.id] || ""}<br>${t.bpm} bpm</small>`; b.setAttribute("aria-pressed", playing && cur === t.id); b.onclick = () => play(t.id); li.append(b); return li; }));
+  $("#play").textContent = playing ? "■" : "▶"; $("#now").textContent = cur ? TRACKS[cur - 1].title : "";
+}
+function sched() { if (ctx.state !== "running" || !playing) return; const t = TRACKS[cur - 1], sd = 30 / t.bpm; while (next < ctx.currentTime + 0.5) { player.step(step++, Math.max(next, ctx.currentTime), sd); next += sd; } }
+function stop() { playing = false; clearInterval(timer); if (ctx) ctx.close(); ctx = null; }
+function play(id) {
+  stop(); cur = id; ctx = new (window.AudioContext || window.webkitAudioContext)(); const master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
+  player = createPlayer(ctx, master); step = 0; next = ctx.currentTime + 0.2; player.load(TRACKS[id - 1], next, 1); playing = true; timer = setInterval(sched, 120); paint();
+}
+const move = (d) => { const l = shown(), i = l.findIndex((t) => t.id === cur); play(l[(i + d + l.length) % l.length].id); };
+$("#play").onclick = () => { if (playing) { stop(); paint(); } else play(cur || shown()[0].id); };
+$("#prev").onclick = () => move(-1); $("#next").onclick = () => move(1);
+$("#lang").onclick = () => { lang = lang === "es" ? "en" : "es"; paint(); };
+paint();
+</script></body></html>
