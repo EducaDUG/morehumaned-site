@@ -42,3 +42,19 @@ body.embed .hint{bottom:14px}
 
 .turn{position:fixed;top:45%;z-index:4;width:56px;height:56px;border-radius:50%;font-size:1.7rem;touch-action:none;user-select:none}
 #turnl{left:12px}#turnr{right:12px}
+
+#quest{position:fixed;left:10px;top:calc(64px + env(safe-area-inset-top));z-index:4;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+#quest[hidden]{display:none}
+.qrow{display:flex;gap:8px}.qrow span{background:#15251de6;border:1px solid var(--brass);border-radius:20px;padding:6px 12px;font:700 .95rem var(--font-ui,system-ui);color:var(--brass2)}
+#qnext{background:#15251dcc;border-radius:10px;padding:5px 10px;font-size:.85rem;max-width:min(80vw,340px);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#qnext button{pointer-events:auto}
+#qpop{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:5;pointer-events:none;opacity:0;background:var(--cream);color:var(--ink);border:3px solid var(--brass);border-radius:16px;padding:10px 20px;font:700 1.25rem Georgia,serif;text-align:center;width:max-content;max-width:86vw;box-shadow:0 8px 30px #0008}
+#qpop.on{animation:qpop 2.6s ease both}
+@keyframes qpop{0%{opacity:0;scale:.6}10%{opacity:1;scale:1.08}18%{scale:1}85%{opacity:1}100%{opacity:0}}
+#warp{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(circle,#fff6d6 0,#e3b230 35%,#15251d 100%);opacity:0;pointer-events:none;transition:opacity .45s}
+#warp[hidden]{display:none}#warp.on{opacity:1}
+#warp svg{width:180px;height:180px;transform:scale(.3) rotate(-30deg);transition:transform .7s cubic-bezier(.2,1.6,.4,1)}
+#warp.on svg{transform:none}
+#warp b{font:700 1.5rem Georgia,serif;color:var(--ink);background:var(--cream);border-radius:12px;padding:8px 16px}
+@media(max-width:760px){#wingtabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}#wingtabs .b{flex:0 0 auto}}
+@media(pointer:coarse),(max-width:760px){body.embed .hint{bottom:calc(214px + env(safe-area-inset-bottom))}.hint{bottom:calc(214px + env(safe-area-inset-bottom))}}

@@ -3,26 +3,28 @@
    Reads data/games.json, so a new game adds a case with no edit here. Plain ES module, no build step. */
 import { loadThree } from "../engine/game/assets.js?v=29";
 import { logoSVG } from "../engine/logos.js?v=4";
-import { buildLobby, earthTexture } from "./lobby.js?v=1";
+import { earthTexture } from "./lobby.js?v=2";
+import { buildHall } from "./greathall.js?v=1";
+import { createQuest } from "./quest.js?v=1";
 
 const $ = (s) => document.querySelector(s);
 const qs = new URLSearchParams(location.search);
 let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
 const I = {
   en: { lobby: "Lobby", turn: "Other side", muted: "Muted", sound: "Sound on", list: "List", room: "3D room", hall: "The Play Lab Library", play: "Play", soon: "Coming soon", min: "min",
-    hintHall: "Walk with the stick, jump with the arrow, drag to look. Tap a case to open it.", hintRoom: "Drag or use left and right arrows to look around. Up arrow or W walks. Click a case to open it.", hintLobby: "Drag or use left and right arrows to look around. Walk to a door, or pick a wing below.", games: "games", back: "Back", nogl: "Your device could not start 3D. The list view shows every game.",
-    wings: { physics: "Physics and Electricity", biology: "Biology and Life", chemistry: "Chemistry", science: "Earth and Science", other: "Maths, Computing and Languages" } },
+    hintHall: "Walk with the stick, jump with the arrow, drag to look. Tap a case to open it.", hintRoom: "Walk into a picture to jump into the game.", hintLobby: "Arrows or W A S D to move. Space to jump.", hintTouch: "Stick to move. Arrow button to jump.", jumping: "Jumping into", empty: "Games coming soon", games: "games", game: "game", back: "Back", nogl: "Your device could not start 3D. The list view shows every game.",
+    wings: { physics: "Physics and Electricity", biology: "Biology and Life", chemistry: "Chemistry", science: "Earth and Science", maths: "Maths", computing: "Computing", languages: "Languages" } },
   es: { lobby: "Vestíbulo", turn: "Otro lado", muted: "Sin sonido", sound: "Con sonido", list: "Lista", room: "Sala 3D", hall: "La Biblioteca de Play Lab", play: "Jugar", soon: "Próximamente", min: "min",
-    hintHall: "Camina con el joystick, salta con la flecha, arrastra para mirar. Toca una vitrina.", hintRoom: "Arrastra o usa las flechas izquierda y derecha para mirar. Flecha arriba o W para caminar. Haz clic en una vitrina.", hintLobby: "Arrastra o usa las flechas izquierda y derecha para mirar. Camina hasta una puerta o elige un ala abajo.", games: "juegos", back: "Volver", nogl: "Tu dispositivo no pudo iniciar el 3D. La lista muestra todos los juegos.",
-    wings: { physics: "Física y electricidad", biology: "Biología y vida", chemistry: "Química", science: "Tierra y ciencias", other: "Matemáticas, informática e idiomas" } }
+    hintHall: "Camina con el joystick, salta con la flecha, arrastra para mirar. Toca una vitrina.", hintRoom: "Camina hacia un cuadro para saltar al juego.", hintLobby: "Flechas o W A S D para moverte. Espacio para saltar.", hintTouch: "Joystick para moverte. Botón para saltar.", jumping: "Saltando a", empty: "Pronto habrá juegos", games: "juegos", game: "juego", back: "Volver", nogl: "Tu dispositivo no pudo iniciar el 3D. La lista muestra todos los juegos.",
+    wings: { physics: "Física y electricidad", biology: "Biología y vida", chemistry: "Química", science: "Tierra y ciencias", maths: "Matemáticas", computing: "Informática", languages: "Idiomas" } }
 };
 const t = (k) => I[lang][k];
 const L = (o) => (o && typeof o === "object" ? o[lang] ?? o.en : o);
 
 const reg = await (await fetch("../data/games.json?v=" + Date.now())).json();
-const WING_ORDER = ["physics", "biology", "chemistry", "science", "other"];
-const wingOf = (g) => { const s = g.subjects; return s.includes("physics") ? "physics" : s.includes("biology") ? "biology" : s.includes("chemistry") ? "chemistry" : s.includes("science") ? "science" : "other"; };
-const wings = WING_ORDER.map((id) => ({ id, games: reg.games.filter((g) => wingOf(g) === id).sort((a, b) => (b.status === "live") - (a.status === "live")) })).filter((w) => w.games.length);
+const WING_ORDER = ["physics", "biology", "chemistry", "science", "maths", "computing", "languages"];
+const wingOf = (g) => { const s = g.subjects; return s.includes("physics") ? "physics" : s.includes("biology") ? "biology" : s.includes("chemistry") ? "chemistry" : s.includes("science") ? "science" : s.includes("computing") ? "computing" : s.includes("maths") ? "maths" : s.includes("spanish") || s.includes("english") ? "languages" : "science"; };
+const wings = WING_ORDER.map((id) => ({ id, games: reg.games.filter((g) => wingOf(g) === id).sort((a, b) => (b.status === "live") - (a.status === "live")) }));
 const stars = (id) => { let n = 0; for (const k of ["pl-prog-", "pl-progress-"]) { try { const v = JSON.parse(localStorage.getItem(k + id)); if (v) n += typeof v === "object" ? JSON.stringify(v).length > 2 ? 1 : 0 : 0; } catch {} } return n; };
 const played = (id) => stars(id) > 0;
 const gameHref = (g) => `../games/${g.id}/index.html?lang=${lang}`;
@@ -31,7 +33,7 @@ const wingName = (id) => I[lang].wings[id];
 /* ---------- list view (also the fallback) ---------- */
 function buildList() {
   const el = $("#list"); el.innerHTML = "";
-  for (const w of wings) {
+  for (const w of wings.filter((x) => x.games.length)) {
     const h = document.createElement("h2"); h.textContent = `${wingName(w.id)} (${w.games.length})`; el.appendChild(h);
     const ul = document.createElement("ul");
     for (const g of w.games) {
@@ -52,13 +54,24 @@ function paintChrome() {
   document.querySelectorAll("[data-i]").forEach((n) => { const k = n.dataset.i; n.textContent = k === "muted" ? (muted ? t("muted") : t("sound")) : t(k); });
   $("#lang").textContent = lang === "es" ? "EN" : "ES";
   $("#back").href = lang === "es" ? "../es/" : "../";
-  buildList(); paintListBtn(); updateTitle(); if (cardGame) openCard(cardGame, true);
+  buildList(); paintListBtn(); updateTitle(); quest && quest.paint(); if (cardGame) openCard(cardGame, true);
   try { localStorage.setItem("pl-lang", lang); } catch {}
 }
 $("#lang").onclick = () => { lang = lang === "es" ? "en" : "es"; paintChrome(); rebuildLabels && rebuildLabels(); };
 
 /* ---------- gentle music, muted until first tap ---------- */
-let muted = true, actx, master, musicTimer;
+let muted = true, actx, master, musicTimer, quest = null;
+const wantsQuiet = () => { try { return localStorage.getItem("pl-muted") === "1"; } catch { return false; } };
+function firstTap() { if (actx) return; muted = wantsQuiet(); startAudio(); $("#mute").setAttribute("aria-pressed", String(muted)); paintChrome(); }
+function sfx(kind) {
+  if (!actx || muted) return; const now = actx.currentTime;
+  const tone = (f, at, dur, vol, type = "triangle", to) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f, now + at); if (to) o.frequency.exponentialRampToValueAtTime(to, now + at + dur); g.gain.setValueAtTime(vol, now + at); g.gain.exponentialRampToValueAtTime(0.0001, now + at + dur); o.connect(g); g.connect(master); o.start(now + at); o.stop(now + at + dur + 0.05); };
+  if (kind === "star") { tone(988, 0, 0.12, 0.18); tone(1319, 0.07, 0.2, 0.16); }
+  else if (kind === "book") [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.09, 0.6, 0.2));
+  else if (kind === "boing") tone(160, 0, 0.45, 0.35, "sine", 620);
+  else if (kind === "bump") tone(150, 0, 0.25, 0.4, "square", 60);
+  else if (kind === "warp") { tone(220, 0, 0.9, 0.22, "sawtooth", 1760); [523, 784, 1047].forEach((f, i) => tone(f, 0.25 + i * 0.12, 0.5, 0.18)); }
+}
 function startAudio() {
   if (actx) return;
   try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
@@ -72,7 +85,7 @@ function startAudio() {
     step++; };
   tick(); musicTimer = setInterval(tick, 2600);
 }
-$("#mute").onclick = () => { startAudio(); muted = !muted; if (master) master.gain.value = muted ? 0 : 0.5; $("#mute").setAttribute("aria-pressed", String(muted)); paintChrome(); };
+$("#mute").onclick = () => { if (!actx) { muted = true; startAudio(); } muted = !muted; try { localStorage.setItem("pl-muted", muted ? "1" : "0"); } catch {} if (master) master.gain.value = muted ? 0 : 0.5; $("#mute").setAttribute("aria-pressed", String(muted)); paintChrome(); };
 addEventListener("pointerdown", () => { if (actx && actx.state === "suspended") actx.resume(); }, { once: false });
 
 /* ---------- card ---------- */
@@ -104,14 +117,14 @@ if (!renderer) { $("#nogl").hidden = false; $("#nogl").textContent = t("nogl"); 
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse = matchMedia("(pointer:coarse)").matches || innerWidth < 760;
-const mode = qs.get("mode") || (coarse ? "hall" : "rooms");
+const mode = qs.get("mode") || "rooms";
 renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x15251d); scene.fog = new THREE.Fog(0x15251d, 7, 22);
-const cam = new THREE.PerspectiveCamera(coarse ? 68 : 58, 1, 0.1, 60);
+const cam = new THREE.PerspectiveCamera(coarse ? 68 : 58, 1, 0.1, 120);
 scene.add(new THREE.HemisphereLight(0xfff0d0, 0x3a2a1a, 0.9));
 const lamp = new THREE.PointLight(0xffe2a8, 0.9, 12, 1.6); scene.add(lamp);
 
-const W = 2.6, ROW = [0.95, 1.75], COLW = 0.92, CASE = 0.78;
+const W = 2.6, COLW = 1.7, CASE = 0.78, CASE_Y = 1.3, CASE_S = 1.4;
 const mat = (c, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o));
 const wood = mat(0x4a2f1c), woodDark = mat(0x33200f), brass = new THREE.MeshLambertMaterial({ color: 0xc9a24b, emissive: 0x3a2a08 }), cream = mat(0xf4ecd8), green = mat(0x1f3a2c);
 const texLoader = new THREE.TextureLoader(); let tableEarth = null;
@@ -146,20 +159,21 @@ function makeCase(g, wing) {
   grp.userData = { g, wing, dim }; caseGroups.push(grp);
   return grp;
 }
-rebuildLabels = () => { if (!tabs.hidden) paintTabs(); for (const j of labelJobs) { j.lab.material.map = plate(L(j.g.name), 1, 0.22); j.lab.material.needsUpdate = true; } signs.forEach((s) => { s.mesh.material.map = plate(wingName(s.id), 2, 0.5, `${s.n} ${t("games")}`); s.mesh.material.needsUpdate = true; }); lobbyLabels.forEach((s) => { s.mesh.material.map = plate(wingName(s.id), 2, 0.6, `${s.n} ${t("games")}`); s.mesh.material.needsUpdate = true; }); };
+rebuildLabels = () => { if (!tabs.hidden) paintTabs(); for (const j of labelJobs) { j.lab.material.map = plate(L(j.g.name), 1, 0.22); j.lab.material.needsUpdate = true; } signs.forEach((s) => { s.mesh.material.map = plate(wingName(s.id), 2, 0.5, countText(s.n)); s.mesh.material.needsUpdate = true; }); lobbyLabels.forEach((s) => { s.mesh.material.map = plate(wingName(s.id), 2, 0.6, countText(s.n)); s.mesh.material.needsUpdate = true; }); };
 
 const signs = [], lobbyLabels = [];
+const countText = (n) => (n ? `${n} ${t(n === 1 ? "game" : "games")}` : t("empty"));
 /* A wing is a straight room: floor, ceiling, two bookcase walls, lamps, cases. Origin at its start, running along -z. */
 function buildWing(w, offsetZ, ends) {
-  const grp = new THREE.Group(), n = w.games.length, cols = Math.max(2, Math.ceil(n / 4)), len = cols * COLW + 3.4;
+  const grp = new THREE.Group(), n = w.games.length, cols = Math.max(2, Math.ceil(n / 2)), len = cols * COLW + 3.4;
   grp.userData = { id: w.id, len, entries: [] };
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * W, len), new THREE.MeshLambertMaterial({ map: floorTex.clone() })); floor.material.map.needsUpdate = true; floor.material.map.repeat.set(5, len / 2); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -len / 2); grp.add(floor);
   const rug = quad(1.8, len - 0.4, mat(0x7a1f26)); rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.01, -len / 2); grp.add(rug);
   const rug2 = quad(1.5, len - 0.7, mat(0x9b2c33)); rug2.rotation.x = -Math.PI / 2; rug2.position.set(0, 0.015, -len / 2); grp.add(rug2);
   const ceil = quad(2 * W, len, mat(0x3a2414)); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 3.2, -len / 2); grp.add(ceil);
   for (let b = 0; b <= Math.floor(len / 2.2); b++) { const beam = new THREE.Mesh(new THREE.BoxGeometry(2 * W, 0.18, 0.18), woodDark); beam.position.set(0, 3.1, -b * 2.2 - 0.3); grp.add(beam);
-    const g = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe9b0 })); g.position.set(0, 2.55, -b * 2.2 - 1.1); grp.add(g);
-    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.55), brass); cord.position.set(0, 2.85, -b * 2.2 - 1.1); grp.add(cord); }
+    const g = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe9b0 })); g.position.set(0, 2.8, -b * 2.2 - 1.1); grp.add(g);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.32), brass); cord.position.set(0, 2.98, -b * 2.2 - 1.1); grp.add(cord); }
   for (const side of [-1, 1]) {
     const pt = paperTex.clone(); pt.needsUpdate = true; pt.wrapS = pt.wrapT = THREE.RepeatWrapping; pt.repeat.set(len / 1.2, 2.6); const wall = quad(len, 3.2, new THREE.MeshLambertMaterial({ map: pt })); wall.rotation.y = -side * Math.PI / 2; wall.position.set(side * (W + 0.05), 1.6, -len / 2); grp.add(wall);
     const bt = booksTex.clone(); bt.needsUpdate = true; bt.wrapS = THREE.RepeatWrapping; bt.repeat.set(len / 4, 1); const books = quad(len, 0.62, new THREE.MeshLambertMaterial({ map: bt })); books.rotation.y = -side * Math.PI / 2; books.position.set(side * (W - 0.01), 2.82, -len / 2); grp.add(books);
@@ -171,11 +185,12 @@ function buildWing(w, offsetZ, ends) {
     const cornice = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, len), wood); cornice.position.set(side * (W - 0.1), 3.1, -len / 2); grp.add(cornice);
   }
   w.games.forEach((g, i) => {
-    const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), col = Math.floor(k / 2), row = k % 2;
-    const c = makeCase(g, w.id); c.position.set(side * (W - 0.18), ROW[row], -(1.9 + col * COLW + COLW / 2)); c.rotation.y = -side * Math.PI / 2; grp.add(c);
+    const side = i % 2 ? 1 : -1, col = Math.floor(i / 2);
+    const c = makeCase(g, w.id); c.position.set(side * (W - 0.18), CASE_Y, -(1.9 + col * COLW + COLW / 2)); c.rotation.y = -side * Math.PI / 2; c.scale.setScalar(CASE_S); grp.add(c);
+    if (g.status === "live") { const pad = quad(1.1, 0.8, new THREE.MeshBasicMaterial({ color: 0xffd45a, transparent: true, opacity: 0.35, depthWrite: false })); pad.rotation.set(-Math.PI / 2, 0, Math.PI / 2); pad.position.set(side * (W - 0.62), 0.03, c.position.z); grp.add(pad); }
     grp.userData.entries.push({ g, wing: w.id, side, pos: c.position.clone(), z: c.position.z });
   });
-  const sign = quad(3.4, 0.85, new THREE.MeshBasicMaterial({ map: plate(wingName(w.id), 2, 0.5, `${n} ${t("games")}`) })); sign.position.set(0, 2.7, -0.6); grp.add(sign); signs.push({ id: w.id, n, mesh: sign });
+  const sign = quad(3.4, 0.85, new THREE.MeshBasicMaterial({ map: plate(wingName(w.id), 2, 0.5, countText(n)) })); sign.position.set(0, 2.7, -0.6); grp.add(sign); signs.push({ id: w.id, n, mesh: sign });
   const rope = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.04, 0.04), brass); rope.position.set(0, 2.2 + 0.0, -0.6); rope.visible = false;
   { const tz = -len + 1.1, table = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 0.8), wood); table.position.set(0, 0.76, tz); grp.add(table);
     for (const [lx, lz] of [[-0.9, -0.32], [0.9, -0.32], [-0.9, 0.32], [0.9, 0.32]]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.76, 0.07), woodDark); leg.position.set(lx, 0.38, tz + lz); grp.add(leg); }
@@ -196,11 +211,12 @@ function buildWing(w, offsetZ, ends) {
   grp.position.z = offsetZ; scene.add(grp); wingGroups.set(w.id, grp); return grp;
 }
 
-/* Lobby (computers): a round reading room with a door to each wing */
-const lobby = new THREE.Group(); scene.add(lobby); lobby.visible = false; let doors = [];
+/* The Great Library: the main hall with aisles of books and a door for each subject */
+const lobby = new THREE.Group(); scene.add(lobby); lobby.visible = false; let doors = [], hall = null;
 if (mode === "rooms") {
-  const built = buildLobby({ THREE, lobby, wings, R: 3.7, renderer, coarse, plate, label: (id) => (id ? wingName(id) : t("games")) });
-  doors = built.doors; lobbyLabels.push(...built.labels); lobby.userData.spin = built.spin; lobby.userData.globe = built.globe;
+  hall = buildHall({ THREE, root: lobby, wings, renderer, coarse, plate, label: (id, n) => (id ? wingName(id) : countText(n)) });
+  doors = hall.doors; lobbyLabels.push(...hall.labels);
+  quest = createQuest({ THREE, root: lobby, getLang: () => lang, sfx, coarse, reduce });
 }
 
 /* Build wings */
@@ -210,7 +226,6 @@ else wings.forEach((w) => { const g = buildWing(w, 0, { back: true, front: true 
 
 /* ======================= walking (third person) ======================= */
 const embed = qs.get("embed") === "1"; if (embed) { document.body.classList.add("embed"); document.addEventListener("click", (e) => { const a = e.target.closest("a.play, #list a"); if (a && a.getAttribute("href") !== "#") a.target = "_top"; }, true); }
-const RL = 3.7; // lobby radius
 let state = mode === "hall" ? "hall" : "lobby", curLen = hallLen, colliders = [], focusCam = null;
 const P = { x: 0, y: 0, z: -1.2, vy: 0, face: 0, walkT: 0, speed: 0 };
 let cy = 0, pitch = 0; // camera yaw (0 looks along -z) and up/down tilt
@@ -234,7 +249,7 @@ function makeAvatar() {
 const avatar = makeAvatar(); avatar.grp.scale.setScalar(0.85); scene.add(avatar.grp);
 
 const tableBox = (grp) => { const tz = grp.position.z - grp.userData.len + 1.1; return { x0: -1.0, x1: 1.0, z0: tz - 0.42, z1: tz + 0.42 }; };
-function setColliders() { colliders = []; if (state === "lobby") return; wingGroups.forEach((grp) => { if (grp.visible) colliders.push(tableBox(grp)); }); }
+function setColliders() { colliders = []; if (state === "lobby") { colliders = hall.solids; return; } wingGroups.forEach((grp) => { if (grp.visible) colliders.push(tableBox(grp)); }); }
 const dirOf = (a) => new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a));
 function snapCamera() { const f = dirOf(cy); camPos.set(P.x - f.x * 3.2, 1.9, P.z - f.z * 3.2); lookCur.set(P.x, 1.2, P.z); }
 function placePlayer(x, z, yaw) { P.x = x; P.z = z; P.y = 0; P.vy = 0; pitch = 0; cy = yaw; P.face = yaw; snapCamera(); focusCam = null; setColliders(); }
@@ -244,18 +259,22 @@ updateTitle = () => { const id = curWing || (state === "hall" ? nearestWing() : 
 
 /* wings, lobby, shortcuts */
 const tabs = document.createElement("nav"); tabs.id = "wingtabs"; tabs.hidden = true; document.body.appendChild(tabs);
-function paintTabs() { tabs.innerHTML = ""; wings.forEach((w) => { const b = document.createElement("button"); b.className = "b"; b.textContent = wingName(w.id); b.onclick = () => { startAudio(); enterWing(w.id); canvas.focus({ preventScroll: true }); }; tabs.appendChild(b); }); }
+function paintTabs() { tabs.innerHTML = ""; wings.forEach((w) => { const b = document.createElement("button"); b.className = "b"; b.textContent = wingName(w.id); b.onclick = () => { firstTap(); enterWing(w.id); canvas.focus({ preventScroll: true }); }; tabs.appendChild(b); }); }
 function enterWing(id) {
-  closeCard(); tabs.hidden = true; curWing = id; state = "room"; lobby.visible = false; wingGroups.forEach((g, k) => (g.visible = k === id));
+  closeCard(); tabs.hidden = true; curWing = id; state = "room"; lobby.visible = false; quest && quest.show(false); scene.fog.near = 7; scene.fog.far = 22; wingGroups.forEach((g, k) => (g.visible = k === id));
   curLen = wingGroups.get(id).userData.len; $("#lobby").hidden = false; setTimeout(resize); placePlayer(0, -2.4, 0); hint(t("hintRoom")); updateTitle();
 }
-function toLobby(spawnAng) {
+function toLobby(from) {
   closeCard(); state = "lobby"; curWing = null; wingGroups.forEach((g) => (g.visible = false)); lobby.visible = true; tabs.hidden = false; paintTabs(); $("#lobby").hidden = true; setTimeout(resize);
-  const a = spawnAng == null ? 0 : spawnAng; placePlayer(Math.sin(a) * 0.5, Math.cos(a) * 0.5, a); hint(t("hintLobby")); updateTitle();
+  quest.show(true); scene.fog.near = 20; scene.fog.far = 70;
+  const d = doors.find((x) => x.userData.door === from);
+  if (d) placePlayer(d.userData.dp.x - Math.sin(d.userData.yaw) * 1.2, d.userData.dp.z - Math.cos(d.userData.yaw) * 1.2, d.userData.yaw); else placePlayer(hall.spawn.x, hall.spawn.z, 0);
+  hint(coarse ? t("hintTouch") : t("hintLobby")); updateTitle();
 }
-$("#lobby").onclick = () => { const i = wings.findIndex((w) => w.id === curWing); toLobby(i < 0 ? 0 : (i / wings.length) * Math.PI * 2 + Math.PI); };
+$("#lobby").onclick = () => toLobby(curWing);
 function hint(s) { const h = $("#hint"); h.textContent = s; h.style.opacity = 1; clearTimeout(hint.t); hint.t = setTimeout(() => (h.style.opacity = 0), 8000); }
-if (mode === "hall") { curLen = hallLen; $("#lobby").hidden = true; placePlayer(0, -2.4, 0); hint(coarse ? t("hintHall") : t("hintRoom")); updateTitle(); } else toLobby(0);
+let back = null; try { back = sessionStorage.getItem("pl-lib-at"); sessionStorage.removeItem("pl-lib-at"); } catch {}
+if (mode === "hall") { curLen = hallLen; $("#lobby").hidden = true; placePlayer(0, -2.4, 0); hint(coarse ? t("hintHall") : t("hintRoom")); updateTitle(); } else if (back && wingGroups.has(back)) enterWing(back); else toLobby();
 
 /* focusing a case: the camera glides to the case, the card opens */
 const entryFor = (g) => { for (const grp of wingGroups.values()) { const e = grp.userData.entries.find((x) => x.g === g); if (e) return { e, grp }; } };
@@ -272,6 +291,26 @@ if (mode === "hall") { $("#prev").onclick = () => hallStep(-1); $("#next").oncli
 function hallStep(d) { const all = flat.slice().sort((a, b) => (wingGroups.get(b.wing).position.z + b.z) - (wingGroups.get(a.wing).position.z + a.z)); const i = all.findIndex((x) => x.g === cardGame); const n = all[(i + d + all.length) % all.length]; openCard(n.g); }
 function nearestCase() { let best = null, bd = 3.2; for (const e of flat) { const grp = wingGroups.get(e.wing); if (!grp.visible) continue; const dx = e.pos.x - P.x, dz = grp.position.z + e.z - P.z, d = Math.hypot(dx, dz); if (d < bd) { bd = d; best = e; } } return best; }
 
+/* jump into a picture and the game starts */
+const warp = document.createElement("div"); warp.id = "warp"; warp.hidden = true; document.body.appendChild(warp);
+let leap = null, push = 0;
+function jumpInto(g) {
+  if (leap || g.status !== "live") return; const f = entryFor(g); if (!f) return;
+  if (state === "lobby" || (state === "room" && curWing !== f.e.wing)) enterWing(f.e.wing);
+  closeCard(); sfx("warp");
+  const to = new THREE.Vector3(f.e.side * (W - 0.2), CASE_Y - 0.5, f.grp.position.z + f.e.z);
+  leap = { g, t: 0, from: new THREE.Vector3(P.x, P.y, P.z), to, side: f.e.side };
+  P.face = -f.e.side * Math.PI / 2;
+  warp.innerHTML = `${logoSVG(g.logo, 180, L(g.name))}<b>${t("jumping")} ${L(g.name)}</b>`; warp.hidden = false; warp.className = "";
+}
+function land() {
+  try { sessionStorage.setItem("pl-lib-at", wingOf(leap.g)); } catch {}
+  const url = new URL(gameHref(leap.g), location.href).href; leap.gone = true;
+  try { (embed ? window.top : window).location.href = url; } catch { location.href = url; }
+}
+addEventListener("pageshow", (e) => { if (e.persisted) { leap = null; warp.hidden = true; avatar.grp.scale.setScalar(0.85); P.x = Math.max(-1, Math.min(1, P.x)); snapCamera(); } });
+$("#play").addEventListener("click", (e) => { if (!cardGame || e.ctrlKey || e.metaKey) return; e.preventDefault(); jumpInto(cardGame); });
+
 /* filter from the page's game selector */
 let filterIds = null;
 function applyFilter(ids) { filterIds = ids ? new Set(ids) : null; caseGroups.forEach((c) => (c.userData.dim.visible = !!filterIds && !filterIds.has(c.userData.g.id))); }
@@ -279,7 +318,7 @@ addEventListener("message", (e) => { const d = e.data; if (d && d.type === "pl-f
 
 /* ---------- input ---------- */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let drag = null; const keys = {};
-canvas.addEventListener("pointerdown", (e) => { startAudio(); canvas.focus({ preventScroll: true }); try { canvas.setPointerCapture(e.pointerId); } catch {} drag = { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0 }; });
+canvas.addEventListener("pointerdown", (e) => { firstTap(); quest && quest.stopShow(); canvas.focus({ preventScroll: true }); try { canvas.setPointerCapture(e.pointerId); } catch {} drag = { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0 }; });
 canvas.addEventListener("pointermove", (e) => {
   if (drag) { const dx = e.clientX - drag.lx; drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0)); const dy = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY; if (drag.moved > 12) { cy += dx * 0.006; pitch = Math.max(-0.45, Math.min(0.6, pitch + dy * 0.004)); if (cardGame) closeCard(); } }
   else if (!coarse) hover(e);
@@ -287,12 +326,12 @@ canvas.addEventListener("pointermove", (e) => {
 canvas.addEventListener("pointerup", (e) => { const d = drag; drag = null; if (d && d.moved <= 12) pick(e); });
 function rayFrom(e) { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, cam); }
 const visibleHits = () => hits.filter((m) => { let o = m; while (o) { if (o.visible === false) return false; o = o.parent; } return true; });
-function pick(e) { rayFrom(e); if (state === "lobby") { const h = ray.intersectObjects(doors, false)[0]; if (h) enterWing(h.object.userData.door); return; } const h = ray.intersectObjects(visibleHits(), false)[0]; if (h) openCard(h.object.userData.game); else closeCard(); }
+function pick(e) { if (leap) return; rayFrom(e); if (state === "lobby") { const h = ray.intersectObjects(doors, false)[0]; if (h) enterWing(h.object.userData.door); return; } const h = ray.intersectObjects(visibleHits(), false)[0]; if (h) openCard(h.object.userData.game); else closeCard(); }
 function hover(e) { rayFrom(e); const o = state === "lobby" ? doors : visibleHits(); canvas.style.cursor = ray.intersectObjects(o, false).length ? "pointer" : "grab"; }
 canvas.addEventListener("wheel", (e) => { if (embed) return; e.preventDefault(); }, { passive: false });
 addEventListener("keydown", (e) => {
   if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-  const k = e.key.toLowerCase(); keys[k] = true;
+  const k = e.key.toLowerCase(); keys[k] = true; firstTap(); quest && quest.stopShow();
   if ([" ", "arrowleft", "arrowright", "arrowup", "arrowdown"].includes(k) && (e.target === canvas || e.target === document.body)) e.preventDefault();
   if (k === " ") jumpReq = true;
   if (k === "enter") { const n = nearestCase(); if (n && e.target === canvas) openCard(n.g); }
@@ -300,15 +339,15 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false));
 /* touch joystick and jump */
 const joyEl = $("#joy"), jumpEl = $("#jumpbtn"); if (coarse) { joyEl.hidden = false; jumpEl.hidden = false; }
-joyEl.addEventListener("pointerdown", (e) => { startAudio(); joyEl.setPointerCapture(e.pointerId); joyEl._on = true; moveJoy(e); });
+joyEl.addEventListener("pointerdown", (e) => { firstTap(); quest && quest.stopShow(); joyEl.setPointerCapture(e.pointerId); joyEl._on = true; moveJoy(e); });
 joyEl.addEventListener("pointermove", (e) => { if (joyEl._on) moveJoy(e); });
 const endJoy = () => { joyEl._on = false; joy.x = joy.y = 0; joyEl.firstElementChild.style.transform = ""; };
 joyEl.addEventListener("pointerup", endJoy); joyEl.addEventListener("pointercancel", endJoy);
 function moveJoy(e) { const r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cyy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cyy) / (r.height / 2); const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = -dy; joyEl.firstElementChild.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; }
-jumpEl.addEventListener("pointerdown", (e) => { e.preventDefault(); startAudio(); jumpReq = true; });
+jumpEl.addEventListener("pointerdown", (e) => { e.preventDefault(); firstTap(); jumpReq = true; });
 for (const [id, v] of [["#turnl", 1], ["#turnr", -1]]) {
   const b = $(id);
-  b.addEventListener("pointerdown", (e) => { e.preventDefault(); startAudio(); b.setPointerCapture(e.pointerId); turn.btn = v; });
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); firstTap(); b.setPointerCapture(e.pointerId); turn.btn = v; });
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => (turn.btn = 0));
   b.addEventListener("keydown", (e) => { if (e.key === "Enter") turn.btn = v; }); b.addEventListener("keyup", () => (turn.btn = 0));
 }
@@ -317,31 +356,69 @@ const fsb = $("#fsbtn"); if (fsb) fsb.onclick = () => { const el = document.docu
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 70 : 58; cam.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
 
+/* how far back the camera can go before a bookcase gets in the way */
+function clearRun(x0, z0, x1, z1) {
+  let best = 1;
+  for (const c of hall.solids) {
+    if (c.h < 2) continue;
+    let a = 0, b = 1; const dx = x1 - x0, dz = z1 - z0;
+    for (const [p, d, lo, hi] of [[x0, dx, c.x0 - 0.15, c.x1 + 0.15], [z0, dz, c.z0 - 0.15, c.z1 + 0.15]]) {
+      if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) b = -1; continue; }
+      const t0 = (lo - p) / d, t1 = (hi - p) / d; a = Math.max(a, Math.min(t0, t1)); b = Math.min(b, Math.max(t0, t1));
+    }
+    if (a <= b && a > 0) best = Math.min(best, a);
+  }
+  return Math.max(0.3, best);
+}
+function flyIn(dt) {
+  leap.t += dt; const u = Math.min(1, leap.t / 0.8), e = u * u * (3 - 2 * u), a = avatar;
+  P.x = leap.from.x + (leap.to.x - leap.from.x) * e; P.z = leap.from.z + (leap.to.z - leap.from.z) * e;
+  a.grp.position.set(P.x, leap.from.y + (leap.to.y - leap.from.y) * e + Math.sin(u * Math.PI) * 0.8, P.z); a.grp.rotation.y = P.face + (reduce ? 0 : e * Math.PI * 4); a.grp.scale.setScalar(0.85 * (1 - e * 0.8));
+  a.armL.rotation.x = a.armR.rotation.x = -2.6;
+  const want = new THREE.Vector3(leap.to.x - leap.side * (1.7 - e), CASE_Y + 0.25, leap.to.z + 0.01);
+  camPos.lerp(want, 1 - Math.pow(0.004, dt)); lookCur.lerp(new THREE.Vector3(leap.to.x, CASE_Y, leap.to.z), 1 - Math.pow(0.001, dt)); cam.position.copy(camPos); cam.lookAt(lookCur);
+  if (leap.t > 0.45) warp.className = "on";
+  if (leap.t > 1.25 && !leap.gone) land();
+}
+
 /* ---------- frame ---------- */
-const bnd = () => (state === "lobby" ? null : { x: W - 0.62, z0: -curLen + 0.6, z1: mode === "rooms" ? 0.25 : -0.4 });
+const bnd = () => (state === "lobby" ? hall.bounds : { x: W - 0.62, z0: -curLen + 0.6, z1: mode === "rooms" ? 0.25 : -0.4 });
 let last = performance.now(), walkingFlag = false;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  let ix = (keys["d"] ? 1 : 0) - (keys["a"] ? 1 : 0) + joy.x, iz = (keys["arrowup"] || keys["w"] ? 1 : 0) - (keys["arrowdown"] || keys["s"] ? 1 : 0) + joy.y;
-  const tv = (keys["arrowleft"] || keys["q"] ? 1 : 0) - (keys["arrowright"] || keys["e"] ? 1 : 0) + turn.btn; if (tv) { cy += Math.sign(tv) * dt * 1.9; if (cardGame) closeCard(); }
+  if (leap) { flyIn(dt); renderer.render(scene, cam); requestAnimationFrame(frame); return; }
+  /* on touch screens the stick steers: sideways turns, up and down walks */
+  let ix = (keys["d"] ? 1 : 0) - (keys["a"] ? 1 : 0), iz = (keys["arrowup"] || keys["w"] ? 1 : 0) - (keys["arrowdown"] || keys["s"] ? 1 : 0) + joy.y;
+  const tv = (keys["arrowleft"] || keys["q"] ? 1 : 0) - (keys["arrowright"] || keys["e"] ? 1 : 0) + turn.btn - (Math.abs(joy.x) > 0.2 ? joy.x : 0); if (tv) { cy += Math.max(-1, Math.min(1, tv)) * dt * 2.1; if (cardGame) closeCard(); }
   const mag = Math.hypot(ix, iz); if (mag > 1) { ix /= mag; iz /= mag; }
   if ((mag > 0.05 || jumpReq) && cardGame) closeCard();
-  const sp = (keys["shift"] ? 5.2 : 3.3) * Math.min(1, mag);
+  const carpet = state === "lobby" && Math.abs(P.x) < 1.7;
+  const sp = (state === "lobby" ? (keys["shift"] ? 7.5 : carpet ? 6.2 : 4.8) : keys["shift"] ? 5.2 : 3.3) * Math.min(1, mag);
+  let wx = 0, wz = 0;
   if (mag > 0.05) {
-    const f = dirOf(cy), rx = Math.cos(cy), rz = -Math.sin(cy), wx = f.x * iz + rx * ix, wz = f.z * iz + rz * ix, wl = Math.hypot(wx, wz) || 1;
-    P.x += (wx / wl) * sp * dt; P.z += (wz / wl) * sp * dt; const target = Math.atan2(-wx, -wz); let df = target - P.face; df = Math.atan2(Math.sin(df), Math.cos(df)); P.face += df * Math.min(1, dt * 12); P.walkT += dt * sp * 2.6;
+    const f = dirOf(cy), rx = Math.cos(cy), rz = -Math.sin(cy); wx = f.x * iz + rx * ix; wz = f.z * iz + rz * ix; const wl = Math.hypot(wx, wz) || 1; wx /= wl; wz /= wl;
+    P.x += wx * sp * dt; P.z += wz * sp * dt; const target = Math.atan2(-wx, -wz); let df = target - P.face; df = Math.atan2(Math.sin(df), Math.cos(df)); P.face += df * Math.min(1, dt * 12); P.walkT += dt * sp * 2.2;
   }
   P.speed = sp;
   if (jumpReq && P.y === 0) P.vy = 5.4; jumpReq = false; if (P.y > 0 || P.vy > 0) { P.vy -= 14 * dt; P.y = Math.max(0, P.y + P.vy * dt); if (P.y === 0) P.vy = 0; }
+  if (state === "lobby") quest.update(dt, P, cam);
   /* collisions and bounds */
-  if (state === "lobby") {
-    const d = Math.hypot(P.x, P.z), mx = RL - 0.15; if (d > mx) { P.x *= mx / d; P.z *= mx / d; }
-    const gx = 2.0, gz = -1.4, dd = Math.hypot(P.x - gx, P.z - gz); if (dd < 0.78) { P.x = gx + ((P.x - gx) / (dd || 1)) * 0.78; P.z = gz + ((P.z - gz) / (dd || 1)) * 0.78; }
-    for (const dr of doors) { if (Math.hypot(P.x - dr.userData.dp.x, P.z - dr.userData.dp.z) < 1.25) { enterWing(dr.userData.door); break; } }
-  } else {
-    const b = bnd(); P.x = Math.max(-b.x, Math.min(b.x, P.x)); P.z = Math.max(b.z0, Math.min(b.z1, P.z));
-    if (P.y < 0.7) for (const c of colliders) { const cx = Math.max(c.x0, Math.min(P.x, c.x1)), cz = Math.max(c.z0, Math.min(P.z, c.z1)), dx = P.x - cx, dz = P.z - cz, d = Math.hypot(dx, dz); if (d < 0.3) { if (d > 1e-4) { P.x = cx + (dx / d) * 0.3; P.z = cz + (dz / d) * 0.3; } else P.x = c.x1 + 0.3; } }
-    if (mode === "rooms" && P.z > 0.05 && state === "room") { const i = wings.findIndex((w) => w.id === curWing); toLobby((i / wings.length) * Math.PI * 2 + Math.PI); }
+  const b = bnd();
+  if (state === "lobby") { P.x = Math.max(-b.x, Math.min(b.x, P.x)); P.z = Math.max(-b.z, Math.min(b.z, P.z)); } else { P.x = Math.max(-b.x, Math.min(b.x, P.x)); P.z = Math.max(b.z0, Math.min(b.z1, P.z)); }
+  for (const c of colliders) {
+    if (P.y > (c.h || 0.7)) continue;
+    const cx = Math.max(c.x0, Math.min(P.x, c.x1)), cz = Math.max(c.z0, Math.min(P.z, c.z1)), dx = P.x - cx, dz = P.z - cz, d = Math.hypot(dx, dz);
+    if (d >= 0.3) continue;
+    if (d > 1e-4) { P.x = cx + (dx / d) * 0.3; P.z = cz + (dz / d) * 0.3; }
+    else { const out = [[P.x - c.x0, c.x0 - 0.3, 0], [c.x1 - P.x, c.x1 + 0.3, 0], [P.z - c.z0, 0, c.z0 - 0.3], [c.z1 - P.z, 0, c.z1 + 0.3]].sort((a, z) => a[0] - z[0])[0]; if (out[2] === 0) P.x = out[1]; else P.z = out[2]; }
+  }
+  if (state === "lobby") { for (const dr of doors) { if (Math.hypot(P.x - dr.userData.dp.x, P.z - dr.userData.dp.z) < 1.2 && P.y < 1) { enterWing(dr.userData.door); break; } } }
+  else {
+    if (mode === "rooms" && P.z > 0.05) toLobby(curWing);
+    /* walking into a picture jumps into it */
+    let hitCase = null;
+    for (const e of flat) { const grp = wingGroups.get(e.wing); if (grp.visible && e.g.status === "live" && P.x * e.side > W - 0.68 && wx * e.side > 0.35 && Math.abs(P.z - (grp.position.z + e.z)) < 0.62) hitCase = e; }
+    push = hitCase ? push + dt : 0; if (push > 0.12) { push = 0; jumpInto(hitCase.g); }
   }
   /* avatar */
   const a = avatar, sw = P.speed > 0.2 && P.y === 0 ? Math.sin(P.walkT) * 0.9 : 0, air = P.y > 0;
@@ -350,16 +427,19 @@ function frame(now) {
   /* camera */
   const k = reduce ? 1 : 1 - Math.pow(0.0008, dt); let wantPos, wantLook;
   if (focusCam) { wantPos = focusCam.pos; wantLook = focusCam.look; }
+  else if (state === "lobby" && quest.orbit) { const a = now * 0.0005; wantPos = new THREE.Vector3(Math.sin(a) * 9, 7.5, 2 + Math.cos(a) * 14); wantLook = new THREE.Vector3(0, 2, 0); }
   else {
-    const f = dirOf(cy), D = coarse ? 3.0 : 3.5; let px = P.x - f.x * D, pz = P.z - f.z * D;
-    if (state === "lobby") { const d = Math.hypot(px, pz), m = RL + 0.2; if (d > m) { px *= m / d; pz *= m / d; } } else { const b = bnd(); px = Math.max(-b.x - 0.2, Math.min(b.x + 0.2, px)); pz = Math.max(b.z0 - 0.3, Math.min(0.0, pz)); }
-    wantPos = new THREE.Vector3(px, 2.15 + P.y * 0.4 - pitch * 0.6, pz); wantLook = new THREE.Vector3(P.x + f.x * 1.2, 1.35 + P.y * 0.5 + pitch * 2.4, P.z + f.z * 1.2);
+    const f = dirOf(cy), D = state === "lobby" ? 4.3 : coarse ? 3.0 : 3.5; let px = P.x - f.x * D, pz = P.z - f.z * D;
+    if (state === "lobby") {
+      const u = clearRun(P.x, P.z, px, pz); px = P.x + (px - P.x) * u; pz = P.z + (pz - P.z) * u;
+      const b = hall.bounds; px = Math.max(-b.x, Math.min(b.x, px)); pz = Math.max(-b.z, Math.min(b.z, pz));
+    } else { const b = bnd(); px = Math.max(-b.x - 0.2, Math.min(b.x + 0.2, px)); pz = Math.max(b.z0 - 0.3, Math.min(0.0, pz)); }
+    wantPos = new THREE.Vector3(px, (state === "lobby" ? 2.75 : 2.15) + P.y * 0.8 - pitch * 0.6, pz); wantLook = new THREE.Vector3(P.x + f.x * 1.8, 1.35 + P.y * 0.6 + pitch * 4, P.z + f.z * 1.8);
   }
   camPos.lerp(wantPos, k); lookCur.lerp(wantLook, k); cam.position.copy(camPos); cam.lookAt(lookCur); lamp.position.set(camPos.x, 2.4, camPos.z + (state === "lobby" ? 0 : -1));
   if (state === "hall" && Math.floor(now / 500) % 2 === 0) updateTitle();
-  if (lobby.userData.spin && state === "lobby" && !reduce) lobby.userData.spin.rotation.y += dt * 0.35;
-  const gb = lobby.userData.globe; if (gb) gb.visible = Math.hypot(camPos.x - gb.position.x, camPos.z - gb.position.z) > 1.6; // never fill the screen with it
+  if (hall && state === "lobby" && !reduce) { hall.spin.rotation.y += dt * 0.25; hall.dust.position.y = Math.sin(now * 0.0002) * 0.3; }
   renderer.render(scene, cam); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__lib = { cam, scene, P, get state() { return state; }, enterWing, toLobby, openCard, wings, mode, applyFilter };
+window.__lib = { quest, jumpInto, cam, scene, P, get state() { return state; }, enterWing, toLobby, openCard, wings, mode, applyFilter };
