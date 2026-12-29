@@ -111,6 +111,7 @@
       }
     },
     "mechanics": [
+      "nature-positive-town",
       "scaffolded-run",
       "fuel-gauge-driving",
       "route-planner",
@@ -1288,6 +1289,42 @@
         "computer"
       ],
       "logo": "honey-keeper"
+    },
+    {
+      "id": "nature-positive",
+      "name": {
+        "en": "Nature Positive",
+        "es": "Naturaleza Positiva"
+      },
+      "blurb": {
+        "en": "Build a town over fifty years and leave the valley wilder than you found it: economy, community and nature, all three together.",
+        "es": "Levanta un pueblo durante cincuenta años y deja el valle más salvaje que antes: economía, comunidad y naturaleza, las tres a la vez."
+      },
+      "status": "live",
+      "genre": "management",
+      "vehicle": "horse",
+      "subjects": [
+        "biology",
+        "science",
+        "humanities"
+      ],
+      "fromAge": 10,
+      "ageBands": [
+        "primary",
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "nature-positive-town",
+      "minutes": 20,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "nature-positive"
     }
   ]
 }

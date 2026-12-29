@@ -5,6 +5,8 @@ const card = (g, d, t, gs, ds, ts) => ({
   es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", gs], ["Qué hacer", ds], ["Pista", ts]] }
 });
 export const HELP = {
+  "nature-positive": card("Grow a happy town and leave the valley wilder than you found it, in 50 years.", "Drag on the world to ride. Stand on a plot, choose what to do there, then press 5 years.", "Saplings are not a forest yet. Restore early, and let healthy nature bring visitors.",
+    "Haz crecer un pueblo feliz y deja el valle más salvaje que antes, en 50 años.", "Arrastra sobre el mundo para cabalgar. Ponte en una parcela, elige qué hacer y pulsa 5 años.", "Un plantón aún no es un bosque. Restaura pronto y la naturaleza sana traerá visitantes."),
   "ant-trails": card("Keep the colony fed and safe.", "Swipe from an ant to its job. You then ride behind it. Tap to go back to the garden.", "Foragers carry food, soldiers fight beetles, nurses save eggs.",
     "Alimenta y protege la colonia.", "Desliza desde una hormiga hasta su trabajo. Luego vas detrás de ella. Toca para volver al jardín.", "Las obreras traen comida, las soldado luchan, las nodrizas salvan huevos."),
   "blackout-house": card("Bring the power back to the house.", "Left thumb walks, right thumb looks. Tap a box on the wall and measure its screws.", "Measure first, then replace only the broken part.",
