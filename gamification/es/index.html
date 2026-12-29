@@ -56,7 +56,7 @@
 <script src="../engine/download.js?v=1" type="module"></script>
 <script type="module">
   import { mountExperiment } from "./../engine/experiment.js?v=15";
-  import { mountCatalogue } from "./../engine/hub.js?v=3";
+  import { mountCatalogue } from "./../engine/hub.js?v=4";
   mountExperiment(document.getElementById("exp"), { lang: "es", audioBase: "../audio/" });
   mountCatalogue(document.getElementById("catalogue"), { lang: "es", dataUrl: "../data/games.json", gameBase: "../games/" });
   fetch("../data/games.json").then(r => r.json()).then(reg => {

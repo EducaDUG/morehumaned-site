@@ -22,14 +22,14 @@ const ICON = {
 };
 const T = {
   en: { home: "Home", browse: "Browse", surprise: "Surprise me", favs: "Favourites", play: "Play", featured: "Spotlight", again: "Jump back in", all: "All games", pick: "Choose your kind of game",
-    search: "Search games", none: "Nothing here yet.", noFav: "Tap the heart on a game to keep it here.", soon: "Coming soon", min: "min", games: "games", game: "game", fav: "Add to favourites", unfav: "Remove from favourites", close: "Close", other: "ES", seeAll: "See all" },
+    search: "Search games", none: "Nothing here yet.", noFav: "Tap the heart on a game to keep it here.", soon: "Coming soon", min: "min", games: "games", game: "game", fav: "Add to favourites", unfav: "Remove from favourites", close: "Close", other: "ES", seeAll: "See all", age: "Age", anyAge: "All ages", byAge: "Games by age", guide: "Ages are a guide only." },
   es: { home: "Inicio", browse: "Explorar", surprise: "Sorpréndeme", favs: "Favoritos", play: "Jugar", featured: "Destacado", again: "Sigue jugando", all: "Todos los juegos", pick: "Elige tu tipo de juego",
-    search: "Buscar juegos", none: "Todavía no hay nada.", noFav: "Toca el corazón de un juego para guardarlo aquí.", soon: "Próximamente", min: "min", games: "juegos", game: "juego", fav: "Añadir a favoritos", unfav: "Quitar de favoritos", close: "Cerrar", other: "EN", seeAll: "Ver todos" },
+    search: "Buscar juegos", none: "Todavía no hay nada.", noFav: "Toca el corazón de un juego para guardarlo aquí.", soon: "Próximamente", min: "min", games: "juegos", game: "juego", fav: "Añadir a favoritos", unfav: "Quitar de favoritos", close: "Cerrar", other: "EN", seeAll: "Ver todos", age: "Edad", anyAge: "Todas las edades", byAge: "Juegos por edad", guide: "Las edades son solo una guía." },
 };
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } } };
 
 let lang = store.get("pl-app-lang", navigator.language.startsWith("es") ? "es" : "en");
-let tab = "home", genre = "", query = "", heroAt = 0, heroTimer = 0, opener = null;
+let tab = "home", genre = "", age = store.get("pl-app-age", ""), query = "", heroAt = 0, heroTimer = 0, opener = null;
 const view = document.getElementById("view"), dock = document.getElementById("dock"), sheet = document.getElementById("sheet"), veil = document.getElementById("veil");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const reg = await (await fetch("../data/games.json")).json();
@@ -40,10 +40,14 @@ const G = (g) => GENRE[g.genre] || GENRE.puzzle;
 const gName = (k) => GENRE[k][lang];
 const count = (n) => `${n} ${n === 1 ? t().game : t().games}`;
 const tint = (k) => `--c:${GENRE[k].c};--c2:${GENRE[k].c2}`;
+const groups = Object.entries(reg.taxonomy.ageGroups).filter(([, a]) => live.some((g) => g.fromAge >= a.from && g.fromAge <= a.to));
+if (!groups.some(([k]) => k === age)) age = "";
+const inAge = (g, k = age) => !k || (g.fromAge >= reg.taxonomy.ageGroups[k].from && g.fromAge <= reg.taxonomy.ageGroups[k].to);
+const years = (g) => `<span class="years">${t().age} ${g.fromAge}+</span>`;
 const badge = (g) => `<span class="badge">${svg(G(g).i)}${gName(g.genre)}</span>`;
 const art = (g, eager) => `<span class="art"><span class="art__fallback">${logoSVG(g.logo, 96, "")}</span>${g.status === "live" ? `<img src="shots/${g.id}.jpg" alt="" ${eager ? "" : 'loading="lazy"'} onerror="this.remove()">` : ""}</span>`;
 const card = (g) => `<button type="button" class="card${g.status === "live" ? "" : " locked"}" style="${tint(g.genre)}" data-open="${g.id}">
-  ${art(g)}${badge(g)}<b>${L(g.name)}</b><small>${g.status === "live" ? `${G(g)[lang === "es" ? "vEs" : "vEn"]}` : t().soon}</small></button>`;
+  ${art(g)}${years(g)}${badge(g)}<b>${L(g.name)}</b><small>${g.status === "live" ? `${G(g)[lang === "es" ? "vEs" : "vEn"]}` : t().soon}</small></button>`;
 const row = (title, games, k) => games.length ? `<section class="row"${k ? ` style="${tint(k)}"` : ""}><h2>${k ? `<i>${svg(GENRE[k].i)}</i>` : ""}${title}${k ? `<button type="button" class="more" data-genre="${k}">${t().seeAll} ${games.length}</button>` : ""}</h2><div class="rail">${games.map(card).join("")}</div></section>` : "";
 
 const genresInUse = () => Object.keys(GENRE).filter((k) => live.some((g) => g.genre === k)).sort((a, b) => live.filter((g) => g.genre === b).length - live.filter((g) => g.genre === a).length);
@@ -57,15 +61,16 @@ function home() {
       <div class="slide__go"><a class="go" href="../games/${g.id}/?app=1" data-play="${g.id}">${svg(ICON.play)}${t().play}</a><button type="button" class="info" data-open="${g.id}" aria-label="${L(g.name)}">i</button></div></div></article>`).join("")}
     </div><div class="dots">${spotlight.map((g, i) => `<button type="button" data-slide="${i}" style="${tint(g.genre)}" aria-label="${L(g.name)}"${i ? "" : ' class="on"'}></button>`).join("")}</div></section>
     <h2 class="pick">${t().pick}</h2><div class="tiles">${genresInUse().map((k) => `<button type="button" class="tile" style="${tint(k)}" data-genre="${k}">${svg(GENRE[k].i)}<b>${gName(k)}</b><small>${count(live.filter((g) => g.genre === k).length)}</small></button>`).join("")}</div>
-    ${row(t().again, recent)}${genresInUse().map((k) => row(gName(k), live.filter((g) => g.genre === k), k)).join("")}${row(t().soon, soon)}`;
+    ${row(t().again, recent)}<h2 class="pick">${t().byAge}</h2><p class="guide">${t().guide}</p>${groups.map(([k, a]) => row(L(a), live.filter((g) => inAge(g, k)).sort((x, y) => x.fromAge - y.fromAge))).join("")}${genresInUse().map((k) => row(gName(k), live.filter((g) => g.genre === k), k)).join("")}${row(t().soon, soon)}`;
 }
 function results() {
   const q = query.trim().toLowerCase();
-  const shown = live.filter((g) => (!genre || g.genre === genre) && (!q || [L(g.name), L(g.blurb), gName(g.genre), ...g.subjects.map((s) => L(reg.taxonomy.subjects[s]))].join(" ").toLowerCase().includes(q)));
+  const shown = live.filter((g) => (!genre || g.genre === genre) && inAge(g) && (!q || [L(g.name), L(g.blurb), gName(g.genre), ...g.subjects.map((s) => L(reg.taxonomy.subjects[s]))].join(" ").toLowerCase().includes(q))).sort((a, b) => a.fromAge - b.fromAge);
   return shown.length ? shown.map(card).join("") : `<p class="empty">${t().none}</p>`;
 }
 const browse = () => `<div class="find"><input type="search" id="q" placeholder="${t().search}" aria-label="${t().search}" value="${query.replace(/"/g, "&quot;")}">
   <div class="filters"><button type="button" data-genre="" class="${genre ? "" : "on"}">${t().all}</button>${genresInUse().map((k) => `<button type="button" data-genre="${k}" style="${tint(k)}" class="${genre === k ? "on" : ""}">${svg(GENRE[k].i)}${gName(k)}</button>`).join("")}</div></div>
+  <div class="filters ages"><button type="button" data-age="" class="${age ? "" : "on"}">${t().anyAge}</button>${groups.map(([k, a]) => `<button type="button" data-age="${k}" class="${age === k ? "on" : ""}">${L(a)}</button>`).join("")}</div>
   <div class="grid" id="grid">${results()}</div>`;
 const favs = () => { const f = store.get("pl-app-favs", []).map(byId).filter(Boolean); return `<h2 class="pick">${t().favs}</h2>${f.length ? `<div class="grid">${f.map(card).join("")}</div>` : `<p class="empty">${t().noFav}</p>`}`; };
 
@@ -93,7 +98,7 @@ function open(id) {
   sheet.setAttribute("style", tint(g.genre));
   sheet.innerHTML = `<button type="button" class="x" data-close aria-label="${t().close}">${svg(ICON.close)}</button>${art(g, true)}
     <div class="sheet__body">${badge(g)}<h2 id="sheet-title">${L(g.name)}</h2><p class="verb">${G(g)[lang === "es" ? "vEs" : "vEn"]}</p><p>${L(g.blurb)}</p>
-    <ul>${g.subjects.map((s) => `<li>${L(reg.taxonomy.subjects[s])}</li>`).join("")}<li>${g.minutes} ${t().min}</li></ul>
+    <ul><li>${t().age} ${g.fromAge}+</li>${g.subjects.map((s) => `<li>${L(reg.taxonomy.subjects[s])}</li>`).join("")}<li>${g.minutes} ${t().min}</li></ul>
     <div class="slide__go">${playable ? `<a class="go" href="../games/${g.id}/?app=1" data-play="${g.id}">${svg(ICON.play)}${t().play}</a>` : `<span class="go off">${t().soon}</span>`}
     <button type="button" class="info heart${on ? " on" : ""}" data-fav="${g.id}" aria-pressed="${on}" aria-label="${on ? t().unfav : t().fav}">${svg(ICON.heart)}</button></div></div>`;
   sheet.hidden = veil.hidden = false; document.body.classList.add("locked-scroll");
@@ -107,7 +112,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) cl
 veil.addEventListener("click", close);
 
 document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-open],[data-close],[data-play],[data-fav],[data-genre],[data-tab],[data-slide],#lang");
+  const el = e.target.closest("[data-open],[data-close],[data-play],[data-fav],[data-genre],[data-age],[data-tab],[data-slide],#lang");
   if (!el) return;
   const d = el.dataset;
   if (el.id === "lang") { lang = lang === "en" ? "es" : "en"; store.set("pl-app-lang", lang); render(); }
@@ -118,6 +123,7 @@ document.addEventListener("click", (e) => {
     const f = store.get("pl-app-favs", []); store.set("pl-app-favs", f.includes(d.fav) ? f.filter((x) => x !== d.fav) : [d.fav, ...f]);
     open(d.fav); if (tab === "favs") render();
   } else if (d.slide) { const tr = document.getElementById("track"); clearInterval(heroTimer); tr.scrollTo({ left: d.slide * tr.clientWidth, behavior: still ? "auto" : "smooth" }); }
+  else if ("age" in d) { age = d.age; store.set("pl-app-age", age); render(); }
   else if ("genre" in d) { genre = d.genre; tab = "browse"; render(); scrollTo(0, 0); mood(genre); }
   else if (d.tab === "surprise") { const g = live[Math.floor(Math.random() * live.length)]; opener = el; history.pushState({ sheet: g.id }, ""); open(g.id); }
   else if (d.tab) { tab = d.tab; genre = ""; query = ""; render(); scrollTo(0, 0); }
