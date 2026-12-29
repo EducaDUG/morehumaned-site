@@ -4,7 +4,7 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
-import { landscape } from "../../engine/pl-world.js?v=3";
+import { landscape } from "../../engine/pl-world.js?v=4";
 import { lookAround } from "../../engine/pl-view.js?v=3";
 import * as sim from "./sim.js?v=1";
 import { kit } from "./world.js?v=2";
@@ -112,8 +112,19 @@ function build(i) {
   inst(new THREE.DodecahedronGeometry(1, 0), S3.mat(0xa5603a, { flatShading: true, roughness: 1 }), R1.length, (d, k) => { const [s, side, o] = R1[k], sc = 0.4 + rr() * rr() * 3; d.position.set(X(s) + side * o, sc * 0.4, -s); d.scale.set(sc, sc * 0.7, sc); d.rotation.set(rr(), rr() * 6, rr()); });
   const U1 = spots(Math.round(len / 2.2), 5.5, 60);
   inst(new THREE.ConeGeometry(0.5, 0.9, 5), S3.mat(0xb8a24a, { flatShading: true, roughness: 1 }), U1.length, (d, k) => { const [s, side, o] = U1[k], sc = 0.6 + rr(); d.position.set(X(s) + side * o, 0.35 * sc, -s); d.scale.set(sc, sc, sc); d.rotation.set(0, rr() * 6, 0); });
-  const M1 = spots(Math.round(len / 60), 110, 260);
-  inst(new THREE.CylinderGeometry(0.7, 1, 1, 7), S3.mat(0xc2623a, { flatShading: true, roughness: 1 }), M1.length, (d, k) => { const [s, side, o] = M1[k], h = 14 + rr() * 30, w = 12 + rr() * 22; d.position.set(X(s) + side * o, h / 2, -s); d.scale.set(w, h, w * 0.8); d.rotation.set(0, rr() * 6, 0); });
+  /* mesas, cacti, rock arches and balloons are fixed in the world (never carried with the camera), so the rider really reaches and passes them */
+  const along = (n, min, max) => Array.from({ length: n }, (_, k) => [-360 + ((k + rr()) / n) * (len + 820), k % 2 ? 1 : -1, min + rr() * (max - min)]);
+  const M1 = along(Math.round((len + 820) / 24), 85, 250).map(([s, side, o]) => [s, side, o, 14 + rr() * 30, 12 + rr() * 16, rr() * 6]);
+  inst(new THREE.CylinderGeometry(0.75, 1, 1, 7), S3.mat(0xc2623a, { flatShading: true, roughness: 1 }), M1.length, (d, k) => { const [s, side, o, h, w, a] = M1[k]; d.position.set(X(s) + side * o, h / 2, -s); d.scale.set(w, h, w); d.rotation.set(0, a, 0); });
+  inst(new THREE.CylinderGeometry(0.78, 0.78, 1, 7), S3.mat(0xe0b078, { flatShading: true, roughness: 1 }), M1.length, (d, k) => { const [s, side, o, h, w, a] = M1[k]; d.position.set(X(s) + side * o, h, -s); d.scale.set(w, 2.2, w); d.rotation.set(0, a, 0); });
+  const C1 = spots(Math.round(len / 16), 10, 55).map((c) => [...c, 0.8 + rr() * 0.9]), green = S3.mat(0x3f8a52, { flatShading: true, roughness: 0.9 });
+  const cactus = (geo, x, y) => inst(geo, green, C1.length, (d, k) => { const [s, side, o, sc] = C1[k]; d.position.set(X(s) + side * o + x * sc, y * sc, -s); d.scale.setScalar(sc); d.rotation.set(0, 0, 0); });
+  cactus(new THREE.CylinderGeometry(0.45, 0.5, 3.4, 8), 0, 1.7); cactus(new THREE.BoxGeometry(2, 0.4, 0.4), 0, 1.7); cactus(new THREE.CylinderGeometry(0.22, 0.22, 1.3, 8), -0.95, 2.3); cactus(new THREE.CylinderGeometry(0.22, 0.22, 1.3, 8), 0.95, 2.3);
+  for (let k = 0, s = 260; s < len + 200; s += 520, k++) {
+    const side = k % 2 ? 1 : -1, arch = K.mesh(new THREE.TorusGeometry(9, 2.4, 7, 18, Math.PI), S3.mat(0xc4683e, { flatShading: true }), X(s) + side * 52, 0, -s, world); arch.rotation.y = -side * 0.5;
+    const col = [0xe8456a, 0xffb02a, 0x7a5ae8, 0x2ab8c8][k % 4], env = K.mesh(new THREE.SphereGeometry(3.4, 14, 10), S3.mat(col), X(s + 250) - side * 55, 27, -(s + 250), world); env.scale.y = 1.2;
+    K.mesh(new THREE.BoxGeometry(1.6, 1.2, 1.6), S3.mat(0x8a5a30), env.position.x, 20.4, env.position.z, world);
+  }
   const nF = Math.round(len / 12); inst(new THREE.CylinderGeometry(0.09, 0.11, 1.5, 5), S3.mat(0x6a4a2c, { roughness: 1 }), nF * 2, (d, k) => { const s = -60 + (k >> 1) * 12, side = k & 1 ? 1 : -1; d.position.set(X(s) + side * 7.2, 0.75, -s); d.scale.setScalar(near(s) ? 0.0001 : 1); d.rotation.set(0, 0, 0); });
   inst(new THREE.BoxGeometry(0.03, 0.03, 12.2), S3.mat(0x333333), nF * 2, (d, k) => { const s = -54 + (k >> 1) * 12, side = k & 1 ? 1 : -1; d.position.set(X(s) + side * 7.2, 1.1 + (k % 3) * 0.12, -s); d.scale.setScalar(near(s) ? 0.0001 : 1); d.rotation.set(0, Math.atan(sim.roadSlope(L.bend, s)), 0); });
   /* a windmill and a water tower out in the paddocks, a few lone trees near the buildings */
@@ -124,7 +135,7 @@ function build(i) {
   for (let k = 0; k < Math.round(len / 130); k++) { const w = K.tumbleweed(); w.visible = false; world.add(w); weeds.push({ w, s: 120 + k * 130 + rr() * 50, ph: rr() * 24, sp: 2 + rr() * 2 }); }
   /* people and the bike */
   bike = K.bike(); bike.position.set(X(0) + LANE, 0, 2); world.add(bike); dust = K.dust();
-  if (land) land.grp.parent.remove(land.grp); land = landscape(THREE, S3.scene, "canyon", { y: -0.05, inner: 40, seed: 7 });
+  if (land) land.grp.parent.remove(land.grp); land = landscape(THREE, S3.scene, "canyon", { y: -0.05, travel: true, seed: 7 });
   S3.scene.fog.near = 90; S3.scene.fog.far = 360;
   if (!room) { room = K.counterRoom(); room.position.set(0, 0, 700); S3.scene.add(room); }
   S3.sun.intensity = 1.15; S3.hemi.intensity = 0.8;
