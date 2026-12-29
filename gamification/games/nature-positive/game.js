@@ -6,8 +6,8 @@ import { landscape } from "../../engine/pl-world.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=4";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { unbox } from "../../engine/pl-mystery.js?v=1";
-import * as M from "./sim.js?v=1";
-import { valley, centre, cellAt, CELL, HALF } from "./world.js?v=1";
+import * as M from "./sim.js?v=2";
+import { valley, centre, cellAt, CELL, HALF } from "./world.js?v=2";
 
 const G = createGame({ id: "nature-positive", name: { en: "Nature Positive", es: "Naturaleza Positiva" }, levels: 3 });
 const L = (en, es) => (G.lang === "es" ? es : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (cls, html = "", host = G.stage) => { const d = G.el(html, cls); host.append(d); return d; };
@@ -25,15 +25,15 @@ if (S) boot();
 function boot() {
   const { THREE, scene, camera } = S;
   const land = landscape(THREE, scene, "meadow", { inner: HALF + 20, travel: true, y: -6 });
-  scene.fog.near = 110; scene.fog.far = 390; camera.far = 900; camera.updateProjectionMatrix();
+  scene.fog.near = 190; scene.fog.far = 640; camera.far = 900; camera.updateProjectionMatrix();
   /* mountains all round, fixed in the world */
-  for (let k = 0; k < 34; k++) { const a = (k / 34) * 6.2832, d = 205 + (k % 3) * 28, h = 34 + ((k * 37) % 44), m = new THREE.Mesh(new THREE.ConeGeometry(34 + (k % 5) * 6, h, 8), new THREE.MeshStandardMaterial({ color: [0x4f7a5a, 0x5c6f7d, 0x3f7048][k % 3], roughness: 1, flatShading: true })); m.position.set(Math.cos(a) * d, h / 2 - 4, Math.sin(a) * d); scene.add(m); if (h > 58) { const cap = new THREE.Mesh(new THREE.ConeGeometry((34 + (k % 5) * 6) * 0.3, h * 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xf4f8fb, flatShading: true })); cap.position.set(m.position.x, h * 0.85 - 3.6, m.position.z); scene.add(cap); } }
+  for (let k = 0; k < 34; k++) { const a = (k / 34) * 6.2832, d = 300 + (k % 3) * 34, h = 52 + ((k * 37) % 60), m = new THREE.Mesh(new THREE.ConeGeometry(46 + (k % 5) * 8, h, 8), new THREE.MeshStandardMaterial({ color: [0x4f7a5a, 0x5c6f7d, 0x3f7048][k % 3], roughness: 1, flatShading: true })); m.position.set(Math.cos(a) * d, h / 2 - 4, Math.sin(a) * d); scene.add(m); if (h > 84) { const cap = new THREE.Mesh(new THREE.ConeGeometry((46 + (k % 5) * 8) * 0.3, h * 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xf4f8fb, flatShading: true })); cap.position.set(m.position.x, h * 0.85 - 3.6, m.position.z); scene.add(cap); } }
 
   let s = M.create(0), level = 0, mode = "menu", busy = false, step = 99, card = null, cardKind = "", stripOpen = false;
   const W = valley(S, s); W.sync();
   const music = createMusic(G, {}), voice = createVoice(G, music);
   addEventListener("pointerdown", () => music.start(), { once: true });
-  const P = { x: centre(5, 9)[0], z: centre(5, 9)[1], h: Math.PI * 0.75, v: 0, goal: null };
+  const P = { x: centre(9, 13)[0], z: centre(9, 13)[1], h: Math.PI * 0.75, v: 0, goal: null };
   const H = { x: 0, z: 60, y: 30, h: Math.PI, steer: 0, lift: 0 };
   const view = { high: 1 };
   const thumbs = W.thumbs(Object.keys(M.B).filter((k) => k !== "hall"));
@@ -48,14 +48,15 @@ function boot() {
   const ring = el("hv-ring", "<i></i>"); ring.hidden = true;
   const where = el("hv-where", "", G.bar), acts = el("hv-acts", "", G.bar);
   const meters = ["money", "people", "nature"].map((k) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-meter"; b.onclick = () => openCard(k); top.append(b); return b; });
+  const coins = (n) => `<em class="hv-coin"></em>${n} ${L("coins", "monedas")}`;
   const hud = (on) => { for (const e of [top, line, map, side]) e.hidden = !on; G.bar.hidden = !on; };
   const colour = (v) => (v >= 65 ? "#46c07a" : v >= 40 ? "#e3b230" : "#e5654d");
   function paintHud() {
     const f = M.prosperity(s), w = s.stats.well, e = s.stats.eco, net = s.stats.net;
     const bar = (v) => `<i><s style="width:${v}%;background:${colour(v)}"></s></i>`;
-    meters[0].innerHTML = `${L("Money", "Dinero")}<b>${Math.round(s.cash)} ${net === undefined ? "" : `<small>${net >= 0 ? "+" : ""}${Math.round(net)}</small>`}</b>${bar(f)}`;
-    meters[1].innerHTML = `${L("People", "Gente")}<b>${s.pop} · ${w}%</b>${bar(w)}`;
-    const met = Object.values(M.indicators(s)).filter((v) => v[2]).length; meters[2].innerHTML = `${L("Nature", "Naturaleza")}<b>${s.broken.length ? L("broken", "roto") : met + " / 7"} · ${Math.round(s.stats.habitat)} ha</b>${bar(s.broken.length ? 8 : e)}`;
+    meters[0].innerHTML = `${L("Money", "Dinero")}<b>${Math.round(s.cash)} ${L("coins", "monedas")}</b><small>${net === undefined ? L("to spend", "para gastar") : `${net >= 0 ? "+" : ""}${Math.round(net)} ${L("a year", "al año")}`}</small>${bar(f)}`;
+    meters[1].innerHTML = `${L("People", "Gente")}<b>${s.pop} ${L("people", "personas")}</b><small>${w}% ${L("happy", "felices")}</small>${bar(w)}`;
+    const met = Object.values(M.indicators(s)).filter((v) => v[2]).length; meters[2].innerHTML = `${L("Nature", "Naturaleza")}<b>${s.broken.length ? L("broken", "roto") : met + L(" of 7 goals", " de 7 metas")}</b><small>${Math.round(s.stats.habitat)} ${L("wild hectares", "ha salvajes")}</small>${bar(s.broken.length ? 8 : e)}`;
     yearChip.textContent = `${L("Year", "Año")} ${s.year} / ${M.YEARS} · ${L(...VNAME[level])}`;
     const res = [["timber", s.res.timber + s.res.planks, L("Wood", "Madera")], ["stone", s.res.stone, L("Stone", "Piedra")], ["bricks", s.res.bricks, L("Bricks", "Ladrillos")], ["food", s.res.food, L("Food", "Comida")]];
     const html = res.map(([k, v, n]) => `<span title="${n}"><svg viewBox="0 0 20 20" role="img" aria-label="${n}">${ICON[k]}</svg>${Math.round(v)}</span>`).join(""); if (stock.innerHTML !== html) stock.innerHTML = html;
@@ -88,7 +89,7 @@ function boot() {
     const list = []; if (!t) return list; const { x, y, c } = t;
     if (c.b) {
       if (c.b === "camp") list.push({ id: "mode", label: c.mode === "careful" ? L("Careful felling", "Tala cuidadosa") : L("Clear felling", "Tala total"), note: L("tap to change", "toca para cambiar"), run: () => { M.setMode(s, x, y); if (c.mode === "clear" && M.reachable(s, x, y).some((q) => q[1].irr)) { G.toast(L("Careful: ancient wood is in reach. Protect it, or it is gone for good.", "Cuidado: hay bosque antiguo cerca. Protégelo o se perderá para siempre."), 4600); return true; } G.toast(c.mode === "careful" ? L("Takes a few trees, plants more back.", "Corta pocos árboles y planta más.") : L("Fells whole hectares. Fast money, then nothing.", "Tala hectáreas enteras. Dinero rápido y luego nada.")); return true; } });
-      if (c.b !== "hall") list.push({ id: "remove", label: L("Take down", "Demoler"), note: "15", off: s.cash < 15, run: () => M.remove(s, x, y) });
+      if (c.b !== "hall") list.push({ id: "remove", label: L("Take down", "Demoler"), note: coins(15), off: s.cash < 15, run: () => M.remove(s, x, y) });
       return list;
     }
     const builds = Object.keys(M.B).filter((k) => M.canBuild(s, x, y, k));
@@ -101,8 +102,8 @@ function boot() {
     if (c.t === "native" || c.t === "wet") list.push({ id: "safe", label: c.safe ? L("Protected", "Protegido") : L("Protect", "Proteger"), note: c.safe ? "✓" : L("Avoid: no felling", "Evitar: sin talas"), run: () => { M.protect(s, x, y); return true; } });
     return list;
   }
-  const buildAct = (k, x, y) => { const p = M.cost(s, k); return { id: k, img: thumbs[k], label: L(...NAMES[k]), note: `${p.coins} · ${L(...DOES[k])}`, off: s.cash < p.coins, run: () => { const r = M.build(s, x, y, k); if (r !== "ok") return false; stripOpen = false; const [wx, wz] = centre(x, y); W.burst(wx, wz, 0xffd23f, 18); if (p.imported) G.toast(L(`Bought missing materials from traders (+${p.imported}).`, `Compraste materiales a comerciantes (+${p.imported}).`)); if (k === "bridge") G.fact(["Habitats joined up", "Hábitats unidos"], "bridge"); if (k === "mine") G.fact(["Mines muddy rivers", "Las minas ensucian"], "mine"); return true; } }; };
-  const plantAct = (kind, label, price, x, y) => ({ id: "p" + kind, label, note: price, off: s.cash < price, run: () => { if (M.plant(s, x, y, kind) !== "ok") return false; const [wx, wz] = centre(x, y); W.burst(wx, wz, 0x8fe05a, 16, 7); G.fact(kind === "native" ? ["Forests take decades", "Un bosque tarda décadas"] : kind === "plant" ? ["Rows aren't a forest", "Filas no son bosque"] : ["Reeds clean water", "Los juncos limpian"], "p" + kind); return true; } });
+  const buildAct = (k, x, y) => { const p = M.cost(s, k); return { id: k, img: thumbs[k], label: L(...NAMES[k]), note: `${coins(p.coins)}<br>${L(...DOES[k])}`, off: s.cash < p.coins, run: () => { const r = M.build(s, x, y, k); if (r !== "ok") return false; stripOpen = false; const [wx, wz] = centre(x, y); W.burst(wx, wz, 0xffd23f, 18); if (p.imported) G.toast(L(`Bought missing materials from traders (+${p.imported}).`, `Compraste materiales a comerciantes (+${p.imported}).`)); if (k === "bridge") G.fact(["Habitats joined up", "Hábitats unidos"], "bridge"); if (k === "mine") G.fact(["Mines muddy rivers", "Las minas ensucian"], "mine"); return true; } }; };
+  const plantAct = (kind, label, price, x, y) => ({ id: "p" + kind, label, note: `${coins(price)}<br>${kind === "native" ? L("wildlife home, slowly", "hogar de fauna, lento") : kind === "plant" ? L("wood, few animals", "madera, pocos animales") : L("cleans the river", "limpia el río")}`, off: s.cash < price, run: () => { if (M.plant(s, x, y, kind) !== "ok") return false; const [wx, wz] = centre(x, y); W.burst(wx, wz, 0x8fe05a, 16, 7); G.toast(L(`You paid ${price} coins. Planted on this plot.`, `Pagaste ${price} monedas. Plantado en esta parcela.`), 2400); G.fact(kind === "native" ? ["Forests take decades", "Un bosque tarda décadas"] : kind === "plant" ? ["Rows aren't a forest", "Filas no son bosque"] : ["Reeds clean water", "Los juncos limpian"], "p" + kind); return true; } });
 
   let drawn = "";
   function paintActs() {
@@ -113,7 +114,7 @@ function boot() {
     const hot = wanted(), goAct = { id: "go", label: L("▶ 5 years", "▶ 5 años"), note: s.year >= 40 ? L("the last ones", "los últimos") : "", cls: "go", off: busy, run: () => { years(); return false; } };
     if (!stripOpen) list = [...list, goAct];
     const key = G.lang + here + list.map((a) => a.id + a.label + a.note + !!a.off).join() + hot + busy;
-    if (key === drawn) return; drawn = key; where.textContent = here; acts.innerHTML = "";
+    if (key === drawn) return; drawn = key; where.textContent = here; acts.innerHTML = ""; acts.classList.toggle("strip", stripOpen);
     for (const a of list) {
       const b = document.createElement("button"); b.type = "button"; b.className = "hv-act " + (a.cls || "") + (hot === a.id || (hot && a.id === "build" && M.B[hot]) ? " hot" : ""); b.dataset.a = a.id; b.disabled = !!a.off; b.innerHTML = `${a.img ? `<img alt="" src="${a.img}">` : ""}${a.label}<small>${a.note ?? ""}</small>`;
       b.onclick = () => { if (mode !== "ride") return; G.sfx.play("click"); if (a.run()) { if (a.id !== "go") G.sfx.play("coin"); W.sync(); save(); after(a.id); } drawn = ""; paintActs(); paintHud(); };
@@ -122,16 +123,16 @@ function boot() {
   }
 
   /* ---------- the guide: one next thing, with a beam of light on the plot ---------- */
-  const spot = (test, fx = 5, fy = 9) => { let best = null, bd = 1e9; s.cells.forEach((c, i) => { const x = i % M.N, y = (i / M.N) | 0, d = Math.hypot(x - fx, y - fy); if (d < bd && test(c, x, y)) { best = [x, y]; bd = d; } }); return best; };
+  const spot = (test, fx = 5 + M.O, fy = 9 + M.O) => { let best = null, bd = 1e9; s.cells.forEach((c, i) => { const x = i % M.N, y = (i / M.N) | 0, d = Math.hypot(x - fx, y - fy); if (d < bd && test(c, x, y)) { best = [x, y]; bd = d; } }); return best; };
   const has = (t) => s.cells.filter((c) => c.b === t).length;
   const open = (c) => !c.b && (c.t === "grass" || c.t === "stump");
   const STEPS = [
-    { id: "house", say: ["Drag on the ground to ride to the golden light. Then tap Build, then House.", "Arrastra para cabalgar hasta la luz dorada. Toca Construir y luego Casa."], at: () => spot((c) => open(c), 4, 8), done: () => has("house") >= 3 },
-    { id: "camp", say: ["Homes need wood. Build Woodcutters by the old forest.", "Las casas necesitan madera. Pon Leñadores junto al bosque viejo."], at: () => spot((c, x, y) => open(c) && y === 6, 4, 6), done: () => has("camp") >= 1 },
-    { id: "pnative", say: ["Give back more than you take. Plant Native trees here.", "Devuelve más de lo que tomas. Planta Árboles nativos aquí."], at: () => spot((c) => open(c), 3, 6), done: () => s.cells.some((c) => c.planted && c.t === "native") },
+    { id: "house", say: ["Drag on the ground to ride to the golden light. Then tap Build, then House.", "Arrastra para cabalgar hasta la luz dorada. Toca Construir y luego Casa."], at: () => spot((c) => open(c), 4 + M.O, 8 + M.O), done: () => has("house") >= 3 },
+    { id: "camp", say: ["Homes need wood. Build Woodcutters by the old forest.", "Las casas necesitan madera. Pon Leñadores junto al bosque viejo."], at: () => spot((c, x, y) => open(c) && y === 6 + M.O, 4 + M.O, 6 + M.O), done: () => has("camp") >= 1 },
+    { id: "pnative", say: ["Give back more than you take. Plant Native trees here.", "Devuelve más de lo que tomas. Planta Árboles nativos aquí."], at: () => spot((c) => open(c), 3 + M.O, 6 + M.O), done: () => s.cells.some((c) => c.planted && c.t === "native") },
     { id: "go", say: ["Press 5 years and watch your valley grow.", "Pulsa 5 años y mira crecer tu valle."], at: () => null, done: () => s.year >= 5 },
-    { id: "sawmill", say: ["Planks sell for more than logs. Build a Sawmill.", "Las tablas valen más que los troncos. Construye una Serrería."], at: () => spot((c) => open(c), 4, 8), done: () => has("sawmill") >= 1 },
-    { id: "pwet", say: ["The river needs help. Restore reeds on the bank.", "El río necesita ayuda. Pon Juncos en la orilla."], at: () => spot((c, x, y) => open(c) && Math.abs(x - M.riverX(y)) === 1, 8, 9), done: () => s.cells.some((c) => c.planted && c.t === "wet") }
+    { id: "sawmill", say: ["Planks sell for more than logs. Build a Sawmill.", "Las tablas valen más que los troncos. Construye una Serrería."], at: () => spot((c) => open(c), 4 + M.O, 8 + M.O), done: () => has("sawmill") >= 1 },
+    { id: "pwet", say: ["The river needs help. Restore reeds on the bank.", "El río necesita ayuda. Pon Juncos en la orilla."], at: () => spot((c, x, y) => open(c) && Math.abs(x - M.riverX(y)) === 1, 8 + M.O, 9 + M.O), done: () => s.cells.some((c) => c.planted && c.t === "wet") }
   ];
   function advice() {
     const st = s.stats, c = (en, es, id, at) => ({ say: [en, es], id, at: at || (() => null) }), meadow = () => spot(open);
@@ -139,10 +140,10 @@ function boot() {
     if (M.housing(s) <= s.pop && s.pop < 30) return c("Homes are full. Build a house.", "Las casas están llenas. Construye una casa.", "house", meadow);
     if ((st.ownFood ?? 1) < 0.9) return c("You are buying food. Build a farm near wild land.", "Compras comida. Pon una granja junto a lo salvaje.", "farm", meadow);
     if (st.jobs < M.workers(s) - 1) return c("Some people have no job. Add a workshop or a farm.", "Hay gente sin trabajo. Añade un taller o una granja.", "farm", meadow);
-    if (s.water < 65) return c("The river is murky. Restore reeds or build a Water garden.", "El río está turbio. Pon Juncos o un Jardín de agua.", "pwet", () => spot((o, x, y) => open(o) && Math.abs(x - M.riverX(y)) === 1, 8, 9));
-    if (!has("bridge") && s.year >= 10) return c("The road splits the wild. Build a Green bridge for the lynx.", "El camino parte lo salvaje. Haz un Puente verde para el lince.", "bridge", () => spot((o) => !o.b && o.t === "road", 5, M.ROAD));
-    if (s.water < s.start.water + 1) return c("The river must end cleaner than it began. Add reeds.", "El río debe acabar más limpio que al principio. Pon juncos.", "pwet", () => spot((o, x, y) => open(o) && Math.abs(x - M.riverX(y)) === 1, 8, 9));
-    if (st.habitat < s.start.habitat * 1.2) return c("Plant native trees next to old forest. They need years to count.", "Planta nativos junto al bosque viejo. Tardan años en contar.", "pnative", () => spot((o) => !o.b && ["grass", "stump", "scar"].includes(o.t), 3, 5));
+    if (s.water < 65) return c("The river is murky. Restore reeds or build a Water garden.", "El río está turbio. Pon Juncos o un Jardín de agua.", "pwet", () => spot((o, x, y) => open(o) && Math.abs(x - M.riverX(y)) === 1, 8 + M.O, 9 + M.O));
+    if (!has("bridge") && s.year >= 10) return c("The road splits the wild. Build a Green bridge for the lynx.", "El camino parte lo salvaje. Haz un Puente verde para el lince.", "bridge", () => spot((o) => !o.b && o.t === "road", 5 + M.O, M.ROAD));
+    if (s.water < s.start.water + 1) return c("The river must end cleaner than it began. Add reeds.", "El río debe acabar más limpio que al principio. Pon juncos.", "pwet", () => spot((o, x, y) => open(o) && Math.abs(x - M.riverX(y)) === 1, 8 + M.O, 9 + M.O));
+    if (st.habitat < s.start.habitat * 1.2) return c("Plant native trees next to old forest. They need years to count.", "Planta nativos junto al bosque viejo. Tardan años en contar.", "pnative", () => spot((o) => !o.b && ["grass", "stump", "scar"].includes(o.t), 3 + M.O, 5 + M.O));
     if (!has("lodge") && st.eco >= 55) return c("Nature is returning. A Nature lodge earns money from it.", "La naturaleza vuelve. Un Refugio gana dinero con ella.", "lodge", meadow);
     if (s.pop < 26) return c("The town can grow. Keep homes and food ahead of people.", "El pueblo puede crecer. Ten casas y comida de sobra.", "house", meadow);
     return c("The valley is thriving. Press 5 years.", "El valle prospera. Pulsa 5 años.", "go");
@@ -194,7 +195,7 @@ function boot() {
   /* ---------- hawk ---------- */
   function hawk(on) {
     mode = on ? "hawk" : "ride"; W.hawk.visible = on; W.marker.visible = !on; where.textContent = ""; G.bar.hidden = on; drawn = "";
-    if (on) { H.x = P.x; H.z = P.z; H.h = P.h; H.y = 30; G.toast(L("Drag to steer the hawk. Tap Land to come back.", "Arrastra para guiar al halcón. Toca Bajar para volver."), 3200); voice.once("hawk"); } else W.beacon.visible = !!beam;
+    if (on) { H.x = P.x; H.z = P.z; H.h = P.h; H.y = 40; G.toast(L("Drag to steer the hawk. Tap Land to come back.", "Arrastra para guiar al halcón. Toca Bajar para volver."), 3200); voice.once("hawk"); } else W.beacon.visible = !!beam;
     paintHud();
   }
   side.querySelector('[data-a="hawk"]').onclick = () => { if (mode === "ride" || mode === "hawk") hawk(mode === "ride"); };
@@ -228,20 +229,20 @@ function boot() {
       const k = { x: (down.ArrowRight || down.d ? 1 : 0) - (down.ArrowLeft || down.a ? 1 : 0), y: (down.ArrowDown || down.s ? 1 : 0) - (down.ArrowUp || down.w ? 1 : 0) };
       let ix = stick.x || k.x, iy = stick.y || k.y; if (k.x || k.y) P.goal = null;
       if (mode === "ride") {
-        let turn = -ix * 2.4, speed = -iy * (iy < 0 ? 19 : 8);
+        let turn = -ix * 2.4, speed = -iy * (iy < 0 ? 28 : 10);
         if (stick.id !== null && Math.abs(iy) < 0.25 && Math.abs(ix) < 0.25) speed = 0;
-        if (P.goal) { const dx = P.goal[0] - P.x, dz = P.goal[1] - P.z, d = Math.hypot(dx, dz); let a = Math.atan2(dx, dz) - P.h; a = Math.atan2(Math.sin(a), Math.cos(a)); turn = clamp(a * 3.2, -3.2, 3.2); speed = d < 3 ? 0 : Math.abs(a) > 1.4 ? 4 : Math.min(34, 8 + d * 0.6); if (d < 7) P.goal = null; }
+        if (P.goal) { const dx = P.goal[0] - P.x, dz = P.goal[1] - P.z, d = Math.hypot(dx, dz); let a = Math.atan2(dx, dz) - P.h; a = Math.atan2(Math.sin(a), Math.cos(a)); turn = clamp(a * 3.2, -3.2, 3.2); speed = d < 3 ? 0 : Math.abs(a) > 1.4 ? 4 : Math.min(52, 10 + d * 0.6); if (d < 7) P.goal = null; }
         P.h += turn * dt; P.v += (speed - P.v) * Math.min(1, dt * 5);
         let nx = clamp(P.x + Math.sin(P.h) * P.v * dt, -HALF + 1, HALF - 1), nz = clamp(P.z + Math.cos(P.h) * P.v * dt, -HALF + 1, HALF - 1);
         const hit = W.blocked(nx, nz); if (hit) { const [bx, bz, r] = hit, d = Math.hypot(nx - bx, nz - bz) || 0.01; nx = bx + ((nx - bx) / d) * (r + 0.8); nz = bz + ((nz - bz) / d) * (r + 0.8); }
         P.x = nx; P.z = nz;
       } else {
-        H.h -= ix * 1.5 * dt; H.y = clamp(H.y - iy * 16 * dt, 14, 62);
-        H.x += Math.sin(H.h) * 17 * dt; H.z += Math.cos(H.h) * 17 * dt;
-        if (Math.hypot(H.x, H.z) > HALF + 12) { let a = Math.atan2(-H.x, -H.z) - H.h; a = Math.atan2(Math.sin(a), Math.cos(a)); H.h += a * dt * 1.4; }
+        H.h -= ix * 1.6 * dt; H.y = clamp(H.y - iy * 30 * dt, 14, 130);
+        H.x += Math.sin(H.h) * 34 * dt; H.z += Math.cos(H.h) * 34 * dt;
+        if (Math.hypot(H.x, H.z) > HALF + 80) { let a = Math.atan2(-H.x, -H.z) - H.h; a = Math.atan2(Math.sin(a), Math.cos(a)); H.h += a * dt * 1.4; }
       }
     } else if (mode === "menu" || mode === "story" || mode === "end") {
-      const a = t * 0.06; H.x = Math.sin(a) * 62; H.z = Math.cos(a) * 62; H.h = a + Math.PI / 2 + 0.75; H.y = 30;
+      const a = t * 0.06; H.x = Math.sin(a) * 100; H.z = Math.cos(a) * 100; H.h = a + Math.PI / 2 + 0.75; H.y = 40;
     }
     /* founder and horse */
     const bob = Math.abs(Math.sin(gallop)) * Math.min(0.35, Math.abs(P.v) * 0.02); gallop += dt * Math.abs(P.v) * 0.55;
@@ -266,8 +267,8 @@ function boot() {
 
   /* ---------- save, story, menu, end ---------- */
   const KEY = (i) => "pl-hv-save-" + i;
-  const save = () => { try { localStorage.setItem(KEY(level), JSON.stringify({ v: 1, s, step, x: P.x, z: P.z, h: P.h })); } catch {} };
-  const load = (i) => { try { const d = JSON.parse(localStorage.getItem(KEY(i))); return d && d.v === 1 && d.s.year < M.YEARS ? d : null; } catch { return null; } };
+  const save = () => { try { localStorage.setItem(KEY(level), JSON.stringify({ v: 2, s, step, x: P.x, z: P.z, h: P.h })); } catch {} };
+  const load = (i) => { try { const d = JSON.parse(localStorage.getItem(KEY(i))); return d && d.v === 2 && d.s.year < M.YEARS ? d : null; } catch { return null; } };
 
   function story(lines, done) {
     let i = 0; const box = el("hv-story");
@@ -279,7 +280,7 @@ function boot() {
   function ride() { mode = "ride"; W.hawk.visible = false; hud(true); drawn = ""; told = ""; paintHud(); paintGuide(); paintActs(); paintMap(0); camera.position.set(P.x - Math.sin(P.h) * 15, 12, P.z - Math.cos(P.h) * 15); }
   function start(i) {
     level = i; music.start(); const d = load(i);
-    const fresh = () => { s = M.create(i); step = 0; busy = false; P.x = centre(5, 9)[0]; P.z = centre(5, 9)[1]; P.h = Math.PI * 0.82; P.v = 0; P.goal = null; W.sync(s);
+    const fresh = () => { s = M.create(i); step = 0; busy = false; P.x = centre(9, 13)[0]; P.z = centre(9, 13)[1]; P.h = Math.PI * 0.82; P.v = 0; P.goal = null; W.sync(s);
       mode = "story"; hud(false);
       story([["intro1", "This valley is yours to look after for fifty years.", "Este valle es tuyo durante cincuenta años."], ["intro2", "Your town needs homes, food, work and money. Otters and lynx need it wild.", "Tu pueblo necesita casas, comida, trabajo y dinero. La nutria y el lince lo quieren salvaje."], ["intro3", "Nature positive means more nature at the end than at the start.", "Positivo para la naturaleza significa más naturaleza al final que al principio."], ["intro4", "Never lose a species or an ancient forest. No money can buy them back.", "Nunca pierdas una especie ni un bosque antiguo. Ningún dinero los devuelve."]], ride); };
     if (!d) return fresh();
