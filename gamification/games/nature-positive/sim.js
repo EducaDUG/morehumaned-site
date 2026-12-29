@@ -1,5 +1,5 @@
 /* Nature Positive model. Pure data, no drawing: a 16x16 valley (one plot = one hectare), a town and three species, one year at a time. */
-export const N = 16, YEARS = 50, STEP = 5;
+export const N = 24, O = 4, YEARS = 50, STEP = 5;   // the town's old 16x16 sits in the middle (offset O), wild country all round
 const TREES = 100;            // trees on a full hectare
 export const PRICE = { timber: 2, planks: 5, stone: 3, clay: 1.5, bricks: 5, iron: 4, tools: 12, food: 2 };
 
@@ -29,8 +29,8 @@ export const VALLEYS = [
 
 export const idx = (x, y) => y * N + x;
 export const inside = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
-export const riverX = (y) => Math.round(10 + Math.sin(y * 0.55) * 1.3);
-export const ROAD = 5;
+export const riverX = (y) => Math.round(10 + O + Math.sin((y - O) * 0.55) * 1.3);
+export const ROAD = 5 + O;
 const near = (s, x, y, r, fn) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if ((i || j) && inside(x + i, y + j)) fn(s.cells[idx(x + i, y + j)], x + i, y + j); };
 const count = (s, x, y, r, test) => { let n = 0; near(s, x, y, r, (c) => { if (test(c)) n++; }); return n; };
 
@@ -39,26 +39,42 @@ export function create(level = 0) {
   const cells = [];
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const c = { t: "grass", age: 0, r: rnd() };
-    const rx = riverX(y);
+    const rx = riverX(y), lx = x - O, ly = y - O, core = lx >= 0 && ly >= 0 && lx < 16 && ly < 16;
+    const wood = (a, span) => { c.t = "native"; c.age = a + Math.floor(rnd() * span); };
     if (x === rx) c.t = "river";
     else if (y === ROAD) c.t = "road";
-    else if (y < ROAD && x < 8) { c.t = "native"; c.age = 30 + Math.floor(rnd() * 45); }          // old wood north of the road
-    else if (y > 9 && x > rx && x < 15) { c.t = "native"; c.age = 22 + Math.floor(rnd() * 40); }  // wood beyond the river
-    else if (y > 12 && x < 5) { c.t = "native"; c.age = 14 + Math.floor(rnd() * 30); }
-    else if (y < ROAD && x > rx + 1 && y < 3) c.t = "rock";
-    else if (x < 2 && y > 6 && y < 10) c.t = "iron";
-    else if (y > 10 && x === rx - 1) c.t = "clay";
+    else if (core) {
+      if (ly < 5 && lx < 8) wood(30, 45);                        // old wood north of the road
+      else if (ly > 9 && x > rx && lx < 15) wood(22, 40);        // wood beyond the river
+      else if (ly > 12 && lx < 5) wood(14, 30);
+      else if (ly < 3 && x > rx + 1) c.t = "rock";
+      else if (lx < 2 && ly > 6 && ly < 10) c.t = "iron";
+      else if (ly > 10 && x === rx - 1) c.t = "clay";
+    } else {                                                     // the wild country round the town's land
+      const patch = Math.sin(x * 0.75 + V.seed) * Math.cos(y * 0.6) + Math.sin((x + y) * 0.42);
+      if (ly < 0 && lx < 9) wood(61, 30);
+      else if (x > N - 3 && y < 7) c.t = "rock";
+      else if (patch > 0.35) wood(61, 26);
+    }
     cells.push(c);
   }
-  const set = (x, y, t, extra) => Object.assign(cells[idx(x, y)], { t, age: 0 }, extra);
-  set(riverX(14) - 1, 14, "wet"); set(riverX(15) - 1, 15, "wet"); set(riverX(1) - 1, 1, "wet"); set(12, 6, "rock"); set(13, 6, "rock");
+  const set = (x, y, t, extra) => Object.assign(cells[idx(x + O, y + O)], { t, age: 0, ...extra });
+  const bank = (ly) => riverX(ly + O) - 1 - O;
+  set(bank(14), 14, "wet"); set(bank(15), 15, "wet"); set(bank(1), 1, "wet"); set(12, 6, "rock"); set(13, 6, "rock");
+  for (const [x, y] of [[1, 17], [2, 17], [3, 17], [1, 18], [2, 18], [3, 18], [4, 18]]) set(x, y, "wet", { age: 12 });   // the far marsh
+  for (const [x, y] of [[-3, 11], [-2, 11], [-3, 12], [-2, 12], [-2, 13], [17, 9], [18, 9], [17, 10]]) set(x, y, "stump");  // old felling, waiting to be healed
+  for (const [x, y] of [[16, -2], [17, -2], [16, -1]]) set(x, y, "scar");
+  if (V.scarred) { [[6, 3], [7, 3], [7, 2], [6, 4], [13, 11], [14, 11], [13, 12]].forEach(([x, y]) => set(x, y, "stump")); set(bank(8), 8, "scar"); set(bank(9), 9, "scar"); }
   for (const c of cells) if ((c.t === "native" && c.age >= 55) || c.t === "wet") c.irr = true;   // ancient wood and natural wetland: once gone, gone
   if (V.scarred) { [[6, 3], [7, 3], [7, 2], [6, 4], [13, 11], [14, 11], [13, 12]].forEach(([x, y]) => set(x, y, "stump")); set(riverX(8) - 1, 8, "scar"); set(riverX(9) - 1, 9, "scar"); }
   const s = { level, year: 0, cells, cash: V.cash, pop: 10, grow: 0, felled: 0, planted: 0, water: 70, nets: [], res: { timber: 10, planks: 30, stone: 14, clay: 0, bricks: 0, iron: 0, tools: 0, food: 8 }, stats: {}, seed };
-  const pre = (x, y, type) => { const c = cells[idx(x, y)]; c.t = "grass"; c.b = type; c.left = 0; };
+  const pre = (x, y, type) => { const c = cells[idx(x + O, y + O)]; c.t = "grass"; c.b = type; c.left = 0; };
   pre(5, 8, "house"); pre(6, 8, "house"); pre(5, 10, "farm"); pre(7, 9, "market"); pre(6, 7, "hall");
   s.species = { otter: 4, lynx: 4, wood: 5 };
   measure(s);
+  /* what one animal needs, tuned to this valley's own starting land */
+  s.k = { lynx: Math.max(1, (s.stats.connected - 12) / 5.6), wood: Math.max(1, s.stats.old / 5.8), join: Math.max(40, s.stats.connected * 1.65), habitat: s.stats.habitat };
+  s.water = 0; s.year = 0; measure(s);
   s.start = { habitat: s.stats.habitat, stock: s.stats.stock, species: { ...s.species }, water: s.water, connected: s.stats.connected, life: s.stats.life, resilience: s.stats.resilience };
   s.broken = [];
   measure(s);
@@ -111,16 +127,16 @@ export function measure(s) {
   const eco = (s.start ? Math.min(1, habitat / (s.start.habitat * 1.35)) : 0.7) * 40 + s.water / 100 * 30 + (["otter", "lynx", "wood"].reduce((a, k) => a + Math.min(1, sp[k] / (base[k] * 1.6)), 0) / 3) * 30;
   s.stats.eco = Math.round(eco);
   /* abundance and variety of native wildlife, and how well the valley can take a knock */
-  s.stats.life = sp.otter + sp.lynx + sp.wood + habitat / 6 + s.water / 8;
+  s.stats.life = sp.otter + sp.lynx + sp.wood + habitat * 13 / (s.k ? s.k.habitat : habitat || 1) + s.water / 8;
   let nativeN = 0, rows = 0; for (const c of s.cells) if (!c.b) { if (c.t === "native" && c.age >= 5) nativeN++; else if (c.t === "plant") rows++; }
-  s.stats.resilience = Math.round(Math.max(0, Math.min(100, bankCover * 35 + (nativeN / Math.max(1, nativeN + rows)) * 20 + Math.min(1, net.hectares / 70) * 25 + s.water / 100 * 20)));
+  s.stats.resilience = Math.round(Math.max(0, Math.min(100, bankCover * 35 + (nativeN / Math.max(1, nativeN + rows)) * 20 + Math.min(1, net.hectares / (s.k ? s.k.join : 70)) * 25 + s.water / 100 * 20)));
   wellbeing(s);
 }
 
 export const capacity = (s) => ({
   otter: Math.max(0, (s.water - 35) / 65) * 16 * (0.55 + s.stats.bankCover * 0.9),
-  lynx: Math.max(0, s.stats.connected - 12) / 5.2,
-  wood: s.stats.old / 8.5
+  lynx: Math.max(0, s.stats.connected - 12) / (s.k ? s.k.lynx : 5.2),
+  wood: s.stats.old / (s.k ? s.k.wood : 8.5)
 });
 
 export const jobs = (s) => s.cells.reduce((a, c) => a + (c.b ? B[c.b].work : 0), 0);
@@ -257,7 +273,7 @@ export const INDICATORS = ["vegetation", "biodiversity", "threatened", "connecti
 export function indicators(s) {
   const st = s.start, t = s.stats, sp = Object.keys(st.species), up = sp.filter((k) => Math.round(s.species[k]) >= Math.round(st.species[k])).length;
   return {
-    vegetation: [st.habitat, t.habitat, t.habitat >= st.habitat * 1.15],
+    vegetation: [st.habitat, t.habitat, t.habitat >= st.habitat + 20],
     biodiversity: [st.life, t.life, t.life >= st.life * 1.12],
     threatened: [sp.length, up, up === sp.length],
     connectivity: [st.connected, t.connected, t.connected >= st.connected + 3],
@@ -277,7 +293,7 @@ export function seals(s) {
 /* no win unless all three together. More stars for a bigger gain for nature */
 export function stars(s) {
   if (!Object.values(seals(s)).every(Boolean)) return 0;
-  const i = indicators(s), big = i.vegetation[1] >= i.vegetation[0] * 1.3, thriving = Object.keys(s.species).every((k) => s.species[k] >= s.start.species[k] * 1.4) && s.water >= 80;
+  const i = indicators(s), big = i.vegetation[1] >= i.vegetation[0] + 30, thriving = Object.keys(s.species).every((k) => s.species[k] >= s.start.species[k] * 1.4) && s.water >= 80;
   return 1 + (big ? 1 : 0) + (thriving ? 1 : 0);
 }
 /* what the player has done under each conservation principle */

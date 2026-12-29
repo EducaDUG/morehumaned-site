@@ -1,6 +1,6 @@
 /* The valley in 3D: ground, river, trees that mature, buildings, people, wildlife, the founder on horseback and a hawk.
    It only reads the model (sim.js) and draws it; sync() is called whenever the model changes. */
-import { N, idx, inside, riverX } from "./sim.js?v=1";
+import { N, O, ROAD, idx, inside, riverX } from "./sim.js?v=2";
 
 export const CELL = 11, HALF = (N * CELL) / 2;
 export const centre = (x, y) => [(x + 0.5) * CELL - HALF, (y + 0.5) * CELL - HALF];
@@ -26,7 +26,7 @@ export function valley(S, sim) {
     if (d < 8) h -= (1 - clamp((d - 3.5) / 4.5, 0, 1)) * 2.2;
     return h;
   };
-  const SIZE = HALF * 2 + 150, SEG = 230;
+  const SIZE = HALF * 2 + 170, SEG = 250;
   const gg = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); gg.rotateX(-Math.PI / 2);
   const pos = gg.attributes.position, col = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) pos.setY(i, height(pos.getX(i), pos.getZ(i)));
@@ -37,13 +37,13 @@ export function valley(S, sim) {
   const tmp = new THREE.Color(), tmp2 = new THREE.Color();
   const toneOf = (cx, cy) => { if (!inside(cx, cy)) return tones.wild; const c = s.cells[idx(cx, cy)]; return c.b ? (c.b === "farm" ? tones.stump : c.b === "bridge" ? tones.road : tones.build) : tones[c.t] || tones.grass; };
   function paint() {
-    const hub = centre(6, 7), paths = []; s.cells.forEach((c, i) => { if (c.b && c.b !== "bridge" && c.b !== "hall") paths.push(centre(i % N, (i / N) | 0)); });
+    const hub = centre(6 + O, 7 + O), paths = []; s.cells.forEach((c, i) => { if (c.b && c.b !== "bridge" && c.b !== "hall") paths.push(centre(i % N, (i / N) | 0)); });
     const nearPath = (x, z) => { for (const [ax, az] of paths) { const ex = ax + 3, ez = az + 5, dx = hub[0] - ex, dz = hub[1] + 6 - ez, u = clamp(((x - ex) * dx + (z - ez) * dz) / (dx * dx + dz * dz || 1), 0, 1), w = Math.sin(u * 9) * 1.2; if (Math.hypot(x - ex - dx * u - w, z - ez - dz * u) < 1.5) return true; } return Math.hypot(x - hub[0], z - hub[1] - 6) < 6.5; };
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = pos.getZ(i), fx = (x + HALF) / CELL - 0.5, fz = (z + HALF) / CELL - 0.5, a = Math.floor(fx), b = Math.floor(fz);
       const wob = (hash(x, z) - 0.5) * 0.35, tx = clamp((fx - a - 0.5) * 2.2 + 0.5 + wob, 0, 1), tz = clamp((fz - b - 0.5) * 2.2 + 0.5 + wob, 0, 1);
       tmp.copy(toneOf(a, b)).lerp(toneOf(a + 1, b), tx); tmp2.copy(toneOf(a, b + 1)).lerp(toneOf(a + 1, b + 1), tx); tmp.lerp(tmp2, tz);
-      const roadZ = centre(0, 5)[1] + Math.sin(x * 0.05) * 1.1;
+      const roadZ = centre(0, ROAD)[1] + Math.sin(x * 0.05) * 1.1;
       if (Math.abs(z - roadZ) < 2.3) tmp.set(0xd2b486);
       const d = Math.abs(x - riverW(z)); if (d < 6.6) tmp.lerp(tmp2.set(d < 4.6 ? 0x6b6044 : 0xc9b684), 0.85);
       if (d > 7 && Math.abs(x) < HALF && Math.abs(z) < HALF && nearPath(x, z)) tmp.lerp(tmp2.set(0xb99a6a), 0.82);
@@ -68,13 +68,13 @@ export function valley(S, sim) {
   /* ---------- instanced vegetation ---------- */
   const inst = (geo, color, max, o) => { const m = new THREE.InstancedMesh(geo, M(color, o), max); m.count = 0; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; };
   const V = {
-    trunk: inst(new THREE.CylinderGeometry(0.22, 0.38, 1, 7), 0x6b4a2c, 1700), birchTrunk: inst(new THREE.CylinderGeometry(0.14, 0.24, 1, 7), 0xe8e4d8, 500),
-    oakA: inst(G_.leaf, 0x2f7d32, 1600), oakB: inst(G_.leaf, 0x4c9a36, 1600), oakC: inst(G_.leaf, 0x77ac3d, 900), birch: inst(G_.ball, 0xa6c94a, 900),
-    spruce: inst(new THREE.ConeGeometry(1, 1, 7), 0x1f5a42, 1400), stake: inst(G_.cyl, 0xdff0c8, 900), sprout: inst(G_.leaf, 0x9be05a, 900),
-    stump: inst(new THREE.CylinderGeometry(0.42, 0.55, 0.55, 8), 0xa47c4e, 700), log: inst(G_.cyl, 0x7a5532, 400),
-    grass: inst(new THREE.ConeGeometry(0.14, 0.8, 4), 0x79ad3c, 3800), reed: inst(new THREE.CylinderGeometry(0.06, 0.09, 1.8, 4), 0xb6b055, 1600),
-    tip: inst(G_.ball, 0x7a4a24, 700), white: inst(G_.ball, 0xffffff, 700), yellow: inst(G_.ball, 0xffd23f, 700), pink: inst(G_.ball, 0xff7fb0, 700),
-    boulder: inst(G_.rock, 0x9b9d94, 500), ore: inst(G_.rock, 0xb4603a, 200), clayl: inst(G_.rock, 0xcb7f4d, 200), bush: inst(G_.leaf, 0x357a3b, 800)
+    trunk: inst(new THREE.CylinderGeometry(0.22, 0.38, 1, 7), 0x6b4a2c, 4200), birchTrunk: inst(new THREE.CylinderGeometry(0.14, 0.24, 1, 7), 0xe8e4d8, 1200),
+    oakA: inst(G_.leaf, 0x2f7d32, 3600), oakB: inst(G_.leaf, 0x4c9a36, 3600), oakC: inst(G_.leaf, 0x77ac3d, 2400), birch: inst(G_.ball, 0xa6c94a, 1200),
+    spruce: inst(new THREE.ConeGeometry(1, 1, 7), 0x1f5a42, 2400), stake: inst(G_.cyl, 0xdff0c8, 900), sprout: inst(G_.leaf, 0x9be05a, 900),
+    stump: inst(new THREE.CylinderGeometry(0.42, 0.55, 0.55, 8), 0xa47c4e, 900), log: inst(G_.cyl, 0x7a5532, 400),
+    grass: inst(new THREE.ConeGeometry(0.14, 0.8, 4), 0x79ad3c, 7000), reed: inst(new THREE.CylinderGeometry(0.06, 0.09, 1.8, 4), 0xb6b055, 1600),
+    tip: inst(G_.ball, 0x7a4a24, 700), white: inst(G_.ball, 0xffffff, 1500), yellow: inst(G_.ball, 0xffd23f, 1500), pink: inst(G_.ball, 0xff7fb0, 1500),
+    boulder: inst(G_.rock, 0x9b9d94, 1200), ore: inst(G_.rock, 0xb4603a, 200), clayl: inst(G_.rock, 0xcb7f4d, 200), bush: inst(G_.leaf, 0x357a3b, 2200)
   };
   const d = new THREE.Object3D();
   const add = (m, x, y, z, sx, sy, sz, ry = 0, rz = 0) => { if (m.count >= m.instanceMatrix.count) return; d.position.set(x, y, z); d.scale.set(sx, sy, sz); d.rotation.set(0, ry, rz); d.updateMatrix(); m.setMatrixAt(m.count++, d.matrix); };
@@ -88,10 +88,11 @@ export function valley(S, sim) {
       const i = idx(x, y), c = s.cells[i], [cx, cz] = centre(x, y), R = (k) => hash(i + 1, k);
       const at = (k, spread = 0.9) => { const px = cx + (R(k) - 0.5) * CELL * spread, pz = cz + (R(k + 50) - 0.5) * CELL * spread; return [px, height(px, pz), pz]; };
       if (c.b) continue;
+      const far = x < O - 1 || y < O - 1 || x > O + 16 || y > O + 16;
       if (c.t === "native") {
         const age = shown[i];
-        for (let k = 0; k < 6; k++) {
-          const [px, h, pz] = at(k * 3), sz = sizeOf(age) * (0.75 + R(k + 7) * 0.5);
+        for (let k = 0; k < (far ? 3 : 6); k++) {
+          const [px, h, pz] = at(k * 3), sz = sizeOf(age) * (0.75 + R(k + 7) * 0.5) * (far ? 1.2 : 1);
           if (age < 5) { add(V.stake, px, h + 0.55, pz, 0.28, 1.1, 0.28); add(V.sprout, px, h + 0.5 + age * 0.1, pz, 0.32 + age * 0.05, 0.4 + age * 0.06, 0.32 + age * 0.05, R(k) * 6); continue; }
           if (R(k + 9) < 0.22) { add(V.birchTrunk, px, h + 2.1 * sz, pz, sz, 4.2 * sz, sz); add(V.birch, px, h + 4.9 * sz, pz, 1.25 * sz, 1.9 * sz, 1.25 * sz, R(k) * 6); }
           else {
@@ -100,7 +101,7 @@ export function valley(S, sim) {
           }
           if (sz > 0.5) trunks[i].push([px, pz, 0.6 * sz]);
         }
-        for (let k = 0; k < 4; k++) { const [px, h, pz] = at(k + 30); add(V.bush, px, h + 0.3, pz, 0.7 + R(k), 0.55, 0.7 + R(k), k); }
+        for (let k = 0; k < (far ? 1 : 4); k++) { const [px, h, pz] = at(k + 30); add(V.bush, px, h + 0.3, pz, 0.7 + R(k), 0.55, 0.7 + R(k), k); }
         if (age >= 62 && R(77) < 0.35) { const [px, h, pz] = at(88, 0.3); add(V.trunk, px, h + 4.5, pz, 3.4, 9, 3.4); for (let k = 0; k < 7; k++) add(k % 2 ? V.oakA : V.oakC, px + Math.cos(k) * 3.4, h + 9.5 + (k % 3) * 1.3, pz + Math.sin(k * 1.7) * 3.4, 3.4, 2.5, 3.4, k); trunks[i].push([px, pz, 1.5]); }
         if (age >= 40) { const [px, h, pz] = at(21, 0.7); add(V.log, px, h + 0.4, pz, 0.4, 3.2, 0.4, R(2) * 6, Math.PI / 2); }
       } else if (c.t === "plant") {   // the same tree in straight rows: you can see it is not a forest
@@ -113,7 +114,7 @@ export function valley(S, sim) {
         for (let k = 0; k < 44; k++) { const [px, h, pz] = at(k, 1); const hh = 0.6 + R(k + 3) * 0.6 * Math.min(1, 0.4 + shown[i] / 8); add(V.reed, px, h + 0.9 * hh, pz, 1, hh, 1, 0, (R(k) - 0.5) * 0.3); if (k % 5 === 0) add(V.tip, px, h + 1.9 * hh, pz, 0.14, 0.35, 0.14); }
         for (let k = 0; k < 8; k++) { const [px, h, pz] = at(k + 60); add(V.white, px, h + 0.35, pz, 0.22, 0.14, 0.22); }
       } else if (c.t === "grass" || c.t === "road") {
-        if (c.t === "grass") { for (let k = 0; k < 16; k++) { const [px, h, pz] = at(k, 1); add(V.grass, px, h + 0.3, pz, 1.2, 0.6 + R(k), 1.2, k); }
+        if (c.t === "grass") { for (let k = 0; k < (far ? 8 : 16); k++) { const [px, h, pz] = at(k, 1); add(V.grass, px, h + 0.3, pz, 1.2, 0.6 + R(k), 1.2, k); }
           for (let k = 0; k < 2; k++) { const [px, h, pz] = at(k + 120); add(k ? V.boulder : V.bush, px, h + (k ? 0.1 : 0.25), pz, k ? 0.5 : 0.8, k ? 0.35 : 0.6, k ? 0.5 : 0.8, R(k) * 6); }
           const bloom = (s.stats.eco || 50) > 60 ? 6 : (s.stats.eco || 50) > 45 ? 2 : 0; const fl = [V.white, V.yellow, V.pink][(R(91) * 3) | 0];
           for (let k = 0; k < bloom; k++) { const [px, h, pz] = at(k + 70, 0.8); add(fl, px, h + 0.45, pz, 0.2, 0.2, 0.2); } }
@@ -127,7 +128,7 @@ export function valley(S, sim) {
     /* forest beyond the town's land, so the valley never ends in bare ground */
     for (let k = 0; k < 420; k++) {
       const side = k % 4, a = hash(k, 1) * (HALF * 2 + 90) - HALF - 45, out = HALF + 5 + hash(k, 2) * 55, x = side < 2 ? a : side === 2 ? out : -out, z = side === 0 ? out : side === 1 ? -out : a;
-      if (Math.abs(x - riverW(z)) < 9 || Math.abs(z - centre(0, 5)[1]) < 6) continue; const h = height(x, z), sz = 0.8 + hash(k, 3) * 0.8;
+      if (Math.abs(x - riverW(z)) < 9 || Math.abs(z - centre(0, ROAD)[1]) < 6) continue; const h = height(x, z), sz = 0.8 + hash(k, 3) * 0.8;
       if (k % 3) { add(V.trunk, x, h + 1.2 * sz, z, sz, 2.4 * sz, sz); add(k % 2 ? V.oakA : V.oakB, x, h + 3.5 * sz, z, 2.4 * sz, 2 * sz, 2.4 * sz, k); } else { add(V.spruce, x, h + 3 * sz, z, 1.6 * sz, 6 * sz, 1.6 * sz); }
     }
     for (const m of Object.values(V)) m.instanceMatrix.needsUpdate = true;
@@ -196,7 +197,7 @@ export function valley(S, sim) {
     part("rock", [0x8f9186, 0xa7a495, 0x767a72][k % 3], r, r * 0.65, r * 0.9, x, k % 3 ? height(x, z) + r * 0.3 : -1.25, z, scene).rotation.set(k, k * 2, 0);
     if (!(k % 3)) { const f = new THREE.Mesh(new THREE.TorusGeometry(r * 1.05, r * 0.22, 5, 12), foam); f.rotation.x = -Math.PI / 2; f.position.set(x, -1.05, z + r * 0.3); scene.add(f); foams.push(f); } }
   { /* the old stone bridge where the trade road crosses */
-    const z = centre(0, 5)[1], x = riverW(z), g = group(x, 0, z);
+    const z = centre(0, ROAD)[1], x = riverW(z), g = group(x, 0, z);
     for (let k = -5; k <= 5; k++) { const u = k / 5, y = 1.7 * (1 - u * u) + 0.1; block(stone(0xb0a690, 1, 1), 1.55, 0.6, 5, k * 1.45, y, 0, g).rotation.z = -u * 0.42; for (const d of [-2.4, 2.4]) block(stone(0x9a927e, 1, 1), 1.55, 0.9, 0.45, k * 1.45, y + 0.65, d, g).rotation.z = -u * 0.42; }
     for (const px of [-5.6, 5.6]) block(stone(0x8a8272, 1, 1), 2, 3, 5.6, px, -0.5, 0, g);
   }
@@ -298,13 +299,14 @@ export function valley(S, sim) {
   const pinTex = (draw) => tex((x) => { x.clearRect(0, 0, 128, 128); x.fillStyle = "#123a28"; x.strokeStyle = "#8dffc4"; x.lineWidth = 6; x.beginPath(); x.arc(64, 52, 46, 0.72 * Math.PI, 0.28 * Math.PI); x.lineTo(64, 124); x.closePath(); x.fill(); x.stroke(); x.fillStyle = "#eafff3"; draw(x); });
   const paw = pinTex((x) => { x.beginPath(); x.ellipse(64, 66, 19, 15, 0, 0, 7); x.fill(); [[38, 46], [53, 30], [75, 30], [90, 46]].forEach(([a, b]) => { x.beginPath(); x.ellipse(a, b, 8, 11, 0, 0, 7); x.fill(); }); });
   const pins = []; for (let k = 0; k < 3; k++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: paw, depthTest: false })); p.scale.set(7, 7, 1); p.renderOrder = 20; corridor.add(p); pins.push(p); }
+  const sheet = new THREE.InstancedMesh(tileGeo, glow, N * N), border = new THREE.InstancedMesh(G_.box, rim, N * N * 2), o = new THREE.Object3D(); sheet.frustumCulled = border.frustumCulled = false; corridor.add(sheet, border);
   let lit = "";
   function drawCorridor() {
-    const key = s.nets.join(); if (key === lit) return; lit = key;
-    for (let k = corridor.children.length - 1; k >= 0; k--) if (corridor.children[k].isMesh) corridor.remove(corridor.children[k]);
+    const key = s.nets.join(); if (key === lit) return; lit = key; let n = 0, m = 0;
     const on = new Set(s.nets);
-    for (const i of s.nets) { const x = i % N, y = (i / N) | 0, [cx, cz] = centre(x, y), m = new THREE.Mesh(tileGeo, glow); m.position.set(cx, Math.max(0, height(cx, cz)) + 1.4, cz); corridor.add(m);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!inside(x + dx, y + dy) || !on.has(idx(x + dx, y + dy))) { const e = new THREE.Mesh(G_.box, rim); e.scale.set(dx ? 0.45 : CELL, 0.45, dx ? CELL : 0.45); e.position.set(cx + (dx * CELL) / 2, m.position.y, cz + (dy * CELL) / 2); corridor.add(e); } }
+    for (const i of s.nets) { const x = i % N, y = (i / N) | 0, [cx, cz] = centre(x, y), h = Math.max(0, height(cx, cz)) + 1.4; o.position.set(cx, h, cz); o.scale.set(1, 1, 1); o.updateMatrix(); sheet.setMatrixAt(n++, o.matrix);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!inside(x + dx, y + dy) || !on.has(idx(x + dx, y + dy))) { o.position.set(cx + (dx * CELL) / 2, h, cz + (dy * CELL) / 2); o.scale.set(dx ? 0.45 : CELL, 0.45, dx ? CELL : 0.45); o.updateMatrix(); border.setMatrixAt(m++, o.matrix); } }
+    sheet.count = n; border.count = m; sheet.instanceMatrix.needsUpdate = border.instanceMatrix.needsUpdate = true;
     pins.forEach((p, k) => { const i = s.nets[((k + 0.5) / 3 * s.nets.length) | 0]; p.visible = i !== undefined; if (p.visible) { const [cx, cz] = centre(i % N, (i / N) | 0); p.position.set(cx, 15, cz); } });
   }
 
@@ -315,7 +317,7 @@ export function valley(S, sim) {
   function tick(dt, t) {
     water.t.value = t;
     let grew = false; s.cells.forEach((c, i) => { const want = c.age; if (Math.abs(shown[i] - want) > 0.05) { if (want < shown[i]) shown[i] = want; else shown[i] = Math.min(want, shown[i] + dt * 2.2); grew = true; } });
-    if (grew && (tick.at || 0) < t) { vegetate(); tick.at = t + 0.12; }
+    if (grew && (tick.at || 0) < t) { vegetate(); tick.at = t + 0.4; }
     blocks.forEach((b) => { if (b.rise) { b.g.scale.y = Math.min(1, b.g.scale.y + dt * 1.6); if (b.g.scale.y >= 1) b.rise = false; } });
     spin.forEach((h) => (h.rotation.z += dt * 7)); vanes.rotation.z += dt * 0.5; fallsU.t.value = t; foams.forEach((f, k) => f.scale.setScalar(1 + Math.sin(t * 3 + k) * 0.09));
     puffs.forEach((p, k) => { const src = smoke[k % Math.max(1, smoke.length)]; p.m.visible = !!src; if (!src) return; p.t = (p.t + dt * 0.3) % 1; p.m.position.set(src.g.position.x + src.x + Math.sin(t + k) * 0.4 + p.t * 2.4, src.g.position.y + src.y + p.t * 5, src.g.position.z + src.z); p.m.scale.setScalar(0.25 + p.t * 0.9); });
@@ -327,7 +329,7 @@ export function valley(S, sim) {
     const walk = (o, sp, road) => { o.t = (o.t + dt * sp) % 2; const u = o.t < 1 ? o.t : 2 - o.t, x = lerp(o.a[0], o.b[0], u) + (road ? 3 : 4), z = lerp(o.a[1], o.b[1], u) + 4, px = o.g.position.x, pz = o.g.position.z; o.g.position.set(x, Math.max(0, height(x, z)), z); o.g.rotation.y = Math.atan2(x - px, z - pz); };
     folk.forEach((f, k) => { walk(f, 0.06 * f.sp); (f.g.userData.legs || []).forEach((l, j) => (l.rotation.x = Math.sin(t * 8 + j * Math.PI + k) * 0.6)); });
     carts.forEach((c) => walk(c, 0.07, true));
-    const nb = Math.round(clamp((s.stats.eco - 40) / 4, 0, 14)); flock.forEach((b, k) => { b.visible = k < nb; const u = t * 0.16 + (k % 7) * 0.09 + (k > 6 ? 3 : 0); b.position.set(Math.cos(u) * 52, 26 + (k % 3) * 1.6 + (k > 6 ? 8 : 0), Math.sin(u) * 40 - (k > 6 ? 30 : 0)); b.rotation.y = -u; b.userData.w.forEach((w, j) => (w.rotation.z = Math.sin(t * 7 + k) * (j ? -0.6 : 0.6))); });
+    const nb = Math.round(clamp((s.stats.eco - 40) / 4, 0, 14)); flock.forEach((b, k) => { b.visible = k < nb; const u = t * 0.16 + (k % 7) * 0.09 + (k > 6 ? 3 : 0); b.position.set(Math.cos(u) * 90, 30 + (k % 3) * 1.6 + (k > 6 ? 12 : 0), Math.sin(u) * 70 - (k > 6 ? 45 : 0)); b.rotation.y = -u; b.userData.w.forEach((w, j) => (w.rotation.z = Math.sin(t * 7 + k) * (j ? -0.6 : 0.6))); });
     for (let k = bits.length - 1; k >= 0; k--) { const b = bits[k]; b.life -= dt; b.vy -= dt * 16; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; b.m.rotation.x += dt * 9; b.m.rotation.y += dt * 7; if (b.life <= 0) { scene.remove(b.m); bits.splice(k, 1); } }
     for (let k = falling.length - 1; k >= 0; k--) { const f = falling[k]; f.t += dt; f.g.rotation.z = Math.min(Math.PI / 2, f.t * f.t * 1.6); if (f.t > 1.8) { scene.remove(f.g); falling.splice(k, 1); } }
     arrow.position.y = 12 + Math.sin(t * 4) * 1.2; arrow.rotation.y = t * 2;
