@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import * as M from "./sim.js";
+const W = M.SWING.w;
+assert.ok(!M.inWindow(0.1) && M.inWindow(Math.PI / W) && !M.inWindow(1.8 * Math.PI / W));
+assert.ok(M.inWindow((Math.PI * 3) / W), "the window comes round again");
+assert.equal(M.netFlow(M.outside(0, 6)), -1);
+assert.equal(M.netFlow(M.outside(6, 6)), 0);
+assert.equal(M.outside(2, 2), 1.5);
+let f = [0, 0, 0]; for (let i = 0; i < 9; i++) f = M.pour("pads", f, i % 3, 1);
+assert.deepEqual(f, [2, 2, 2]); assert.ok(M.firm("pads", f));
+assert.deepEqual(M.pour("pads", f, 0, 1), f, "never more than balance");
+assert.ok(!M.firm("tall", [4]) && M.firm("tall", [6]));
+assert.equal(M.massChange(1.5), 0); assert.equal(M.mass(0), 11); assert.equal(M.mass(3), 9);
+assert.equal(M.saltAt(M.laneX(1.5)), 1.5);
+assert.ok(M.spread(M.SCOUTS.sweet) > M.spread(M.SCOUTS.potato));
+assert.ok(!M.canSplit({ copied: true, left: 1, right: 0 }) && M.canSplit({ copied: true, left: 1, right: 1 }));
+assert.deepEqual(M.repairOrder("both"), [0, 5, 1, 4, 2, 3]);
+console.log("seam sim ok");

@@ -155,7 +155,7 @@
       "wave-run",
       "fraction-delivery",
       "hive-management", "canopy-glide-experiment",
-      "set-piece-physics", "echo-song-voyage", "bank-and-fold-flight"
+      "set-piece-physics", "echo-song-voyage", "bank-and-fold-flight", "grapple-and-mend"
     ]
   },
   "games": [
@@ -1399,6 +1399,7 @@
       "logo": "plaza-mayor"
     },
     {"id": "reef-that-sings", "name": {"en": "The Reef That Sings", "es": "El arrecife que canta"}, "blurb": {"en": "Skipper a little hydrofoil through a storm, follow a giant manta, learn the song of the buoys and bring a broken reef back to life.", "es": "Pilota un pequeño hidroala en plena tormenta, sigue a una manta gigante, aprende la canción de las boyas y devuelve la vida a un arrecife roto."}, "status": "live", "genre": "sea", "vehicle": "hydrofoil", "subjects": ["biology", "science"], "fromAge": 12, "ageBands": ["lower-secondary", "secondary"], "pathways": ["any"], "mechanic": "echo-song-voyage", "minutes": 20, "devices": ["phone", "tablet", "computer"], "logo": "reef-that-sings"},
+    {"id": "seam-riders", "name": {"en": "Seam Riders", "es": "Jinetes de la costura"}, "blurb": {"en": "Swing across a knitted model of living tissue as a little felt robot: feed plant cells with light, balance salt and water, copy and split cells, and weave the bridge back.", "es": "Balancéate por un modelo tejido de tejido vivo como un pequeño robot de fieltro: da luz a las células vegetales, equilibra sal y agua, copia y divide células y teje de nuevo el puente."}, "status": "live", "genre": "adventure", "vehicle": "grapple", "subjects": ["biology", "science"], "fromAge": 12, "ageBands": ["lower-secondary", "secondary"], "pathways": ["any"], "mechanic": "grapple-and-mend", "minutes": 20, "devices": ["phone", "tablet", "computer"], "logo": "seam-riders"},
     {"id": "lumen-drift", "name": {"en": "Lumen Drift", "es": "Deriva de luz"}, "blurb": {"en": "Fly a glass glider through a giant model of a cell: bank through the membrane, carry food to a mitochondrion, glide in sunlight and squeeze through a narrow vessel.", "es": "Pilota un planeador de cristal por un modelo gigante de célula: cruza la membrana, lleva comida a una mitocondria, planea al sol y cuélate por un vaso estrecho."}, "status": "live", "genre": "flying", "vehicle": "glass glider", "subjects": ["biology", "science"], "fromAge": 12, "ageBands": ["lower-secondary", "secondary"], "pathways": ["any"], "mechanic": "bank-and-fold-flight", "minutes": 5, "devices": ["phone", "tablet", "computer"], "logo": "lumen-drift"},
     {
       "id": "canopy-courier",
