@@ -1,5 +1,5 @@
 /* The commentator's lines that name a team, in Diego's voice. tools/voice-lines.mjs reads all of them for recording. */
-import { TEAMS, PITCH } from "./sim.js?v=11";
+import { TEAMS, PITCH, HANDS } from "./sim.js?v=12";
 
 const THE = ["USA", "UAE", "PHI"];
 const en = (t) => (THE.includes(t.id) ? "the " : "") + t.en, cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -30,8 +30,9 @@ export const CHAT = {
   drawHard: [["A giant! Be brave.", "¡Un gigante! Valentía."], ["The toughest test.", "La prueba más dura."]],
   drawEven: [["This will be close.", "Esto estará muy igualado."], ["Nothing between you.", "Fuerzas muy parejas."]],
   drawEasy: [["A golden chance!", "¡Una oportunidad de oro!"], ["Do not relax yet.", "Sin confiarse."]],
+  furious: [["What a controversial call!", "¡Qué decisión tan polémica!"], ["The players are furious!", "¡Los jugadores están furiosos!"], ["Nobody agrees on that.", "Nadie se pone de acuerdo."], ["They will argue all week.", "Se discutirá toda la semana."], ["The referee stands firm.", "El árbitro no cede."]],
   kickoff: [["Here we go!", "¡Allá vamos!"], ["The ball is rolling.", "Ya rueda el balón."], ["Eyes on the game.", "Atentos al juego."]],
   late: [["Final minutes now!", "¡Últimos minutos!"], ["Hearts are racing.", "Corazones a mil."], ["One last push!", "¡Un último esfuerzo!"]],
   half: [["Time to breathe.", "A tomar aire."], ["Plenty to talk about.", "Hay mucho que comentar."]],
 };
-export const LINES = [...TEAMS.flatMap((t) => Object.values(CALLS).map((f) => f(t))), ...Object.values(CHAT).flat(), ...PITCH.map((p) => p.q)];
+export const LINES = [...TEAMS.flatMap((t) => Object.values(CALLS).map((f) => f(t))), ...Object.values(CHAT).flat(), ...PITCH.map((p) => p.q), ...HANDS.map((h) => h.why)];

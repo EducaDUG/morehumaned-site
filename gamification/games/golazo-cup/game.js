@@ -4,8 +4,8 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
-import * as M from "./sim.js?v=11";
-import { CALLS, CHAT } from "./commentary.js?v=12";
+import * as M from "./sim.js?v=12";
+import { CALLS, CHAT } from "./commentary.js?v=13";
 import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=9";
 
 const G = createGame({ id: "golazo-cup", name: { en: "Golazo Global Cup", es: "Golazo Copa Mundial" }, levels: 4 });
@@ -19,6 +19,9 @@ const SAY = {
     var: () => L("VAR check! The referee goes to the screen.", "¡Revisión del VAR! El árbitro va a la pantalla."),
     varPen: () => L("It's inside the area. Penalty!", "Es dentro del área. ¡Penalti!"),
     varFk: () => L("Outside the area. Free kick.", "Fuera del área. Tiro libre."),
+  handVar: () => L("Handball? The referee goes to the screen.", "¿Mano? El árbitro va a la pantalla."),
+  handPen: () => L("Handball! It is a penalty.", "¡Mano! Es penalti."),
+  handNo: () => L("No handball. Play on.", "No hay mano. Sigan."),
   welcome: () => L("Welcome to the Golazo Global Cup. Choose your national team.", "Bienvenido a la Copa Golazo. Elige tu selección nacional."),
   speed: () => L("Speed says how fast the ball goes, for example twenty five metres per second.", "La rapidez dice lo rápido que va el balón, por ejemplo veinticinco metros por segundo."),
   velocity: () => L("Velocity is speed with a direction. Change either one and the velocity changes.", "La velocidad es rapidez con dirección. Si cambias una de las dos, cambia la velocidad."),
@@ -736,6 +739,7 @@ function boot() {
   async function eventRun(e) {
     if (e.k === "card") return showCard(e.side, e.colour);
     if (e.k === "maths") return maths();
+    if (e.k === "hand") { if (await handScene(e)) await eventRun({ k: "pen", side: e.side }); return; }
     if (e.k === "attack") return attack(e.side, e.side === "you" ? M.runChance(m) : M.attackChance(m));
     return e.side === "you" ? ourKick(e) : theirKick(e);
   }
@@ -781,9 +785,8 @@ function boot() {
     if (check) await varCheck(s, x, dist, pen, overturned, where, run);
     victim.body.rotation.x = foul.body.rotation.x = 0; victim.body.position.y = foul.body.position.y = 0; victim.pose("stand"); foul.pose("stand");
   }
-  async function varCheck(s, x, dist, pen, overturned, where, run) {
-    tune("var"); say(SAY.var); banner("📺 VAR", T("Was it inside the area?", "¿Fue dentro del área?"), 2.2);
-    /* the referee runs to the screen on the touchline */
+  /* the referee runs to the screen beside the pitch */
+  async function toScreen(s, x, dist) {
     const side = x >= 0 ? 1 : -1, screen = new THREE.Group(); scene.add(screen);
     const box = (w, h, d, c, y, o = {}) => { const mm = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, ...o })); mm.position.y = y; screen.add(mm); return mm; };
     box(0.12, 1.1, 0.12, 0x222831, 0.55); box(1.3, 0.85, 0.1, 0x10141f, 1.55); box(1.16, 0.72, 0.12, 0x2f6bff, 1.55, { emissive: 0x1d4ed8 });
@@ -792,6 +795,77 @@ function boot() {
     const goal = WP(s, side * 35.4, 0, dist + 2);
     await anim(1.9, (f, dt) => { go(ref, goal[0], goal[2], 5, dt); shot([ref.g.position.x - (sp[0] - from[0]) * 0.5, 2.4, ref.g.position.z + 4.5], [sp[0], 1.3, sp[2]], 3); });
     ref.pose("stand"); face(ref, sp[0], sp[2]);
+    return { side, screen };
+  }
+  /* a shot strikes an arm in the area. Returns true when a penalty is given */
+  async function handScene(e) {
+    const s = dirOf(e.side), h = M.HANDS.find((x) => x.id === e.id), any = (l) => l[Math.floor(rng() * l.length)];
+    const x = (rng() - 0.5) * 14, dist = 9 + rng() * 4, shooter = any(onPitch(e.side).slice(6)), man = any(onPitch(other(e.side)).slice(1, 6));
+    const hit = at(s, x, dist), from = at(s, x + (rng() - 0.5) * 4, dist + h.metres);
+    [...onPitch("you"), ...onPitch("opp"), ref].forEach((p, i) => {
+      if (p === shooter || p === man || Math.hypot(p.g.position.x - hit.x, p.g.position.z - hit.z) > 7 + h.metres * 0.6) return;
+      const a = i * 2.4; p.g.position.set(clamp(hit.x + Math.cos(a) * (10 + (i % 4)), -33, 33), 0, clamp(hit.z + Math.sin(a) * (10 + (i % 4)), -51, 51)); face(p, hit.x, hit.z); p.pose("stand");
+    });
+    put(shooter, from.x, from.z, hit.x, hit.z); put(man, hit.x, hit.z, from.x, from.z); shooter.body.rotation.x = man.body.rotation.x = 0; man.pose("stand"); play.fly = null;
+    const arm = man.limbs.L, lift = { in: 0.06, half: 0.62, out: 1.5, high: 2.55 }[h.arm];
+    const pose = () => { arm.sh.rotation.set(0, 0, arm.sx * lift); arm.el.rotation.x = -0.1; };
+    pose(); man.g.updateWorldMatrix(true, true);
+    const sh = arm.sh.getWorldPosition(new THREE.Vector3()), el = arm.el.getWorldPosition(new THREE.Vector3()), touch = el.clone().addScaledVector(el.clone().sub(sh), h.arm === "in" ? 0.2 : 0.5);
+    const start = new THREE.Vector3(from.x, 0.13, from.z).lerp(new THREE.Vector3(hit.x, 0.13, hit.z), 0.06), side = x >= 0 ? -1 : 1;
+    /* from just behind the shooter, so both players are in the picture on a tall phone too */
+    const back = new THREE.Vector3(start.x - hit.x, 0, start.z - hit.z).normalize(), wing = new THREE.Vector3(back.z, 0, -back.x);
+    const eye = hit.clone().addScaledVector(back, h.metres + 5.5).addScaledVector(wing, 2.6 * side * s), mid = hit.clone().lerp(start, 0.25);
+    const view = () => shot([eye.x, 3, eye.z], [mid.x, 0.9, mid.z], 4);
+    const flight = async (slow, look) => {
+      ball.position.copy(start);
+      await anim(0.6 * slow, (f) => { shooter.pose("kick", f * 0.45); pose(); look(f); });
+      thud(20);
+      await anim((h.metres / h.speed) * 1.3 * slow, (f) => { shooter.pose("kick", 0.45 + f * 0.55); pose(); ball.position.lerpVectors(start, touch, f); ball.position.y += Math.sin(f * Math.PI) * 0.25; look(f); });
+    };
+    cut([eye.x, 3.2, eye.z], [mid.x, 0.9, mid.z]);
+    await flight(1, view); thud(12); sound("ooh", 0.8);
+    const after = touch.clone().add(new THREE.Vector3((rng() - 0.5) * 2.4, 0, (from.z - hit.z) * 0.18)); after.y = 0.13;
+    await anim(0.6, (f) => { pose(); ball.position.lerpVectors(touch, after, f); ball.position.y += Math.sin(f * Math.PI) * 0.35; onPitch(e.side).slice(6).forEach((p) => p !== shooter && p.g.position.distanceTo(man.g.position) < 16 && p.pose("cheer", now + p.num)); });
+    whistle(e.first ? 2 : 1); banner(e.first ? T("PENALTY!", "¡PENALTI!") : T("Play on!", "¡Sigan!"), T("Handball? The players appeal…", "¿Mano? Los jugadores reclaman…"), 1.8, ""); await wait(1.8);
+    /* VAR: the replay, slowed right down, with the arm ringed */
+    tune("var"); say(SAY.handVar); banner("📺 VAR", T("Was it handball?", "¿Fue mano?"), 2.2);
+    const { screen } = await toScreen(s, x, dist);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.028, 8, 36), new THREE.MeshBasicMaterial({ color: 0xff3d68, depthTest: false })); ring.position.copy(touch); ring.renderOrder = 8;
+    put(man, hit.x, hit.z, from.x, from.z);
+    const facing = new THREE.Vector3(from.x - hit.x, 0, from.z - hit.z).normalize(), across = new THREE.Vector3(facing.z, 0, -facing.x);
+    const close = (k) => { const p = new THREE.Vector3(hit.x, 1.75, hit.z).addScaledVector(facing, k).addScaledVector(across, side * s * -2); shot([p.x, p.y, p.z], [(hit.x + touch.x) / 2, 1.3, (hit.z + touch.z) / 2], 4); };
+    cut([hit.x + facing.x * 4.5, 1.8, hit.z + facing.z * 4.5], [hit.x, 1.3, hit.z]);
+    const secs = h.metres / h.speed, time = secs < 0.15 ? T("a tenth of a second to react", "una décima de segundo para reaccionar") : secs < 0.3 ? T("a fifth of a second to react", "una quinta parte de segundo para reaccionar") : T("half a second to react", "medio segundo para reaccionar");
+    banner(T("REPLAY", "REPETICIÓN"), T("Slow motion", "Cámara lenta"), 2); await flight(4, () => close(4.2));
+    scene.add(ring); banner(`${h.metres} m · ${h.speed} m/s`, time, 3);
+    await anim(3, (f) => { pose(); ring.lookAt(camera.position); ring.scale.setScalar(1 + Math.sin(f * 24) * 0.12); close(4.2 - f * 1.6); });
+    scene.remove(ring);
+    put(ref, ref.g.position.x, ref.g.position.z, hit.x, hit.z); cut([ref.g.position.x + Math.sin(ref.g.rotation.y) * 3.4, 1.9, ref.g.position.z + Math.cos(ref.g.rotation.y) * 3.4], [ref.g.position.x, 1.3, ref.g.position.z]);
+    await anim(0.6, (f) => ref.pose("card", f));
+    const changed = e.first !== e.pen;
+    tune("reveal"); whistle(e.pen ? 2 : 1); sound("ooh", 1); cheer(1.4);
+    banner(e.pen ? T("PENALTY!", "¡PENALTI!") : T("NO PENALTY", "NO ES PENALTI"), h.why[G.lang === "es" ? 1 : 0] + (changed ? T(" VAR changes the call!", " ¡El VAR cambia la decisión!") : ""), 3, e.pen === (e.side === "you") ? "good" : "bad");
+    const why = () => h.why[G.lang === "es" ? 1 : 0];
+    if (h.hot || changed) say(e.pen ? SAY.handPen : SAY.handNo, why, react("furious")); else say(e.pen ? SAY.handPen : SAY.handNo, why);
+    await wait(2.6);
+    /* the side that lost the argument surrounds the referee */
+    if (h.hot || changed) {
+      const losers = onPitch(e.pen ? other(e.side) : e.side).slice(1, 6), r = ref.g.position;
+      losers.forEach((p, i) => { const a = -1.3 + i * 0.65 + ref.g.rotation.y; p.g.position.set(r.x + Math.sin(a) * 6, 0, r.z + Math.cos(a) * 6); face(p, r.x, r.z); });
+      banner(T("CONTROVERSY!", "¡POLÉMICA!"), T("The players surround the referee", "Los jugadores rodean al árbitro"), 2.8, "bad"); tone(150, 0.9, 0.12, "sawtooth", 0, 90); sound("ooh", 1);
+      await anim(2.8, (f, dt) => {
+        losers.forEach((p, i) => { const a = -1.3 + i * 0.65 + ref.g.rotation.y, tx = r.x + Math.sin(a) * 1.5, tz = r.z + Math.cos(a) * 1.5; if (go(p, tx, tz, 4.5, dt) < 0.2) { face(p, r.x, r.z); p.pose("cheer", now * 1.4 + i); } });
+        face(ref, r.x + Math.sin(ref.g.rotation.y + Math.sin(now * 3) * 0.3), r.z + Math.cos(ref.g.rotation.y));
+        shot([r.x + Math.sin(f * 1.6 - 0.8) * 6, 4.2, r.z + Math.cos(f * 1.6 - 0.8) * 6], [r.x, 1.2, r.z], 3);
+      });
+    }
+    scene.remove(screen); ref.pose("stand"); man.pose("stand");
+    return e.pen;
+  }
+  async function varCheck(s, x, dist, pen, overturned, where, run) {
+    tune("var"); say(SAY.var); banner("📺 VAR", T("Was it inside the area?", "¿Fue dentro del área?"), 2.2);
+    /* the referee runs to the screen on the touchline */
+    const { side, screen } = await toScreen(s, x, dist);
     /* the replay, from above, with the line of the area lit */
     const line = new THREE.Mesh(new THREE.BoxGeometry(40.32, 0.04, 0.16), new THREE.MeshBasicMaterial({ color: 0xffe14a })); line.position.set(...WP(s, 0, 0.05, 16.5)); scene.add(line);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.62, 30), new THREE.MeshBasicMaterial({ color: 0xff3d68, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(...WP(s, x, 0.07, dist));
@@ -956,8 +1030,9 @@ function boot() {
   /* ---------- the draw: officials, the glass bowl, a name on a card ---------- */
   /* your shirt for the next match: the real home or away colours */
   const swatch = (k) => `<i style="background:${k.pat && k.pat[0] === "v" ? `repeating-linear-gradient(90deg,${k.kit} 0 4px,${k.pat[1]} 4px 8px)` : k.pat && k.pat[0] === "h" ? `repeating-linear-gradient(0deg,${k.kit} 0 4px,${k.pat[1]} 4px 8px)` : k.kit};border-bottom:8px solid ${k.shorts}"></i>`;
+  let kitView = null;
   const kitPicker = () => { const t = M.team(cup.you), on = store.get("kit") === "away" ? "away" : "home"; return `<div class="gz-kits" role="group">${["home", "away"].map((c) => `<button type="button" data-kit="${c}" aria-pressed="${c === on}">${swatch(t[c])}<span>${c === "home" ? T("Home kit", "Local") : T("Away kit", "Visitante")}</span></button>`).join("")}</div>`; };
-  addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-kit]"); if (!b) return; store.set("kit", b.dataset.kit); b.parentElement.querySelectorAll("[data-kit]").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
+  addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-kit]"); if (!b) return; store.set("kit", b.dataset.kit); b.parentElement.querySelectorAll("[data-kit]").forEach((x) => x.setAttribute("aria-pressed", x === b)); if (kitView) kitView(); });
   async function draw() {
     reset(); crowdMode(false); clearPlayers();
     const rival = M.team(M.opponentOf(cup)), you = M.team(cup.you); W.dress(you, rival);
@@ -1073,7 +1148,22 @@ function boot() {
     /* 5. the matchup */
     framing = S.aspect < 1.3 ? null : { x: S.w * 0.2, y: 0 }; dim(1); banner("");
     const stars = (t) => "★".repeat(Math.max(1, Math.round((t.rating - 40) / 11)));
-    await press(`<p class="gz-kicker">${M.ROUNDS[cup.round][G.lang]}</p><div class="gz-vs"><div>${flag(you)}<b>${nm(you)}</b><small>${stars(you)}</small></div><em>VS</em><div>${flag(rival)}<b>${nm(rival)}</b><small>${stars(rival)}</small></div></div>${kitPicker()}${ties.length > 1 ? `<div class="gz-ties">${ties.slice(1).map((t) => tie(t)).join("")}</div>` : ""}<button type="button" class="gz-go" data-v="go">▶ ${T("Play the match", "Jugar el partido")}</button>`);
+    /* both sides stand on the stage in the shirts they will really wear; yours changes as you choose */
+    slab.visible = halo.visible = false; hosts.forEach((p) => (p.g.visible = false)); g.children.forEach((o) => { if (o.position.z === 0.4) o.visible = false; }); balls.forEach((b) => (b.visible = false));
+    let pair = [], turnUp = 0;
+    const dressUp = (again) => {
+      const choice = store.get("kit") === "away" ? "away" : "home", k = M.matchKits(you, rival, choice);
+      pair.forEach((p) => p.remove());
+      pair = [footballer(you, 9, 11, k.you), footballer(rival, 9, 4, k.opp)]; pair.forEach((p, i) => p.g.position.set(i ? 0.85 : -0.85, 0.34, 1.7));
+      extras = [...hosts, ...pair]; turnUp = again ? 1 : 0;
+      const note = ui.querySelector("#kn"); if (note) note.textContent = k.you === you[choice] ? "" : T("Colours clash, so you will wear the other kit.", "Los colores se confunden: usarás el otro uniforme.");
+    };
+    kitView = () => dressUp(true);
+    task((dt) => { if (stage !== g) return true; turnUp = Math.max(0, turnUp - dt * 1.1); pair.forEach((p, i) => (p.g.rotation.y = (i ? -0.25 : 0.25) + Math.sin(now * 0.9) * 0.35 + (i ? 0 : turnUp * turnUp * Math.PI * 2))); });
+    const chosen = press(`<p class="gz-kicker">${M.ROUNDS[cup.round][G.lang]}</p><div class="gz-vs"><div>${flag(you)}<b>${nm(you)}</b><small>${stars(you)}</small></div><em>VS</em><div>${flag(rival)}<b>${nm(rival)}</b><small>${stars(rival)}</small></div></div>${kitPicker()}${ties.length > 1 ? `<div class="gz-ties">${ties.slice(1).map((t) => tie(t)).join("")}</div>` : ""}<button type="button" class="gz-go" data-v="go">▶ ${T("Play the match", "Jugar el partido")}</button>`);
+    ui.querySelector(".gz-kits").insertAdjacentHTML("afterend", `<p id="kn" class="gz-rule"></p>`);
+    dressUp(false); frameShape({ c: [0, 1.3, 1.7], w: 2.9, h: 2.1, deep: 0, up: 0.07 });
+    await chosen; kitView = null; pair.forEach((p) => p.remove());
     cleanup(); cleanup = null; scene.remove(g); extras = []; hosts.forEach((p) => p.remove()); stage = null;
   }
 
@@ -1173,6 +1263,10 @@ function boot() {
       reset(); crowdMode(true); cup = M.newCup("ESP", rng); m = M.newMatch("ESP", "ARG", 0, rng); stats = { best: 0 };
       teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; hud.last = ""; clock = 22; board(); W.cover(covered);
       const half = M.PITCH.find((p) => p.id === id).half; m.period = half; period = null; store.set("asked", M.PITCH.filter((p) => p.half === half && p.id !== id).map((p) => p.id)); maths();
+    },
+    hand(id, side = "you", first) {
+      reset(); crowdMode(true); cup = M.newCup("ESP", rng); m = M.newMatch("ESP", "ARG", 0, rng); stats = { best: 0 }; teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; hud.last = ""; clock = 70; m.period = 1; board(); W.cover(false);
+      const e = M.handball(rng, side); e.id = id; const h = M.HANDS.find((x) => x.id === id); e.pen = h.hot ? true : h.pen; e.first = first ?? !e.pen; window.__hand = null; handScene(e).then((r) => (window.__hand = r));
     },
     var(covered = false) { W.cover(covered); return this.foul(true, true); },
     match(you, opp, covered) { reset(); cup = M.newCup(you, rng); const i = cup.alive.indexOf(M.opponentOf(cup)), j = cup.alive.indexOf(opp); if (j >= 0) [cup.alive[i], cup.alive[j]] = [cup.alive[j], cup.alive[i]]; match(covered); },
