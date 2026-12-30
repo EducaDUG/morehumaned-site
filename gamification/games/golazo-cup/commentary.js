@@ -1,5 +1,5 @@
 /* The commentator's lines that name a team, in Diego's voice. tools/voice-lines.mjs reads all of them for recording. */
-import { TEAMS, PITCH } from "./sim.js?v=10";
+import { TEAMS, PITCH } from "./sim.js?v=11";
 
 const THE = ["USA", "UAE", "PHI"];
 const en = (t) => (THE.includes(t.id) ? "the " : "") + t.en, cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -26,6 +26,10 @@ export const CHAT = {
   ourWall: [["Great wall!", "¡Gran barrera!"], ["Bravely blocked.", "Bloqueado con valentía."]],
   theyMiss: [["They wasted it!", "¡La han desperdiciado!"], ["What a relief!", "¡Qué alivio!"]],
   yellow: [["Into the book.", "Amarilla para él."], ["Careful now.", "Cuidado ahora."]],
+  drawOpen: [["Who will we face?", "¿Quién nos tocará?"], ["The balls are spinning.", "Ya giran las bolas."], ["Big night. Stay calm.", "Gran noche. Calma."]],
+  drawHard: [["A giant! Be brave.", "¡Un gigante! Valentía."], ["The toughest test.", "La prueba más dura."]],
+  drawEven: [["This will be close.", "Esto estará muy igualado."], ["Nothing between you.", "Fuerzas muy parejas."]],
+  drawEasy: [["A golden chance!", "¡Una oportunidad de oro!"], ["Do not relax yet.", "Sin confiarse."]],
   kickoff: [["Here we go!", "¡Allá vamos!"], ["The ball is rolling.", "Ya rueda el balón."], ["Eyes on the game.", "Atentos al juego."]],
   late: [["Final minutes now!", "¡Últimos minutos!"], ["Hearts are racing.", "Corazones a mil."], ["One last push!", "¡Un último esfuerzo!"]],
   half: [["Time to breathe.", "A tomar aire."], ["Plenty to talk about.", "Hay mucho que comentar."]],
