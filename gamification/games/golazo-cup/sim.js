@@ -170,11 +170,26 @@ export const PERIODS = [
   { from: 0, to: 45, secs: 30, stop: [2, 3] }, { from: 45, to: 90, secs: 30, stop: [5, 9] },
   { from: 90, to: 105, secs: 10, stop: [1, 2] }, { from: 105, to: 120, secs: 10, stop: [1, 3] },
 ];
+/* handballs: what the arm was doing, how far away and how fast the ball was. "hot" ones can go either way */
+export const HANDS = [
+  { id: "wide", arm: "out", metres: 10, speed: 20, pen: true, why: ["Arm out wide, with time to move it.", "Brazo muy abierto, y tuvo tiempo de quitarlo."] },
+  { id: "high", arm: "high", metres: 8, speed: 16, pen: true, why: ["The arm was above the shoulder.", "El brazo estaba por encima del hombro."] },
+  { id: "body", arm: "in", metres: 6, speed: 18, pen: false, why: ["The arm was tight against the body.", "El brazo iba pegado al cuerpo."] },
+  { id: "close", arm: "out", metres: 2, speed: 20, hot: true, why: ["Arm out, but no time to move it.", "Brazo abierto, pero sin tiempo de quitarlo."] },
+  { id: "half", arm: "half", metres: 4, speed: 20, hot: true, why: ["Arm a little away from the body.", "El brazo algo separado del cuerpo."] },
+];
+export function handball(rng, side) {
+  const h = HANDS[Math.floor(rng() * HANDS.length)], pen = h.hot ? rng() < 0.5 : h.pen;
+  /* what the referee gives on the pitch, before looking again */
+  return { k: "hand", side, id: h.id, pen, first: rng() < (h.hot ? 0.5 : 0.35) ? !pen : pen };
+}
 export function periodPlan(m, rng) {
   const P = PERIODS[m.period], stop = P.stop[0] + Math.floor(rng() * (P.stop[1] - P.stop[0] + 1)), j = () => Math.floor(rng() * 4);
   const s = m.period === 0 ? [[13 + j(), "us"], [22 + j(), "maths"], [31 + j(), rng() < 0.5 ? "them" : "swing"]]
     : m.period === 1 ? [[49 + j(), "maths"], [57 + j(), "them"], [78 + j(), "swing"], [90 + stop - 1, "last"]]
     : [[P.from + 6 + j(), m.period === 2 ? "us" : "them"], ...(m.period === 2 ? [[P.from + 11, "maths"]] : []), [P.to, "swing"]];
+  /* a shout for handball now and then */
+  if (m.period < 2 && rng() < 0.45) s.splice(s.findIndex(([min]) => min > (m.period ? 66 : 38) + 3) >>> 0, 0, [(m.period ? 66 : 38) + j(), "hand"]);
   return { stop, end: P.to + stop, slots: s.map(([min, kind]) => ({ min, kind })) };
 }
 const ourKick = (m, rng, pen) => (pen ? { k: "pen", side: "you" } : { k: "fk", side: "you", dist: 18 + Math.floor(rng() * 9), x: Math.round((rng() * 24 - 12) * 2) / 2 });
@@ -186,6 +201,7 @@ const red = (side) => ({ k: "card", side, colour: "red" });
 export function decide(m, slot, rng) {
   const d = m.goals.you - m.goals.opp, late = slot.min >= 70;
   if (slot.kind === "maths") return [{ k: "maths" }];
+  if (slot.kind === "hand") return [handball(rng, rng() < 0.5 ? "you" : "opp")];
   if (slot.kind === "us") return [rng() < 0.4 ? ourRun() : ourKick(m, rng, rng() < (m.kind ? 0.5 : 0.18))];
   if (slot.kind === "them" && m.comfort) return [ourKick(m, rng, rng() < 0.45)];
   if (slot.kind === "them") {

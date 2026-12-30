@@ -30,6 +30,7 @@ function play(youId, oppId, seed) {
       else if (e.k === "pen" && e.side === "you") { if (r() < 0.75) score("you"); }
       else if (e.k === "fk") { if (r() < S.directChance(m, 3)) score("opp"); }
       else if (e.k === "pen") { const s = S.theirPenalty(m, r); if (!S.penaltySaved(s, { side: s.tell, high: false })) score("opp"); }
+      else if (e.k === "hand") { if (e.pen && r() < 0.75) score(e.side); }
       else if (e.k === "attack" && e.side === "you") { if (r() < S.runChance(m)) score("you"); }
       else if (e.k === "attack") { if (r() < S.attackChance(m)) score("opp"); }
     }
@@ -52,6 +53,7 @@ assert(even.win > 0.54 && even.win < 0.68, "even match should be about 60% win: 
 assert(strong.win > 0.68 && weak.win < 0.5 && weak.win > 0.25);
 assert(even.extra < 0.4, "too many draws");
 
+for (let i = 0; i < 200; i++) { const e = S.handball(S.mulberry(i), "you"), h = S.HANDS.find((x) => x.id === e.id); assert(h.hot || e.pen === h.pen, "clear handballs are judged by the rule"); }
 /* tournament and maths stops */
 const c = S.newCup("NZL", S.mulberry(2)); assert.equal(c.alive.length, 16);
 let cup = c; for (let i = 0; i < 3; i++) cup = S.advance(cup, S.mulberry(i)); assert.equal(cup.alive.length, 2);
