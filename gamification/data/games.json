@@ -111,7 +111,7 @@
         "es": "Itinerario británico"
       }
     },
-    "mechanics": [
+    "mechanics": ["speak-and-paint", 
       "night-letters",
       "square-talk",
       "nature-positive-town",
@@ -155,7 +155,8 @@
       "wave-run",
       "fraction-delivery",
       "hive-management", "canopy-glide-experiment",
-      "set-piece-physics", "echo-song-voyage", "bank-and-fold-flight", "grapple-and-mend", "dive-and-deliver"
+      "set-piece-physics", "echo-song-voyage", "bank-and-fold-flight", "grapple-and-mend",
+      "dive-and-deliver"
     ]
   },
   "games": [
@@ -1364,6 +1365,7 @@
       ],
       "logo": "tren-de-las-letras"
     },
+    {"id": "gran-mural", "name": {"en": "El gran mural", "es": "El gran mural"}, "blurb": {"en": "Paint a great wall in Mexico City. Say it in Spanish and it leaps off the wall alive. Spanish from Spain or Latin America.", "es": "Pinta un gran muro en Ciudad de México. Dilo en español y salta del muro. Español de España o de América Latina."}, "status": "live", "genre": "adventure", "vehicle": "scaffold", "subjects": ["spanish"], "fromAge": 8, "ageBands": ["primary", "lower-secondary", "secondary"], "pathways": ["any"], "mechanic": "speak-and-paint", "minutes": 20, "devices": ["phone", "tablet", "computer"], "logo": "gran-mural"},
     {
       "id": "plaza-mayor",
       "name": {

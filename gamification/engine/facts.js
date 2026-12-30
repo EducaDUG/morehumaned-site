@@ -11,6 +11,7 @@ export const FACTS = {
   "lumen-drift": { ok: [], bad: [], up: [] },
   "tren-de-las-letras": { ok: [], bad: [], up: [] },
   "plaza-mayor": { ok: [], bad: [], up: [] },
+  "gran-mural": { ok: [], bad: [], up: [] },
   "packet-post": { ok: [["Routers read addresses", "Los routers leen direcciones"], ["Data travels in pieces", "Los datos viajan en trozos"], ["Packets choose different routes", "Cada paquete elige su ruta"]], bad: [["Noise corrupts packets", "El ruido daña paquetes"], ["Lost packets get resent", "Lo perdido se reenvía"]], up: [["Packets reassemble at arrival", "Se reensamblan al llegar"]] },
   "power-day": { ok: [["Batteries store spare power", "Las baterías guardan energía"], ["Sun peaks at midday", "El sol alcanza su pico al mediodía"], ["Wind changes hourly", "El viento cambia cada hora"]], bad: [["Supply must match demand", "Oferta y demanda deben igualarse"]], up: [["A mixed grid stays steady", "Una red mixta es estable"]] },
   "slice-shop": { ok: [["Equal parts make fractions", "Partes iguales forman fracciones"], ["Two quarters make a half", "Dos cuartos son una mitad"], ["More parts, smaller slices", "Más partes, trozos menores"]], bad: [["Cut equal parts", "Corta partes iguales"], ["Count all the parts", "Cuenta todas las partes"]], up: [["Fractions are equal shares", "Fracción es reparto igual"]] },
