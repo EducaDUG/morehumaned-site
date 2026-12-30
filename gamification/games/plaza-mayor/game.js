@@ -5,9 +5,11 @@ import { createGame } from "../../engine/pl-kit.js?v=9";
 import { createMusic } from "../../engine/pl-music.js?v=4";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { landscape } from "../../engine/pl-world.js?v=4";
-import { createSpeaker, chooseVariant, variantChip, chosen, es, other, getVariant, onVariant } from "../../engine/es-kit.js?v=2";
-import { PH, LEVELS, WHO, WEATHER, COUNTRIES } from "./lines.js?v=1";
-import { plazaWorld } from "./world.js?v=1";
+import { createSpeaker, chooseVariant, variantChip, chosen, es, other, getVariant, onVariant } from "../../engine/es-kit.js?v=3";
+import { PH, LEVELS, WHO, WEATHER, COUNTRIES } from "./lines.js?v=2";
+import { plazaWorld } from "./world.js?v=2";
+import { plazaLife } from "./life.js?v=1";
+import { bake } from "../../engine/pl-bake.js?v=1";
 
 const G = createGame({ id: "plaza-mayor", name: { en: "La Plaza Mayor", es: "La Plaza Mayor" }, levels: LEVELS.length, theme: { bg: "#c8823a", sig: "#ffd98a" }, only: "en" });
 const music = createMusic(G, {}); addEventListener("pointerdown", () => music.start(), { once: true });
@@ -36,7 +38,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 const UI = G.el("", "pm"); G.stage.append(UI);
 const goal = G.el("", "pm-goal"), talk = G.el("", "pm-talk"); UI.append(goal, talk); goal.hidden = talk.hidden = true;
 
-let S, T, W, land, me, folk = {}, arrow, ring, drops, st = null, live = false, lvl = 0, bars, target = null, yaw = 0, weather = null, holding = false;
+let S, T, W, life, land, me, folk = {}, arrow, ring, drops, st = null, live = false, lvl = 0, bars, target = null, yaw = 0, weather = null, holding = false;
 const SKIES = { morning: [0x4f9ae6, 0xffe6c0, 0.8, 0.62, 0], afternoon: [0x3f8ae0, 0xfff0d0, 0.85, 0.65, 0], evening: [0x2c3478, 0xff9a6a, 0.65, 0.62, 0.8], night: [0x070b24, 0x2a2c60, 0.3, 0.55, 1], rain: [0x4a5668, 0x9aa4b4, 0.45, 0.8, 0.5], cold: [0x8aa8c8, 0xe8f0fa, 0.8, 0.95, 0.3], hot: [0x2a7ae0, 0xffd890, 1.45, 0.85, 0], sun: [0x3f92e6, 0xfff0c8, 1.25, 0.85, 0] };
 function sky(name) { const [a, b, sun, hemi, glow] = SKIES[name]; land.setSky(a, b); S.sun.intensity = sun; S.hemi.intensity = hemi; W.setEvening(glow); }
 function setWeather(w) {
@@ -147,8 +149,9 @@ function reachFlag(id) {
   S.camera.far = 900; S.camera.updateProjectionMatrix();
   land = landscape(T, S.scene, "meadow", { travel: true, seed: 9 }); S.scene.fog.near = 90; S.scene.fog.far = 380;
   W = plazaWorld(S);
-  for (const [id, w] of Object.entries(WHO)) { const f = W.person(w); f.position.set(w.at[0], 0, w.at[1]); const tag = S.label(w.name, { h: 0.6, color: "#3a2010", bg: "rgba(255,246,224,.95)" }); tag.position.y = 3.9; f.add(tag); if (w.stall) { S.box(2.6, 1, 1, 0x8a5a30, 0, 0.5, -1.4, f); for (let k = 0; k < 14; k++) S.ball(0.18, [0xe0343c, 0xffd23f, 0xf080b0, 0xffffff][k % 4], -1.1 + (k % 7) * 0.37, 1.2 + Math.floor(k / 7) * 0.2, -1.4, f); } S.scene.add(f); folk[id] = f; }
-  me = W.person({ skin: 0xd99a70, top: 0xd42a3a, legs: 0x1e2a4a, hair: 0x2a140a, h: 1.04 }); S.box(0.62, 0.7, 0.34, 0xf2b02a, 0, 1.6, -0.5, me); S.scene.add(me); me.position.set(0, 0, 8);
+  for (const [id, w] of Object.entries(WHO)) { const f = W.person(w); f.position.set(w.at[0], 0, w.at[1]); const tag = S.label(w.name, { h: 0.6, color: "#3a2010", bg: "rgba(255,246,224,.95)" }); tag.position.y = 3.9; f.add(tag); if (w.stall) { S.box(2.6, 1, 1, 0x8a5a30, 0, 0.5, -1.4, f); for (let k = 0; k < 14; k++) S.ball(0.18, [0xe0343c, 0xffd23f, 0xf080b0, 0xffffff][k % 4], -1.1 + (k % 7) * 0.37, 1.2 + Math.floor(k / 7) * 0.2, -1.4, f); } S.scene.add(f); folk[id] = f; bake(T, f); }
+  me = W.person({ skin: 0xd99a70, top: 0xd42a3a, legs: 0x1e2a4a, hair: 0x2a140a, h: 1.04 }); S.box(0.62, 0.7, 0.34, 0xf2b02a, 0, 1.6, -0.5, me); S.scene.add(me); me.position.set(0, 0, 8); bake(T, me);
+  life = plazaLife(S, W, still);
   arrow = new T.Mesh(new T.ConeGeometry(0.55, 1.1, 4), new T.MeshBasicMaterial({ color: 0xffd23f })); arrow.rotation.x = Math.PI; S.scene.add(arrow);
   ring = new T.Mesh(new T.RingGeometry(0.5, 0.75, 28), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.visible = false; S.scene.add(ring);
   { const n = 1400, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([(Math.random() - 0.5) * 50, Math.random() * 18, (Math.random() - 0.5) * 50], i * 3); const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(p, 3)); drops = new T.Points(geo, new T.PointsMaterial({ color: 0x9ac0ff, size: 0.14, transparent: true, opacity: 0.85 })); drops.visible = false; drops.userData.v = 18; S.scene.add(drops); }
@@ -174,7 +177,7 @@ function reachFlag(id) {
       if (fwd) { dx = -Math.sin(yaw) * fwd; dz = -Math.cos(yaw) * fwd; target = null; }
       else if (target) { const vx = target.x - me.position.x, vz = target.z - me.position.z, d = Math.hypot(vx, vz); if (d > 0.4) { dx = vx / d; dz = vz / d; } else target = null; }
       if (dx || dz) {
-        walking = true; me.position.x = Math.max(-22, Math.min(22, me.position.x + dx * 7 * dt)); me.position.z = Math.max(-22, Math.min(22, me.position.z + dz * 7 * dt));
+        walking = true; me.position.x = Math.max(-22, Math.min(22, me.position.x + dx * 7 * dt)); me.position.z = Math.max(-22, Math.min(22, me.position.z + dz * 7 * dt)); life.push(me.position);
         const want = Math.atan2(dx, dz); let d = want - me.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); me.rotation.y += d * Math.min(1, dt * 12);
         /* the camera swings gently round behind a long walk */
         if (holding && !turn) { let c = want + Math.PI - yaw; c = Math.atan2(Math.sin(c), Math.cos(c)); if (Math.abs(c) < 2.4) yaw += c * dt * 0.7; }
@@ -192,13 +195,15 @@ function reachFlag(id) {
     arrow.visible = !!goalAt; if (goalAt) { arrow.position.set(goalAt.x, 5 + Math.sin(t * 4) * 0.3, goalAt.z); arrow.rotation.y = t * 2; }
     ring.visible = !!target; if (target) { ring.position.set(target.x, 0.08, target.z); ring.scale.setScalar(1 + Math.sin(t * 8) * 0.12); }
     if (drops.visible) { const p = drops.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.array[i * 3 + 1] - drops.userData.v * dt; if (y < 0) y += 18; p.array[i * 3 + 1] = y; } p.needsUpdate = true; }
-    W.tick(t, dt); land.tick(t);
+    W.tick(t, dt); land.tick(t); life.tick(t, dt, live ? me.position : null);
+    /* walk up to a stall or a terrace and hear what it sells */
+    if (live && !G.paused && talk.hidden && walking) for (const s of life.spots) if (Math.hypot(me.position.x - s.x, me.position.z - s.z) < 4 && t - (s.at ?? -99) > 25) { s.at = t; G.toast(`${s.icon} ${s.es} · ${s.en}`, 3000); sp.say(s.es); break; }
     /* behind the player; during a conversation, closer and facing the person */
     if (live && !talk.hidden && !weather && st.v < LEVELS[lvl].visits.length) {
       const f = folk[visit().who].position, ax = me.position.x - f.x, az = me.position.z - f.z, d = Math.hypot(ax, az) || 1, ux = ax / d, uz = az / d;
       cam.set(f.x + ux * 7.5 + uz * 5, 4.6, f.z + uz * 7.5 - ux * 5); look.set(f.x, S.aspect < 1 ? -0.4 : 1.6, f.z);
     } else if (!live) { const a = still ? 0.4 : t * 0.07; cam.set(Math.sin(a) * 19, 10, Math.cos(a) * 19); look.set(0, 5, 0); }
-    else { cam.set(me.position.x + Math.sin(yaw) * 10, 6.6, me.position.z + Math.cos(yaw) * 10); look.set(me.position.x - Math.sin(yaw) * 5, weather ? 7 : 2.4, me.position.z - Math.cos(yaw) * 5); }
+    else { cam.set(me.position.x + Math.sin(yaw) * 8.5, 5, me.position.z + Math.cos(yaw) * 8.5); look.set(me.position.x - Math.sin(yaw) * 5, weather ? 7 : 2.2, me.position.z - Math.cos(yaw) * 5); }
     cam.x = Math.max(-24, Math.min(24, cam.x)); cam.z = Math.max(-24, Math.min(24, cam.z));
     const k = first ? 1 : Math.min(1, dt * 4); first = false;
     S.camera.position.lerp(cam, k); (S.lookAtNow = S.lookAtNow || look.clone()).lerp(look, k); S.camera.lookAt(S.lookAtNow);
@@ -207,6 +212,6 @@ function reachFlag(id) {
   window.__pl = () => ({ st, me, folk, flags: W.flags });
   sky("morning");
   const menu = () => G.menu(start, { en: "Meet the people of Salamanca's great square and talk to them in Spanish." });
-  variantChip(G, sp).style.cssText = "bottom:auto;top:62px";
+  variantChip(G, sp).style.cssText = "bottom:auto;top:128px";
   if (chosen()) menu(); else chooseVariant(G, sp, menu);
 })();

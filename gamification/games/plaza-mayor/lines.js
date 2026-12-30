@@ -56,7 +56,7 @@ export const WHO = {
   pablo: { name: "Pablo", at: [-12, 8], skin: 0xd99a70, top: 0x3f8a46, legs: 0x3a4a6a, hair: 0x241008, h: 1.02 },
   manuel: { name: "Don Manuel", at: [-10, -10], skin: 0xe0a880, top: 0x6a5a48, legs: 0x3a342c, hair: 0xe8e8ee, h: 0.94, hat: true },
   sofia: { name: "Sofía", female: true, at: [9, 7], skin: 0xf2c8a0, top: 0xffb02a, legs: 0x7a3a8a, hair: 0x6a3418, h: 0.72 },
-  gemelos: { name: "Álex and Dani", at: [2, -13], skin: 0xc88a60, top: 0xe8552b, legs: 0x223a5a, hair: 0x1a0c06, h: 0.95, twin: true },
+  gemelos: { name: "Álex y Dani", at: [2, -13], skin: 0xc88a60, top: 0xe8552b, legs: 0x223a5a, hair: 0x1a0c06, h: 0.95, twin: true },
   diana: { name: "Diana", female: true, at: [13, 2], skin: 0xc08060, top: 0x20a070, legs: 0x1a2a4a, hair: 0x140804, h: 0.98 },
   mateo: { name: "Mateo", at: [-13, -1], skin: 0xf0c29a, top: 0x6aa8e8, legs: 0x2a2a3a, hair: 0x8a5a24, h: 1.03 },
   rosa: { name: "Señora Rosa", female: true, at: [-3, 13], skin: 0xb87850, top: 0x8a3ac0, legs: 0x3a2a4a, hair: 0x9a9aa4, h: 0.92, hat: true },

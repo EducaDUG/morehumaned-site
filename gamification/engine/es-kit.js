@@ -24,36 +24,47 @@ const SS = typeof speechSynthesis !== "undefined" ? speechSynthesis : null;
 let voices = [];
 const loadVoices = () => (voices = SS ? SS.getVoices().filter((v) => /^es/i.test(v.lang)) : []);
 if (SS) { loadVoices(); SS.addEventListener?.("voiceschanged", loadVoices); }
+/* Speed first: a voice stored on the device starts at once, an online voice can take a second or two. */
 function pickVoice(v, female) {
-  loadVoices();
+  if (!voices.length) loadVoices();
   const norm = (l) => l.replace("_", "-").toLowerCase(), langs = VARIANTS[v].langs.map(norm);
   let list = voices.filter((x) => langs.includes(norm(x.lang)));
   if (!list.length) list = voices.filter((x) => (v === "latam" ? norm(x.lang) !== "es-es" : true));
   if (!list.length) list = voices;
-  const fem = /female|helena|elvira|laura|monica|mónica|paulina|sabina|dalia|salome|marisol|ximena|paloma/i, mal = /male|pablo|alvaro|álvaro|jorge|juan|diego|raul|raúl|gonzalo|tomas/i;
+  const local = list.filter((x) => x.localService); if (local.length) list = local;
+  const fem = /female|helena|elvira|laura|monica|mónica|paulina|sabina|dalia|salome|marisol|ximena|paloma/i, mal = /\bmale|pablo|alvaro|álvaro|jorge|juan|diego|raul|raúl|gonzalo|tomas/i;
   const want = female ? list.filter((x) => fem.test(x.name)) : list.filter((x) => mal.test(x.name) && !/female/i.test(x.name));
   const pool = want.length ? want : list;
-  return pool.find((x) => /natural|online|google|premium|enhanced/i.test(x.name)) || pool[0];
+  return pool.find((x) => /natural|premium|enhanced/i.test(x.name)) || pool[0];
 }
 export const hasVoice = () => !SS ? false : (loadVoices(), voices.length > 0);
+/* wake the speech engine on the first touch anywhere, so the first real word is not the one that waits */
+if (SS) addEventListener("pointerdown", () => { if (SS.speaking || SS.pending) return; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "es-ES"; SS.speak(u); }, { once: true, capture: true });
 
 /* createSpeaker(G, music) -> say(text, { key, slow, female, pitch }). Ducks the music, obeys the mute button. */
 export function createSpeaker(G, music) {
-  let cur = null, clips = null, token = 0;
-  fetch("audio/clips.json").then((r) => (r.ok ? r.json() : null)).then((j) => (clips = j)).catch(() => {});
-  const stop = () => { token++; cur && cur.pause(); cur = null; SS && SS.cancel(); music?.duck?.(false); };
+  let cur = null, keep = null, clips = null, token = 0, told = 0, lit = null, timer = 0;
+  const ready = {};
+  fetch("audio/clips.json").then((r) => (r.ok ? r.json() : null)).then((j) => { clips = j; (j || []).forEach((n) => { ready[n] = new Audio(`audio/${n}.mp3`); ready[n].preload = "auto"; }); }).catch(() => {});
+  const quiet = () => { clearTimeout(timer); lit?.classList.remove("on"); lit = null; music?.duck?.(false); };
+  const stop = () => { token++; cur && cur.pause(); cur = null; if (SS && (SS.speaking || SS.pending)) SS.cancel(); quiet(); };
   G.sfx.onChange((on) => !on && stop());
   function say(text, { key, slow = false, female = false, pitch } = {}) {
-    if (!G.sfx.isOn()) return;
-    stop(); const mine = ++token, v = getVariant(), end = () => mine === token && music?.duck?.(false);
+    if (!G.sfx.isOn()) { if (performance.now() - told > 8000) { told = performance.now(); G.toast("Sound is off. Tap the speaker at the top to hear Spanish.", 2600); } return; }
+    stop(); const mine = ++token, v = getVariant(), end = () => mine === token && quiet();
+    const b = document.activeElement; if (b?.matches?.(".es-say,.hear")) { lit = b; b.classList.add("on"); }
     music?.duck?.(true);
-    const synth = () => {
+    const synth = (plain) => {
       if (!SS || mine !== token) return end();
-      const u = new SpeechSynthesisUtterance(text), vo = pickVoice(v, female);
+      const u = (keep = new SpeechSynthesisUtterance(text)), vo = plain ? null : pickVoice(v, female);
       u.lang = vo?.lang || VARIANTS[v].langs[0]; if (vo) u.voice = vo;
-      u.rate = slow ? 0.55 : 0.9; u.pitch = pitch ?? (female ? 1.15 : 0.95); u.onend = u.onerror = end; SS.speak(u);
+      u.rate = slow ? 0.6 : 0.95; u.pitch = pitch ?? (female ? 1.15 : 0.95); u.onend = u.onerror = end; u.onstart = () => clearTimeout(timer);
+      SS.speak(u); SS.resume();
+      /* some browsers swallow the line after a cancel: if nothing has started, say it again with the default voice */
+      if (!plain) timer = setTimeout(() => { if (mine === token && !SS.speaking) { SS.cancel(); synth(true); } }, 700);
     };
-    if (key && clips && clips.includes(`${v}-${key}`)) { cur = new Audio(`audio/${v}-${key}.mp3`); cur.playbackRate = slow ? 0.7 : 1; cur.onended = end; cur.onerror = synth; cur.play().catch(synth); } else synth();
+    const clip = key && ready[`${v}-${key}`];
+    if (clip) { cur = clip; cur.currentTime = 0; cur.playbackRate = slow ? 0.7 : 1; cur.onended = end; cur.onerror = () => synth(); cur.play().catch(() => synth()); } else synth();
   }
   return { say, stop };
 }
@@ -102,16 +113,20 @@ body{font-family:${SANS}}
 .es-acts button{min-height:50px;border-radius:999px;cursor:pointer;font:700 15px ${SANS};letter-spacing:.03em}
 .es-acts .go{flex:1;background:${GOLD};border:1px solid #fff3cf;color:#2a1a06;box-shadow:0 8px 20px #0007,inset 0 1px 0 #fff9}
 .es-acts .hear{padding:0 18px;background:transparent;border:1px solid #c99a3baa;color:#f6e3b4}
+.es-say.on,.es-acts .hear.on{animation:esp .7s ease-in-out infinite}@keyframes esp{50%{transform:scale(1.12);box-shadow:0 0 0 6px #e9c46a55}}
+.es-say:active,.es-acts button:active{transform:scale(.92)}
+.es-chip i{font-style:normal;font-weight:600;opacity:.65;text-decoration:underline}
 .es-say{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:999px;border:1px solid #c99a3b;background:linear-gradient(180deg,#fff,#f6ead0);font-size:18px;cursor:pointer;color:#3a1c12;box-shadow:0 3px 10px #0003}
 @media(max-width:640px){.es-pick{padding:10px}.es-pick p{margin:6px 0 12px}.es-opt{padding:12px}.es-flags{min-height:0;margin-bottom:8px;gap:5px}.es-flags .es-flag{width:27px;height:18px}.es-flags.one .es-flag{width:96px;height:64px}.es-opt q{margin:3px 0 10px}.es-acts button{min-height:46px}}`;
 let styled = false;
 const style = () => { if (styled) return; styled = true; document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`); };
 
+/* The choice is saved in this browser and shared by every Spanish game, so it is asked only once. */
 /* The chooser. Both choices are fully correct; players can change it any time with the chip. */
 export function chooseVariant(G, speaker, done) {
   style(); const box = G.el("", "es-pick");
   const art = { es: `<div class="es-flags one">${flag("es")}</div>`, latam: `<div class="es-flags">${LATAM.map(flag).join("")}</div>` };
-  box.innerHTML = `<div role="dialog" aria-label="Choose your Spanish"><div class="es-kicker">Tu español</div><h2>Which Spanish?</h2><p>Both are right. Pick one to learn. You can change it at any time.</p><div class="es-cards">${Object.entries(VARIANTS).map(([k, v]) => `<div class="es-opt ${variant === k ? "on" : ""}" data-card="${k}">${art[k]}<h3>${v.name}</h3><q lang="es">${v.sample}</q><div class="es-acts"><button type="button" class="go" data-v="${k}">Choose ${v.short}</button><button type="button" class="hear" data-h="${k}" aria-label="Hear ${v.name}">🔊 Listen</button></div></div>`).join("")}</div></div>`;
+  box.innerHTML = `<div role="dialog" aria-label="Choose your Spanish"><div class="es-kicker">Tu español</div><h2>Which Spanish?</h2><p>Both are right. Pick one. We remember it on this device, and you can change it at any time.</p><div class="es-cards">${Object.entries(VARIANTS).map(([k, v]) => `<div class="es-opt ${variant === k ? "on" : ""}" data-card="${k}">${art[k]}<h3>${v.name}</h3><q lang="es">${v.sample}</q><div class="es-acts"><button type="button" class="go" data-v="${k}">Choose ${v.short}</button><button type="button" class="hear" data-h="${k}" aria-label="Hear ${v.name}">🔊 Listen</button></div></div>`).join("")}</div></div>`;
   G.stage.append(box);
   const pick = (k) => { speaker.stop(); setVariant(k); G.sfx.play("click"); box.remove(); done && done(); };
   box.querySelectorAll("[data-h]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const was = variant; variant = b.dataset.h; speaker.say(VARIANTS[b.dataset.h].sample, { key: "sample" }); variant = was; }));
@@ -120,7 +135,7 @@ export function chooseVariant(G, speaker, done) {
 }
 export function variantChip(G, speaker) {
   style(); const b = document.createElement("button"); b.type = "button"; b.className = "es-chip";
-  const paint = () => { const v = getVariant(); b.innerHTML = `${(v === "es" ? ["es"] : ["mx", "co", "ar"]).map(flag).join("")}<span>${VARIANTS[v].short}</span>`; }; paint(); onVariant(paint);
+  const paint = () => { const v = getVariant(); b.innerHTML = `${(v === "es" ? ["es"] : ["mx", "co", "ar"]).map(flag).join("")}<span>${VARIANTS[v].short} <i>change</i></span>`; }; paint(); onVariant(paint);
   b.onclick = () => { if (!G.stage.querySelector(".es-pick")) chooseVariant(G, speaker); }; G.stage.append(b); return b;
 }
 export function sayButton(speaker, text, opts = {}) {

@@ -5,8 +5,9 @@
 import { createGame } from "../../engine/pl-kit.js?v=9";
 import { createMusic } from "../../engine/pl-music.js?v=4";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
-import { landscape } from "../../engine/pl-world.js?v=4";
-import { createSpeaker, chooseVariant, variantChip, chosen, getVariant, onVariant } from "../../engine/es-kit.js?v=2";
+import { bake } from "../../engine/pl-bake.js?v=1";
+import { landscape } from "../../engine/pl-world.js?v=5";
+import { createSpeaker, chooseVariant, variantChip, chosen, getVariant, onVariant } from "../../engine/es-kit.js?v=3";
 
 const G = createGame({ id: "tren-de-las-letras", name: { en: "El tren de las letras", es: "El tren de las letras" }, levels: 5, theme: { bg: "#141838", sig: "#ffd98a" }, only: "en" });
 const music = createMusic(G, {}); addEventListener("pointerdown", () => music.start(), { once: true });
@@ -37,8 +38,8 @@ const sayWord = (x) => sp.say(x.word, { key: "word-" + x.ch });
 let myName = ""; try { myName = localStorage.getItem("pl-es-name") || ""; } catch {}
 
 const LEVELS = [
-  { title: "The five vowels", sub: "Spanish has five vowel sounds, and they never change.", seq: () => [..."AEIOU", ...shuffle([..."AEIOU"])], teach: 5, pool: [..."AEIOU"] },
-  { title: "Tricky letters", sub: "h, j, ll, ñ and r surprise English speakers.", seq: () => ["H", "J", "LL", "Ñ", "R", ...shuffle(["H", "J", "LL", "Ñ", "R"])], teach: 5, pool: ["H", "J", "LL", "Ñ", "R"] },
+  { title: "The five vowels", sub: "Spanish has five vowel sounds, and they never change.", seq: () => [..."AEIOU", ...shuffle([..."AEIOU"]).slice(0, 3), ...shuffle([..."AEIOU"])], teach: 5, words: 8, pool: [..."AEIOU"] },
+  { title: "Tricky letters", sub: "h, j, ll, ñ and r surprise English speakers.", seq: () => ["H", "J", "LL", "Ñ", "R", ...shuffle(["H", "J", "LL", "Ñ", "R"]).slice(0, 3), ...shuffle(["H", "J", "LL", "Ñ", "R"])], teach: 5, words: 8, pool: ["H", "J", "LL", "Ñ", "R"] },
   { title: "The alphabet", sub: "Twelve more letters, by their Spanish names.", seq: () => shuffle([..."BCDFGKMNPQSTVWXYZ"]).slice(0, 12), teach: 4, pool: [..."BCDFGKMNPQSTVWXYZ"] },
   { title: "Spell the city", sub: "Listen and catch the letters of SALAMANCA.", seq: () => [..."SALAMANCA"], teach: 0, pool: [..."SALMNCEOTR"], spell: "SALAMANCA" },
   { title: "Spell your name", sub: "Say hello at Salamanca station.", seq: () => spellOf(myName), teach: 0, pool: [..."AEIOULMNRSTC"], spell: "name" }
@@ -66,7 +67,7 @@ const $ = (id) => document.getElementById(id);
 
 /* ---------- state ---------- */
 const LANES = [-4.2, 0, 4.2], SPEEDS = [["Gentle", 11], ["Medium", 16], ["Fast", 22]];
-let S, T, train, land, world, stars, skyline, wheels = [], smoke = [], cargo = [], lantern = [], st = null, lane = 1, speedI = 0, live = false, lvl = 0, bars, cardT = 0;
+let S, T, train, land, stars, station, pieces = [], cars = [], coins = [], wheels = [], smoke = [], cargo = [], lantern = [], st = null, lane = 1, speedI = 0, live = false, lvl = 0, bars, cardT = 0;
 const C = (h) => new T.Color(h);
 
 /* a picture or a letter painted onto a sprite */
@@ -95,69 +96,107 @@ function makeTrain() {
   return g;
 }
 
-/* ---------- the line: rails, sleepers, villages, holm oaks, bridges, the city ---------- */
-function build(len) {
-  if (world) S.scene.remove(world); world = new T.Group(); S.scene.add(world);
-  const inst = (geo, mat, n, fill) => { const m = new T.InstancedMesh(geo, mat, n), d = new T.Object3D(); for (let i = 0; i < n; i++) { d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1); fill(d, i); d.updateMatrix(); m.setMatrixAt(i, d.matrix); } m.frustumCulled = false; world.add(m); return m; };
-  const end = len - 12, total = end + 190, R = () => Math.random();
-  for (const x of LANES) for (const o of [-1.1, 1.1]) { const r = new T.Mesh(new T.BoxGeometry(0.12, 0.14, total), S.mat(0xaab4c8, { metalness: 0.7, roughness: 0.3 })); r.position.set(x + o, 0.14, 40 - total / 2); world.add(r); }
-  inst(new T.BoxGeometry(3.1, 0.1, 0.45), S.mat(0x4a3226), Math.floor(total / 2) * 3, (d, i) => d.position.set(LANES[i % 3], 0.05, 40 - Math.floor(i / 3) * 2));
-  inst(new T.BoxGeometry(13, 0.04, total), S.mat(0x57505c, { roughness: 1 }), 1, (d) => d.position.set(0, 0.0, 40 - total / 2));
-  const side = (i) => (i % 2 ? 1 : -1);
-  /* holm oaks (encinas), poplars and golden wheat */
-  const oaks = Math.floor(total / 6), oak = Array.from({ length: oaks }, (_, i) => [side(i) * (10 + R() * 55), 30 - R() * total, 0.7 + R()]);
-  inst(new T.CylinderGeometry(0.25, 0.4, 2, 6), S.mat(0x5a3a28), oaks, (d, i) => { const [x, z, s] = oak[i]; d.position.set(x, s, z); d.scale.setScalar(s); });
-  inst(new T.IcosahedronGeometry(1.8, 1), S.mat(0x3f6a45, { flatShading: true }), oaks, (d, i) => { const [x, z, s] = oak[i]; d.position.set(x, 2.8 * s, z); d.scale.set(s * 1.2, s * 0.85, s * 1.2); });
-  inst(new T.ConeGeometry(0.22, 0.8, 5), S.mat(0xd8b050), Math.floor(total * 1.5), (d) => d.position.set((R() < 0.5 ? -1 : 1) * (7.4 + R() * 24), 0.4, 30 - R() * total));
-  /* stone villages with warm windows */
-  const stone = [0xd9a860, 0xc8925a, 0xe0b878];
-  for (let z = -30, k = 0; z > -len; z -= 46, k++) {
-    const x = side(k) * (15 + R() * 10);
-    for (let j = 0; j < 4; j++) { const h = 2 + R() * 2, w = 2.4 + R() * 1.6, hx = x + side(k) * j * 2.6 + R(), hz = z - j * 3.4; S.box(w, h, w, stone[j % 3], hx, h / 2, hz, world); const roof = S.cone(w * 0.82, 1.4, 0x9a4030, hx, h + 0.7, hz, world, 4); roof.rotation.y = Math.PI / 4; const win = new T.Mesh(new T.PlaneGeometry(0.5, 0.6), new T.MeshBasicMaterial({ color: 0xffd97a })); win.position.set(hx - side(k) * (w / 2 + 0.02), h * 0.5, hz); win.rotation.y = -side(k) * Math.PI / 2; world.add(win); }
-    if (k % 2) { S.box(2.2, 7, 2.2, 0xd9a860, x + side(k) * 8, 3.5, z - 8, world); S.cone(1.8, 2.6, 0x7a3a2a, x + side(k) * 8, 8.3, z - 8, world, 4); }
+/* ---------- the coaches ---------- */
+const CARS = 3, CAR = 3.75;
+function makeCoach(k) {
+  const g = new T.Group(), add = (w, h, d, c, x, y, z, o) => S.box(w, h, d, c, x, y, z, g, o);
+  add(2.5, 1.7, 3.6, [0x1f5f6a, 0x7a2a5a, 0x2a4a8a][k], 0, 1.95, 0); add(2.7, 0.3, 3.8, 0x23232e, 0, 2.95, 0); add(2.3, 0.28, 3.4, 0xe8b84a, 0, 3.2, 0);
+  add(2.54, 0.12, 3.64, 0xf4e6c6, 0, 1.45, 0); add(2.2, 0.45, 3.7, 0x23232e, 0, 0.9, 0); add(0.3, 0.3, 0.7, 0x23232e, 0, 1.1, -2.1);
+  const glass = new T.MeshBasicMaterial({ color: 0xffdf8a });
+  for (const x of [-1.27, 1.27]) for (const z of [-1.1, 0, 1.1]) { const w = new T.Mesh(new T.PlaneGeometry(0.72, 0.62), glass); w.position.set(x, 2.25, z); w.rotation.y = Math.sign(x) * Math.PI / 2; g.add(w); const head = S.ball(0.2, [0xf0c29a, 0xc88a60, 0xe0a880][(k + Math.round(z) + 3) % 3], x * 0.985, 2.12, z, g); head.scale.x = 0.25; }
+  for (const x of [-1.2, 1.2]) for (const z of [-1.1, 1.1]) { const w = new T.Mesh(new T.TorusGeometry(0.42, 0.11, 8, 20), S.mat(0xe8b84a, { metalness: 0.8, roughness: 0.25 })); w.position.set(x, 0.55, z); w.rotation.y = Math.PI / 2; g.add(w); }
+  return g;
+}
+
+/* ---------- the line: an endless run of countryside in pieces that move ahead of the train as it goes ---------- */
+const CH = 160, PIECES = 4;
+function makePiece(n) {
+  const g = new T.Group(), R = Math.random, side = (i) => (i % 2 ? 1 : -1);
+  const inst = (geo, mat, count, fill) => { const m = new T.InstancedMesh(geo, mat, count), d = new T.Object3D(); for (let i = 0; i < count; i++) { d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1); fill(d, i); d.updateMatrix(); m.setMatrixAt(i, d.matrix); } m.frustumCulled = false; g.add(m); return m; };
+  for (const x of LANES) for (const o of [-1.1, 1.1]) S.box(0.12, 0.14, CH, 0xaab4c8, x + o, 0.14, -CH / 2, g, { metalness: 0.7, roughness: 0.3 });
+  inst(new T.BoxGeometry(3.1, 0.1, 0.45), S.mat(0x4a3226), (CH / 2) * 3, (d, i) => d.position.set(LANES[i % 3], 0.05, -Math.floor(i / 3) * 2));
+  inst(new T.BoxGeometry(13, 0.04, CH), S.mat(0x57505c, { roughness: 1 }), 1, (d) => d.position.set(0, 0, -CH / 2));
+  /* holm oaks (encinas) and golden wheat */
+  const oak = Array.from({ length: 30 }, (_, i) => [side(i) * (10 + R() * 50), -R() * CH, 0.7 + R()]);
+  inst(new T.CylinderGeometry(0.25, 0.4, 2, 6), S.mat(0x5a3a28), oak.length, (d, i) => { const [x, z, s] = oak[i]; d.position.set(x, s, z); d.scale.setScalar(s); });
+  inst(new T.IcosahedronGeometry(1.8, 1), S.mat(0x3f6a45, { flatShading: true }), oak.length, (d, i) => { const [x, z, s] = oak[i]; d.position.set(x, 2.8 * s, z); d.scale.set(s * 1.2, s * 0.85, s * 1.2); });
+  inst(new T.ConeGeometry(0.22, 0.8, 5), S.mat(0xd8b050), 220, (d) => d.position.set((R() < 0.5 ? -1 : 1) * (7.4 + R() * 20), 0.4, -R() * CH));
+  /* lamp posts beside the line */
+  inst(new T.CylinderGeometry(0.1, 0.14, 4, 6), S.mat(0x22222c), 10, (d, i) => d.position.set(side(i) * 7.4, 2, -16 - Math.floor(i / 2) * 32));
+  inst(new T.SphereGeometry(0.32, 10, 8), new T.MeshBasicMaterial({ color: 0xffdf8a }), 10, (d, i) => d.position.set(side(i) * 7.4, 4.2, -16 - Math.floor(i / 2) * 32));
+  /* a stone village with warm windows and its church tower */
+  const vx = side(n) * 14, vz = -36, glass = new T.MeshBasicMaterial({ color: 0xffd97a });
+  for (let j = 0; j < 7; j++) { const h = 2 + R() * 1.8, w = 2.4 + R() * 1.4, x = vx + side(n) * (j % 3) * 3.2 + R(), z = vz - j * 3.6; S.box(w, h, w, [0xd9a860, 0xc8925a, 0xe0b878][j % 3], x, h / 2, z, g); S.cone(w * 0.82, 1.4, 0x9a4030, x, h + 0.7, z, g, 4).rotation.y = Math.PI / 4; const win = new T.Mesh(new T.PlaneGeometry(0.55, 0.65), glass); win.position.set(x - side(n) * (w / 2 + 0.02), h * 0.5, z); win.rotation.y = -side(n) * Math.PI / 2; g.add(win); }
+  S.box(2.2, 8, 2.2, 0xd9a860, vx + side(n) * 9, 4, vz - 12, g); S.cone(1.8, 2.8, 0x7a3a2a, vx + side(n) * 9, 9.4, vz - 12, g, 4);
+  /* people waiting at the village halt, waving lanterns */
+  for (let j = 0; j < 5; j++) { const x = side(n) * 8.6, z = -34 - j * 2.2; S.cyl(0.26, 0.42, 1.1, [0xe0443c, 0x2a8ab0, 0xf2b02a, 0x8a3ac0, 0x3f8a46][j], x, 0.9, z, g); S.ball(0.3, 0xe8b088, x, 1.7, z, g); const l = new T.Mesh(new T.SphereGeometry(0.14, 8, 6), glass); l.position.set(x - side(n) * 0.5, 1.9, z); g.add(l); }
+  S.box(2, 0.3, 14, 0x8a7a68, side(n) * 8.8, 0.15, -38, g);
+  /* the other side: fighting bulls in the meadow, a castle, a river under the line, or vineyards */
+  const o = -side(n), z0 = -105;
+  if (n % 4 === 0) for (let j = 0; j < 4; j++) { const x = o * (11 + j * 4), z = z0 - R() * 24; S.box(1, 1, 1.9, 0x1c1418, x, 1.1, z, g); S.box(0.7, 0.7, 0.7, 0x1c1418, x, 1.5, z + 1.2, g); for (const h of [-0.45, 0.45]) S.cone(0.1, 0.7, 0xf4ead8, x + h, 2, z + 1.25, g, 6).rotation.z = -h * 1.6; for (const a of [-0.35, 0.35]) for (const b of [-0.7, 0.7]) S.box(0.22, 0.8, 0.22, 0x1c1418, x + a, 0.4, z + b, g); }
+  if (n % 4 === 1) { const x = o * 22; S.box(14, 3, 14, 0x3a5a3a, x, 1.5, z0, g); S.box(9, 5, 6, 0xc8a878, x, 5.5, z0, g); for (const a of [-5, 5]) for (const b of [-3.5, 3.5]) { S.cyl(1.3, 1.5, 8, 0xc8a878, x + a, 7, z0 + b, g); S.cone(1.7, 2.4, 0x7a3a2a, x + a, 12.2, z0 + b, g, 10); } }
+  if (n % 4 === 2) { S.box(130, 0.05, 16, 0x2a5a9a, 0, 0.03, z0, g, { metalness: 0.4, roughness: 0.15 }); for (const x of [-6.8, 6.8]) { S.box(0.5, 1.1, 20, 0xc8925a, x, 0.55, z0, g); for (let k = -4; k <= 4; k++) S.ball(0.42, 0xc8925a, x, 1.25, z0 + k * 2.4, g); } }
+  if (n % 4 === 3) for (let r = 0; r < 6; r++) for (let j = 0; j < 9; j++) S.ball(0.6, (r + j) % 3 ? 0x4f8a3a : 0x6a3a7a, o * (10 + r * 2.6), 0.5, z0 + 14 - j * 3.2, g);
+  return g;
+}
+/* the station of Salamanca: platforms, the sign, friends waving, buffers, and the golden cathedral beyond them */
+function makeStation() {
+  const g = new T.Group(), gl = { emissive: 0x6a3a10, emissiveIntensity: 0.18 }, gold = 0xe8b260, R = Math.random;
+  const b = (w, h, d, x, y, z, c = gold, o = gl) => S.box(w, h, d, c, x, y, z, g, o);
+  for (const side of [-1, 1]) {
+    b(4, 0.8, 44, side * 8.6, 0.4, 2, 0x9a8a74, {});
+    for (let z = -16; z <= 22; z += 7.6) { S.cyl(0.14, 0.18, 4.6, 0x2a3a5a, side * 10.2, 3, z, g); b(0.4, 0.4, 0.4, side * 10.2, 5.4, z, 0xffdf8a, { emissive: 0xffc860, emissiveIntensity: 1 }); }
+    b(3.4, 0.22, 40, side * 10, 5.7, 2, 0x8a2a2a, {});
+    for (let i = 0; i < 9; i++) { const z = -12 + i * 3.6 + R(), x = side * (7.4 + R() * 1.6); S.cyl(0.28, 0.46, 1.2, [0xe0443c, 0x2a8ab0, 0xf2b02a, 0x8a3ac0, 0x3f8a46][i % 5], x, 1.4, z, g); S.ball(0.34, [0xe8b088, 0xc88a60, 0xf0c29a][i % 3], x, 2.3, z, g); b(0.14, 0.8, 0.14, x - side * 0.45, 2.2, z, 0xe8b088, {}); }
   }
-  /* lamp posts beside the line, and stone arches to pass under */
-  const posts = Math.floor(total / 24);
-  inst(new T.CylinderGeometry(0.1, 0.14, 4, 6), S.mat(0x22222c), posts * 2, (d, i) => d.position.set(side(i) * 7, 2, 10 - Math.floor(i / 2) * 24));
-  inst(new T.SphereGeometry(0.32, 10, 8), new T.MeshBasicMaterial({ color: 0xffdf8a }), posts * 2, (d, i) => d.position.set(side(i) * 7, 4.2, 10 - Math.floor(i / 2) * 24));
-  for (let z = -90; z > -len; z -= 170) { const a = new T.Mesh(new T.TorusGeometry(10, 0.8, 8, 36, Math.PI), S.mat(0xc8925a, { flatShading: true })); a.position.set(0, 6, z); world.add(a); for (const x of [-10, 10]) S.box(1.8, 6.4, 1.8, 0xc8925a, x, 3.2, z, world); }
-  /* the city at the end of the line: the two cathedral domes and towers, golden stone */
-  skyline = new T.Group(); skyline.position.set(0, 0, -end - 36); world.add(skyline);
-  const gold = 0xe8b260, gl = { emissive: 0x6a3a10, emissiveIntensity: 0.55 };
-  const b = (w, h, d, x, y, z) => S.box(w, h, d, gold, x, y, z, skyline, gl);
-  b(26, 9, 8, 0, 4.5, 0); b(16, 14, 7, -2, 7, -2);
-  for (const [x, h] of [[-12, 26], [11, 20]]) { b(5, h, 5, x, h / 2, 0); S.cone(2.6, 6, 0x9a4030, x, h + 3, 0, skyline, 8); }
-  for (const [x, r, y] of [[-2, 4.6, 14], [6, 3, 9]]) { S.cyl(r, r, 4, gold, x, y + 2, -2, skyline, gl, 16); const dome = S.ball(r, 0xc9763a, x, y + 4, -2, skyline, gl); dome.scale.y = 1.15; S.cyl(0.5, 0.7, 2.4, gold, x, y + 4 + r * 1.2, -2, skyline, gl); }
-  for (let i = -5; i <= 5; i++) S.cone(0.45, 2.2, gold, i * 2.4, 10, 4, skyline, 6);
-  for (let i = 0; i < 26; i++) { const w = new T.Mesh(new T.PlaneGeometry(0.7, 1.4), new T.MeshBasicMaterial({ color: 0xfff0a0 })); w.position.set(-12 + (i % 13) * 2, 2.5 + Math.floor(i / 13) * 3.4, 4.03); skyline.add(w); }
-  for (let i = 0; i < 40; i++) { const x = side(i) * (14 + R() * 60), h = 2 + R() * 5; b(3 + R() * 3, h, 3, x, h / 2, -R() * 20); S.cone(2.6, 1.6, 0x9a4030, x, h + 0.8, -10 - R(), skyline, 4); }
+  for (const x of LANES) { b(3, 0.7, 0.5, x, 0.9, -15, 0xc8202a, {}); b(0.3, 1, 0.3, x - 1.2, 0.5, -15, 0x23232e, {}); b(0.3, 1, 0.3, x + 1.2, 0.5, -15, 0x23232e, {}); }
+  b(46, 0.9, 36, 0, 0.45, -36, 0xb8946a, {});
+  const sign = new T.Mesh(new T.PlaneGeometry(13, 2.4), new T.MeshBasicMaterial({ map: paint((x, w, h) => { x.fillStyle = "#14285a"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff6dc"; x.lineWidth = 10; x.strokeRect(12, 12, w - 24, h - 24); x.fillStyle = "#fff6dc"; x.font = "900 96px Georgia,serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("SALAMANCA", w / 2, h / 2 + 6); }, 768, 142) })); sign.position.set(0, 4.6, -18); g.add(sign);
+  for (const x of [-6, 6]) S.cyl(0.18, 0.22, 4.6, 0x2a3a5a, x, 2.8, -18.1, g);
+  b(24, 9, 8, 0, 5, -52); b(15, 14, 7, -2, 7.5, -55);
+  for (const [x, h] of [[-12, 26], [11, 20]]) { b(5, h, 5, x, h / 2, -52); S.cone(2.6, 6, 0x9a4030, x, h + 3, -52, g, 8); }
+  for (const [x, r, y] of [[-2, 4.6, 14.5], [6, 3, 9.5]]) { S.cyl(r, r, 4, gold, x, y + 2, -55, g, gl, 16); S.ball(r, 0xc9763a, x, y + 4, -55, g, gl).scale.y = 1.15; S.cyl(0.5, 0.7, 2.4, gold, x, y + 4 + r * 1.2, -55, g, gl); }
+  for (let i = -5; i <= 5; i++) S.cone(0.45, 2.2, gold, i * 2.2, 10.6, -48, g, 6);
+  for (let i = 0; i < 26; i++) { const w = new T.Mesh(new T.PlaneGeometry(0.7, 1.4), new T.MeshBasicMaterial({ color: 0xfff0a0 })); w.position.set(-11 + (i % 13) * 1.83, 3 + Math.floor(i / 13) * 3.4, -47.9); g.add(w); }
+  for (let i = 0; i < 24; i++) { const x = (i % 2 ? 1 : -1) * (16 + R() * 26), h = 3 + R() * 6, z = -30 - R() * 34; b(3 + R() * 3, h, 3, x, h / 2, z); S.cone(2.6, 1.6, 0x9a4030, x, h + 0.8, z, g, 4); }
+  g.visible = false; return g;
+}
+function build() {
+  if (!pieces.length) { for (let n = 0; n < PIECES; n++) { const p = makePiece(n); pieces.push(p); S.scene.add(p); bake(T, p); } station = makeStation(); S.scene.add(station); bake(T, station); }
+  pieces.forEach((p, n) => (p.position.z = CH - n * CH)); station.visible = false;
 }
 /* night to dawn as the journey goes */
 const SKY = [[0x070b24, 0x1d2458], [0x1b2160, 0x6a4a8a], [0x3a5ab0, 0xffb07a], [0x5a9ae8, 0xffe3b0]];
 function dawn(p) {
   const i = Math.min(2, Math.floor(p * 3)), f = Math.min(1, p * 3 - i);
   const mix = (k) => C(SKY[i][k]).lerp(C(SKY[i + 1][k]), f).getHex();
-  land.setSky(mix(0), mix(1)); S.sun.intensity = 0.45 + p * 0.75; S.hemi.intensity = 0.6 + p * 0.35; stars.material.opacity = Math.max(0, 1 - p * 1.7);
+  land.setSky(mix(0), mix(1)); S.sun.intensity = 0.45 + p * 0.45; S.hemi.intensity = 0.6 + p * 0.18; stars.material.opacity = Math.max(0, 1 - p * 1.7);
 }
 
 /* ---------- play ---------- */
 function steer(d) { if (!live) return; const n = Math.max(0, Math.min(2, lane + d)); if (n !== lane) { lane = n; G.sfx.play("tick"); } }
-function clearRound() { lantern.forEach((o) => S.scene.remove(o)); lantern = []; }
+function clearRound() { [...lantern, ...coins].forEach((o) => S.scene.remove(o)); lantern = []; coins = []; }
+const byWord = () => LEVELS[lvl].words !== undefined && st.i >= LEVELS[lvl].words;
+const INSIDE = { "Ñ": 1, R: 1 };
+const prompt = (x) => (st.teach ? sp.say(`${nameOf(x)}, de ${x.word}.`) : byWord() ? sayWord(x) : sayLetter(x));
 function nextRound() {
   clearRound(); if (st.i >= st.seq.length) return arrive();
   const x = BY[st.seq[st.i]], lv = LEVELS[lvl], others = shuffle(lv.pool.filter((c) => c !== x.ch)).slice(0, 2), set = shuffle([x.ch, ...others]);
-  st.target = x; st.teach = st.i < lv.teach; st.z = st.pos - (still ? 80 : 90); st.done = false;
+  st.target = x; st.teach = st.i < lv.teach; st.z = st.pos - (still ? 56 : 62); st.done = false;
   set.forEach((ch, k) => {
     const g = new T.Group(); g.position.set(LANES[k], 0, st.z); g.userData = { ch, lane: k };
-    const s = sprite(letterTex(ch), 5.4); s.position.y = 3.6; g.add(s); S.cyl(0.07, 0.07, 1.6, 0x8a6a3a, 0, 6.2, 0, g); S.box(3.9, 0.18, 0.18, 0x6a4a2a, 0, 7, 0, g);
+    const s = sprite(letterTex(ch), 7); s.position.y = 3.8; g.add(s); S.cyl(0.07, 0.07, 1.6, 0x8a6a3a, 0, 6.2, 0, g); S.box(3.9, 0.18, 0.18, 0x6a4a2a, 0, 7, 0, g);
     for (const px of [-1.9, 1.9]) S.cyl(0.08, 0.1, 7, 0x6a4a2a, px, 3.5, 0, g);
     g.userData.s = s; S.scene.add(g); lantern.push(g);
   });
-  showCall(); setTimeout(() => st && st.target === x && sayLetter(x), 250);
+  /* golden tickets on the way: something to steer for between the lanterns */
+  let cl = lane;
+  for (let k = 0; k < 4; k++) { if (k === 2) cl = (cl + 1 + ((Math.random() * 2) | 0)) % 3; const c = new T.Mesh(new T.OctahedronGeometry(0.55), new T.MeshBasicMaterial({ color: 0xffd23f })); c.position.set(LANES[cl], 2, st.pos - 18 - k * 14); c.userData.lane = cl; S.scene.add(c); coins.push(c); }
+  showCall(); setTimeout(() => st && st.target === x && prompt(x), 30);
 }
 function showCall() {
-  const x = st.target, spell = LEVELS[lvl].spell; call.hidden = false; $("tl-big").textContent = st.teach || st.misses > 0 ? x.ch : "?";
-  $("tl-text").innerHTML = st.teach ? `Catch <u>${x.ch}</u>. It is called “${nameOf(x)}”.` : st.misses > 0 ? `This is “${nameOf(x)}”. Steer to ${x.ch}.` : "Listen. Which letter did you hear?";
+  const x = st.target, spell = LEVELS[lvl].spell, word = byWord() && !st.teach; call.hidden = false; $("tl-big").textContent = st.teach ? x.emoji : st.misses > 0 ? x.ch : "?";
+  $("tl-text").innerHTML = st.teach ? `<u>${x.ch}</u> is for <u>${x.word}</u> (${x.en}). Drive under its lantern.` : st.misses > 0 ? `This is “${word ? x.word : nameOf(x)}”. Steer to ${x.ch}.` : word ? (INSIDE[x.ch] ? "Listen to the word. Which special letter is inside it?" : "Listen to the word. Which letter does it start with?") : "Listen. Which letter did you hear?";
   tipBox.hidden = !st.teach || !tipOf(x); tipBox.textContent = tipOf(x);
   if (spell) { board.hidden = false; board.innerHTML = st.seq.map((c, i) => `<i class="${i < st.i ? "on" : ""}">${i < st.i ? c : "·"}</i>`).join(""); }
 }
@@ -169,10 +208,10 @@ function wordCard(x) {
 function pass() {
   const hit = lantern.find((g) => g.userData.lane === lane), x = st.target; st.done = true;
   if (hit.userData.ch === x.ch) {
-    G.sfx.play("correct"); wordCard(x); setTimeout(() => sayWord(x), 450); st.i++; st.misses = 0; st.got++;
+    G.sfx.play("correct"); wordCard(x); G.sfx.play("pickup"); setTimeout(() => sayWord(x), 150); st.i++; st.misses = 0; st.got++;
     /* the word comes to life in the sky, and a lamp joins the train */
     for (let k = 0; k < 7; k++) { const s = sprite(emojiTex(x.emoji), 2 + Math.random() * 3); s.position.set((k % 2 ? 1 : -1) * (8 + Math.random() * 14), 4 + Math.random() * 10, st.pos - 22 - k * 7); s.userData.born = performance.now(); S.scene.add(s); cargo.push(s); }
-    const bulb = new T.Mesh(new T.SphereGeometry(0.2, 10, 8), new T.MeshBasicMaterial({ color: [0xff6a6a, 0xffd23f, 0x6ae08a, 0x6ac8ff, 0xd08aff][st.got % 5] })); const n = st.got - 1; bulb.position.set((n % 2 ? 1 : -1) * 1.38, 2.55, 0.3 - Math.floor(n / 2) * 0.55); train.add(bulb); st.bulbs.push(bulb);
+    const bulb = new T.Mesh(new T.SphereGeometry(0.2, 10, 8), new T.MeshBasicMaterial({ color: [0xff6a6a, 0xffd23f, 0x6ae08a, 0x6ac8ff, 0xd08aff][st.got % 5] })); const n = st.got - 1; bulb.position.set((n % 2 ? 1 : -1) * 0.9, 3.5, -1.4 + (Math.floor(n / 6) % 6) * 0.55); cars[Math.floor(n / 2) % CARS].add(bulb); st.bulbs.push(bulb);
     showCall(); call.hidden = true;
   } else {
     const picked = BY[hit.userData.ch]; G.sfx.play("wrong"); st.misses++; st.errors++;
@@ -181,18 +220,18 @@ function pass() {
   setTimeout(() => live && nextRound(), 2100);
 }
 function arrive() {
-  live = false; st.arriving = 1; clearRound(); call.hidden = card.hidden = tipBox.hidden = true; bars.show(false); G.sfx.play("levelup");
+  live = false; st.stop = { from: st.pos, to: st.pos - 60, t: 0 }; clearRound(); station.position.z = st.stop.to; station.visible = true; call.hidden = card.hidden = tipBox.hidden = true; bars.show(false); G.sfx.play("levelup");
   const lv = LEVELS[lvl], stars3 = st.errors === 0 ? 3 : st.errors <= 2 ? 2 : 1;
   const line = lv.spell === "name" ? `¡Hola! Me llamo ${myName}.` : lv.spell ? "¡Salamanca!" : "¡Muy bien!";
-  setTimeout(() => sp.say(line), 600);
-  setTimeout(() => G.win(lvl, stars3, lv.spell === "name" ? `“${line}” means “Hello! My name is ${myName}.” You are in Salamanca.` : `${line} You caught ${st.got} of ${st.seq.length} by ear.`, start), 3200);
+  setTimeout(() => sp.say(line), 2400);
+  setTimeout(() => G.win(lvl, stars3, lv.spell === "name" ? `“${line}” means “Hello! My name is ${myName}.” You are in Salamanca.` : `${line} You reached Salamanca with ${st.got} letters and ${st.tickets} golden tickets.`, start), 5200);
 }
 function start(i) {
   lvl = i; const lv = LEVELS[i];
   if (lv.spell === "name" && !spellOf(myName).length) return askName(i);
-  const seq = lv.seq(); st?.bulbs.forEach((b) => train.remove(b)); cargo.forEach((c) => S.scene.remove(c)); cargo = [];
-  st = { seq, i: 0, pos: 0, errors: 0, misses: 0, got: 0, bulbs: [], done: true, len: seq.length * 118 + 40, arriving: 0, z: 0 };
-  build(st.len); lane = 1; train.position.set(0, 0, 0); board.hidden = true; card.hidden = true;
+  const seq = lv.seq(); st?.bulbs.forEach((b) => b.parent?.remove(b)); cargo.forEach((c) => S.scene.remove(c)); cargo = [];
+  st = { seq, i: 0, pos: 0, errors: 0, misses: 0, got: 0, tickets: 0, bulbs: [], done: true, stop: null, z: 0 };
+  clearRound(); build(); lane = 1; train.position.set(0, 0, 0); cars.forEach((c) => (c.position.x = 0)); board.hidden = true; card.hidden = true;
   const intro = G.screen(`<h2>${lv.title}</h2><p>${lv.sub}</p><p><b>Swipe left or right</b> (or use the arrows) to drive under the lantern you hear.</p><button type="button" class="pk-btn">All aboard</button>`);
   intro.querySelector("button").onclick = () => { G.closeScreen(); G.sfx.play("click"); music.start(); live = true; bars.show(true); nextRound(); };
 }
@@ -207,7 +246,7 @@ function askName(i) {
   S.camera.far = 900; S.camera.updateProjectionMatrix();
   land = landscape(T, S.scene, "night", { travel: true, seed: 3, y: -0.08 }); S.scene.fog.near = 70; S.scene.fog.far = 420;
   { const n = 420, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, e = 0.08 + Math.random() * 1.4; p.set([Math.cos(a) * Math.cos(e) * 450, Math.sin(e) * 450, Math.sin(a) * Math.cos(e) * 450], i * 3); } const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(p, 3)); stars = new T.Points(geo, new T.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, fog: false, transparent: true })); S.scene.add(stars); }
-  train = makeTrain(); S.scene.add(train); build(400);
+  train = makeTrain(); S.scene.add(train); for (let k = 0; k < CARS; k++) { const c = makeCoach(k); c.scale.set(0.88, 0.88, 0.88); cars.push(c); S.scene.add(c); bake(T, c); } build();
   for (let i = 0; i < 26; i++) { const p = new T.Mesh(new T.SphereGeometry(0.5, 8, 6), new T.MeshBasicMaterial({ color: 0xe8e4f0, transparent: true, opacity: 0 })); p.userData.age = i / 26; S.scene.add(p); smoke.push(p); }
   bars = buttons(G, [{ id: "l", label: "◀", aria: "Switch to the left track", tap: () => steer(-1) }, { id: "speed", label: "Speed: Gentle", alt: true, tap: () => { speedI = (speedI + 1) % 3; bars.els.speed.textContent = "Speed: " + SPEEDS[speedI][0]; } }, { id: "r", label: "▶", aria: "Switch to the right track", tap: () => steer(1) }]);
   bars.show(false);
@@ -221,22 +260,27 @@ function askName(i) {
   S.run((dt, t) => {
     let v = 0;
     if (!G.paused && st) {
-      if (live) v = SPEEDS[speedI][1]; else if (st.arriving > 0) { v = Math.max(0, 14 * st.arriving); st.arriving = Math.max(0.001, st.arriving - dt * 0.3); }
-      st.pos -= v * dt;
+      if (live) { v = SPEEDS[speedI][1]; st.pos -= v * dt; }
+      else if (st.stop) { const q = st.stop; q.t = Math.min(1, q.t + dt / 4.2); const at = q.from + (q.to - q.from) * (1 - (1 - q.t) ** 2.4); v = (st.pos - at) / Math.max(dt, 0.001); st.pos = at; }
       if (live && !st.done && st.pos - 3 <= st.z) pass();
-      dawn(st.arriving ? 1 : Math.min(0.95, st.i / Math.max(1, st.seq.length)));
+      coins = coins.filter((c) => { if (st.pos - 3 > c.position.z) return true; if (c.userData.lane === lane) { st.tickets++; G.sfx.play("pickup"); } S.scene.remove(c); return false; });
+      dawn(st.stop ? 1 : Math.min(0.95, st.i / Math.max(1, st.seq.length)));
     } else if (!st) dawn(0.25);
+    for (const p of pieces) if (p.position.z - CH > (st ? st.pos : 0) + 40) p.position.z -= CH * PIECES;
+    coins.forEach((c, i) => { c.rotation.y = t * 3 + i; });
     const tx = LANES[lane], pz = st ? st.pos : 0;
     train.position.x += (tx - train.position.x) * Math.min(1, dt * 5); train.position.z = pz;
     train.rotation.z = still ? 0 : (tx - train.position.x) * -0.02; train.position.y = v && !still ? Math.sin(t * 16) * 0.02 : 0;
     wheels.forEach((w) => (w.rotation.x -= v * dt * 1.6));
     smoke.forEach((p) => { p.userData.age = (p.userData.age + dt * (0.35 + v * 0.02)) % 1; const a = p.userData.age; if (a < dt) p.userData.x0 = train.position.x; p.position.set((p.userData.x0 ?? train.position.x) - a * 6 + Math.sin(a * 9 + t) * 0.3, 4.2 + a * 3, pz - 2.6 + a * 9); p.scale.setScalar(0.35 + a * 1.1); p.material.opacity = v ? 0.22 * (1 - a) : 0.1 * (1 - a); });
-    lantern.forEach((g, i) => { g.userData.s.position.y = 3.6 + (still ? 0 : Math.sin(t * 2 + i) * 0.2); });
+    lantern.forEach((g, i) => { g.userData.s.position.y = 3.8 + (still ? 0 : Math.sin(t * 2 + i) * 0.2); });
     cargo.forEach((c, i) => { if (!still) c.position.y += Math.sin(t * 2 + i) * dt * 0.6; });
+    let ahead = train.position.x;
+    cars.forEach((c, k) => { c.position.x += (ahead - c.position.x) * Math.min(1, dt * 7); c.rotation.y = still ? 0 : (ahead - c.position.x) * -0.07; c.position.z = pz + 4.7 + k * CAR; c.position.y = v && !still ? Math.sin(t * 16 + k) * 0.02 : 0; ahead = c.position.x; });
     stars.position.z = pz; land.grp.position.z = pz; land.tick(t);
     if (cardT > 0) { cardT -= dt; if (cardT <= 0) card.hidden = true; }
-    const cx = train.position.x * 0.55, far = st?.arriving;
-    S.camera.position.set(cx, far ? 10 + (1 - st.arriving) * 9 : 10, pz + (far ? 14 : 12.5)); S.camera.lookAt(cx * 0.8, far ? 6 : 1.4, pz - 16);
+    const cx = train.position.x * 0.45, a = st?.stop ? Math.min(1, st.stop.t * 1.3) : 0;
+    const tall = S.aspect < 1; S.camera.position.set(cx + (tall ? 3.6 : 8) + a * 2, (tall ? 9 : 8) + a * 7, pz + (tall ? 21 : 19) + a * 9); S.camera.lookAt(cx * 0.7, a * 5.5 - 0.8 * (1 - a), pz - (tall ? 5 : 6) - a * 18);
     S.sun.position.set(12, 24, pz + 10); S.sun.target.position.set(0, 0, pz - 6);
   });
 
