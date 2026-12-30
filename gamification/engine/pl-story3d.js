@@ -2,6 +2,7 @@
    story3d(G, { THREE, id, sets: { name: (k) => ({ group, tick(t, age, step, dt) }) }, steps, done, ok, bg })
    step: { set, at: [x,y,z], r, dir: [x,y,z], en: [line, small], es: [line, small] (or line, small), tap(key, api) -> true when finished, ...anything for tick }
    Tappable things carry userData.tap = key. The lesson has its own canvas, so it works over any game. */
+import { say as sayClip, hush as hushClip } from "./pl-say.js";
 const css = document.createElement("style"); css.textContent = `
 .tr.st3{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;cursor:pointer;touch-action:none;overflow:hidden;color:#fff;font-family:system-ui;padding:0}
 .st3 canvas{flex:1 1 0;min-height:0;width:100%;display:block}
@@ -61,8 +62,8 @@ export function story3d(G, { THREE, id = "", sets, steps, done, ok, bg = 0x101a4
   let i = 0, raf = 0, last = 0, clock = 0, t0 = 0, waiting = false, open = true, cur = null;
   const camAt = V(0, 0, 0), camPos = V(0, 0, 20), wantAt = V(0, 0, 0), wantPos = V(0, 0, 20);
   const words = (s) => (s.en ? (es ? s.es : s.en) : [s.line, s.small]);
-  const hush = () => { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); };
-  const speak = (text) => { if (!G.sfx.isOn?.() || typeof speechSynthesis === "undefined") return; hush(); const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}/gu, "")); u.lang = es ? "es-ES" : "en-GB"; u.rate = 0.9; speechSynthesis.speak(u); };
+  const hush = hushClip;
+  const speak = (text) => { if (G.sfx.isOn?.()) sayClip(text, G.lang); };
 
   function aim(snap) {
     const s = steps[i], half = Math.tan((camera.fov * Math.PI) / 360), d = (s.r || 5) / (half * Math.min(1, camera.aspect));

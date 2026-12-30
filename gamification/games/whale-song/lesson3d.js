@@ -1,6 +1,7 @@
 /* The first lesson of Whale Song, in 3D (standards 3u): a real-looking mouth with baleen, a jaw with teeth and the four whales.
    One zoom, one short line, spoken aloud, then the next. Also the living 3D sea behind the menus.
    createLesson(G, { THREE, renderer, lin }) -> { start(done), stop(), sea() } */
+import { say as sayClip, hush as hushClip } from "../../engine/pl-say.js";
 import { SPECIES, ORDER, buildWhale, skin } from "./whales.js?v=2";
 
 const css = document.createElement("style"); css.textContent = `
@@ -125,8 +126,8 @@ export function createLesson(G, { THREE, renderer, lin }) {
 
   let mode = null, i = 0, raf = 0, box = null, t0 = 0, last = 0, clock = 0, onDone = null;
   const camAt = V(0, 0, 0), camPos = V(0, 3, 30), wantAt = V(0, 0, 0), wantPos = V(0, 0, 0);
-  const hush = () => { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); };
-  const speak = (text) => { if (!G.sfx.isOn?.() || typeof speechSynthesis === "undefined") return; hush(); const u = new SpeechSynthesisUtterance(text); u.lang = G.lang === "es" ? "es-ES" : "en-GB"; u.rate = 0.9; speechSynthesis.speak(u); };
+  const hush = hushClip;
+  const speak = (text) => { if (G.sfx.isOn?.()) sayClip(text, G.lang); };
 
   function aim(s, snap) {
     const asp = camera.aspect, half = Math.tan((camera.fov * Math.PI) / 360), d = s.r / (half * Math.min(1, asp));

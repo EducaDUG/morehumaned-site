@@ -1,6 +1,7 @@
 /* The mystery box: after a delivery, tap it, confetti, and something silly spins out in real 3D. over 100 things to collect.
    unbox(G, THREE, then, id)   Each thing is drawn from emoji and built into a chunky 3D toy.
    A drawing is "main" or "main+extra@x,y,size+..." (x, y, size in percent of the toy; y down). */
+import { say as sayClip, hush as hushClip } from "./pl-say.js";
 const ITEMS = `
 🐔+🕶️@8,-24,38|A very cool rubber chicken|Un pollo de goma muy chulo|It only says "bok" in slow motion.|Solo dice "coc" a cámara lenta.
 🧦+💨@28,-22,44|One extremely smelly sock|Un calcetín apestosísimo|The other one ran away.|El otro salió corriendo.
@@ -144,7 +145,7 @@ export function unbox(G, THREE, then) {
   const lid = new THREE.Group(); box.add(lid); block(3.8, 0.7, 3.8, 0xff7a9c, 0, 1, 0, lid); block(0.65, 0.72, 3.82, 0xffd23f, 0, 1, 0, lid); block(3.82, 0.72, 0.65, 0xffd23f, 0, 1, 0, lid);
   for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.2, 10, 24), mat(0xffd23f)); b.position.set(s * 0.55, 1.75, 0); b.rotation.z = s * 0.5; lid.add(b); }
   const bits = [], bitGeo = new THREE.PlaneGeometry(0.16, 0.28), mats = [0xff4f7b, 0xffd23f, 0x3fd0ff, 0x6fe06f, 0xb98cff].map((c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
-  const speak = (t) => { if (!G.sfx.isOn?.() || typeof speechSynthesis === "undefined") return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = es ? "es-ES" : "en-GB"; speechSynthesis.speak(u); };
+  const speak = (t) => { if (G.sfx.isOn?.()) sayClip(t, es ? "es" : "en"); };
   let thing = null, opened = 0, raf = 0, t0 = performance.now(), last = t0, done = false;
   w.innerHTML = `<h2>${es ? "¡Abre la caja misteriosa!" : "Unpack the mystery box!"}</h2><p>${es ? "Tócala" : "Tap it"} \u{1F446}</p>`; speak(es ? "Abre la caja misteriosa" : "Unpack the mystery box");
   function open() {
@@ -168,6 +169,6 @@ export function unbox(G, THREE, then) {
     for (const m of bits) { const u = m.userData; u.vy -= 9 * dt; u.vx *= 1 - dt * 0.8; if (u.vy < -2.2) u.vy = -2.2; m.position.x += u.vx * dt; m.position.y += u.vy * dt; m.position.z += u.vz * dt; m.rotation.set(now / 300 + u.s, u.s, now / 500); }
     renderer.render(scene, camera);
   }
-  function close() { if (done) return; done = true; cancelAnimationFrame(raf); removeEventListener("keydown", key); if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); el.remove(); renderer.dispose(); renderer.forceContextLoss?.(); }
+  function close() { if (done) return; done = true; cancelAnimationFrame(raf); removeEventListener("keydown", key); hushClip(); el.remove(); renderer.dispose(); renderer.forceContextLoss?.(); }
   raf = requestAnimationFrame(frame); window.__box = { open, items: ITEMS.length };
 }
