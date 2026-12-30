@@ -1,5 +1,8 @@
 {
 "en": {
+"a3bba4f992": "VAR check! The referee goes to the screen.",
+"87a1da83db": "It's inside the area. Penalty!",
+"9f4ee2b51a": "Outside the area. Free kick.",
 "f814480799": "Welcome to the Golazo Global Cup. Choose your national team.",
 "6ad3ee6730": "Speed says how fast the ball goes, for example twenty five metres per second.",
 "5a6c1c01f4": "Velocity is speed with a direction. Change either one and the velocity changes.",
@@ -182,6 +185,9 @@
 "71d08bbb05": "India win the match!"
 },
 "es": {
+"83d66957bf": "¡Revisión del VAR! El árbitro va a la pantalla.",
+"74540385f4": "Es dentro del área. ¡Penalti!",
+"1795bf5f0a": "Fuera del área. Tiro libre.",
 "6fa2fcf2f4": "Bienvenido a la Copa Golazo. Elige tu selección nacional.",
 "c0af524c89": "La rapidez dice lo rápido que va el balón, por ejemplo veinticinco metros por segundo.",
 "631cca6988": "La velocidad es rapidez con dirección. Si cambias una de las dos, cambia la velocidad.",
