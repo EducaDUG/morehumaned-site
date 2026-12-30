@@ -1,6 +1,7 @@
 /* The valley in 3D: ground, river, trees that mature, buildings, people, wildlife, the founder on horseback and a hawk.
    It only reads the model (sim.js) and draws it; sync() is called whenever the model changes. */
 import { N, O, ROAD, idx, inside, riverX } from "./sim.js?v=2";
+import { wildWater, plantWilds } from "./wilds.js?v=1";
 
 export const CELL = 11, HALF = (N * CELL) / 2;
 export const centre = (x, y) => [(x + 0.5) * CELL - HALF, (y + 0.5) * CELL - HALF];
@@ -20,13 +21,15 @@ export function valley(S, sim) {
   const riverAt = (z) => { const fy = (z + HALF) / CELL - 0.5; return (10 + Math.sin(fy * 0.55) * 1.3 + 0.5) * CELL - HALF; };
   /* the drawn river follows the model's plots, blending between rows */
   const riverW = (z) => { const fy = clamp((z + HALF) / CELL - 0.5, -3, N + 2), a = Math.floor(fy), t = fy - a, q = (r) => (riverX(r) + 0.5) * CELL - HALF, k = t * t * (3 - 2 * t); return lerp(q(a), q(a + 1), k); };
+  const wild = wildWater(HALF, riverW);
   const height = (x, z) => {
     const d = Math.abs(x - riverW(z)), out = Math.max(0, Math.max(Math.abs(x), Math.abs(z)) - HALF);
-    let h = Math.sin(x * 0.07) * Math.cos(z * 0.06) * 0.8 + Math.sin(x * 0.19 + z * 0.13) * 0.25 + out * 0.22 + (out > 4 ? Math.sin(x * 0.045) * Math.sin(z * 0.05) * out * 0.16 : 0);
+    let h = Math.sin(x * 0.07) * Math.cos(z * 0.06) * 0.8 + Math.sin(x * 0.19 + z * 0.13) * 0.25 + (Math.min(out, 95) * 0.22 + (out > 4 ? Math.sin(x * 0.045) * Math.sin(z * 0.05) * Math.min(out, 95) * 0.16 : 0)) * clamp((d - 8) / 24, 0, 1);   // the river keeps its own gorge
+    h = wild.carve(x, z, h);
     if (d < 8) h -= (1 - clamp((d - 3.5) / 4.5, 0, 1)) * 2.2;
     return h;
   };
-  const SIZE = HALF * 2 + 170, SEG = 250;
+  const SIZE = HALF * 2 + 340, SEG = 280;
   const gg = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); gg.rotateX(-Math.PI / 2);
   const pos = gg.attributes.position, col = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) pos.setY(i, height(pos.getX(i), pos.getZ(i)));
@@ -36,6 +39,7 @@ export function valley(S, sim) {
   const tones = { grass: C(0x5c8a36), native: C(0x335f2b), plant: C(0x5b6b34), wet: C(0x3f8b64), river: C(0x8a7a55), rock: C(0x9a9a8c), iron: C(0x9c6a4a), clay: C(0xc07a4c), road: C(0x5c8a36), stump: C(0x93714c), scar: C(0x8b5f45), build: C(0xa9a066), wild: C(0x3f6f30) };
   const tmp = new THREE.Color(), tmp2 = new THREE.Color();
   const toneOf = (cx, cy) => { if (!inside(cx, cy)) return tones.wild; const c = s.cells[idx(cx, cy)]; return c.b ? (c.b === "farm" ? tones.stump : c.b === "bridge" ? tones.road : tones.build) : tones[c.t] || tones.grass; };
+  const shore = new Float32Array(pos.count);   // distance to wild water, worked out once per point
   function paint() {
     const hub = centre(6 + O, 7 + O), paths = []; s.cells.forEach((c, i) => { if (c.b && c.b !== "bridge" && c.b !== "hall") paths.push(centre(i % N, (i / N) | 0)); });
     const nearPath = (x, z) => { for (const [ax, az] of paths) { const ex = ax + 3, ez = az + 5, dx = hub[0] - ex, dz = hub[1] + 6 - ez, u = clamp(((x - ex) * dx + (z - ez) * dz) / (dx * dx + dz * dz || 1), 0, 1), w = Math.sin(u * 9) * 1.2; if (Math.hypot(x - ex - dx * u - w, z - ez - dz * u) < 1.5) return true; } return Math.hypot(x - hub[0], z - hub[1] - 6) < 6.5; };
@@ -46,6 +50,7 @@ export function valley(S, sim) {
       const roadZ = centre(0, ROAD)[1] + Math.sin(x * 0.05) * 1.1;
       if (Math.abs(z - roadZ) < 2.3) tmp.set(0xd2b486);
       const d = Math.abs(x - riverW(z)); if (d < 6.6) tmp.lerp(tmp2.set(d < 4.6 ? 0x6b6044 : 0xc9b684), 0.85);
+      if (d > 7 && (Math.abs(x) > HALF + 4 || Math.abs(z) > HALF + 4)) { tmp.lerp(tmp2.set(0x78a640), clamp(0.5 - Math.sin(x * 0.045 + Math.sin(z * 0.03) * 2) * Math.sin(z * 0.05 + 1), 0, 1) * 0.8); const wd = shore[i] || (shore[i] = Math.min(wild.nearStream(x, z), wild.nearLake(x, z)) || 0.01); if (wd < 6) tmp.set(0xc9b684); }
       if (d > 7 && Math.abs(x) < HALF && Math.abs(z) < HALF && nearPath(x, z)) tmp.lerp(tmp2.set(0xb99a6a), 0.82);
       const n = 0.9 + hash(x * 3.1, z * 1.7) * 0.2 + Math.sin(x * 0.23 + Math.sin(z * 0.17) * 2) * Math.sin(z * 0.21) * 0.09; col[i * 3] = tmp.r * n; col[i * 3 + 1] = tmp.g * n; col[i * 3 + 2] = tmp.b * n;
     }
@@ -310,12 +315,14 @@ export function valley(S, sim) {
     pins.forEach((p, k) => { const i = s.nets[((k + 0.5) / 3 * s.nets.length) | 0]; p.visible = i !== undefined; if (p.visible) { const [cx, cz] = centre(i % N, (i / N) | 0); p.position.set(cx, 15, cz); } });
   }
 
+  const wildTick = plantWilds({ THREE, scene, HALF, height, riverW, roadZ: centre(0, ROAD)[1], water: wild, make: MAKE });
+
   let ready = false, quality = 0;
   function sync(model) { if (model) { s = model; herd.splice(0).forEach((a) => scene.remove(a.g)); blocks.forEach((b) => scene.remove(b.g)); blocks.clear(); smoke.length = 0; s.cells.forEach((c, i) => (shown[i] = c.age)); ready = false; }
     paint(); vegetate(); construct(); wildlife(); drawCorridor(); const q = s.water / 100; quality = q; water.c.value.set(0x7a5a34).lerp(C(0x1f9fd8), clamp((q - 0.25) / 0.6, 0, 1)); ready = true; }
 
   function tick(dt, t) {
-    water.t.value = t;
+    water.t.value = t; wildTick(t);
     let grew = false; s.cells.forEach((c, i) => { const want = c.age; if (Math.abs(shown[i] - want) > 0.05) { if (want < shown[i]) shown[i] = want; else shown[i] = Math.min(want, shown[i] + dt * 2.2); grew = true; } });
     if (grew && (tick.at || 0) < t) { vegetate(); tick.at = t + 0.4; }
     blocks.forEach((b) => { if (b.rise) { b.g.scale.y = Math.min(1, b.g.scale.y + dt * 1.6); if (b.g.scale.y >= 1) b.rise = false; } });
