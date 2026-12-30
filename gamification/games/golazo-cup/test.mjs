@@ -30,6 +30,7 @@ function play(youId, oppId, seed) {
       else if (e.k === "pen" && e.side === "you") { if (r() < 0.75) score("you"); }
       else if (e.k === "fk") { if (r() < S.directChance(m, 3)) score("opp"); }
       else if (e.k === "pen") { const s = S.theirPenalty(m, r); if (!S.penaltySaved(s, { side: s.tell, high: false })) score("opp"); }
+      else if (e.k === "attack" && e.side === "you") { if (r() < S.runChance(m)) score("you"); }
       else if (e.k === "attack") { if (r() < S.attackChance(m)) score("opp"); }
     }
   };
