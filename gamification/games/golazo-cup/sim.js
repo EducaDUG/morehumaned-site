@@ -7,31 +7,31 @@ export const GOAL = { w: 7.32, h: 2.44 };
 export const WALL_AT = 9.15, WALL_H = 1.85, JUMP = 0.45, G = 9.81;
 
 /* rating = game strength, in the order Diego asked: Spain, Germany, France, Argentina, Brazil first */
-const T = (id, en, es, rating, kit, trim, shorts, flag, look, names) => ({ id, en, es, rating, kit, trim, shorts, flag, look, names: names.split(" ") });
+const T = (id, en, es, rating, kit, trim, shorts, flag, look, names) => ({ id, en, es, rating, kit, trim, shorts, flag, look, names: names.split("|") });
 export const TEAMS = [
-  T("ESP", "Spain", "España", 96, "#f4ecd2", "#8c1f2f", "#1d2a4d", ["h", "#c60b1e", "#ffc400", "#ffc400", "#c60b1e"], "med", "Aldana Berrocal Cifuentes Duarte Escobar Ferrán Galván Ibarra Lucena Montero Navas"),
-  T("GER", "Germany", "Alemania", 93, "#14563f", "#e9e4d2", "#f2f2f2", ["h", "#111111", "#dd0000", "#ffce00"], "fair", "Adler Brandt Eberle Falk Hartwig Jansen Kessler Lorenz Menzel Riedel Vogt"),
-  T("FRA", "France", "Francia", 92, "#eef1f6", "#c8334a", "#eef1f6", ["v", "#0055a4", "#ffffff", "#ef4135"], "mix", "Arnaud Belmont Chevalier Diallo Fontaine Girard Kanté Lacroix Moreau Ndiaye Perrin"),
-  T("ARG", "Argentina", "Argentina", 91, "#3b2a78", "#e9d27a", "#2a1f5a", ["h", "#74acdf", "#ffffff", "#74acdf"], "med", "Acosta Bianchi Cabral Domínguez Ferreyra Giménez Ledesma Molina Paz Quiroga Sosa"),
-  T("BRA", "Brazil", "Brasil", 90, "#1c49b8", "#ffd617", "#ffffff", ["d", "#009c3b", "#ffdf00", "#002776"], "mix", "Alves Barbosa Cardoso Dantas Freitas Lima Macedo Nunes Pires Rocha Teixeira"),
-  T("ENG", "England", "Inglaterra", 87, "#b3172f", "#ffffff", "#ffffff", ["x", "#ffffff", "#ce1124"], "mix", "Ashby Bramwell Carter Denton Ellery Fowler Hartley Kingsley Marsh Okafor Whitlock"),
-  T("POR", "Portugal", "Portugal", 86, "#e9efe9", "#0b6b4a", "#e9efe9", ["v", "#046a38", "#da291c", "#da291c"], "med", "Abreu Brito Couto Faria Leitão Macário Neves Pacheco Queirós Sequeira Vilar"),
-  T("URU", "Uruguay", "Uruguay", 83, "#f4f4f4", "#3b7fd1", "#f4f4f4", ["h", "#ffffff", "#0038a8", "#ffffff", "#0038a8"], "med", "Arrieta Borges Castelli Duran Etcheverry Larrosa Morales Olivera Pintos Rivero Viera"),
-  T("ECU", "Ecuador", "Ecuador", 80, "#14306e", "#ffdd00", "#14306e", ["h", "#ffd100", "#ffd100", "#0072ce", "#ef3340"], "mix", "Angulo Bolaños Caicedo Delgado Estupiñán Hurtado Mina Ordóñez Preciado Quiñónez Tenorio"),
-  T("JPN", "Japan", "Japón", 80, "#f2f2ee", "#1b2a6b", "#f2f2ee", ["o", "#ffffff", "#bc002d"], "east", "Aoki Endo Fujita Hara Inoue Kato Mori Nakano Ono Sato Ueda"),
-  T("USA", "United States", "Estados Unidos", 79, "#16213f", "#c8334a", "#16213f", ["h", "#b22234", "#ffffff", "#3c3b6e", "#ffffff", "#b22234"], "mix", "Adams Brooks Carson Dawson Ellis Foster Hayes Miller Reyes Sullivan Turner"),
-  T("MEX", "Mexico", "México", 78, "#f3efe4", "#8a1f3c", "#8a1f3c", ["v", "#006847", "#ffffff", "#ce1126"], "med", "Aguirre Barrios Cisneros Elizondo Fuentes Juárez Luna Macías Ochoa Ríos Zamora"),
-  T("KOR", "South Korea", "Corea del Sur", 76, "#e8ebf2", "#1d1d2b", "#1d1d2b", ["o", "#ffffff", "#cd2e3a"], "east", "Ahn Bae Choi Han Jang Kang Lim Oh Seo Shin Yoon"),
-  T("PAR", "Paraguay", "Paraguay", 74, "#1b3f8f", "#ffffff", "#1b3f8f", ["h", "#d52b1e", "#ffffff", "#0038a8"], "med", "Aquino Benítez Cáceres Duarte Franco Galeano Insfrán Meza Ovelar Recalde Villalba"),
-  T("AUS", "Australia", "Australia", 73, "#0f3b32", "#ffcd00", "#0f3b32", ["o", "#012169", "#ffffff"], "fair", "Abbott Barnes Callaghan Doyle Fraser Hughes Kerrigan McRae Nolan Sheridan Walsh"),
-  T("CRC", "Costa Rica", "Costa Rica", 68, "#f4f4f4", "#ce1126", "#002b7f", ["h", "#002b7f", "#ffffff", "#ce1126", "#ffffff", "#002b7f"], "med", "Araya Brenes Calvo Chaves Fallas Jiménez Mora Quesada Solano Ugalde Vargas"),
-  T("QAT", "Qatar", "Catar", 63, "#f4f1ea", "#8a1538", "#f4f1ea", ["v", "#ffffff", "#8a1538", "#8a1538"], "gulf", "Fahad Hamad Jassim Khalid Majid Nasser Rashid Salem Saud Talal Yousef"),
-  T("UAE", "United Arab Emirates", "Emiratos Árabes", 60, "#20242b", "#c8334a", "#20242b", ["h", "#00732f", "#ffffff", "#000000"], "gulf", "Ahmed Bader Faris Hassan Ismail Mansour Omar Saeed Sultan Tariq Zayed"),
-  T("NZL", "New Zealand", "Nueva Zelanda", 58, "#17181c", "#ffffff", "#17181c", ["o", "#00247d", "#cc142b"], "fair", "Anderson Bishop Cooper Henare Keane McKay Parata Reid Tamati Walker Young"),
-  T("CHN", "China", "China", 56, "#f2f0ea", "#d6001c", "#f2f0ea", ["o", "#de2910", "#ffde00"], "east", "Chen Gao He Li Liu Ma Sun Wang Wu Zhang Zhou"),
-  T("IDN", "Indonesia", "Indonesia", 52, "#f5f5f0", "#ce1126", "#0e5a43", ["h", "#ce1126", "#ffffff"], "sea", "Arya Bagus Dimas Fajar Gilang Hendra Irfan Putra Rizky Satria Wahyu"),
-  T("PHI", "Philippines", "Filipinas", 50, "#f4f6fb", "#0038a8", "#0038a8", ["t", "#0038a8", "#ce1126", "#ffffff"], "sea", "Aguilar Bautista Castillo Dizon Espino Flores Garcia Lozada Mendoza Ramos Santos"),
-  T("IND", "India", "India", 48, "#f28c28", "#14306e", "#14306e", ["h", "#ff9933", "#ffffff", "#138808"], "south", "Anand Bose Chetri Das Fernandes Iyer Mehta Nair Rao Singh Thapa"),
+  T("ESP", "Spain", "España", 96, "#f4ecd2", "#8c1f2f", "#1d2a4d", ["h", "#c60b1e", "#ffc400", "#ffc400", "#c60b1e"], "med", "Simón|Porro|Cubarsí|Laporte|Cucurella|Zubimendi|Pedri|Fabián|Merino|Oyarzabal|Yamal"),
+  T("GER", "Germany", "Alemania", 93, "#14563f", "#e9e4d2", "#f2f2f2", ["h", "#111111", "#dd0000", "#ffce00"], "fair", "ter Stegen|Mittelstädt|Tah|Schlotterbeck|Brown|Kimmich|Pavlović|Nmecha|Wirtz|Füllkrug|Havertz"),
+  T("FRA", "France", "Francia", 92, "#eef1f6", "#c8334a", "#eef1f6", ["v", "#0055a4", "#ffffff", "#ef4135"], "mix", "Maignan|Gusto|Upamecano|Konaté|Truffert|Camavinga|Zaïre-Emery|Rabiot|Cherki|Barcola|Mbappé"),
+  T("ARG", "Argentina", "Argentina", 91, "#3b2a78", "#e9d27a", "#2a1f5a", ["h", "#74acdf", "#ffffff", "#74acdf"], "med", "Martínez|Montiel|Balerdi|Lisandro|Tagliafico|Palacios|Enzo|Mac Allister|Nico Paz|Almada|Alvarez"),
+  T("BRA", "Brazil", "Brasil", 90, "#1c49b8", "#ffd617", "#ffffff", ["d", "#009c3b", "#ffdf00", "#002776"], "mix", "Bento|Vanderson|Gabriel|Vitor Reis|Douglas Santos|Bruno G.|João Gomes|Andrey Santos|Estêvão|Raphinha|Vini Jr"),
+  T("ENG", "England", "Inglaterra", 87, "#b3172f", "#ffffff", "#ffffff", ["x", "#ffffff", "#ce1124"], "mix", "Pickford|Alexander-Arnold|Konsa|Quansah|Hall|Rice|Anderson|Bellingham|Rogers|Gordon|Kane"),
+  T("POR", "Portugal", "Portugal", 86, "#e9efe9", "#0b6b4a", "#e9efe9", ["v", "#046a38", "#da291c", "#da291c"], "med", "Diogo Costa|Cancelo|Inácio|A. Silva|Dalot|Rúben Neves|Vitinha|João Neves|B. Fernandes|G. Ramos|João Félix"),
+  T("URU", "Uruguay", "Uruguay", 83, "#f4f4f4", "#3b7fd1", "#f4f4f4", ["h", "#ffffff", "#0038a8", "#ffffff", "#0038a8"], "med", "Mele|Varela|Giménez|Araújo|Olivera|Bentancur|Valverde|De Arrascaeta|De la Cruz|Pellistri|Núñez"),
+  T("ECU", "Ecuador", "Ecuador", 80, "#14306e", "#ffdd00", "#14306e", ["h", "#ffd100", "#ffd100", "#0072ce", "#ef3340"], "mix", "Galíndez|Preciado|Pacho|Hincapié|Estupiñán|Caicedo|Páez|Sarmiento|Vite|Rodríguez|Yeboah"),
+  T("JPN", "Japan", "Japón", 80, "#f2f2ee", "#1b2a6b", "#f2f2ee", ["o", "#ffffff", "#bc002d"], "east", "Suzuki|Sugawara|Itakura|H. Ito|Seko|Tanaka|Doan|Minamino|Kubo|Maeda|J. Ito"),
+  T("USA", "United States", "Estados Unidos", 79, "#16213f", "#c8334a", "#16213f", ["h", "#b22234", "#ffffff", "#3c3b6e", "#ffffff", "#b22234"], "mix", "Freese|Dest|Richards|Ream|Robinson|Adams|McKennie|Tillman|Reyna|Balogun|Pulisic"),
+  T("MEX", "Mexico", "México", 78, "#f3efe4", "#8a1f3c", "#8a1f3c", ["v", "#006847", "#ffffff", "#ce1126"], "med", "Rangel|Reyes|Montes|Vásquez|Gallardo|Romo|Lira|Mora|Vega|Quiñones|Giménez"),
+  T("KOR", "South Korea", "Corea del Sur", 76, "#e8ebf2", "#1d1d2b", "#1d1d2b", ["o", "#ffffff", "#cd2e3a"], "east", "Kim S.G.|Seol Y.W.|Kim Min-jae|Lee H.B.|Lee M.J.|Hwang I.B.|Lee J.S.|Hwang H.C.|Lee Kang-in|Oh H.G.|Son"),
+  T("PAR", "Paraguay", "Paraguay", 74, "#1b3f8f", "#ffffff", "#1b3f8f", ["h", "#d52b1e", "#ffffff", "#0038a8"], "med", "Gill|Cáceres|Gómez|Alderete|Alonso|Villasanti|Diego Gómez|Bobadilla|Almirón|Caballero|Enciso"),
+  T("AUS", "Australia", "Australia", 73, "#0f3b32", "#ffcd00", "#0f3b32", ["o", "#012169", "#ffffff"], "fair", "Beach|Italiano|Souttar|Circati|Behich|Metcalfe|Okon-Engstler|McGree|Arzani|Yengi|Irankunda"),
+  T("CRC", "Costa Rica", "Costa Rica", 68, "#f4f4f4", "#ce1126", "#002b7f", ["h", "#002b7f", "#ffffff", "#ce1126", "#ffffff", "#002b7f"], "med", "Sequeira|Quirós|Mitchell|Faerrón|Salazar|Galo|C. Mora|Núñez|Zamora|Alcócer|Ugalde"),
+  T("QAT", "Qatar", "Catar", 63, "#f4f1ea", "#8a1538", "#f4f1ea", ["v", "#ffffff", "#8a1538", "#8a1538"], "gulf", "Barsham|Pedro Miguel|Khoukhi|Salman|Homam|Hatem|Boudiaf|Madibo|Al-Haydos|Almoez Ali|Afif"),
+  T("UAE", "United Arab Emirates", "Emiratos Árabes", 60, "#20242b", "#c8334a", "#20242b", ["h", "#00732f", "#ffffff", "#000000"], "gulf", "Eisa|Al Hammadi|Khaled|Meloni|Zayed|Harib|Al-Ghassani|N. Giménez|Fábio Lima|Sultan Adil|Ali Saleh"),
+  T("NZL", "New Zealand", "Nueva Zelanda", 58, "#17181c", "#ffffff", "#17181c", ["o", "#00247d", "#cc142b"], "fair", "Paulsen|Elliot|Boxall|Surman|De Vries|Garbett|Rufer|McCowatt|Bayliss|Randall|Wood"),
+  T("CHN", "China", "China", 56, "#f2f0ea", "#d6001c", "#f2f0ea", ["o", "#de2910", "#ffde00"], "east", "Yan Junling|Hu Hetao|Jiang S.L.|Browning|Liu Yang|Wu Xi|Wang S.Y.|Huang J.H.|Serginho|Lin L.M.|Zhang Y.N."),
+  T("IDN", "Indonesia", "Indonesia", 52, "#f5f5f0", "#ce1126", "#0e5a43", ["h", "#ce1126", "#ffffff"], "sea", "Paes|Diks|Ridho|Baggott|Verdonk|Haye|Jenner|Pelupessy|Egy|Oratmangoen|Romeny"),
+  T("PHI", "Philippines", "Filipinas", 50, "#f4f6fb", "#0038a8", "#0038a8", ["t", "#0038a8", "#ce1126", "#ffffff"], "sea", "Mendoza|Sato|Aguinaldo|Tabinas|Nyholm|Ott|Reyes|Rontini|Schneider|Gayoso|Kristensen"),
+  T("IND", "India", "India", 48, "#f28c28", "#14306e", "#14306e", ["h", "#ff9933", "#ffffff", "#138808"], "south", "Kaith|Roshan|Mehtab|Akash|Abhishek|Thapa|Ashique|Sanan|Jithin|Liston|Manvir"),
 ];
 /* Real home and away colours (checked against each team's Wikipedia kit, 2026-12-31), no crests or sponsors.
    [shirt, trim, shorts, socks, pattern?]. Patterns: v upright stripes, h hoops, band chest stripes */
@@ -198,7 +198,18 @@ const theirRun = () => ({ k: "attack", side: "opp" });
 const ourRun = () => ({ k: "attack", side: "you" }); /* a goal from open play, no foul needed */
 const red = (side) => ({ k: "card", side, colour: "red" });
 /* what happens when the whistle goes: a list of events for this slot */
+/* a bad foul can cost a player: theirs more often than yours */
 export function decide(m, slot, rng) {
+  const events = plan(m, slot, rng), kick = events.find((e) => e.k === "fk" || e.k === "pen");
+  if (kick && !events.some((e) => e.colour === "red")) {
+    const side = kick.side === "you" ? "opp" : "you";
+    if (m.men[side] > 9 && rng() < (side === "opp" ? 0.34 : 0.15) * (kick.k === "pen" ? 1.5 : 1)) return [{ k: "card", side, colour: "red" }, ...events.filter((e) => e.k !== "card")];
+  }
+  return events;
+}
+/* a second ball in the area after a block: how often the attacker scores from it */
+export const reboundChance = (m, side) => (side === "you" ? (m.kind ? 0.28 : 0.12) : m.kind ? 0.1 : 0.26);
+function plan(m, slot, rng) {
   const d = m.goals.you - m.goals.opp, late = slot.min >= 70;
   if (slot.kind === "maths") return [{ k: "maths" }];
   if (slot.kind === "hand") return [handball(rng, rng() < 0.5 ? "you" : "opp")];
