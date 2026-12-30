@@ -5,7 +5,7 @@ const TAU = Math.PI * 2, rand = ((s) => () => (s = (s * 16807) % 2147483647) / 2
 
 export function forest(S) {
   const { THREE, scene, renderer } = S;
-  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.86;
   const lin = (h) => new THREE.Color(h).convertSRGBToLinear();
   const mats = new Map();
   const M = (c, o = {}) => { const k = c + JSON.stringify(o); if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({ color: lin(c), roughness: 0.8, ...o, ...(o.emissive !== undefined ? { emissive: lin(o.emissive) } : {}) })); return mats.get(k); };
@@ -18,12 +18,12 @@ export function forest(S) {
   const uTime = { value: 0 };
 
   /* ---------- sky and light ---------- */
-  const skyU = { top: { value: new THREE.Color(0x2b7fd6) }, mid: { value: new THREE.Color(0x9fd8ee) }, low: { value: new THREE.Color(0xffe1ad) }, sun: { value: new THREE.Vector3(0.35, 0.22, -1).normalize() } };
+  const skyU = { top: { value: new THREE.Color(0x3f7fc4) }, mid: { value: new THREE.Color(0xc4d6d2) }, low: { value: new THREE.Color(0xffbf73) }, sun: { value: new THREE.Vector3(0.12, 0.1, -1).normalize() } };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
     vertexShader: "varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
     fragmentShader: "uniform vec3 top,mid,low,sun; varying vec3 d; void main(){ float h=d.y; vec3 c=mix(low,mid,smoothstep(0.,.22,h)); c=mix(c,top,smoothstep(.2,.75,h)); float s=max(dot(normalize(d),sun),0.); c+=vec3(1.,.82,.5)*(pow(s,600.)*1.6+pow(s,14.)*.45); gl_FragColor=vec4(c,1.); }" }));
   scene.add(dome);
-  scene.fog = new THREE.Fog(0xa9d3c4, 55, 230);
+  scene.fog = new THREE.Fog(0xaebfac, 62, 230);
   S.camera.far = 900; S.camera.updateProjectionMatrix();
   S.hemi.color.set(0xcfeaff); S.hemi.groundColor.set(0x3c5a2c); S.hemi.intensity = 0.55;
   S.sun.color.set(0xffdfae); S.sun.intensity = 1.7; S.sun.position.set(16, 30, 8);
@@ -44,17 +44,20 @@ export function forest(S) {
 
   /* ---------- the giant trees, on both sides all the way ---------- */
   const trunkMat = new THREE.MeshStandardMaterial({ map: bark, color: lin(0xd9c3aa), roughness: 0.95 });
-  const trunks = [];
+  const trunks = [], boughs = [];
   for (let z = 40; z > -1030; z -= 13) for (const side of [-1, 1]) {
     const near = rand() < 0.62, x = side * (near ? ran(14, 24) : ran(28, 52)), r = ran(1.6, 3.6), zz = z + ran(-4, 4);
     trunks.push([x, zz, r]);
     for (let i = 0; i < 9; i++) clump(x + ran(-9, 9), ran(24, 40), zz + ran(-9, 9), ran(3, 6));
     for (let i = 0; i < 4; i++) clump(x - side * ran(1, 6), ran(2, 20), zz + ran(-5, 5), ran(1.2, 3));
     for (let i = 0; i < 4; i++) clump(x + ran(-8, 8), ran(-12, -2), zz + ran(-7, 7), ran(3, 6), 1);
+    for (let b = 0; b < 3; b++) { const y = ran(-4, 26), len = near ? ran(4, 8) : ran(8, 15), dz = ran(-5, 5); boughs.push({ x, y, z: zz, side, len, dz }); for (let i = 0; i < 3; i++) clump(x - side * len * ran(0.75, 1.1), y + len * 0.34 + ran(-0.6, 1.4), zz + dz + ran(-2, 2), ran(1.1, 2.4)); }
   }
   for (let z = 30; z > -1020; z -= 6) for (const side of [-1, 1]) clump(side * ran(55, 90), ran(-6, 26), z + ran(-3, 3), ran(8, 14), pick([0, 1]));
   const tm = new THREE.InstancedMesh(Gm.taper, trunkMat, trunks.length); trunks.forEach(([x, z, r], i) => { dummy.position.set(x, 10, z); dummy.scale.set(r, 66, r); dummy.rotation.set(0, ran(0, TAU), 0); dummy.updateMatrix(); tm.setMatrixAt(i, dummy.matrix); }); tm.frustumCulled = false; scene.add(tm);
-  const roots = new THREE.InstancedMesh(Gm.cone, trunkMat, trunks.length); trunks.forEach(([x, z, r], i) => { dummy.position.set(x, -18, z); dummy.scale.set(r * 2.2, 14, r * 2.2); dummy.updateMatrix(); roots.setMatrixAt(i, dummy.matrix); }); scene.add(roots);
+
+  const boughGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.35, 0.04, 0.3), new THREE.Vector3(0.7, 0.2, 0.7), new THREE.Vector3(1, 0.34, 1)]), 12, 0.065, 6);
+  { const bm = new THREE.InstancedMesh(boughGeo, trunkMat, boughs.length); boughs.forEach((b, i) => { dummy.position.set(b.x - b.side, b.y, b.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(-b.side * b.len, b.len, b.dz); dummy.updateMatrix(); bm.setMatrixAt(i, dummy.matrix); }); bm.material = trunkMat.clone(); bm.material.side = THREE.DoubleSide; bm.frustumCulled = false; scene.add(bm); }
   [0x6fb83f, 0x2f7f45, 0xa4cc3c, 0x3f9a62, 0xe58fb0].forEach((color, k) => {
     if (k === 4) for (let i = 0; i < 150; i++) clump((rand() < 0.5 ? -1 : 1) * ran(9, 22), ran(1, 24), ran(-1000, 20), ran(0.8, 1.7), 4);
     const list = spots[k], m = new THREE.InstancedMesh(cluster, leafMat(color, k === 4 ? 0.45 : 0.2), list.length);
@@ -71,6 +74,19 @@ export function forest(S) {
     for (let i = 1; i < 12; i++) { const p = curve.getPoint(i / 12); if (i % 2) { add(scene, "cyl", M(0x6b4a2c), 0.05, 1.8, 0.05, p.x, p.y - 1.2, p.z); glow(scene, 0xffc766, 1.8, p.x, p.y - 2.3, p.z, 0.75); add(scene, "ball", M(0xffd27a, { emissive: 0xffa53a, emissiveIntensity: 1.2 }), 0.3, 0.38, 0.3, p.x, p.y - 2.3, p.z); } }
   }));
 
+  /* a village in the trees: decks, lantern windows, glass-roofed seed houses full of green */
+  const hutWood = M(0x9a6b3c), hutRoof = M(0xb8733a), brassM = M(0xd9a94e, { metalness: 0.7, roughness: 0.3 }), domeM = M(0xbfeaff, { transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.3, depthWrite: false }), greenM = M(0x5fb53a, { emissive: 0x1d4a0c });
+  const house = (x, y, z, k, glassy) => { const g = group(scene, x, y, z); g.scale.setScalar(k); add(g, "cyl", hutWood, 3.6, 0.35, 3.6, 0, 0, 0); add(g, "torus", hutWood, 3.5, 3.5, 3, 0, 1, 0).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; add(g, "cyl", hutWood, 0.08, 1, 0.08, Math.cos(a) * 3.5, 0.6, Math.sin(a) * 3.5); }
+    if (glassy) { const d = add(g, new THREE.SphereGeometry(2.7, 20, 10, 0, TAU, 0, Math.PI / 2), domeM, 1, 1, 1, 0, 1.1, 0); d.castShadow = false; for (let i = 0; i < 4; i++) add(g, new THREE.TorusGeometry(2.72, 0.05, 6, 24, Math.PI), brassM, 1, 1, 1, 0, 1.1, 0).rotation.y = (i * Math.PI) / 4; add(g, "cyl", hutWood, 2.7, 0.9, 2.7, 0, 0.6, 0);
+      for (let i = 0; i < 9; i++) { add(g, "ball", greenM, ran(0.3, 0.55), ran(0.4, 0.9), ran(0.3, 0.55), ran(-1.6, 1.6), 1.6, ran(-1.6, 1.6)); } glow(g, 0xffd98a, 6, 0, 2, 0, 0.35); }
+    else { add(g, "cyl", hutWood, 2, 2.4, 2, 0, 1.4, 0); add(g, "cone", hutRoof, 2.8, 2.2, 2.8, 0, 3.7, 0); for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.6; glow(g, 0xffb347, 1.5, Math.cos(a) * 2.2, 1.6, Math.sin(a) * 2.2, 0.95); } }
+    for (const sx of [-3.2, 3.2]) { add(g, "ball", M(0xffd27a, { emissive: 0xffa53a, emissiveIntensity: 1.3 }), 0.22, 0.3, 0.22, sx, -0.6, 1); glow(g, 0xffc766, 2.2, sx, -0.6, 1, 0.7); } };
+  house(-12.5, 6, -46, 1.15, true); house(13.5, 13, -70, 1.1, false); house(12, 3, -30, 0.8, false);
+  for (let z = -105, i = 0; z > -1000; z -= 58, i++) { const side = i % 2 ? 1 : -1; house(side * ran(13, 19), ran(3, 17), z + ran(-8, 8), ran(0.8, 1.2), i % 3 !== 1); }
+  const petalM = M(0xfff1dc, { emissive: 0xffc98a, emissiveIntensity: 0.55, side: THREE.DoubleSide }), petalG = new THREE.SphereGeometry(1, 8, 6);
+  boughs.filter((b) => Math.abs(b.x) < 26 && b.y > 2).forEach((b, i) => { if (i % 4) return; const g = group(scene, b.x - b.side * b.len * 0.98, b.y + b.len * 0.36, b.z + b.dz); for (let k = 0; k < 6; k++) { const q = group(g); q.rotation.y = (k / 6) * TAU; const pt = add(q, petalG, petalM, 0.62, 0.08, 0.26, 0.55, 0.22, 0); pt.rotation.z = 0.55; pt.castShadow = false; } add(g, "ball", M(0xffc247, { emissive: 0xffa020, emissiveIntensity: 1 }), 0.2, 0.26, 0.2, 0, 0.25, 0); glow(g, 0xffd9a0, 2.4, 0, 0.4, 0, 0.5); });
+
   /* ---------- waterfalls, cloud sea, far ridges, sun shafts ---------- */
   const fallMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: uTime },
     vertexShader: "varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
@@ -82,7 +98,13 @@ export function forest(S) {
     for (let i = 0; i < 6; i++) mists.push(glow(scene, 0xffffff, ran(8, 14), x + ran(-6, 6), ran(-20, -14), z + ran(-4, 6), 0.5, false));
   });
   for (let z = 30; z > -1060; z -= 34) for (let x = -45; x <= 45; x += 45) mists.push(glow(scene, 0xf4fbff, ran(24, 40), x + ran(-10, 10), ran(-14, -8), z + ran(-7, 7), 0.55, false));
-  const floorM = add(scene, "box", M(0x23502f), 500, 1, 1500, 0, -26, -500); floorM.castShadow = false;
+  const floorM = add(scene, "box", M(0x40685a), 500, 1, 1500, 0, -34, -500); floorM.castShadow = false;
+  /* a rolling sea of mist below the branches */
+  const seaU = { t: uTime, z: { value: 0 } };
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: seaU,
+    vertexShader: "uniform float z; varying vec2 w; varying float d; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; vec4 v=viewMatrix*p; d=length(v.xyz); gl_Position=projectionMatrix*v; }",
+    fragmentShader: "uniform float t; varying vec2 w; varying float d; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} void main(){ vec2 p=w*.045+vec2(t*.05,0.); float c=n(p)*.6+n(p*2.3-t*.04)*.3+n(p*5.1)*.1; float a=smoothstep(.28,.72,c); vec3 col=mix(vec3(.07,.2,.25),vec3(.62,.66,.62),a*a); col=mix(col,vec3(.66,.6,.5),smoothstep(80.,250.,d)); gl_FragColor=vec4(col,.7+a*.25); }" }));
+  sea.rotation.x = -Math.PI / 2; sea.position.y = -13; sea.frustumCulled = false; scene.add(sea);
   const far = group();
   for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU, h = ran(70, 150), m = new THREE.Mesh(new THREE.ConeGeometry(ran(45, 75), h, 7), new THREE.MeshBasicMaterial({ color: pick([0x5d8f96, 0x719fae, 0x4d7f7c]), fog: false, transparent: true, opacity: 0.6 })); m.position.set(Math.cos(a) * 340, h / 2 - 75, Math.sin(a) * 340); far.add(m); }
   const shaftTex = tex(64, 256, (x) => { const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, "rgba(255,240,200,0)"); g.addColorStop(0.5, "rgba(255,240,200,1)"); g.addColorStop(1, "rgba(255,240,200,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 256); x.globalCompositeOperation = "destination-in"; const k = x.createLinearGradient(0, 0, 0, 256); k.addColorStop(0, "rgba(0,0,0,.9)"); k.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = k; x.fillRect(0, 0, 64, 256); });
@@ -98,7 +120,7 @@ export function forest(S) {
   /* ---------- Pip, a sugar glider with a seed harness ---------- */
   function glider(size = 1, harness = true) {
     const root = group(), body = group(root); body.scale.setScalar(size);
-    const fur = M(0x837a72, { roughness: 0.95 }), dark = M(0x2b2624, { roughness: 0.95 }), cream = M(0xe6d3b4, { roughness: 0.95 }), pink = M(0xe89a94), eye = M(0x120c0a, { roughness: 0.08, metalness: 0.2 });
+    const fur = M(0x9a7a60, { roughness: 0.95 }), dark = M(0x3a2a20, { roughness: 0.95 }), cream = M(0xf3dcb6, { roughness: 0.95 }), pink = M(0xe89a94), eye = M(0x120c0a, { roughness: 0.08, metalness: 0.2 });
     add(body, "ball", fur, 0.46, 0.34, 0.82); add(body, "ball", cream, 0.4, 0.26, 0.72, 0, -0.12, -0.02);
     add(body, "ball", dark, 0.11, 0.08, 0.78, 0, 0.3, 0.02);
     const head = group(body, 0, 0.14, -0.86); add(head, "ball", fur, 0.37, 0.33, 0.36); add(head, "ball", cream, 0.26, 0.2, 0.22, 0, -0.1, -0.18); add(head, "ball", dark, 0.07, 0.04, 0.32, 0, 0.3, -0.04); add(head, "ball", pink, 0.07, 0.06, 0.07, 0, -0.04, -0.4);
@@ -183,13 +205,13 @@ export function forest(S) {
   });
 
   /* only what is near is drawn (the forest is a kilometre long) */
-  const keep = new Set([dome, far, motes, floorM, S.sun, S.sun.target, S.hemi, ...shafts, ...birds.map((b) => b)]), box3 = new THREE.Box3();
+  const keep = new Set([dome, far, motes, floorM, sea, S.sun, S.sun.target, S.hemi, ...shafts, ...birds.map((b) => b)]), box3 = new THREE.Box3();
   const culls = scene.children.filter((o) => !keep.has(o) && !o.isInstancedMesh && !o.isLight).map((o) => { box3.setFromObject(o); return { o, a: box3.min.z, b: box3.max.z }; });
   const cull = (z) => culls.forEach((c) => (c.o.visible = c.a < z + 40 && c.b > z - 190));
 
   /* ---------- the world moves ---------- */
   function update(dt, t, fz, cam) {
-    uTime.value = t; cull(cam.position.z); dome.position.copy(cam.position); far.position.z = cam.position.z;
+    uTime.value = t; cull(cam.position.z); dome.position.copy(cam.position); far.position.z = cam.position.z; sea.position.z = cam.position.z - 180;
     S.sun.position.set(14, 34, fz + 14); S.sun.target.position.set(0, 6, fz - 4);
     shafts.forEach((m) => { m.position.set(m.userData.x, 18, fz - ((((fz + m.userData.o) % 190) + 190) % 190) - 6); m.material.opacity = 0.1 + Math.sin(t * 0.6 + m.userData.o) * 0.05; });
     for (let i = 0; i < moteN; i++) { const k = i * 3; motePos[k] += Math.sin(t * 0.7 + i) * dt * 0.5; motePos[k + 1] += Math.cos(t * 0.5 + i * 2) * dt * 0.35; if (motePos[k + 2] > fz + 14) motePos[k + 2] -= 74; if (motePos[k + 2] < fz - 62) motePos[k + 2] += 74; }
@@ -198,7 +220,7 @@ export function forest(S) {
     mists.forEach((m, i) => (m.position.x += Math.sin(t * 0.15 + i) * dt * 0.35));
   }
   /* evening on demand, for the walk back to the first branch */
-  function dusk(on) { skyU.top.value.set(on ? 0x24235c : 0x2b7fd6); skyU.mid.value.set(on ? 0x8a5a9a : 0x9fd8ee); skyU.low.value.set(on ? 0xff9a5a : 0xffe1ad); scene.fog.color.set(on ? 0x8a6a8e : 0xa9d3c4); S.sun.color.set(on ? 0xff9a66 : 0xffdfae); S.hemi.intensity = on ? 0.45 : 0.55; }
+  function dusk(on) { skyU.top.value.set(on ? 0x24235c : 0x3f7fc4); skyU.mid.value.set(on ? 0x8a5a9a : 0xc4d6d2); skyU.low.value.set(on ? 0xff9a5a : 0xffbf73); scene.fog.color.set(on ? 0x8a6a8e : 0xaebfac); S.sun.color.set(on ? 0xff9a66 : 0xffdfae); S.hemi.intensity = on ? 0.45 : 0.55; }
   let low = false;
   function lowQuality() { if (low) return; low = true; renderer.setPixelRatio(1); renderer.shadowMap.enabled = false; scene.traverse((o) => o.material && (o.material.needsUpdate = true)); leaves.forEach((m) => (m.count = Math.floor(m.count * 0.65))); S.resize(); }
 
