@@ -6,23 +6,23 @@ import { createMusic } from "../../engine/pl-music.js?v=3";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { landscape } from "../../engine/pl-world.js?v=4";
 import { lookAround } from "../../engine/pl-view.js?v=3";
-import * as sim from "./sim.js?v=1";
-import { kit } from "./world.js?v=2";
+import * as sim from "./sim.js?v=2";
+import { kit } from "./world.js?v=3";
 
 const { LEVELS, KM, TANK_PRICE, PIZZA_PRICE, TYRE_PRICE, DOCTOR, MECH, TOW, FLAVOURS, money, txt, val } = sim, TAU = Math.PI * 2;
 const G = createGame({ id: "outback-pizza", name: { en: "Outback Pizza Express", es: "Pizza Express del Outback" }, levels: LEVELS.length, theme: { bg: "#c8743a", sig: "#ffd24a" } });
 const music = createMusic(G, {}); addEventListener("pointerdown", () => music.start(), { once: true });
 const TX = {
   en: { intro: "Fill the tank, box the right fractions, ride, deliver, get paid.", go: "GO", slow: "SLOW", left: "Left", right: "Right", knock: "Knock on the door", load: "Load the bike", cut: "Cut", pump: "Pay and ride", hint: "Hint",
-    c0: "Tap a pizza to bring it to the board", c1: "Tap slices to put them in the box", c2: "Box ready? Load the bike", ride: "Put your finger on the road: hold to ride, slide left or right to steer, pull down to brake", fuelLow: "Fuel is low. Stop at the petrol station", stop: "Pull in", park: "Park", home: "Park at the pizzeria",
-    walk: "Carrying the pizza to the door", knockC: "Tap to knock", fall: "Ouch! You took the bend too fast", weed: "A tumbleweed! Steer around it", dry: "Out of petrol! Joe tows you to the pump", cantAfford: "That is all the money you have for petrol",
+    c0: "Tap a pizza to bring it to the board", c1: "Tap slices to put them in the box", c2: "Box ready? Load the bike", ride: "Hold the road to ride and slide to steer into every bend", fuelLow: "Fuel is low. Stop at the petrol station", stop: "Pull in", park: "Park", home: "Park at the pizzeria",
+    walk: "Carrying the pizza to the door", knockC: "Tap to knock", fall: "Ouch! You took the bend too fast", weed: "A tumbleweed! Steer around it", dry: "Out of petrol! Joe tows you to the pump", cantAfford: "Not enough money for more petrol", gravel: "Off the road! Steer back", full: "Full", added: "Petrol you added", remain: "Money left", owe: "You owe Joe", tab: "Joe puts the rest on your tab",
     decoy: "That one is not on this order", empty: "The box is empty", engine: "Engine trouble! Joe tows you to the garage", ok: "OK", fixed: "Fix it and ride", withTyres: "Fix it and new tyres", back: "Wrong fractions: ride back to the pizzeria to fix it",
     next: "Next house", payd: "Paid", noPay: "Not paid: wrong amount", gaveUp: "The customer gave up on this one", allGood: "Perfect order!", level: "Level", profit: "Profit", target: "Target", doctor: "The doctor", hurt: "Three bruises: see the doctor in town", tipT: "Tip",
     ticket: "Order", wants: "wants", hint1: "take", slices: "slices", of: "of", cutInto: "Cut into", pizzaOf: "of one pizza", price: "Full tank", fill: "Fill to", trip: "Trip needs", roundTrip: "Round trip", tankLasts: "A full tank lasts", between: "over", bend: "BEND", tyres: "Tyres", bruises: "Bruises", spare: "Add a little spare for hills and speed.",
     sales: "Pizza sales", tips: "Tips", fuel: "Petrol used", tyreWear: "Tyre wear", repairs: "Repairs", tow: "Tow", doc: "Doctor", cash: "Cash", hello: ["G'day mate!", "Ripper, thanks!", "Oi, that's wrong!", "Not what I ordered!"], wanted: "Wanted", got: "You brought", garage: "Joe's Garage", parts: "Parts", work: "Work", bill: "Bill", tank: "tank", newTyres: "New tyres", fuelTap: "Tap Stop to fill up with petrol", parkTap: "Tap Park at the house" },
   es: { intro: "Llena el depósito, prepara las fracciones, conduce, entrega y cobra.", go: "IR", slow: "FRENAR", left: "Izquierda", right: "Derecha", knock: "Llamar a la puerta", load: "Cargar la moto", cut: "Cortar", pump: "Pagar y salir", hint: "Pista",
-    c0: "Toca una pizza para llevarla a la tabla", c1: "Toca los trozos para meterlos en la caja", c2: "¿Caja lista? Carga la moto", ride: "Pon el dedo en la carretera: mantén para avanzar, desliza para girar y tira hacia abajo para frenar", fuelLow: "Poca gasolina. Para en la gasolinera", stop: "Parar", park: "Aparcar", home: "Aparca en la pizzería",
-    walk: "Llevando la pizza a la puerta", knockC: "Toca para llamar", fall: "¡Ay! Tomaste la curva muy rápido", weed: "¡Una bola de maleza! Esquívala", dry: "¡Sin gasolina! Joe te remolca al surtidor", cantAfford: "Es todo el dinero que tienes para gasolina",
+    c0: "Toca una pizza para llevarla a la tabla", c1: "Toca los trozos para meterlos en la caja", c2: "¿Caja lista? Carga la moto", ride: "Mantén el dedo para avanzar y desliza para girar en cada curva", fuelLow: "Poca gasolina. Para en la gasolinera", stop: "Parar", park: "Aparcar", home: "Aparca en la pizzería",
+    walk: "Llevando la pizza a la puerta", knockC: "Toca para llamar", fall: "¡Ay! Tomaste la curva muy rápido", weed: "¡Una bola de maleza! Esquívala", dry: "¡Sin gasolina! Joe te remolca al surtidor", cantAfford: "No te alcanza para más gasolina", gravel: "¡Fuera del camino! Vuelve", full: "Lleno", added: "Gasolina que echaste", remain: "Te queda", owe: "Le debes a Joe", tab: "Joe lo apunta a tu cuenta",
     decoy: "Esa no está en este pedido", empty: "La caja está vacía", engine: "¡Fallo del motor! Joe te remolca al taller", ok: "OK", fixed: "Arreglar y salir", withTyres: "Arreglar y ruedas nuevas", back: "Fracciones mal: vuelve a la pizzería a corregirlo",
     next: "Siguiente casa", payd: "Pagado", noPay: "No se paga: cantidad incorrecta", gaveUp: "El cliente se rindió con este", allGood: "¡Pedido perfecto!", level: "Nivel", profit: "Ganancia", target: "Meta", doctor: "El doctor", hurt: "Tres moretones: ve al doctor del pueblo", tipT: "Propina",
     ticket: "Pedido", wants: "quiere", hint1: "toma", slices: "trozos", of: "de", cutInto: "Cortar en", pizzaOf: "de una pizza", price: "Depósito lleno", fill: "Llenar hasta", trip: "El viaje necesita", roundTrip: "Ida y vuelta", tankLasts: "Un depósito lleno dura", between: "más de", bend: "CURVA", tyres: "Ruedas", bruises: "Moretones", spare: "Añade un poco de reserva por cuestas y velocidad.",
@@ -284,14 +284,18 @@ function updateRide(dt) {
   if (pl) {
     pl.t += dt; const u = Math.min(1, pl.t / pl.T), e = 1 - (1 - u) ** 2.2, prev = st.s; st.s = pl.s0 + (pl.s1 - pl.s0) * e; st.lat = pl.l0 + (pl.l1 - pl.l0) * e; moved = Math.abs(st.s - prev); st.v = Math.abs(st.s - prev) / Math.max(dt, 1e-3) * 1.5;
     if (u >= 1) { st.pull = null; st.v = st.vT = 0; arrive(pl); }
-  } else if (st.fall > 0) { st.fall -= dt; st.v = 0; st.vT = 0; if (st.fall <= 0) say(T("ride"), true); }
+  } else if (st.fall > 0) { st.fall -= dt; st.v = 0; st.vT = 0; if (st.fall <= 0) { st.lat = LANE; st.off = false; say(T("ride"), true, 4000); } }
   else {
-    st.vT = Math.max(0, Math.min(115, st.vT + (gas ? 30 : 0) * dt - (brake ? 70 : 0) * dt)); st.v += (st.vT - st.v) * Math.min(1, dt * 3);
+    st.vT = Math.max(0, Math.min(115, st.vT + (gas ? 30 : brake ? -70 : touch ? 0 : -14) * dt)); st.v += (st.vT - st.v) * Math.min(1, dt * 3);
     if (st.fuel <= 0) { st.vT = 0; st.v *= 0.96; if (st.v < 2) return outOfFuel(); }
-    st.lat = Math.max(-3.6, Math.min(3.6, st.lat + steer * 6.5 * dt)); const ds = st.v * (2 / 3) * dt; st.s += st.dir * ds; moved = ds;
+    const push = sim.drift(bendAt(st.s), st.v * (2 / 3), st.dir) * Math.max(1, 0.7 / L.bend); st.lat = Math.max(-7, Math.min(7, st.lat + (steer * 7.5 * Math.min(1, st.v / 12) + push) * dt)); const ds = st.v * (2 / 3) * dt; st.s += st.dir * ds; moved = ds;
     if (st.s < -20 || st.s > Math.max(...L.jobs.map((j) => j.km)) * KM + 300) { st.s = Math.max(-20, Math.min(st.s, Math.max(...L.jobs.map((j) => j.km)) * KM + 300)); st.v = st.vT = 0; }
     const curv = bendAt(st.s), adv = sim.advice(curv), lim = sim.gripLimit(adv, st.wear);
     if (Math.abs(curv) > 0.0007 && st.v > lim) doFall(curv);
+    if (Math.abs(push) > 1.5 && Math.abs(steer) < 0.1) G.fact(["Bikes go straight unless steered", "Sin girar, la moto sigue recta"], "inertia");
+    /* off the tarmac: gravel slows the bike, and too far out at speed throws the rider */
+    const off = Math.abs(st.lat) > 4.3; if (off) { if (st.v > 25) { st.vT = Math.max(25, st.vT - 45 * dt); st.v = Math.max(25, st.v - 30 * dt); shake = Math.max(shake, 0.12); if (Math.random() < dt * 8) dustBurst(1); } if (!st.off) { say(T("gravel"), true, 2500); G.sfx.play("thud"); } } st.off = off;
+    if (Math.abs(st.lat) > 6.2 && st.v > 30) doFall(-st.lat * st.dir);
     /* tumbleweeds */
     st.weedCd -= dt; if (st.weedCd <= 0) for (const w of weeds) if (w.w && w.w.visible && Math.abs(w.w.position.z + st.s) < 2.6 && Math.abs(w.w.position.x - (X(st.s) + st.dir * st.lat)) < 1.7) { st.weedCd = 2; st.vT = Math.max(0, st.vT - 22); st.v = Math.max(0, st.v - 22); shake = 0.5; G.sfx.play("thud"); G.fact(["Tumbleweeds spread seeds", "La maleza rodante esparce semillas"], "weed"); dustBurst(4); }
     if (moved > 0.01 && !st.breakdown && st.dir > 0 && st.s > 0.5 * Math.max(...L.jobs.map((j) => j.km)) * KM) { st.breakdown = true; return breakdown(); }
@@ -321,28 +325,30 @@ function arrive(p) {
   return startWalk(p.j);
 }
 function pumpStop() {
-  phase = "pump"; live = false; mapc.hidden = true; dash.hidden = false; const den = L.den, bought = { n: 0 }, f0 = st.fuel; say("", false);
+  phase = "pump"; live = false; mapc.hidden = true; dash.hidden = false; const den = L.den, bought = []; say("", false);
   shot = { p: () => station.localToWorld(new (V3())(7, 4.2, 13)), at: () => station.localToWorld(new (V3())(-0.5, 4.6, 1.5)) }; bike.userData.rider.visible = true;
   if (st.fuel < 1 / den - 1e-6 && st.cash < TANK_PRICE / den) { st.fuel += 1 / den; st.cash -= TANK_PRICE / den; st.spentFuel = (st.spentFuel || 0) + TANK_PRICE / den; G.toast(G.lang === "es" ? "Joe te fía un poco de gasolina" : "Joe lends you a little petrol", 2600); }
   const remain = st.dir > 0 ? (Math.max(...st.jobs.filter((j) => !j.done).map((j) => j.km), 0) * 2 - st.s / KM + 0) / sim.TANK_KM : st.s / KM / sim.TANK_KM;
   const tripNeed = Math.max(0, remain);
+  /* one press fills up to the next mark on the gauge, and costs exactly that much petrol */
+  const nextPrice = () => { const nxt = Math.min(1, (Math.floor(st.fuel * den + 1e-6) + 1) / den); return Math.round((nxt - st.fuel) * TANK_PRICE * 100) / 100; };
+  const litres = (tanks) => `${+(tanks * sim.LITRES).toFixed(1)} L`, sum = (list, i) => list.reduce((t, b) => t + b[i], 0);
   const paint = () => {
     const f = st.fuel, p = (n) => n * 100 + "%", step = f * den, k = Math.floor(step + 1e-6), exact = Math.abs(step - Math.round(step)) < 0.02, kk = exact ? Math.round(step) : k;
     const ticks = Array.from({ length: den + 1 }, (_, n) => `<u style="left:${(n / den) * 100}%"><span>${n === 0 ? "0" : n === den ? "1" : txt(sim.norm([n, den]))}</span></u>`).join("");
     const mark = L.hint === 1 ? `<div class="op-mark" style="left:${val(L.fill) * 100}%"><span>${T("fill")} ${txt(L.fill)}</span></div>` : L.hint === 2 ? `<div class="op-mark trip" style="left:${Math.min(1, tripNeed) * 100}%"><span>${T("trip")}</span></div>` : "";
     const info = L.hint === 3 ? `<div style="font:700 13px system-ui;margin:2px 0">${T("roundTrip")}: ${Math.round(tripNeed * sim.TANK_KM)} km · ${T("tankLasts")} ${sim.TANK_KM} km<br>${T("spare")}</div>` : "";
-    pumpUI.hidden = false; pumpUI.innerHTML = `<h3>⛽ ${T("price")} ${money(TANK_PRICE)} · ${T("cash")} ${money(st.cash)}</h3><div class="op-big">${ticks}<i style="width:${p(f)}"></i>${mark}</div>
+    pumpUI.hidden = false; pumpUI.innerHTML = `<h3>⛽ ${T("price")} ${litres(1)} = ${money(TANK_PRICE)}<br>💰 ${T("remain")}: ${money(st.cash)}</h3><div class="op-big">${ticks}<i style="width:${p(f)}"></i>${mark}</div>
       <div style="font:900 20px system-ui">${fr(sim.norm([Math.round(f * den * 100) / 100 === Math.round(f * den) ? Math.round(f * den) : kk, den]))}${exact ? "" : ` <small style="font:800 12px system-ui">(${T("between")} ${kk}/${den})</small>`}</div>${info}
-      <div style="font:800 14px system-ui;margin-top:3px">${bought.n ? `+${txt(sim.norm([bought.n, den]))} = ${money((bought.n / den) * TANK_PRICE)}` : `1/${den} = ${money(TANK_PRICE / den)}`}</div>
-      <div class="op-row"><button class="alt hit" data-a="-">− 1/${den}</button><button class="hit" data-a="+">+ 1/${den}</button><button class="hit" data-a="go">${T("pump")}</button></div>`;
+      <div style="font:800 14px system-ui;margin-top:3px">${bought.length ? `${T("added")}: ${litres(sum(bought, 0))} = ${money(sum(bought, 1))}` : `1/${den} = ${litres(1 / den)} = ${money(TANK_PRICE / den)}`}${st.fuel < 1 - 1e-6 && st.cash < nextPrice() - 0.005 ? `<br><span style="color:#ff8a70">${T("cantAfford")}</span>` : ""}</div>
+      <div class="op-row"><button class="alt hit" data-a="-">− 1/${den}</button><button class="hit" data-a="+" ${st.fuel >= 1 - 1e-6 || st.cash < nextPrice() - 0.005 ? "disabled" : ""}>${st.fuel >= 1 - 1e-6 ? T("full") : "+ " + money(nextPrice())}</button><button class="hit" data-a="go">${T("pump")}</button></div>`;
     pumpUI.querySelectorAll("button").forEach((b) => (b.onclick = () => click(b.dataset.a)));
     dashPaint();
   };
   const click = (a) => {
-    if (a === "go") { pumpUI.hidden = true; st.cash -= 0; cut(() => { toRideFrom(); }, 250); return; }
-    if (a === "+") { const cost = TANK_PRICE / den; if (st.fuel >= 1 - 1e-6) return; if (st.cash < cost - 1e-6) { G.toast(T("cantAfford"), 2200); G.sfx.play("wrong"); return; }
-      const step = st.fuel * den, nxt = (Math.floor(step + 1e-6) + 1) / den, add = Math.min(1, nxt) - st.fuel, price = add * TANK_PRICE; if (st.cash < price - 1e-6) { G.toast(T("cantAfford"), 2200); G.sfx.play("wrong"); return; } st.fuel += add; st.cash -= price; st.spentFuel = (st.spentFuel || 0) + price; bought.n++; G.sfx.play("pickup"); pumpSpray(); }
-    if (a === "-" && bought.n > 0) { const step = st.fuel * den, prev = (Math.ceil(step - 1e-6) - 1) / den, minF = Math.max(f0, 0); if (prev < f0 - 1e-6) return; const rem = st.fuel - prev; st.fuel = prev; st.cash += rem * TANK_PRICE; st.spentFuel -= rem * TANK_PRICE; bought.n--; G.sfx.play("tick"); }
+    if (a === "go") { pumpUI.hidden = true; cut(() => { toRideFrom(); }, 250); return; }
+    if (a === "+") { const price = nextPrice(); if (st.fuel >= 1 - 1e-6) return; if (st.cash < price - 0.005) { G.toast(T("cantAfford"), 2200); G.sfx.play("wrong"); return; } const add = price / TANK_PRICE; st.fuel = Math.min(1, st.fuel + add); st.cash = Math.max(0, st.cash - price); st.spentFuel = (st.spentFuel || 0) + price; bought.push([add, price]); G.sfx.play("pickup"); pumpSpray(); }
+    if (a === "-" && bought.length) { const [add, price] = bought.pop(); st.fuel -= add; st.cash += price; st.spentFuel -= price; G.sfx.play("tick"); }
     paint();
   };
   const toRideFrom = () => { pumpUI.hidden = true; mapc.hidden = false; shot = null; camPos = null; phase = "ride"; live = true; rideBar(); st.s = sStation(); st.lat = st.pull ? st.lat : st.lat; st.lat = LANE; st.v = st.vT = 0; say(T("ride"), true); };
@@ -358,7 +364,7 @@ function breakdown() {
 function garage() {
   const half = MECH / 2, wornPct = Math.round(st.wear * 100); say("", false); coach.hidden = true; pumpUI.hidden = false;
   pumpUI.innerHTML = `<h3>🔧 ${T("garage")}</h3><div class="op-card" style="margin:0 auto;width:100%"><div class="sum"><span>${T("parts")}</span><span>${fr([1, 3])} ${T("tank")} = ${money(half)}</span></div><div class="sum"><span>${T("work")}</span><span>${fr([1, 3])} ${T("tank")} = ${money(half)}</span></div><div class="sum t"><span>${T("bill")}</span><span>${fr([2, 3])} ${T("tank")} = ${money(MECH)}</span></div>
-    <p style="font-size:13px">${T("tyres")}: ${100 - wornPct}% · ${T("newTyres")} ${money(TYRE_PRICE)} = ${fr([5, 3])} ${T("tank")}</p></div><div class="op-row"><button class="hit" data-t="0">${T("fixed")}</button><button class="alt hit" data-t="1">${T("withTyres")}</button></div>`;
+    <p style="font-size:13px">${T("tyres")}: ${100 - wornPct}% · ${T("newTyres")} ${money(TYRE_PRICE)} = ${fr([5, 3])} ${T("tank")}${st.cash < MECH ? `<br><b>${T("tab")}</b>` : ""}</p></div><div class="op-row"><button class="hit" data-t="0">${T("fixed")}</button><button class="alt hit" data-t="1" ${st.cash < MECH + TYRE_PRICE ? "disabled" : ""}>${T("withTyres")}</button></div>`;
   pumpUI.querySelectorAll("button").forEach((b) => (b.onclick = () => { st.cash -= MECH; st.repairs += MECH; if (b.dataset.t === "1") { st.cash -= TYRE_PRICE; st.repairs += TYRE_PRICE; st.wear = 0; } G.sfx.play("levelup"); pumpUI.hidden = true; cut(() => { shot = null; camPos = null; phase = "ride"; live = true; mapc.hidden = false; rideBar(); st.s = sStation(); st.lat = LANE; say(T("ride"), true); }, 250); }));
 }
 
@@ -414,7 +420,7 @@ function finishRun() {
 function dashPaint() {
   const den = L.den, f = st.fuel, step = f * den, k = Math.floor(step + 1e-6), exact = Math.abs(step - Math.round(step)) < 0.02, shown = exact ? fr(sim.norm([Math.round(step), den])) : `<small>${T("between")}</small> ${fr(sim.norm([k, den]))}`;
   const curv = bendAt(st.s), adv = sim.advice(curv), lim = sim.gripLimit(adv, st.wear), col = st.v > lim ? "#ff5a4a" : st.v > adv + 5 && Math.abs(curv) > 0.0007 ? "#ffc23a" : "#fff";
-  dash.innerHTML = `<div class="op-chip">💰 <span>${money(st.cash)}</span></div><div class="op-chip">⛽<div class="op-gauge ${f < 1 / den ? "low" : ""}"><i style="width:${f * 100}%"></i>${Array.from({ length: den - 1 }, (_, n) => `<u style="left:${((n + 1) / den) * 100}%"></u>`).join("")}</div></div><div class="op-chip" style="justify-content:center">${shown}</div>
+  dash.innerHTML = `<div class="op-chip">${st.cash < 0 ? "🧾" : "💰"} <span>${money(st.cash)}</span></div><div class="op-chip">⛽<div class="op-gauge ${f < 1 / den ? "low" : ""}"><i style="width:${f * 100}%"></i>${Array.from({ length: den - 1 }, (_, n) => `<u style="left:${((n + 1) / den) * 100}%"></u>`).join("")}</div></div><div class="op-chip" style="justify-content:center">${shown}</div>
     <div class="op-chip">🛞 ${Math.max(0, Math.round((1 - st.wear) * 100))}%${st.bruises ? ` · 🩹${st.bruises}` : ""}</div>${phase === "ride" || phase === "tow" ? `<div class="op-speed" style="color:${col}">${Math.round(st.v)}<small>km/h</small></div>` : ""}`;
 }
 let mapT = 0;
@@ -468,5 +474,5 @@ function engine() { if (engineA) return; const C = window.AudioContext || window
   fingerOn(S3.el); G.pointer(S3.el, { down: (x, y) => { ptr.x = x; ptr.y = y; ptr.d = performance.now(); }, up: (x, y) => { if (phase === "counter" && Math.hypot(x - ptr.x, y - ptr.y) < 14) counterTap(x, y); } });
   build(0); st = mkState(); S3.run((dt) => frame(dt));
   G.onLang = () => { if (phase === "menu") menu(); else if (phase === "counter") { counterUI(); say(sayCounter(), true); } };
-  menu(); window.__op = { get st() { return st; }, start, S3, sim, get cnt() { return cnt; }, ctxTap, takeSlice, loadBike, selectPizza, knock, doCut, get phase() { return phase; }, arrive };
+  menu(); window.__op = { get st() { return st; }, start, S3, sim, get cnt() { return cnt; }, ctxTap, takeSlice, loadBike, selectPizza, knock, doCut, get phase() { return phase; }, arrive, tick: (sec) => { for (let i = 0; i < sec * 30 && phase === "ride"; i++) updateRide(1 / 30); } };
 })();

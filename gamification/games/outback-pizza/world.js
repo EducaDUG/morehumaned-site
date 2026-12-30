@@ -1,6 +1,6 @@
 /* Models and dressing for Outback Pizza: the motorbike and its cowboy rider, the road, the old petrol station, the Wild West pizzeria,
    homesteads, pizzas cut into real slices, cardboard boxes, tumbleweeds and dust. Everything is built from shapes, textures and light. */
-import { FLAVOURS } from "./sim.js?v=1";
+import { FLAVOURS } from "./sim.js?v=2";
 
 export function kit(S) {
   const { THREE } = S, M = S.mat, TAU = Math.PI * 2;

@@ -1,6 +1,6 @@
 /* Outback Pizza rules: fractions, money, fuel, tyres, bends. Pure functions, no DOM, so the maths can be checked without playing. */
 export const KM = 80;            // world units in one kilometre
-export const TANK_KM = 120;      // kilometres on a full tank at a steady 60 km/h
+export const TANK_KM = 200;      // kilometres on a full tank at a steady 60 km/h
 export const TANK_PRICE = 36;    // dollars for a full tank
 export const PIZZA_PRICE = 20;   // dollars for a whole pizza
 export const TYRE_KM = 600;      // kilometres a set of tyres lasts
@@ -25,6 +25,10 @@ export const wearPerKm = (kmh) => (1 + Math.max(0, kmh - 60) / 60) / TYRE_KM; //
 /* the bend's advisory speed from how sharp it is; worn tyres lower what the bike can really take */
 export const advice = (curv) => Math.round(Math.max(35, Math.min(90, 100 - Math.abs(curv) * 16000)) / 5) * 5;
 export const gripLimit = (adv, wear) => adv + 22 - 14 * Math.min(1, wear);
+export const LITRES = 12;        // litres in a full tank
+/* a bike keeps going straight unless you steer: sideways drift towards the outside of a bend, in world units per second.
+   Grows with how sharp the bend is and with speed squared. speed is in world units per second, dir is +1 out, -1 home. */
+export const drift = (curv, speed, dir) => -dir * curv * speed * speed * 1.5;
 
 export const FLAVOURS = {
   marg: { en: "Margherita", es: "Margarita", base: "#d9402b", cheese: "#fff4cf" },
