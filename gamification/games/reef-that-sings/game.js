@@ -6,7 +6,7 @@ import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
 import { unbox } from "../../engine/pl-mystery.js?v=1";
 import * as M from "./sim.js?v=1";
-import { world, swell, NOTE, REEF } from "./world.js?v=1";
+import { world, swell, NOTE, REEF } from "./world.js?v=5";
 
 const G = createGame({ id: "reef-that-sings", name: { en: "The Reef That Sings", es: "El arrecife que canta" }, levels: 5 });
 const L = (en, es) => (G.lang === "es" ? es : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -24,8 +24,8 @@ function boot() {
   const music = createMusic(G, { vol: 0.32 });
   addEventListener("pointerdown", () => music.start(), { once: true });
 
-  const boat = W.boat(0x17a3a0), P = { x: 0, z: 0, tx: 0, vx: 0 };
-  const manta = W.manta(1); surface.add(manta.g); W.glow(manta.g, 0x4fd8ff, 7, 0, -0.3, 0, 0.35);
+  const boat = W.boat(0xf26a1b), P = { x: 0, z: 0, tx: 0, vx: 0 };
+  const manta = W.manta(1.25); surface.add(manta.g); W.glow(manta.g, 0x4fd8ff, 8, 0, -0.3, 0, 0.3);
   const rays = [W.manta(1.05), W.manta(0.8)]; rays.forEach((m) => { reef.add(m.g); m.g.visible = false; });
   const course = group(surface), placed = group(reef);
 
@@ -148,6 +148,7 @@ function boot() {
     await mission(0, () => L("Follow the giant manta through the storm!", "¡Sigue a la manta gigante por la tormenta!"));
     tell(() => L("Drag left and right to steer. Scoop up the lights.", "Arrastra a los lados para dirigir. Recoge las luces."));
     await sail(130, { guideManta: true });
+    if (!localStorage.getItem("rf-eyes")) { localStorage.setItem("rf-eyes", "1"); seat = 1; shout(L("Now through your own eyes. The eye button changes view.", "Ahora con tus propios ojos. El botón del ojo cambia la vista."), "soft"); }
     setBuoys(true); manta.g.visible = true;
     tell(() => L("These buoys sing the safe way home. Learn their song.", "Estas boyas cantan el camino seguro a casa. Aprende su canción."));
     await sleep(3.2);
@@ -293,7 +294,10 @@ function boot() {
       bar(() => [{ t: L("\u{1F41F} +1 crossed!", "\u{1F41F} ¡+1 cruzó!"), glow: true, on: () => { seen++; chime(1); counter.set(() => L(`Count: ${seen}`, `Cuenta: ${seen}`)); } }]);
       await until((dt) => { t += dt; if (spawned < count && t > 0.6 + spawned * (11 / count)) { const f = group(reef, -8, -9.2 + (spawned % 3) * 1.1, 0.8), m = W.M(0xffd23f, { emissive: 0x6a4a00 }); add(f, "ball", m, 0.7, 0.42, 0.18); add(f, "cone", m, 0.36, 0.55, 0.08, -0.85, 0, 0).rotation.z = -Math.PI / 2; add(f, "ball", W.M(0x111111), 0.07, 0.07, 0.07, 0.42, 0.1, 0.18); fish.push(f); spawned++; }
         fish.forEach((f) => (f.position.x += dt * 3.4)); return g === gen && t > 15.5; });
-      bar(null); fish.forEach((f) => reef.remove(f)); reef.remove(beam); counter.remove();
+      bar(null); fish.forEach((f) => (f.position.x = -99));
+      tell(() => L("Watch it again in slow motion, or carry on.", "Míralo otra vez a cámara lenta, o sigue."));
+      while ((await choose(() => [{ t: L("Next", "Siguiente"), glow: true }, { t: L("\u{1F422} Slow replay", "\u{1F422} Cámara lenta"), alt: true }])) === 1) { let u = 0; await until((dt) => { u += dt * 0.45; fish.forEach((f, i) => { const start = 0.6 + i * (11 / count); f.position.x = u > start ? -8 + (u - start) * 3.4 : -99; }); return u > 15.5; }); }
+      fish.forEach((f) => reef.remove(f)); reef.remove(beam); counter.remove();
       showPoster(() => `<b>${L(`${M.perMinute(count, 15)} crossings a minute`, `${M.perMinute(count, 15)} cruces por minuto`)}</b><small>${L(`${count} in 15 seconds · you counted ${seen}`, `${count} en 15 segundos · contaste ${seen}`)}</small>`);
       if (Math.abs(seen - count) > 1) errors++;
     };
@@ -381,12 +385,12 @@ function boot() {
     boat.puffs.forEach((o, i) => { const k = (i / boat.puffs.length + t * 1.6) % 1, side2 = i % 2 ? 1 : -1; o.visible = fast; const wz = P.z + 2 + k * 4.5, fade = 1 - k; o.position.set(P.x + side2 * (0.45 + k * 1.3), swell(P.x, wz, t, W.rough) * 0.75 + 0.1, wz); o.scale.set((0.07 + k * 0.1) * (0.4 + fade), 0.025, (0.3 + k * 0.3) * (0.3 + fade)); });
     boat.halo.material.opacity = 0.5 + Math.sin(t * 3) * 0.2;
     if (six) fleet.forEach((b, i) => { b.g.position.y = swell(b.g.position.x, six.z, t + i, W.rough) * 0.25 + 0.1; });
-    if (manta.g.visible) { manta.beat(t); const mz = P.z - 13; manta.g.position.set(Math.sin(t * 0.55) * 3, swell(0, mz, t, W.rough) * 0.5 + 3.1, mz); manta.g.rotation.set(0.62, -Math.cos(t * 0.55) * 0.25, Math.sin(t * 0.55) * 0.08); }
+    if (manta.g.visible) { manta.beat(t); const mz = P.z - 13; manta.g.position.set(Math.sin(t * 0.55) * 3, swell(0, mz, t, W.rough) * 0.5 + 2.4, mz); manta.g.rotation.set(0.55, -Math.cos(t * 0.55) * 0.25, Math.sin(t * 0.55) * 0.08); }
     rays.forEach((m, i) => { if (!m.g.visible) return; m.beat(t * 0.8 + i * 2); const a = t * 0.22 + i * 2.6; m.g.position.set(Math.cos(a) * 9, -5.5 - i * 1.6 + Math.sin(t * 0.6 + i) * 0.4, Math.sin(a) * 4 - 7); m.g.rotation.y = Math.atan2(Math.sin(a) * 9, -Math.cos(a) * 4); });
     buoys.forEach((b) => { if (!b.g.visible) return; b.tick(dt); b.g.position.y = swell(b.g.position.x, b.g.position.z, t, W.rough) * 0.35; });
     /* the camera: behind, through your eyes, or from above; fixed scenes frame themselves */
     if (camFix) { goalPos.set(...camFix.p); goalLook.set(...camFix.l); if (S.aspect > 1.2 && !W.under) goalPos.lerp(goalLook, 0.12); }
-    else if (seat === 1) { goalPos.set(P.x, boat.g.position.y + 2.5, P.z + 0.7); goalLook.set(P.x, 1.2, P.z - 14); }
+    else if (seat === 1) { goalPos.set(P.x, boat.g.position.y + 2.3, P.z + 0.75); goalLook.set(P.x, 0.15, P.z - 12); }
     else if (seat === 2) { goalPos.set(P.x * 0.7, 13, P.z + 7); goalLook.set(P.x * 0.8, 0, P.z - 8); }
     else { goalPos.set(P.x * 0.75, 4.6, P.z + 8.6); goalLook.set(P.x * 0.85, 1.5, P.z - 8); }
     boat.sailor.visible = !(seat === 1 && !camFix);
