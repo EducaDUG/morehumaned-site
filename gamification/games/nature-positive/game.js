@@ -7,7 +7,7 @@ import { createMusic } from "../../engine/pl-music.js?v=4";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { unbox } from "../../engine/pl-mystery.js?v=1";
 import * as M from "./sim.js?v=2";
-import { valley, centre, cellAt, CELL, HALF } from "./world.js?v=2";
+import { valley, centre, cellAt, CELL, HALF } from "./world.js?v=3";
 
 const G = createGame({ id: "nature-positive", name: { en: "Nature Positive", es: "Naturaleza Positiva" }, levels: 3 });
 const L = (en, es) => (G.lang === "es" ? es : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (cls, html = "", host = G.stage) => { const d = G.el(html, cls); host.append(d); return d; };
@@ -26,8 +26,12 @@ function boot() {
   const { THREE, scene, camera } = S;
   const land = landscape(THREE, scene, "meadow", { inner: HALF + 20, travel: true, y: -6 });
   scene.fog.near = 190; scene.fog.far = 640; camera.far = 900; camera.updateProjectionMatrix();
-  /* mountains all round, fixed in the world */
-  for (let k = 0; k < 34; k++) { const a = (k / 34) * 6.2832, d = 300 + (k % 3) * 34, h = 52 + ((k * 37) % 60), m = new THREE.Mesh(new THREE.ConeGeometry(46 + (k % 5) * 8, h, 8), new THREE.MeshStandardMaterial({ color: [0x4f7a5a, 0x5c6f7d, 0x3f7048][k % 3], roughness: 1, flatShading: true })); m.position.set(Math.cos(a) * d, h / 2 - 4, Math.sin(a) * d); scene.add(m); if (h > 84) { const cap = new THREE.Mesh(new THREE.ConeGeometry((46 + (k % 5) * 8) * 0.3, h * 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xf4f8fb, flatShading: true })); cap.position.set(m.position.x, h * 0.85 - 3.6, m.position.z); scene.add(cap); } }
+  /* mountains all round, fixed in the world, with forest on their lower slopes */
+  const firs = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 5), new THREE.MeshStandardMaterial({ color: 0x23533a, roughness: 1, flatShading: true }), 34 * 60), fir = new THREE.Object3D(); firs.frustumCulled = false; scene.add(firs);
+  for (let k = 0; k < 34; k++) { const a = (k / 34) * 6.2832, d = 300 + (k % 3) * 34, h = 52 + ((k * 37) % 60), m = new THREE.Mesh(new THREE.ConeGeometry(46 + (k % 5) * 8, h, 8), new THREE.MeshStandardMaterial({ color: [0x4f7a5a, 0x5c6f7d, 0x3f7048][k % 3], roughness: 1, flatShading: true })); m.position.set(Math.cos(a) * d, h / 2 - 4, Math.sin(a) * d); scene.add(m);
+    for (let j = 0; j < 60; j++) { const f = 0.04 + ((j * 29 + k * 7) % 60) / 60 * 0.42, w = a + Math.PI + (((j * 37) % 60) / 60 - 0.5) * 2.8, r = (46 + (k % 5) * 8) * (1 - f), sz = 2.2 + (j % 4) * 0.7;
+      fir.position.set(m.position.x + Math.cos(w) * r, -4 + f * h + sz * 1.3, m.position.z + Math.sin(w) * r); fir.scale.set(sz, sz * 3, sz); fir.updateMatrix(); firs.setMatrixAt(k * 60 + j, fir.matrix); }
+    if (h > 84) { const cap = new THREE.Mesh(new THREE.ConeGeometry((46 + (k % 5) * 8) * 0.3, h * 0.3, 8), new THREE.MeshStandardMaterial({ color: 0xf4f8fb, flatShading: true })); cap.position.set(m.position.x, h * 0.85 - 3.6, m.position.z); scene.add(cap); } }
 
   let s = M.create(0), level = 0, mode = "menu", busy = false, step = 99, card = null, cardKind = "", stripOpen = false;
   const W = valley(S, s); W.sync();
@@ -197,7 +201,7 @@ function boot() {
   /* ---------- hawk ---------- */
   function hawk(on) {
     mode = on ? "hawk" : "ride"; W.hawk.visible = on; W.marker.visible = !on; where.textContent = ""; G.bar.hidden = on; drawn = "";
-    if (on) { H.x = P.x; H.z = P.z; H.h = P.h; H.y = 40; G.toast(L("Drag to steer the hawk. Tap Land to come back.", "Arrastra para guiar al halcón. Toca Bajar para volver."), 3200); voice.once("hawk"); } else W.beacon.visible = !!beam;
+    if (on) { W.beacon.visible = false; H.x = P.x; H.z = P.z; H.h = P.h; H.y = 40; G.toast(L("Drag to steer the hawk. Tap Land to come back.", "Arrastra para guiar al halcón. Toca Bajar para volver."), 3200); voice.once("hawk"); } else W.beacon.visible = !!beam;
     paintHud();
   }
   side.querySelector('[data-a="hawk"]').onclick = () => { if (mode === "ride" || mode === "hawk") hawk(mode === "ride"); };
@@ -242,7 +246,8 @@ function boot() {
       } else {
         H.h -= ix * 1.1 * dt; H.y = clamp(H.y - iy * 18 * dt, 14, 130);
         H.x += Math.sin(H.h) * GLIDE[glide][0] * dt; H.z += Math.cos(H.h) * GLIDE[glide][0] * dt;
-        if (Math.hypot(H.x, H.z) > HALF + 20) { let a = Math.atan2(-H.x, -H.z) - H.h; a = Math.atan2(Math.sin(a), Math.cos(a)); H.h += a * dt * 1.4; }
+        H.y = Math.max(H.y, W.height(H.x, H.z) + 14, W.height(H.x + Math.sin(H.h) * 16, H.z + Math.cos(H.h) * 16) + 12);
+        if (Math.hypot(H.x, H.z) > HALF + 75) { let a = Math.atan2(-H.x, -H.z) - H.h; a = Math.atan2(Math.sin(a), Math.cos(a)); H.h += a * dt * 1.4; }
       }
     } else if (mode === "menu" || mode === "story" || mode === "end") {
       const a = t * 0.06; H.x = Math.sin(a) * 100; H.z = Math.cos(a) * 100; H.h = a + Math.PI / 2 + 0.75; H.y = 40;
