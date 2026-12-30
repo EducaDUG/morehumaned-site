@@ -9,6 +9,8 @@ export const HELP = {
     "Gana cuatro eliminatorias y levanta la copa.", "En una falta, arrastra para la dirección, elige la rapidez y chuta.", "Velocidad es rapidez y dirección. Un balón rápido da menos tiempo al portero."),
   "reef-that-sings": card("Sail a storm, follow a giant manta and bring a reef back to life.", "Drag left and right to steer. When the buoys sing, tap them in the same order.", "Stuck on a song? Tap the round arrow to hear it again.",
     "Navega una tormenta, sigue a una manta gigante y devuelve la vida a un arrecife.", "Arrastra para dirigir. Cuando las boyas canten, tócalas en el mismo orden.", "¿Se te olvida la canción? Toca la flecha redonda."),
+  "lumen-drift": card("Fly a glass glider through a giant model of a cell.", "Drag to bank. Hold Fold to dive narrow and fast.", "Missed a gate? It drifts round again.",
+    "Pilota un planeador de cristal por un modelo gigante de célula.", "Arrastra para girar. Mantén Plegar para ir estrecho y rápido.", "¿Te saltaste una puerta? Vuelve a pasar."),
   "canopy-courier": card("Keep the little plant on Pip's back happy.", "Drag left and right. Fly into the sunshine and catch water.", "Shade makes the plant stretch thin and pale.",
     "Cuida la plantita que lleva Pip.", "Arrastra a los lados. Vuela al sol y atrapa agua.", "A la sombra la planta se estira, flaca y pálida."),
   "tren-de-las-letras": card("Drive to Salamanca and learn Spanish sounds by ear.", "Listen to the letter, then swipe or use the arrows to drive under its lantern. Tap the speaker to hear it again.", "The turtle says it slowly. Say each sound out loud yourself.",
