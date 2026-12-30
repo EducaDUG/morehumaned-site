@@ -12,6 +12,7 @@ const GENRE = {
   management: { c: "#35e07a", c2: "#b7e22c", en: "Time rush", es: "Contrarreloj", vEn: "Run it against the clock", vEs: "Gestiona contra el reloj", i: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>' },
   defence:    { c: "#ff6a3d", c2: "#e0245e", en: "Defence", es: "Defensa", vEn: "Plan and defend", vEs: "Planifica y defiende", i: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>' },
   sandbox:    { c: "#8ce63b", c2: "#12b5a0", en: "Sandbox", es: "Sandbox", vEn: "Shape a living world", vEs: "Moldea un mundo vivo", i: '<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zM12 14c0-4 3-7 8-7 0 5-3 7-8 7z"/>' },
+  sport:      { c: "#3fd16b", c2: "#ffe14d", en: "Sport", es: "Deporte", vEn: "Aim and score", vEs: "Apunta y marca", i: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4.500 3.300-1.700 5.400H9.200L7.500 10.300zM12 3v4M21 10l-4.500.3M17.500 19l-2.700-3.300M6.500 19l2.700-3.300M3 10l4.500.3"/>' },
   collecting: { c: "#ffd23d", c2: "#ff8a3d", en: "Collecting", es: "Coleccionar", vEn: "Find them all", vEs: "Encuéntralos todos", i: '<path d="M6 4h12l4 6-10 11L2 10zM2 10h20M9 4l-2 6 5 11 5-11-2-6"/>' },
 };
 const ICON = {
@@ -34,6 +35,8 @@ const view = document.getElementById("view"), dock = document.getElementById("do
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const reg = await (await fetch("../data/games.json")).json();
 const live = reg.games.filter((g) => g.status === "live"), soon = reg.games.filter((g) => g.status !== "live");
+// a kind of game the app has no look for yet must never stop the app: borrow the puzzle look under its own name
+for (const g of reg.games) GENRE[g.genre] ||= { ...GENRE.puzzle, en: reg.taxonomy.genres[g.genre]?.en || g.genre, es: reg.taxonomy.genres[g.genre]?.es || g.genre };
 const byId = (id) => reg.games.find((g) => g.id === id);
 const t = () => T[lang], L = (o) => o[lang] || o.en;
 const G = (g) => GENRE[g.genre] || GENRE.puzzle;
@@ -154,23 +157,3 @@ size(); render();
 if (history.state?.sheet) open(history.state.sheet);
 if (!still) requestAnimationFrame(loop);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-
-// Self-update: the installed app can stay open for days, so it looks for new games itself (on return, and hourly) and reloads only when something changed.
-const FILES = ["../data/games.json", "../engine/logos.js?v=5", "index.html", ...[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map((e) => e.getAttribute("src") || e.getAttribute("href"))];
-const snapshot = async (opts) => (await Promise.all(FILES.map(async (f) => { const r = await fetch(f, opts); if (!r.ok) throw new Error(f); return r.text(); }))).join("\n");
-const running = snapshot().catch(() => null); // what this window was built from
-const busy = () => document.hidden || !sheet.hidden || document.activeElement?.id === "q"; // never pull the screen from under someone
-let checked = 0;
-async function checkForNew(minGap) {
-  if (busy() || Date.now() - checked < minGap) return;
-  checked = Date.now();
-  try {
-    const was = await running, now = await snapshot({ cache: "no-cache" });
-    if (!was || now === was || busy() || Date.now() - (+sessionStorage.getItem("pl-app-reload") || 0) < 300000) return;
-    sessionStorage.setItem("pl-app-reload", Date.now()); location.reload();
-  } catch { /* offline: try again later */ }
-}
-setTimeout(() => checkForNew(0), 3000);
-document.addEventListener("visibilitychange", () => checkForNew(600000));
-addEventListener("pageshow", (e) => { if (e.persisted) checkForNew(0); });
-setInterval(() => checkForNew(600000), 3600000);
