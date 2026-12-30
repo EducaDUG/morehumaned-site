@@ -237,7 +237,14 @@
 "ee36ed8fa6": "Hearts are racing.",
 "51d1b5734e": "One last push!",
 "c662e6bd45": "Time to breathe.",
-"4d0bd0ed7b": "Plenty to talk about."
+"4d0bd0ed7b": "Plenty to talk about.",
+"9e36ffe398": "The penalty area is a rectangle. Call it 40 metres wide and 16 metres deep. What is its area?",
+"da5e448b3e": "Now the small goal box. Call it 18 metres wide and 5 metres deep. What is its area?",
+"54707412c4": "The goal between the posts is about 7 metres wide and 2.5 metres high. What area can a shot go into?",
+"d9a92de962": "Each post is 2.44 metres and the crossbar is 7.32 metres. How long is the whole goal frame, both posts and the bar?",
+"475086cd3f": "One half of the pitch is 68 metres wide and 52.5 metres long. What is its area?",
+"c61213e29a": "The whole pitch is 105 metres long and 68 metres wide. What is its area?",
+"342fbae228": "The centre circle has a radius of 9.15 metres. What is its diameter, all the way across?"
 },
 "es": {
 "83d66957bf": "¡Revisión del VAR! El árbitro va a la pantalla.",
@@ -477,6 +484,13 @@
 "63139682ca": "Corazones a mil.",
 "ec6a524e27": "¡Un último esfuerzo!",
 "193415fc90": "A tomar aire.",
-"bf05c6203d": "Hay mucho que comentar."
+"bf05c6203d": "Hay mucho que comentar.",
+"a1ebe9885b": "El área de penalti es un rectángulo. Pon 40 metros de ancho y 16 metros de fondo. ¿Cuál es su área?",
+"42adb8c5b9": "Ahora el área pequeña. Pon 18 metros de ancho y 5 metros de fondo. ¿Cuál es su área?",
+"e20f3953ba": "La portería entre los palos mide unos 7 metros de ancho y 2,5 metros de alto. ¿Qué área tiene para meter el balón?",
+"b290d31d4e": "Cada poste mide 2,44 metros y el larguero 7,32 metros. ¿Cuánto mide todo el marco, los dos postes y el larguero?",
+"6deb645c86": "Media cancha mide 68 metros de ancho y 52,5 metros de largo. ¿Cuál es su área?",
+"dbec1e4a06": "Toda la cancha mide 105 metros de largo y 68 metros de ancho. ¿Cuál es su área?",
+"2825aaf418": "El círculo central tiene un radio de 9,15 metros. ¿Cuál es su diámetro, de lado a lado?"
 }
 }

@@ -172,9 +172,9 @@ export const PERIODS = [
 ];
 export function periodPlan(m, rng) {
   const P = PERIODS[m.period], stop = P.stop[0] + Math.floor(rng() * (P.stop[1] - P.stop[0] + 1)), j = () => Math.floor(rng() * 4);
-  const s = m.period === 0 ? [[13 + j(), "us"], [31 + j(), rng() < 0.5 ? "them" : "swing"]]
+  const s = m.period === 0 ? [[13 + j(), "us"], [22 + j(), "maths"], [31 + j(), rng() < 0.5 ? "them" : "swing"]]
     : m.period === 1 ? [[55 + j(), "them"], [66 + j(), "maths"], [78 + j(), "swing"], [90 + stop - 1, "last"]]
-    : [[P.from + 6 + j(), m.period === 2 ? "us" : "them"], [P.to, "swing"]];
+    : [[P.from + 6 + j(), m.period === 2 ? "us" : "them"], ...(m.period === 2 ? [[P.from + 11, "maths"]] : []), [P.to, "swing"]];
   return { stop, end: P.to + stop, slots: s.map(([min, kind]) => ({ min, kind })) };
 }
 const ourKick = (m, rng, pen) => (pen ? { k: "pen", side: "you" } : { k: "fk", side: "you", dist: 18 + Math.floor(rng() * 9), x: Math.round((rng() * 24 - 12) * 2) / 2 });
@@ -240,14 +240,28 @@ export function shootoutOver(a, b, ka, kb) {
 }
 
 /* ---------- maths stops: the answer is typed, never picked ---------- */
-export function mathsStop(m, minute, round, rng) {
-  const n = (a, b) => a + Math.floor(rng() * (b - a + 1)), min = Math.floor(minute), end = m.period === 0 ? 45 : m.period === 1 ? 90 : m.period === 2 ? 105 : 120;
+/* the pitch as a maths problem: real measurements, rounded only where the question says so */
+export const PITCH = [
+  { id: "box", half: 0, answer: 640, unit: "m²", q: ["The penalty area is a rectangle. Call it 40 metres wide and 16 metres deep. What is its area?", "El área de penalti es un rectángulo. Pon 40 metros de ancho y 16 metros de fondo. ¿Cuál es su área?"], rule: ["area = width × depth", "área = ancho × fondo"], how: "40 × 16 = 640 m²" },
+  { id: "goalbox", half: 0, answer: 90, unit: "m²", q: ["Now the small goal box. Call it 18 metres wide and 5 metres deep. What is its area?", "Ahora el área pequeña. Pon 18 metros de ancho y 5 metros de fondo. ¿Cuál es su área?"], rule: ["area = width × depth", "área = ancho × fondo"], how: "18 × 5 = 90 m²" },
+  { id: "mouth", half: 0, answer: 17.5, unit: "m²", q: ["The goal between the posts is about 7 metres wide and 2.5 metres high. What area can a shot go into?", "La portería entre los palos mide unos 7 metros de ancho y 2,5 metros de alto. ¿Qué área tiene para meter el balón?"], rule: ["area = width × height", "área = ancho × alto"], how: "7 × 2.5 = 17.5 m²" },
+  { id: "frame", half: 0, answer: 12.2, unit: "m", q: ["Each post is 2.44 metres and the crossbar is 7.32 metres. How long is the whole goal frame, both posts and the bar?", "Cada poste mide 2,44 metros y el larguero 7,32 metros. ¿Cuánto mide todo el marco, los dos postes y el larguero?"], rule: ["post + bar + post", "poste + larguero + poste"], how: "2.44 + 7.32 + 2.44 = 12.2 m" },
+  { id: "half", half: 1, answer: 3570, unit: "m²", q: ["One half of the pitch is 68 metres wide and 52.5 metres long. What is its area?", "Media cancha mide 68 metros de ancho y 52,5 metros de largo. ¿Cuál es su área?"], rule: ["area = width × length", "área = ancho × largo"], how: "68 × 52.5 = 3570 m²" },
+  { id: "pitch", half: 1, answer: 7140, unit: "m²", q: ["The whole pitch is 105 metres long and 68 metres wide. What is its area?", "Toda la cancha mide 105 metros de largo y 68 metros de ancho. ¿Cuál es su área?"], rule: ["area = length × width", "área = largo × ancho"], how: "105 × 68 = 7140 m²" },
+  { id: "circle", half: 1, answer: 18.3, unit: "m", q: ["The centre circle has a radius of 9.15 metres. What is its diameter, all the way across?", "El círculo central tiene un radio de 9,15 metros. ¿Cuál es su diámetro, de lado a lado?"], rule: ["diameter = 2 × radius", "diámetro = 2 × radio"], how: "2 × 9.15 = 18.3 m" },
+];
+export function mathsStop(m, minute, round, rng, asked = []) {
+  /* one question about the pitch in each half; extra time asks about the ball */
+  if (m.period < 2) {
+    const all = PITCH.filter((p) => p.half === m.period), fresh = all.filter((p) => !asked.includes(p.id));
+    return { ...pick(rng, fresh.length ? fresh : all) };
+  }
+  const n = (a, b) => a + Math.floor(rng() * (b - a + 1));
   const list = [
-    () => ({ id: "left", answer: end - min, unit: "min", q: [`${min} minutes have gone. How many minutes are left until minute ${end}?`, `Van ${min} minutos. ¿Cuántos faltan para el minuto ${end}?`], how: `${end} − ${min} = ${end - min}` }),
     () => { const v = n(2, 6) * 5, t = n(1, 3); return { id: "speed", answer: v, unit: "m/s", q: [`The ball travels ${v * t} metres in ${t} seconds. What is its speed?`, `El balón recorre ${v * t} metros en ${t} segundos. ¿Cuál es su rapidez?`], how: `speed = distance ÷ time = ${v * t} ÷ ${t} = ${v} m/s` }; },
     () => { const v = n(3, 6) * 5; return { id: "kmh", answer: v * 3.6, unit: "km/h", q: [`A shot flies at ${v} metres per second. How many kilometres per hour is that? Multiply by 3.6.`, `Un tiro va a ${v} metros por segundo. ¿Cuántos kilómetros por hora son? Multiplica por 3,6.`], how: `${v} × 3.6 = ${v * 3.6} km/h` }; },
   ];
   if (round >= 1) list.push(() => { const v = n(2, 5) * 5, d = v * 2; return { id: "time", answer: 2, unit: "s", q: [`The goal is ${d} metres away and the ball moves at ${v} metres per second. How many seconds does it take?`, `La portería está a ${d} metros y el balón va a ${v} metros por segundo. ¿Cuántos segundos tarda?`], how: `time = distance ÷ speed = ${d} ÷ ${v} = 2 s` }; });
   if (round >= 2) list.push(() => { const v = n(1, 3) * 10; return { id: "ke", answer: (2 * v * v) / 2, unit: "J", q: [`A heavy training ball has a mass of 2 kilograms and moves at ${v} metres per second. What is its kinetic energy, half times mass times speed squared?`, `Un balón pesado tiene 2 kilos y va a ${v} metros por segundo. ¿Cuál es su energía cinética, un medio por masa por rapidez al cuadrado?`], how: `½ × 2 × ${v}² = ${v * v} J` }; });
-  return minute && rng() < 0.4 ? list[0]() : pick(rng, list.slice(1))();
+  return pick(rng, list)();
 }

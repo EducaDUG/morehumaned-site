@@ -56,7 +56,9 @@ assert(even.extra < 0.4, "too many draws");
 const c = S.newCup("NZL", S.mulberry(2)); assert.equal(c.alive.length, 16);
 let cup = c; for (let i = 0; i < 3; i++) cup = S.advance(cup, S.mulberry(i)); assert.equal(cup.alive.length, 2);
 for (let i = 0; i < 300; i++) { const q = S.mathsStop({ period: 0 }, 22, i % 4, S.mulberry(i)); assert(Number.isFinite(q.answer) && q.q[0] && q.q[1]); }
-assert.equal(S.mathsStop({ period: 0 }, 22, 0, () => 0).answer, 23);
+assert.equal(S.mathsStop({ period: 0 }, 22, 0, () => 0).answer, 640);
+assert.equal(S.mathsStop({ period: 1 }, 66, 0, () => 0, ["half", "pitch"]).id, "circle");
+for (const p of S.PITCH) assert(Math.abs(Function(`return ${p.how.split("=")[0].replaceAll("×", "*")}`)() - p.answer) < 1e-9, p.id);
 console.log("all checks passed");
 /* kits: every team has a real home and away, and no pairing can be confused */
 {

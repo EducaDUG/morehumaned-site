@@ -46,7 +46,8 @@
 .gz-dive{display:grid;grid-template-columns:repeat(3,minmax(64px,96px));gap:8px;justify-content:center}
 .gz-dive button{min-height:52px;border:0;border-radius:14px;background:#2f6bff;color:#fff;font:900 24px system-ui;cursor:pointer;box-shadow:0 4px 0 #0007}
 .gz-maths output{display:block;font:900 30px system-ui;background:#fff;color:#0a1030;border-radius:12px;padding:4px;margin:6px auto;max-width:220px}
-.gz-keys{display:grid;grid-template-columns:repeat(3,minmax(60px,86px));gap:6px;justify-content:center}
+.gz-keys button:last-child{grid-column:1/-1;background:#0e8f5f}.gz-rule{font-weight:800;color:#ffe14a !important}
+.gz-keys{display:grid;grid-template-columns:repeat(4,minmax(54px,78px));gap:6px;justify-content:center}
 .gz-keys button{min-height:44px;border:0;border-radius:12px;background:#2a3a7a;color:#fff;font:900 19px system-ui;cursor:pointer}
 .gz-how{color:#ffe36b!important;font-weight:800}
 .gz-ties{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-bottom:6px}

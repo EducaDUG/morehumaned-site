@@ -4,9 +4,9 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
-import * as M from "./sim.js?v=9";
-import { CALLS, CHAT } from "./commentary.js?v=9";
-import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=8";
+import * as M from "./sim.js?v=10";
+import { CALLS, CHAT } from "./commentary.js?v=10";
+import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=9";
 
 const G = createGame({ id: "golazo-cup", name: { en: "Golazo Global Cup", es: "Golazo Copa Mundial" }, levels: 4 });
 const T = (en, es) => (G.lang === "es" ? es : en), L = T;
@@ -57,7 +57,8 @@ function boot() {
   const anim = (dur, fn) => new Promise((res) => { let t = 0; task((dt) => { t += dt; const f = Math.min(1, t / dur); fn && fn(f, dt); if (f >= 1) res(); return f >= 1; }); });
   const wait = (s) => anim(s);
   let stage = null;
-  const reset = () => { era++; tasks = []; if (stage) { scene.remove(stage); stage = null; } G.closeScreen(); ui.innerHTML = ""; hud.hidden = true; banner(""); aimLine.visible = aimDot.visible = false; };
+  let framing = null, cleanup = null; /* the maths view, and how to undo it if you leave in the middle */
+  const reset = () => { if (cleanup) cleanup(); cleanup = null; era++; tasks = []; if (stage) { scene.remove(stage); stage = null; } G.closeScreen(); ui.innerHTML = ""; hud.hidden = true; banner(""); aimLine.visible = aimDot.visible = false; };
 
   /* ---------- camera ---------- */
   const cam = { p: new THREE.Vector3(30, 22, 30), look: new THREE.Vector3(), tp: new THREE.Vector3(30, 22, 30), tl: new THREE.Vector3(), k: 3 };
@@ -646,27 +647,84 @@ function boot() {
     ref.pose("stand");
   }
 
+  /* what each question measures, drawn where it really is. Returns the box to frame: centre, width, height */
+  function measure(id) {
+    const g3 = new THREE.Group(); scene.add(g3);
+    const glow = (o = {}) => new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide, ...o }), edge = new THREE.MeshBasicMaterial({ color: 0xffe14a });
+    const add = (geo, mat, x, y, z) => { const mm = new THREE.Mesh(geo, mat); mm.position.set(x, y, z); g3.add(mm); return mm; };
+    const bar = (a, b, r) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), mm = add(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 8), edge, 0, 0, 0); mm.position.lerpVectors(A, B, 0.5); mm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.sub(A).normalize()); };
+    const tag = (text, x, y, z) => {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 80; const k = c.getContext("2d");
+      k.fillStyle = "#0a1030e6"; k.beginPath(); k.moveTo(20, 4); k.arcTo(252, 4, 252, 76, 20); k.arcTo(252, 76, 4, 76, 20); k.arcTo(4, 76, 4, 4, 20); k.arcTo(4, 4, 252, 4, 20); k.fill();
+      k.fillStyle = "#ffe14a"; k.font = "900 46px system-ui"; k.textAlign = "center"; k.textBaseline = "middle"; k.fillText(G.lang === "es" ? text.replace(".", ",") : text, 128, 43, 232);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, sizeAttenuation: false, fog: false })), h = 0.052 * 2 * Math.tan((camera.fov * Math.PI) / 360);
+      sp.scale.set(h * 3.2, h, 1); sp.position.set(x, y, z); sp.renderOrder = 9; g3.add(sp);
+    };
+    const floor = (x0, x1, z0, z1, wt, dt_) => {
+      add(new THREE.PlaneGeometry(x1 - x0, z1 - z0), glow(), (x0 + x1) / 2, 0.09, (z0 + z1) / 2).rotation.x = -Math.PI / 2;
+      for (const [a, b] of [[[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]], [[x1, z1], [x0, z1]], [[x0, z1], [x0, z0]]]) bar([a[0], 0.12, a[1]], [b[0], 0.12, b[1]], Math.max(0.14, (x1 - x0) / 220));
+      tag(wt, (x0 + x1) / 2, 0.5, z1); tag(dt_, x1, 0.5, (z0 + z1) / 2);
+      return { c: [(x0 + x1) / 2, 0, (z0 + z1) / 2], w: x1 - x0 + 6, h: (z1 - z0) * 0.85 + 4, deep: z1 - z0, up: 0.98 };
+    };
+    const E = -HALF_L; /* the goal you attack */
+    if (id === "box") return { g3, ...floor(-20.16, 20.16, E, E + 16.5, "40 m", "16 m") };
+    if (id === "goalbox") return { g3, ...floor(-9.16, 9.16, E, E + 5.5, "18 m", "5 m") };
+    if (id === "half") return { g3, ...floor(-34, 34, E, 0, "68 m", "52.5 m") };
+    if (id === "pitch") return { g3, ...floor(-34, 34, E, HALF_L, "68 m", "105 m") };
+    if (id === "circle") {
+      add(new THREE.CircleGeometry(9.15, 48), glow(), 0, 0.09, 0).rotation.x = -Math.PI / 2;
+      add(new THREE.RingGeometry(9, 9.3, 64), edge, 0, 0.1, 0).rotation.x = -Math.PI / 2;
+      bar([0, 0.16, 0], [9.15, 0.16, 0], 0.16); bar([-9.15, 0.16, 0], [0, 0.16, 0], 0.07); add(new THREE.SphereGeometry(0.34, 12, 8), edge, 0, 0.2, 0);
+      tag("9.15 m", 4.6, 0.5, -1.4); tag(T("diameter ?", "diámetro ?"), 0, 0.5, 4.5);
+      return { g3, c: [0, 0, 0], w: 22, h: 17, deep: 18, up: 0.98 };
+    }
+    if (id === "mouth") { add(new THREE.PlaneGeometry(7.32, 2.44), glow({ opacity: 0.4 }), 0, 1.22, E + 0.05); tag("7 m", 0, 3.1, E); tag("2.5 m", 4.4, 1.2, E); }
+    else { tag("7.32 m", 0, 3.1, E); tag("2.44 m", -4.4, 1.2, E); tag("2.44 m", 4.4, 1.2, E); }
+    if (id === "frame") { bar([-3.66, 0, E + 0.1], [-3.66, 2.44, E + 0.1], 0.13); bar([-3.66, 2.44, E + 0.1], [3.66, 2.44, E + 0.1], 0.13); bar([3.66, 2.44, E + 0.1], [3.66, 0, E + 0.1], 0.13); }
+    return { g3, c: [0, 1.5, E], w: 11.5, h: 5, deep: 0, up: 0.2 };
+  }
+  /* put the measured shape in the part of the screen the question panel leaves free */
+  function frameShape(v) {
+    const H = S.h, Wd = S.w, pr = ui.firstElementChild.getBoundingClientRect(), cr = S.renderer.domElement.getBoundingClientRect(), side = pr.width < cr.width * 0.6;
+    const l = side && pr.left - cr.left < cr.width * 0.3 ? pr.right - cr.left : 0, r = side && !l ? pr.left - cr.left : Wd, top = 62, bot = side ? H - 20 : Math.max(top + 120, pr.top - cr.top - 30);
+    const f = H / 2 / Math.tan((camera.fov * Math.PI) / 360), dist = Math.min(230, Math.max((v.w / 2) * f / ((r - l) / 2), (v.h / 2) * f / ((bot - top) / 2)) * 1.08 + v.deep * 0.28);
+    framing = { x: Wd / 2 - (l + r) / 2, y: H / 2 - (top + bot) / 2 };
+    cut([v.c[0], v.c[1] + dist * Math.sin(v.up), v.c[2] + dist * Math.cos(v.up)], v.c);
+  }
   /* the game stops and asks: you type the answer */
   async function maths() {
-    const q = M.mathsStop(m, clock, m.round, rng); let typed = "", wrong = false;
+    const asked = store.get("asked") || [], q = M.mathsStop(m, clock, m.round, rng, asked), lang = () => (G.lang === "es" ? 1 : 0); let typed = "", wrong = false, view = null;
     if (window.__gzqa) window.__answer = q.answer;
-    whistle(1); shot([0, 26, 34], [0, 0, 0], 1.5);
+    const mine = era, people = [...sides.you, ...sides.opp, ref, ball];
+    whistle(1);
+    if (q.half != null) {
+      /* remember it, and once every question of this half has come up start the set again */
+      const set = M.PITCH.filter((p) => p.half === q.half).map((p) => p.id), next = [...asked.filter((a) => a !== q.id), q.id];
+      store.set("asked", set.every((a) => next.includes(a)) ? next.filter((a) => !set.includes(a) || a === q.id) : next);
+      say(() => q.q[lang()]); people.forEach((p) => ((p.g || p).visible = false)); W.lid(false); view = measure(q.id);
+    } else shot([0, 26, 34], [0, 0, 0], 1.5);
+    const tidy = () => { if (view) scene.remove(view.g3); view = null; framing = null; W.lid(true); people.forEach((p) => ((p.g || p).visible = true)); };
+    cleanup = tidy;
     await new Promise((res) => {
-      const mine = era;
+      let framed = false;
       const paint = () => {
-        ui.innerHTML = `<div class="gz-panel gz-maths"><h3>⏸ ${T("Referee's maths stop", "Parada matemática")} · ${Math.floor(clock)}′</h3><p>${q.q[G.lang === "es" ? 1 : 0]}</p>${wrong ? `<p class="gz-how">${T("Look how", "Mira cómo")}: ${q.how}</p>` : ""}<output>${typed || "?"} <small>${q.unit}</small></output>
-          <div class="gz-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "✓"].map((k) => `<button type="button" data-k="${k}">${k}</button>`).join("")}</div></div>`;
+        const shown = lang() ? typed.replace(".", ",") : typed;
+        ui.innerHTML = `<div class="gz-panel gz-maths"><h3>⏸ ${T("Pitch maths", "Matemáticas de cancha")} · ${Math.floor(clock)}′</h3><p>${q.q[lang()]}</p>${q.rule ? `<p class="gz-rule">${q.rule[lang()]}</p>` : ""}${wrong ? `<p class="gz-how">${T("Look how", "Mira cómo")}: ${q.how}</p>` : ""}<output>${shown || "?"} <small>${q.unit}</small></output>
+          <div class="gz-keys">${[1, 2, 3, "⌫", 4, 5, 6, ".", 7, 8, 9, 0, "✓"].map((k) => `<button type="button" data-k="${k}">${k === "." && lang() ? "," : k}</button>`).join("")}</div></div>`;
         ui.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => {
           if (mine !== era) return; const k = b.dataset.k;
           if (k === "⌫") typed = typed.slice(0, -1);
-          else if (k === "✓") { if (!typed) return; if (+typed === q.answer) { focus = 1; G.sfx.play("levelup"); ui.innerHTML = ""; return res(); } wrong = true; typed = ""; G.sfx.play("wrong"); }
-          else if (typed.length < 4) typed += k;
+          else if (k === "✓") { if (!typed) return; if (Math.abs(parseFloat(typed) - q.answer) < 1e-6) { focus = 1; G.sfx.play("levelup"); hush(); ui.innerHTML = ""; if (view) view.g3.children.forEach((o) => (o.visible = !o.isSprite)); return res(); } wrong = true; typed = ""; G.sfx.play("wrong"); }
+          else if (k === ".") { if (!typed.includes(".")) typed += typed ? "." : "0."; }
+          else if (typed.length < 6) typed += k;
           paint();
         }));
+        if (view && !framed) { framed = true; frameShape(view); }
       };
       paint();
     });
-    banner(T("Correct!", "¡Correcto!"), T("Next shot: longer aim line, slower keeper.", "Próximo tiro: guía más larga y portero más lento."), 2.6, "good"); await wait(1.6);
+    banner(T("Correct!", "¡Correcto!") + (view ? ` ${lang() ? String(q.answer).replace(".", ",") : q.answer} ${q.unit}` : ""), T("Next shot: longer aim line, slower keeper.", "Próximo tiro: guía más larga y portero más lento."), 2.6, "good");
+    await wait(1.8); if (mine !== era) return; tidy(); cleanup = null; fade();
   }
 
   /* ---------- one whole match ---------- */
@@ -730,9 +788,9 @@ function boot() {
     const side = x >= 0 ? 1 : -1, screen = new THREE.Group(); scene.add(screen);
     const box = (w, h, d, c, y, o = {}) => { const mm = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, ...o })); mm.position.y = y; screen.add(mm); return mm; };
     box(0.12, 1.1, 0.12, 0x222831, 0.55); box(1.3, 0.85, 0.1, 0x10141f, 1.55); box(1.16, 0.72, 0.12, 0x2f6bff, 1.55, { emissive: 0x1d4ed8 });
-    const sp = WP(s, side * 33, 0, dist + 2); screen.position.set(...sp); screen.rotation.y = Math.atan2(at(s, x, dist).x - sp[0], at(s, x, dist).z - sp[2]);
+    const sp = WP(s, side * 36.8, 0, dist + 2); /* off the pitch, between the touchline and the boards */ screen.position.set(...sp); screen.rotation.y = Math.atan2(at(s, x, dist).x - sp[0], at(s, x, dist).z - sp[2]);
     const from = WP(s, side * 23, 0, dist + 3); put(ref, from[0], from[2], sp[0], sp[2]);
-    const goal = WP(s, side * 31.8, 0, dist + 2);
+    const goal = WP(s, side * 35.4, 0, dist + 2);
     await anim(1.9, (f, dt) => { go(ref, goal[0], goal[2], 5, dt); shot([ref.g.position.x - (sp[0] - from[0]) * 0.5, 2.4, ref.g.position.z + 4.5], [sp[0], 1.3, sp[2]], 3); });
     ref.pose("stand"); face(ref, sp[0], sp[2]);
     /* the replay, from above, with the line of the area lit */
@@ -816,15 +874,21 @@ function boot() {
       return { dots, dirs, at: 0.6 + i * 0.8, bang: false };
     });
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const path = new THREE.CatmullRomCurve3([V(66, 66, 78), V(2, 56, 80), V(-78, 44, 38), V(-34, 15, -44), V(8, 8, -24), V(24, 17, 24), V(-30, 18, 40)]);
+    const path = new THREE.CatmullRomCurve3([V(48, 62, 52), V(2, 60, 50), V(-60, 50, 32), V(-34, 15, -44), V(8, 8, -24), V(24, 17, 24), V(-30, 18, 40)]);
     const look = new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, 0, 0), V(0, 4, -6), V(8, 5, 4), V(0, 5, 34), V(-6, 2, -4), V(0, 2, 0)]);
-    let skip = false; const mine = era;
+    let skip = false, dipped = false; const mine = era;
     ui.innerHTML = `<button type="button" class="gz-skip">${T("Skip", "Saltar")} ▶</button>`; ui.querySelector(".gz-skip").onclick = () => (skip = true);
-    banner(T("GOLAZO GLOBAL CUP", "COPA GOLAZO GLOBAL"), `${nm(m.you)} v ${nm(m.opp)} · ${M.ROUNDS[cup.round][G.lang]}`, 5);
+    banner(T("GOLAZO GLOBAL CUP", "COPA GOLAZO GLOBAL"), `${nm(m.you)} v ${nm(m.opp)} · ${M.ROUNDS[cup.round][G.lang]}${W.covered ? T(" · closed roof", " · techo cerrado") : ""}`, 5);
     fade(); roar = 1;
     await new Promise((res) => { let t = 0; task((dt) => {
       t += dt; const f = Math.min(1, t / 9.5), e = f * f * (3 - 2 * f);
-      path.getPoint(e, cam.p); look.getPoint(e, cam.look); cam.tp.copy(cam.p); cam.tl.copy(cam.look);
+      if (W.covered && e < 0.5) { /* round the outside of the closed arena first */
+        cam.p.set(Math.cos(0.5 + e * 2.6) * 150, 46 - e * 30, Math.sin(0.5 + e * 2.6) * 170); cam.look.set(0, 16, 0);
+      } else {
+        if (W.covered && !dipped) { dipped = true; fade(); }
+        path.getPoint(e, cam.p); look.getPoint(e, cam.look); if (W.covered) cam.p.y = Math.min(cam.p.y * 0.4, 17);
+      }
+      cam.tp.copy(cam.p); cam.tl.copy(cam.look);
       beams.forEach((b, i) => { b.rotation.z = Math.sin(t * 0.9 + i * 1.7) * 0.5; b.rotation.x = Math.PI + Math.cos(t * 0.7 + i) * 0.35; });
       for (const r of rockets) {
         const u = t - r.at; if (u < 0 || u > 1.8) { r.dots.visible = false; continue; }
@@ -837,11 +901,12 @@ function boot() {
     if (mine !== era) return;
     scene.remove(show); stage = null; ui.innerHTML = ""; banner(""); people.forEach((p) => (p.g.visible = true)); fade();
   }
-  async function match() {
+  async function match(covered) {
     reset(); crowdMode(true);
     const oppId = M.opponentOf(cup);
     m = M.newMatch(cup.you, oppId, cup.round, rng); stats = { best: 0 }; focus = 0;
     teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; hud.last = ""; clock = 0; board();
+    W.cover(covered ?? rng() < 0.5);
     tune("entrance");
     try { await flyover(); } catch (err) { console.error(err); ui.innerHTML = ""; banner(""); [...sides.you, ...sides.opp, ref].forEach((p) => (p.g.visible = true)); } /* the show must never block the match */
     cut([-30, 18, 40], [0, 2, 0]);
@@ -929,7 +994,7 @@ function boot() {
   /* ---------- menus ---------- */
   function trailer() {
     const box = document.createElement("div"), v = document.createElement("video"), x = document.createElement("button");
-    box.className = "gz-video"; v.src = `../../trailers/golazo-cup/trailer-${G.lang}.mp4?v=3`; v.controls = v.autoplay = v.playsInline = true;
+    box.className = "gz-video"; v.src = `../../trailers/golazo-cup/trailer-${G.lang}.mp4?v=4`; v.controls = v.autoplay = v.playsInline = true;
     x.type = "button"; x.className = "gz-go"; x.textContent = T("Close", "Cerrar"); x.onclick = () => { v.pause(); box.remove(); music.start(); };
     music.stop && music.stop(); tuneOff(); box.append(v, x); document.body.append(box);
   }
@@ -981,7 +1046,7 @@ function boot() {
     /* and moves closer to the goal while you aim */
     const zoom = aiming && S.aspect < 1 ? (aiming.pen ? 1.6 : 1.3) : 1;
     if (Math.abs(zoom - camera.zoom) > 0.005) { camera.zoom += (zoom - camera.zoom) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
-    if (lift > 1) camera.setViewOffset(S.w, S.h, 0, lift, S.w, S.h); else if (camera.view) camera.clearViewOffset();
+    if (framing) camera.setViewOffset(S.w, S.h, framing.x, framing.y, S.w, S.h); /* a measuring view */ else if (lift > 1) camera.setViewOffset(S.w, S.h, 0, lift, S.w, S.h); else if (camera.view) camera.clearViewOffset();
     W.update(dt, t, still);
     roar = Math.max(0.3, roar - dt * 0.35);
     crowd(dt);
@@ -1017,7 +1082,14 @@ function boot() {
       const e = pen ? { k: "pen", side: "you" } : { k: "fk", side: "you", dist: 22, x: -3 };
       await foulScene(e); return { dist: e.dist, ball: [+ball.position.x.toFixed(1), +(52.5 - Math.abs(ball.position.z)).toFixed(1)] };
     },
-    match(you, opp) { reset(); cup = M.newCup(you, rng); const i = cup.alive.indexOf(M.opponentOf(cup)), j = cup.alive.indexOf(opp); if (j >= 0) [cup.alive[i], cup.alive[j]] = [cup.alive[j], cup.alive[i]]; match(); },
+    /* one pitch question on screen, for looking at its picture */
+    ask(id, covered = false) {
+      reset(); crowdMode(true); cup = M.newCup("ESP", rng); m = M.newMatch("ESP", "ARG", 0, rng); stats = { best: 0 };
+      teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; hud.last = ""; clock = 22; board(); W.cover(covered);
+      const half = M.PITCH.find((p) => p.id === id).half; m.period = half; period = null; store.set("asked", M.PITCH.filter((p) => p.half === half && p.id !== id).map((p) => p.id)); maths();
+    },
+    var(covered = false) { W.cover(covered); return this.foul(true, true); },
+    match(you, opp, covered) { reset(); cup = M.newCup(you, rng); const i = cup.alive.indexOf(M.opponentOf(cup)), j = cup.alive.indexOf(opp); if (j >= 0) [cup.alive[i], cup.alive[j]] = [cup.alive[j], cup.alive[i]]; match(covered); },
     moment(kind, you = "JPN", opp = "FRA") {
       reset(); crowdMode(true); cup = M.newCup(you, rng); m = M.newMatch(you, opp, 0, rng); stats = { best: 0 };
       teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; hud.last = ""; clock = 80; m.period = 1; board();
