@@ -16,9 +16,9 @@ const qs = new URLSearchParams(location.search), SPEEDUP = +qs.get("fast") || 1;
 
 /* every spoken sentence (recorded in Diego's voice with tools/record-voice.py golazo-cup) */
 const SAY = {
-    var: L("VAR check! The referee goes to the screen.", "¡Revisión del VAR! El árbitro va a la pantalla."),
-    varPen: L("It's inside the area. Penalty!", "Es dentro del área. ¡Penalti!"),
-    varFk: L("Outside the area. Free kick.", "Fuera del área. Tiro libre."),
+    var: () => L("VAR check! The referee goes to the screen.", "¡Revisión del VAR! El árbitro va a la pantalla."),
+    varPen: () => L("It's inside the area. Penalty!", "Es dentro del área. ¡Penalti!"),
+    varFk: () => L("Outside the area. Free kick.", "Fuera del área. Tiro libre."),
   welcome: () => L("Welcome to the Golazo Global Cup. Choose your national team.", "Bienvenido a la Copa Golazo. Elige tu selección nacional."),
   speed: () => L("Speed says how fast the ball goes, for example twenty five metres per second.", "La rapidez dice lo rápido que va el balón, por ejemplo veinticinco metros por segundo."),
   velocity: () => L("Velocity is speed with a direction. Change either one and the velocity changes.", "La velocidad es rapidez con dirección. Si cambias una de las dos, cambia la velocidad."),
@@ -158,7 +158,7 @@ function boot() {
   const next = () => { const text = queue.shift(); if (!text) return; const src = clips[G.lang][text]; if (!src) return next(); voice.src = src; voice.play().catch(() => {}); };
   voice.onended = next;
   /* say one or more lines, one after the other */
-  const say = (...lines) => { hush(); if (!G.sfx.isOn()) return; queue = lines.map((f) => f()); next(); };
+  const say = (...lines) => { hush(); if (!G.sfx.isOn()) return; queue = lines.map((f) => (typeof f === "function" ? f() : f)); next(); };
   const call = (kind, t) => () => CALLS[kind](t)[G.lang === "es" ? 1 : 0];
 
   /* ---------- screen furniture ---------- */
@@ -205,14 +205,22 @@ function boot() {
   }
 
   /* ---------- open play you watch ---------- */
-  const play = { on: false, carrier: null, side: "you", fly: null, hold: 1, drive: null, camI: 0, camT: 0 };
+  const play = { on: false, carrier: null, side: "you", fly: null, hold: 1, drive: null, camI: 0, camT: 0, ko: 0 };
   function kickoff(side) {
     for (const s of ["you", "opp"]) sides[s].forEach((p, i) => { const d = dirOf(s); put(p, SHAPE[i][0] * -d, d * (-HALF_L + Math.min(SHAPE[i][1] * 0.82, 50)), 0, 0); });
-    play.side = side; play.carrier = onPitch(side).at(-1); play.fly = null; play.hold = 1.2; play.drive = null;
+    play.side = side; play.carrier = onPitch(side).at(-1); play.fly = null; play.hold = 1.2; play.drive = null; play.ko = 3.5;
     put(play.carrier, 0.4, -dirOf(side) * 0.3, 0, dirOf(side) * 10); ball.position.set(0, 0.13, 0);
   }
   const passTo = (to, side) => { const a = ball.position.clone(), d = Math.hypot(to.g.position.x - a.x, to.g.position.z - a.z); play.fly = { a, to, t: 0, dur: clamp(d / 17, 0.25, 1.4), hi: d > 24 ? 3.5 : 0.25 }; play.side = side; play.carrier = null; thud(14); };
   const nearest = (list, x, z) => list.reduce((b, p) => (!b || Math.hypot(p.g.position.x - x, p.g.position.z - z) < Math.hypot(b.g.position.x - x, b.g.position.z - z) ? p : b), null);
+  /* a compact team block that moves with the ball. Distances run from a team's own goal line.
+     The back line holds outside its own area and only drops in when the ball gets there */
+  function block(s) {
+    const own = (z) => z * dirOf(s) + HALF_L, ball_ = own(ball.position.z), att = s === play.side;
+    let back = clamp(ball_ * 0.65 - (att ? 9 : 17) + 14, 18.5, 56);
+    if (ball_ < back + 5) back = clamp(ball_ - 5, 9, back);
+    return { back, mid: back + (att ? 16 : 14), fwd: back + (att ? 30 : 26) };
+  }
   function openPlay(dt) {
     const c = play.carrier, b = ball.position, dr = play.drive, d = dirOf(play.side);
     if (play.fly) {
@@ -225,18 +233,21 @@ function boot() {
       if (play.hold <= 0 && !dr) {
         const mates = onPitch(play.side).filter((p) => p !== c && p !== sides[play.side][0]);
         if (Math.random() < 0.2) passTo(nearest(onPitch(other(play.side)), b.x + (Math.random() * 16 - 8), b.z + d * 8), other(play.side));
-        else { const fwd = mates.filter((p) => (p.g.position.z - c.g.position.z) * d > -4); passTo((fwd.length ? fwd : mates)[Math.floor(Math.random() * (fwd.length || mates.length))], play.side); }
+        else { const fwd = mates.filter((p) => (p.g.position.z - c.g.position.z) * d > -4 !== play.ko > 0); /* the kick-off goes backwards */ passTo((fwd.length ? fwd : mates)[Math.floor(Math.random() * (fwd.length || mates.length))], play.side); }
       }
     }
+    play.ko -= dt;
     for (const s of ["you", "opp"]) {
-      const sd = dirOf(s), team = onPitch(s), chaser = s !== play.side ? nearest(team.slice(1), b.x, b.z) : null;
+      const lines = block(s), sd = dirOf(s), team = onPitch(s), chaser = s !== play.side ? nearest(team.slice(1), b.x, b.z) : null;
       sides[s].forEach((p, i) => {
         if (!p.g.visible) return;
-        let x = SHAPE[i][0] * -sd + b.x * 0.28, z = sd * (-HALF_L + SHAPE[i][1]) + b.z * 0.55 + (s === play.side ? sd * 9 : -sd * 2), v = 3.6;
+        const row = i < 5 ? lines.back : i < 9 ? lines.mid : lines.fwd;
+        let x = SHAPE[i][0] * -sd + b.x * 0.28, z = sd * (row + (i === 1 || i === 4 ? 3 : 0) - HALF_L), v = 3.6;
         if (i === 0) { x = clamp(b.x * 0.12, -3, 3); z = sd * (-HALF_L + 1.6 + clamp((b.z * sd + HALF_L) * 0.04, 0, 3)); v = 2.5; }
         x += Math.sin(now * 0.7 + i * 2.1 + sd) * 2.4; z = clamp(z + Math.cos(now * 0.55 + i) * 2.4, -HALF_L + 1, HALF_L - 1); x = clamp(x, -32, 32);
-        if (p === chaser) { x = b.x; z = b.z; v = 5.9; }
-        if (p === play.carrier) { x = dr ? dr.x : clamp(p.g.position.x + Math.sin(now + i) * 5, -28, 28); z = dr ? dr.z : clamp(p.g.position.z + sd * 9, -44, 44); v = dr ? 7 : 4.6; }
+        if (play.ko > 0 && p !== play.carrier && z * sd > -1) z = -sd; /* everyone starts in their own half */
+        if (p === chaser && play.ko <= 0) { x = b.x; z = b.z; v = 5.9; }
+        if (p === play.carrier) { x = dr ? dr.x : clamp(p.g.position.x + Math.sin(now + i) * 5, -28, 28); z = dr ? dr.z : play.ko > 0 ? p.g.position.z : clamp(p.g.position.z + sd * 9, -44, 44); v = dr ? 7 : 4.6; }
         if (play.fly && p === play.fly.to) { x = p.g.position.x; z = p.g.position.z + sd * 1.5; v = 2; }
         if (go(p, x, z, v, dt) < 0.3) face(p, b.x, b.z);
       });
@@ -316,9 +327,10 @@ function boot() {
     const rest = def.filter((p) => p !== keeper), wall = [];
     const w = M.wallSpan(dist, x0, nWall);
     rest.slice(0, nWall).forEach((p, i) => { const x = w.cx - w.half + 0.275 + i * 0.55; spot(p, s, x, w.z, x0, dist); wall.push(p); });
-    const box = (i, lo) => [((i * 7.3) % 22) - 11, penalty ? 17.5 + (i % 3) : lo + ((i * 3.7) % 8)];
-    rest.slice(nWall).forEach((p, i) => { const [x, z] = box(i, 6); spot(p, s, x, z, x0, dist); });
-    atk.filter((p) => p !== taker && p !== atk[0]).forEach((p, i) => { const [x, z] = box(i + 4, 7); spot(p, s, x + 1.2, z + 0.6, x0, dist); });
+    /* everyone else holds a line level with the wall, never camped on the goal line */
+    const hold = clamp(dist - 9, 11, 17), box = (i, lo) => [((i * 7.3) % 22) - 11, penalty ? 17.5 + (i % 3) : hold + lo + ((i * 3.7) % 4)];
+    rest.slice(nWall).forEach((p, i) => { const [x, z] = box(i, -1); spot(p, s, x, z, x0, dist); });
+    atk.filter((p) => p !== taker && p !== atk[0]).forEach((p, i) => { const [x, z] = box(i + 4, 0); spot(p, s, x + 1.2, z + 0.6, x0, dist); });
     spot(ref, s, x0 + 9, dist - 1, x0, dist);
     return { s, taker, keeper, wall };
   }
@@ -674,8 +686,11 @@ function boot() {
       const first = events[0];
       const drive = first.k === "maths" ? null : first.side === "you" && first.k !== "card" ? { side: "you", x: first.x || 0, z: -HALF_L + (first.dist || 11) } : first.k === "card" ? null : { side: "opp", x: -(first.x || 0), z: HALF_L - (first.dist || 14) };
       await added(at, drive);
-      const kick = events.find((e) => e.k === "fk" || e.k === "pen"); if (kick) await foulScene(kick);
-      for (const e of events) await eventRun(e);
+      /* a fault in one moment must never freeze the match: note it, tidy up and play on */
+      try {
+        const kick = events.find((e) => e.k === "fk" || e.k === "pen"); if (kick) await foulScene(kick);
+        for (const e of events) await eventRun(e);
+      } catch (err) { console.error(err); ui.innerHTML = ""; banner(""); aimLine.visible = aimDot.visible = false; }
       if (events.some((e) => e.k !== "maths")) kickoff(events.at(-1).side === "you" ? "opp" : "you");
     }
     await added(period.end);
@@ -862,6 +877,8 @@ function boot() {
     },
     loud() { if (!meter) return { state: "none" }; const d = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(d); return { state: ac.state, rms: +Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length).toFixed(3) }; },
     whistle, eruption,
+    /* every outfield player's distance from their own goal line (52.5 is halfway) */
+    where() { const d = (side) => onPitch(side).slice(1).map((p) => +(p.g.position.z * dirOf(side) + HALF_L).toFixed(1)); return { open: play.on, ko: play.ko, ball: +ball.position.z.toFixed(1), you: d("you"), opp: d("opp") }; },
     async foul(pen, check, you = "JPN", opp = "FRA") {
       reset(); cup = M.newCup(you, rng); m = M.newMatch(you, opp, 0, rng); stats = { best: 0 }; focus = 0;
       teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; clock = 40; m.period = 0; board();
