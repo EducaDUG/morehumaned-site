@@ -1,7 +1,7 @@
 /* Shared parts for the Spanish games: the Spain / Latin America choice, speech with slow replay, the phrase card
    and the variant chip. Engineering only: each game keeps its own world, rules and art.
    A phrase is { es, latam?, en, say?, sayLatam? }. `es` is the Spain form, `latam` only where it differs.
-   Recorded clips: audio/clips.json maps { variant: { text: file } } (made by tools/record-es.py, Spain only, in Diego's voice);
+   Recorded clips: audio/clips.json maps { variant: { text: file } } (made by tools/record-es.py: Spain in Diego's voice, Latin American in Lumina's);
    a line with no recording uses the device voice. */
 import { flag, LATAM } from "./es-flags.js?v=1";
 const KEY = "pl-spanish-v";
@@ -43,12 +43,14 @@ export const hasVoice = () => !SS ? false : (loadVoices(), voices.length > 0);
 if (SS) addEventListener("pointerdown", () => { if (SS.speaking || SS.pending) return; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "es-ES"; SS.speak(u); }, { once: true, capture: true });
 
 /* createSpeaker(G, music) -> say(text, { key, slow, female, pitch }). Ducks the music, obeys the mute button. */
+/* on the website the recordings come from Cloudflare (tools/r2_audio.py), so they do not fill the site; elsewhere they sit beside the game */
+const clipUrl = (id, file) => (/(^|\.)morehumaned\.com$/.test(location.hostname) ? `https://media.morehumaned.com/gamification/games/${id}/audio/${file}` : `audio/${file}`);
 export function createSpeaker(G, music) {
   let cur = null, keep = null, clips = null, token = 0, told = 0, lit = null, timer = 0;
   const ready = {}, player = new Audio();
   /* fetch the chosen Spanish's recordings in the background, so each line starts the moment it is asked for */
   let loading = false;
-  const warm = async () => { if (loading || !clips) return; const list = Object.values(clips[getVariant()] || {}).filter((n) => !ready[n]); if (!list.length) return; loading = true; const next = async () => { for (let n; (n = list.pop()); ) { try { const r = await fetch(`audio/${n}`); if (r.ok) ready[n] = URL.createObjectURL(await r.blob()); } catch {} } }; await Promise.all([next(), next()]); loading = false; };
+  const warm = async () => { if (loading || !clips) return; const list = Object.values(clips[getVariant()] || {}).filter((n) => !ready[n]); if (!list.length) return; loading = true; const next = async () => { for (let n; (n = list.pop()); ) { try { const url = clipUrl(G.id, n); if (url.startsWith("https:")) await fetch(url, { mode: "no-cors" }); /* another address: just fill the browser's cache */ else { const r = await fetch(url); if (r.ok) ready[n] = URL.createObjectURL(await r.blob()); } ready[n] ||= url; } catch {} } }; await Promise.all([next(), next()]); loading = false; };
   fetch("audio/clips.json").then((r) => (r.ok ? r.json() : null)).then((j) => { clips = j; setTimeout(warm, 2500); }).catch(() => {});
   onVariant(warm);
   const quiet = () => { clearTimeout(timer); lit?.classList.remove("on"); lit = null; music?.duck?.(false); };
@@ -71,7 +73,7 @@ export function createSpeaker(G, music) {
     /* a line with the player's own name cannot be recorded ahead: with no voice on the device, at least say the recorded opening */
     const file = clips?.[v]?.[text] || (text.includes("Me llamo ") && !hasVoice() ? clips?.[v]?.["Me llamo."] : null);
     if (!file) return synth();
-    cur = player; cur.src = ready[file] || `audio/${file}`; cur.defaultPlaybackRate = cur.playbackRate = slow ? 0.7 : pitch > 1.4 ? 1.5 : 1;
+    cur = player; cur.src = ready[file] || clipUrl(G.id, file); cur.defaultPlaybackRate = cur.playbackRate = slow ? 0.7 : pitch > 1.4 ? 1.5 : 1;
     cur.onended = end; cur.onerror = () => synth(); cur.play().catch(() => synth());
   }
   return { say, stop };
