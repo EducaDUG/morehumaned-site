@@ -6,7 +6,7 @@ import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
 import * as M from "./sim.js?v=12";
 import { CALLS, CHAT } from "./commentary.js?v=13";
-import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=9";
+import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=10";
 
 const G = createGame({ id: "golazo-cup", name: { en: "Golazo Global Cup", es: "Golazo Copa Mundial" }, levels: 4 });
 const T = (en, es) => (G.lang === "es" ? es : en), L = T;
@@ -935,7 +935,7 @@ function boot() {
     const people = [...sides.you, ...sides.opp, ref]; people.forEach((p) => (p.g.visible = false));
     const show = (stage = new THREE.Group()); scene.add(show);
     const beams = [[-48, -66], [48, -66], [-48, 66], [48, 66]].map(([x, z], i) => {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(5, 70, 20, 1, true), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x9fd0ff : 0xfff1c0, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(5, 70, 20, 1, true), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x9fd0ff : 0xfff1c0, transparent: true, opacity: W.covered ? 0.045 : 0.11, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
       cone.geometry.translate(0, -35, 0); cone.rotation.x = Math.PI; cone.position.set(x, 8, z); show.add(cone); return cone;
     });
     const colours = [m.you.home.kit, m.opp.home.kit, "#ffd23f", "#ffffff", m.you.home.trim];
@@ -951,14 +951,16 @@ function boot() {
     const look = new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, 0, 0), V(0, 4, -6), V(8, 5, 4), V(0, 5, 34), V(-6, 2, -4), V(0, 2, 0)]);
     let skip = false, dipped = false; const mine = era;
     ui.innerHTML = `<button type="button" class="gz-skip">${T("Skip", "Saltar")} ▶</button>`; ui.querySelector(".gz-skip").onclick = () => (skip = true);
-    banner(T("GOLAZO GLOBAL CUP", "COPA GOLAZO GLOBAL"), `${nm(m.you)} v ${nm(m.opp)} · ${M.ROUNDS[cup.round][G.lang]}${W.covered ? T(" · closed roof", " · techo cerrado") : ""}`, 5);
+    banner(T("GOLAZO GLOBAL CUP", "COPA GOLAZO GLOBAL"), `${nm(m.you)} v ${nm(m.opp)} · ${M.ROUNDS[cup.round][G.lang]}${W.covered ? T(" · glass roof", " · techo de cristal") : ""}`, 5);
     fade(); roar = 1;
     await new Promise((res) => { let t = 0; task((dt) => {
       t += dt; const f = Math.min(1, t / 9.5), e = f * f * (3 - 2 * f);
-      if (W.covered && e < 0.5) { /* round the outside of the closed arena first */
-        cam.p.set(Math.cos(0.5 + e * 2.6) * 150, 46 - e * 30, Math.sin(0.5 + e * 2.6) * 170); cam.look.set(0, 16, 0);
+      if (W.covered && e < 0.55) { /* the helicopter: high over the glass, watching the roof slide shut */
+        const a = 1.15 + e * 1.5, u = e / 0.55;
+        cam.p.set(Math.cos(a) * lerp(125, 82, u), lerp(188, 108, u), Math.sin(a) * lerp(165, 120, u)); cam.look.set(0, 30, 0);
+        const v = clamp((u - 0.22) / 0.66, 0, 1); W.slide(1 - v * v * (3 - 2 * v));
       } else {
-        if (W.covered && !dipped) { dipped = true; fade(); }
+        if (W.covered && !dipped) { dipped = true; W.slide(0); fade(); }
         path.getPoint(e, cam.p); look.getPoint(e, cam.look); if (W.covered) cam.p.y = Math.min(cam.p.y * 0.4, 17);
       }
       cam.tp.copy(cam.p); cam.tl.copy(cam.look);
@@ -972,7 +974,7 @@ function boot() {
       if (f >= 1 || skip) { res(); return true; }
     }); });
     if (mine !== era) return;
-    scene.remove(show); stage = null; ui.innerHTML = ""; banner(""); people.forEach((p) => (p.g.visible = true)); fade();
+    scene.remove(show); stage = null; W.slide(0); ui.innerHTML = ""; banner(""); people.forEach((p) => (p.g.visible = true)); fade();
   }
   async function match(covered) {
     reset(); crowdMode(true);
@@ -1170,7 +1172,7 @@ function boot() {
   /* ---------- menus ---------- */
   function trailer() {
     const box = document.createElement("div"), v = document.createElement("video"), x = document.createElement("button");
-    box.className = "gz-video"; v.src = `../../trailers/golazo-cup/trailer-${G.lang}.mp4?v=5`; v.controls = v.autoplay = v.playsInline = true;
+    box.className = "gz-video"; v.src = `../../trailers/golazo-cup/trailer-${G.lang}.mp4?v=6`; v.controls = v.autoplay = v.playsInline = true;
     x.type = "button"; x.className = "gz-go"; x.textContent = T("Close", "Cerrar"); x.onclick = () => { v.pause(); box.remove(); music.start(); };
     music.stop && music.stop(); tuneOff(); box.append(v, x); document.body.append(box);
   }
