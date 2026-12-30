@@ -153,7 +153,7 @@
       "turn-based-crawl",
       "wave-run",
       "fraction-delivery",
-      "hive-management"
+      "hive-management", "canopy-glide-experiment"
     ]
   },
   "games": [
@@ -1395,6 +1395,40 @@
         "computer"
       ],
       "logo": "plaza-mayor"
+    },
+    {
+      "id": "canopy-courier",
+      "name": {
+        "en": "Canopy Courier",
+        "es": "Mensajero del Dosel"
+      },
+      "blurb": {
+        "en": "Glide between giant trees as a tiny seed courier and find out what bean plants need to thrive above the clouds: observe, predict and test.",
+        "es": "Planea entre árboles gigantes como un diminuto mensajero de semillas y descubre qué necesitan las judías sobre las nubes: observa, predice y comprueba."
+      },
+      "status": "live",
+      "genre": "flying",
+      "vehicle": "sugar-glider",
+      "subjects": [
+        "biology",
+        "science"
+      ],
+      "fromAge": 12,
+      "ageBands": [
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "canopy-glide-experiment",
+      "minutes": 15,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "canopy-courier"
     }
   ]
 }

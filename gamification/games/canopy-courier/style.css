@@ -1,0 +1,47 @@
+:root{--bg:#12303a;--sig:#ffd25a}
+.cc-top{position:absolute;left:6px;right:6px;top:6px;display:flex;flex-wrap:wrap;gap:5px;z-index:8;pointer-events:none}
+.cc-reads{display:contents}
+.cc-chip{background:rgba(8,30,36,.82);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;font:700 12px/1.3 system-ui;color:#fff;font-variant-numeric:tabular-nums}
+.cc-place{pointer-events:auto;cursor:pointer;color:var(--sig);min-height:28px}
+.cc-guide{position:absolute;left:6px;right:60px;bottom:6px;display:flex;align-items:center;gap:8px;background:rgba(6,24,30,.9);border:1px solid rgba(255,210,90,.55);border-radius:14px;padding:8px 10px;z-index:9;color:#fff;font:700 14px/1.35 system-ui;pointer-events:none}
+.cc-line{flex:1}
+.cc-hear{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);font-size:18px;cursor:pointer}
+.cc-side{position:absolute;right:6px;bottom:6px;display:flex;flex-direction:column;gap:8px;z-index:11}
+.cc-side button{min-width:48px;min-height:46px;padding:0 6px;border-radius:14px;border:2px solid rgba(255,255,255,.6);background:rgba(8,22,30,.8);color:#fff;font:800 11px system-ui;cursor:pointer}
+.cc-tags{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+.cc-tag{position:absolute;left:0;top:0;width:max-content;max-width:46%;padding:4px 9px;border-radius:10px;font:800 12px/1.25 system-ui;text-align:center;background:#fffaf0;color:#14262c;border:2px solid #14262c;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.cc-tag.maybe{background:rgba(10,30,40,.78);color:#fff;border:2px dashed #fff}
+.cc-tag.dim{opacity:.6}
+.cc-tag.small{font-size:11px;padding:2px 6px}
+.cc-tag.tick{background:none;border:0;box-shadow:none;color:#fff;text-shadow:0 1px 3px #000;font-size:11px;padding:0}
+.cc-tag.leaf{pointer-events:auto;cursor:pointer;min-width:44px;min-height:32px;font-size:14px;border-radius:999px}
+.cc-tag.sel{background:var(--sig);transform-origin:center;outline:3px solid #fff}
+.cc-tag.done{background:#2f9e5a;color:#fff;border-color:#fff}
+.cc-tag.pulse{animation:ccp .9s ease-in-out infinite alternate}
+@keyframes ccp{to{box-shadow:0 0 0 8px rgba(255,210,90,.8)}}
+.cc-dials{position:absolute;left:6px;right:6px;top:44px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;z-index:8;pointer-events:none}
+.cc-dials span{background:rgba(8,30,36,.86);border-radius:8px;padding:3px 7px;font:700 11px system-ui;color:#fff;border:2px solid #4fd08a}
+.cc-dials span.off{border:2px dashed #ffb04a}
+.cc-ring{display:none;position:absolute;left:0;top:0;width:60px;height:60px;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 16px rgba(255,210,90,.9);pointer-events:none;z-index:10}
+.cc-card,.cc-pause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,360px);background:#10303a;border:2px solid var(--sig);border-radius:18px;padding:16px;text-align:center;z-index:25;color:#fff}
+.cc-card h3,.cc-pause h2{margin:0 0 8px}
+.cc-card p{line-height:1.5}
+.cc-pause{display:flex;flex-direction:column;gap:12px}
+.cc-glow{animation:ccg 1s ease-in-out infinite alternate}
+@keyframes ccg{to{box-shadow:0 0 0 5px rgba(255,255,255,.75)}}
+.pk-bar .pk-btn{min-height:46px;padding:0 12px;font-size:.9rem}
+.pk-stage .pl-view{top:38%!important}
+.pk-stage:has(.pk-screen) .cc-guide,.pk-stage:has(.pk-screen) .cc-side,.pk-stage:has(.pk-screen) .cc-top{display:none}
+.pk-screen{background:radial-gradient(circle at 50% 45%,rgba(6,28,34,.62),rgba(6,28,34,.18) 75%)}
+.pk-card h2,.pk-card p{text-shadow:0 2px 6px #000}
+.pk-stage:has(.cc-side .cc-speed[hidden]) .pl-view{display:none}
+/* a phone on its side: the instruction goes to the top right so the bench stays in view */
+@media (max-height:500px){
+  .cc-guide{bottom:auto;top:4px;left:46%;right:4px;font-size:12px;padding:4px 8px}
+  .cc-hear{width:34px;height:34px}
+  .cc-top{right:56%}
+  .cc-chip{font-size:11px;padding:2px 8px}
+  .cc-dials{top:auto;bottom:4px;right:62px}
+  .pk-bar{padding:4px}.pk-bar .pk-btn{min-height:40px;font-size:.8rem}
+  .cc-side{flex-direction:row}
+}

@@ -133,10 +133,14 @@ const T = [
   ["Dawn over the Tormes", 78, 52, "ion", [0, 4, 5, 3], "bandurria", "guitar", "soft", "walk", "up", "stream", 1103],
   ["Golden Stone", 84, 50, "ion", [0, 3, 4, 0], "guitar", "bandurria", "palmas", "walk", "steps", "none", 1104],
   ["Under the Arches", 74, 57, "aeo", [0, 3, 6, 4], "guitar", "flute", "palmas", "two", "roll", "none", 1105],
-  ["Student Serenade", 88, 55, "mix", [0, 6, 3, 0], "bandurria", "guitar", "shaker", "bounce", "wave", "none", 1106]
+  ["Student Serenade", 88, 55, "mix", [0, 6, 3, 0], "bandurria", "guitar", "shaker", "bounce", "wave", "none", 1106],
+  // above the clouds: the treetop flights
+  ["Glide Above the Mist", 88, 57, "lyd", [0, 1, 4, 3], "flute", "kalimba", "shaker", "walk", "ripple", "wind", 1201, "forest"],
+  ["Lanterns in the Canopy", 76, 52, "ion", [0, 3, 5, 4], "kalimba", "harp", "soft", "two", "roll", "stream", 1202, "forest"],
+  ["Seed Courier", 94, 55, "mix", [0, 6, 3, 4], "marimba", "flute", "brush", "bounce", "up", "none", 1203, "forest"]
 ];
 
-export const TRACKS = T.map((r, i) => ({ id: i + 1, title: r[0], family: FAMILIES[Math.floor(i / 10)][0], bpm: r[1], key: r[2], mode: r[3], chords: r[4], lead: r[5], lead2: r[6], drums: r[7], bass: r[8], arp: r[9], air: r[10], seed: r[11] }));
+export const TRACKS = T.map((r, i) => ({ id: i + 1, title: r[0], family: r[12] || FAMILIES[Math.floor(i / 10)][0], bpm: r[1], key: r[2], mode: r[3], chords: r[4], lead: r[5], lead2: r[6], drums: r[7], bass: r[8], arp: r[9], air: r[10], seed: r[11] }));
 
 /* Each game owns its tracks (never shared). A new game takes unused ones or adds new rows above.
    tiny-electron has no list on purpose: it keeps its original relaxing sound. */
@@ -151,6 +155,7 @@ export const PLAYLISTS = {
   "heart-racer": [79, 78, 34], "gut-run": [80, 64, 75], "cell-squad": [84, 88, 14],
   "dig-site": [81, 82, 89], "fault-line": [83, 10, 76], "selection-pressure": [85, 87, 12], "carbon-valley": [90, 86, 69],
   "slice-shop": [91, 98, 17], "reaction-rush": [92, 97, 99], "resonance-run": [93, 74],
+  "canopy-courier": [107, 108, 109],
   "tren-de-las-letras": [101, 102, 103], "plaza-mayor": [104, 105, 106]
 };
 
