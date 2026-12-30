@@ -2,6 +2,7 @@
   "_readme": "Single source of truth for the Play Lab catalogue. The hub (index.html) and the installable app both read this file, so adding a game means adding ONE entry here plus the game's own folder under games/. Run python tools/check-registry.py after every edit. Every value in genres, subjects, ageBands and pathways must exist in this file's taxonomy.",
   "taxonomy": {
     "genres": {
+      "sport": { "en": "Sport", "es": "Deporte" },
       "driving": {
         "en": "Driving and racing",
         "es": "Conducción y carreras"
@@ -153,7 +154,8 @@
       "turn-based-crawl",
       "wave-run",
       "fraction-delivery",
-      "hive-management", "canopy-glide-experiment"
+      "hive-management", "canopy-glide-experiment",
+      "set-piece-physics", "echo-song-voyage"
     ]
   },
   "games": [
@@ -1396,6 +1398,7 @@
       ],
       "logo": "plaza-mayor"
     },
+    {"id": "reef-that-sings", "name": {"en": "The Reef That Sings", "es": "El arrecife que canta"}, "blurb": {"en": "Skipper a little hydrofoil through a storm, follow a giant manta, learn the song of the buoys and bring a broken reef back to life.", "es": "Pilota un pequeño hidroala en plena tormenta, sigue a una manta gigante, aprende la canción de las boyas y devuelve la vida a un arrecife roto."}, "status": "live", "genre": "sea", "vehicle": "hydrofoil", "subjects": ["biology", "science"], "fromAge": 12, "ageBands": ["lower-secondary", "secondary"], "pathways": ["any"], "mechanic": "echo-song-voyage", "minutes": 20, "devices": ["phone", "tablet", "computer"], "logo": "reef-that-sings"},
     {
       "id": "canopy-courier",
       "name": {
@@ -1429,6 +1432,41 @@
         "computer"
       ],
       "logo": "canopy-courier"
+    },
+    {
+      "id": "golazo-cup",
+      "name": {
+        "en": "Golazo Global Cup",
+        "es": "Golazo Copa Mundial"
+      },
+      "blurb": {
+        "en": "Take your national team through a knockout cup. Set the speed and direction of every free kick and penalty, build the wall and dive to save.",
+        "es": "Lleva a tu selección por una copa de eliminatorias. Fija la rapidez y la dirección de cada falta y penalti, arma la barrera y lánzate a parar."
+      },
+      "status": "live",
+      "genre": "sport",
+      "vehicle": "football",
+      "subjects": [
+        "physics",
+        "maths"
+      ],
+      "fromAge": 10,
+      "ageBands": [
+        "primary",
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "set-piece-physics",
+      "minutes": 10,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "golazo-cup"
     }
   ]
 }

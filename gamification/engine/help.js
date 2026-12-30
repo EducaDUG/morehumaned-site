@@ -5,6 +5,10 @@ const card = (g, d, t, gs, ds, ts) => ({
   es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", gs], ["Qué hacer", ds], ["Pista", ts]] }
 });
 export const HELP = {
+  "golazo-cup": card("Win four knockout matches and lift the cup.", "At a free kick, drag to set the direction, choose the speed, then shoot.", "Velocity is speed and direction. A faster ball gives the keeper less time.",
+    "Gana cuatro eliminatorias y levanta la copa.", "En una falta, arrastra para la dirección, elige la rapidez y chuta.", "Velocidad es rapidez y dirección. Un balón rápido da menos tiempo al portero."),
+  "reef-that-sings": card("Sail a storm, follow a giant manta and bring a reef back to life.", "Drag left and right to steer. When the buoys sing, tap them in the same order.", "Stuck on a song? Tap the round arrow to hear it again.",
+    "Navega una tormenta, sigue a una manta gigante y devuelve la vida a un arrecife.", "Arrastra para dirigir. Cuando las boyas canten, tócalas en el mismo orden.", "¿Se te olvida la canción? Toca la flecha redonda."),
   "canopy-courier": card("Keep the little plant on Pip's back happy.", "Drag left and right. Fly into the sunshine and catch water.", "Shade makes the plant stretch thin and pale.",
     "Cuida la plantita que lleva Pip.", "Arrastra a los lados. Vuela al sol y atrapa agua.", "A la sombra la planta se estira, flaca y pálida."),
   "tren-de-las-letras": card("Drive to Salamanca and learn Spanish sounds by ear.", "Listen to the letter, then swipe or use the arrows to drive under its lantern. Tap the speaker to hear it again.", "The turtle says it slowly. Say each sound out loud yourself.",
