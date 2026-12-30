@@ -2,13 +2,13 @@
    hydro, batteries and gas are simulated hour by hour (sim.js). Renewables are variable, batteries shift energy, gas is dependable but
    dirty, and unserved demand is a blackout. You can ask the city to save power (3 times). Many different mixes work. */
 import { intro } from "../../engine/pl-intro.js?v=2";
-import { room } from "../../engine/pl-rooms.js?v=3";
+import { valley } from "../../engine/pl-valley.js?v=1";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { science } from "../../engine/pl-science.js?v=1";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 import { LV, COST, DEMAND, runDay, stars, cost, sunAt, windAt, demandAt } from "./sim.js?v=1";
-let rm = () => {};
+let V = null;
 const HELP = {
   en: { title: "How to play", ok: "Got it", items: [
     ["Your goal", "Power a city for one whole day. No blackouts, and keep CO\u2082 under the limit."],
@@ -47,7 +47,7 @@ function finish() { const o = st.res, s = stars(st.L, o); G.bar.hidden = true; s
 const S3 = await stage3d(G, { sky: 0xbfe3ff, fog: [90, 300], fov: 52, sun: 1.0, amb: 0.6, shadow: 60 });
 if (!S3) throw new Error("no webgl");
 const { THREE, scene, camera } = S3, cam = orbit(THREE, camera, S3.el, { target: [0, 3, 3], dist: 58, pitch: 0.34, pmin: 0.08, pmax: 0.9, dmin: 30, dmax: 110, ymax: 0.9 });
-const land = landscape(THREE, scene, "meadow", { y: -0.05, inner: 50, seed: 21 }); rm = room(THREE, scene, "energy", { y: -0.05, lin: false, s: 2.4 });
+const land = landscape(THREE, scene, "meadow", { y: -3, inner: 50, seed: 21, travel: true }); V = valley(THREE, scene, { w: 46, d: 33, cz: 2, s: 2.2, tone: 0.66 });
 scene.children.forEach((o) => { if (o.isDirectionalLight) { o.shadow.camera.far = 220; o.shadow.camera.updateProjectionMatrix(); } });
 const TWO = new THREE.Color(), cA = new THREE.Color(), cB = new THREE.Color();
 const starPts = (() => { const n = 400, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, e = 0.15 + Math.random() * 1.3; pos[i * 3] = Math.cos(a) * Math.cos(e) * 480; pos[i * 3 + 1] = Math.sin(e) * 480; pos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * 480; } const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const m = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0 })); scene.add(m); return m; })();
@@ -55,7 +55,7 @@ const sunBall = new THREE.Mesh(new THREE.SphereGeometry(16, 16, 12), new THREE.M
 /* city: windows light up with demand */
 const winTex = (() => { const c = document.createElement("canvas"); c.width = 64; c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, 64, 128); x.fillStyle = "#fff"; for (let yy = 6; yy < 120; yy += 12) for (let xx = 6; xx < 56; xx += 12) x.fillRect(xx, yy, 7, 7); const t = new THREE.CanvasTexture(c); return t; })();
 const city = []; { const cols = 9, rows = 3; for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const w = 3 + ((q * 5 + r * 3) % 3), hgt = 5 + ((q * 7 + r * 11) % 9) + (r === 0 ? 3 : 0), x = (q - (cols - 1) / 2) * 5.6 + ((r % 2) ? 2 : 0), z = -26 + r * 6.5;
-  const mat = new THREE.MeshStandardMaterial({ color: [0x7f8fa8, 0x9aa7b8, 0x6c7b94][(q + r) % 3], roughness: 0.7, emissive: 0xffe3a0, emissiveMap: winTex, emissiveIntensity: 0 }), b = new THREE.Mesh(new THREE.BoxGeometry(w, hgt, w), mat); b.position.set(x, hgt / 2, z); b.castShadow = b.receiveShadow = true; scene.add(b); city.push({ mat, u: ((q * 37 + r * 53) % 100) / 100 }); } }
+  const mat = new THREE.MeshStandardMaterial({ color: [0xc98a62, 0x5f8fb0, 0xd8c29a, 0xa85a4a, 0x6f9c8a][(q + r * 2) % 5], roughness: 0.7, emissive: 0xffe3a0, emissiveMap: winTex, emissiveIntensity: 0 }), b = new THREE.Mesh(new THREE.BoxGeometry(w, hgt, w), mat); b.position.set(x, hgt / 2, z); b.castShadow = b.receiveShadow = true; scene.add(b); city.push({ mat, u: ((q * 37 + r * 53) % 100) / 100 }); } }
 /* road and a river for the valley floor */
 { const road = new THREE.Mesh(new THREE.PlaneGeometry(90, 4), new THREE.MeshStandardMaterial({ color: 0x3a4048, roughness: 1 })); road.rotation.x = -Math.PI / 2; road.position.set(0, 0.02, -8.5); road.receiveShadow = true; scene.add(road);
   const riv = new THREE.Mesh(new THREE.PlaneGeometry(140, 7), new THREE.MeshStandardMaterial({ color: 0x3f8fd0, roughness: 0.2, metalness: 0.2 })); riv.rotation.x = -Math.PI / 2; riv.position.set(0, 0.03, 27); scene.add(riv); }
@@ -110,4 +110,4 @@ science(G, () => { if (!st || st.mode !== "run") return null; const hr = Math.mi
     { k: { en: "Wind", es: "Viento" }, v: pc(windAt(st.L, hr)), f: { en: "turbine output", es: "aerogeneradores" }, why: { en: "Wind comes and goes, so grids mix several sources", es: "El viento va y viene: por eso se mezclan fuentes" } },
   ]; });
 window.__pd = { get st() { return st; }, startDay, update };
-S3.run((dt) => { cam.apply(dt); land.tick(performance.now() / 1000); rm(performance.now() / 1000); });
+S3.run((dt) => { cam.apply(dt); land.tick(performance.now() / 1000); V.tick(performance.now() / 1000); });
