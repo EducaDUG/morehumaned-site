@@ -120,8 +120,8 @@ export function newMatch(youId, oppId, round, rng) {
   return { you, opp, round, kind, comfort: kind && rng() < 0.14, goals: { you: 0, opp: 0 }, men: { you: 11, opp: 11 }, period: 0, log: [] };
 }
 export const PERIODS = [
-  { from: 0, to: 45, secs: 60, stop: [2, 3] }, { from: 45, to: 90, secs: 60, stop: [5, 9] },
-  { from: 90, to: 105, secs: 20, stop: [1, 2] }, { from: 105, to: 120, secs: 20, stop: [1, 3] },
+  { from: 0, to: 45, secs: 45, stop: [2, 3] }, { from: 45, to: 90, secs: 45, stop: [5, 9] },
+  { from: 90, to: 105, secs: 15, stop: [1, 2] }, { from: 105, to: 120, secs: 15, stop: [1, 3] },
 ];
 export function periodPlan(m, rng) {
   const P = PERIODS[m.period], stop = P.stop[0] + Math.floor(rng() * (P.stop[1] - P.stop[0] + 1)), j = () => Math.floor(rng() * 4);
