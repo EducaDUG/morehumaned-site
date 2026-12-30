@@ -16,3 +16,7 @@ let [a, b] = M.grow(g); assert.ok(b - a > 3, "shade stretches");
 g.sound = [1, 0]; g.light = [1, 1]; assert.equal(M.fairTest(g), "sound");
 for (let n = 0; n < 100; n++) { [a, b] = M.grow(g); assert.ok(Math.abs(a - b) <= 1.3, "no clear sound effect"); }
 console.log("canopy-courier sim ok");
+{ const M = await import("./sim.js"); const run = (zone) => { const p = M.newPlant(); for (let i = 0; i < 100; i++) M.care(p, zone, 0.1, false); return p; };
+  const sun = run("sun"), shade = run("shade");
+  if (!(sun.leaves > shade.leaves && !sun.pale && shade.pale && shade.cm > sun.cm && M.starsFor(sun) === 3 && M.starsFor(shade) === 1)) throw new Error("arcade rules");
+  console.log("arcade rules ok"); }

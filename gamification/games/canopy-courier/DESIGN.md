@@ -33,3 +33,8 @@ Pick: **A**, the brief's own pitch. It won on learning and immersion; no registr
 ## Honest state
 - WebGL2 through the vendored three.js r128. WebGPU was not used.
 - Voice is the device voice. Not tested on a real phone, by ear, or by a child. Flights were driven by script at phone size.
+
+## Version 2 (2026-12-30): an arcade game, not a lab
+Diego: the five experiment flights were not understandable to someone who only wants to play and knows no science.
+Now: one plant on Pip's back reacts live. Drag left and right. Sunshine grows leaves, shade stretches it pale, water stops drooping, music changes nothing. Three levels. No reading needed beyond one sentence.
+Dropped from the brief: prediction, seed assignment, means and overlap. The five-flight version is in git (commit before this one).

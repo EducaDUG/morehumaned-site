@@ -39,3 +39,19 @@ export function grow(g, rnd = Math.random) {
     return Math.round((h + (rnd() - 0.5) * 1.2) * 10) / 10;
   });
 }
+
+/* Arcade rules (2026-12-30): one plant on Pip's back reacts to what you fly through. */
+export const newPlant = () => ({ sun: 0.6, water: 0.6, cm: 4, leaves: 2, pale: false, wait: 0, time: 0, happy: 0 });
+export function care(p, zone, dt, thirsty) {
+  const c = (v) => Math.max(0, Math.min(1, v));
+  p.sun = c(p.sun + (zone === "sun" ? 0.45 : zone === "shade" ? -0.3 : -0.04) * dt);
+  if (thirsty) p.water = c(p.water - 0.04 * dt);
+  const lit = p.sun > 0.4, wet = !thirsty || p.water > 0.3;
+  p.time += dt; if (lit && wet) p.happy += dt;
+  p.wait += dt; if (p.wait < 1.1) return false;
+  p.wait = 0; p.pale = !lit;
+  if (lit && wet) { p.leaves = Math.min(10, p.leaves + 1); p.cm = Math.min(22, p.cm + 0.5); }
+  else if (!lit) p.cm = Math.min(22, p.cm + 1.8); /* stretching for light */
+  return true;
+}
+export const starsFor = (p) => (p.happy / p.time >= 0.75 ? 3 : p.happy / p.time >= 0.5 ? 2 : 1);

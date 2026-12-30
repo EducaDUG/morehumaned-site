@@ -5,8 +5,8 @@ const card = (g, d, t, gs, ds, ts) => ({
   es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", gs], ["Qué hacer", ds], ["Pista", ts]] }
 });
 export const HELP = {
-  "canopy-courier": card("Glide as Pip and find out what bean plants need above the clouds.", "Drag anywhere to steer. At each nursery, follow the glowing button or tap the things.", "What you saw and what you guess are different. Check before you decide.",
-    "Planea como Pip y descubre qué necesitan las judías sobre las nubes.", "Arrastra para dirigir. En cada vivero, sigue el botón que brilla o toca las cosas.", "Lo que viste y lo que supones son distintos. Comprueba antes de decidir."),
+  "canopy-courier": card("Keep the little plant on Pip's back happy.", "Drag left and right. Fly into the sunshine and catch water.", "Shade makes the plant stretch thin and pale.",
+    "Cuida la plantita que lleva Pip.", "Arrastra a los lados. Vuela al sol y atrapa agua.", "A la sombra la planta se estira, flaca y pálida."),
   "tren-de-las-letras": card("Drive to Salamanca and learn Spanish sounds by ear.", "Listen to the letter, then swipe or use the arrows to drive under its lantern. Tap the speaker to hear it again.", "The turtle says it slowly. Say each sound out loud yourself.",
     "Conduce hasta Salamanca y aprende los sonidos del español.", "Escucha la letra y desliza para pasar bajo su farol.", "La tortuga lo dice despacio. Repite en voz alta."),
   "plaza-mayor": card("Talk your way round the great square of Salamanca.", "Touch the ground to walk to the golden arrow, then choose what to say.", "Think about the time of day, and whether it is tú or usted.",
