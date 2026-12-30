@@ -1054,6 +1054,7 @@ function boot() {
       halo.position.copy(win.position); halo.scale.setScalar(0.6 + e * 2.2 + Math.sin(f * 30) * 0.15); shot([0, lerp(2.5, 3, e), lerp(4.6, 5.6, e)], [0, lerp(1.9, 3, e), 0.8], 4);
     });
     if (mine !== era) return;
+    framing = { x: 0, y: -S.h * (S.aspect < 1.3 ? 0.05 : 0.17) }; /* the card sits clear of the title */
     win.visible = false; slab.visible = true; halo.material.depthTest = true; halo.material.needsUpdate = true; /* the glow now sits behind the card */ dim(0.85); spin = 1; tune("reveal"); say(call("against", rival), react(level)); cheer(1.8); sound("ooh", 1);
     W.confetti(0, 0, [rival.kit, rival.trim, "#ffd23f", "#ffffff"]);
     banner(nm(rival).toUpperCase() + "!", { drawHard: T("A giant awaits", "Te espera un gigante"), drawEven: T("An even battle", "Duelo igualado"), drawEasy: T("A golden chance", "Gran oportunidad") }[level], 3, level === "drawHard" ? "bad" : "good");
@@ -1079,7 +1080,7 @@ function boot() {
   /* ---------- menus ---------- */
   function trailer() {
     const box = document.createElement("div"), v = document.createElement("video"), x = document.createElement("button");
-    box.className = "gz-video"; v.src = `../../trailers/golazo-cup/trailer-${G.lang}.mp4?v=4`; v.controls = v.autoplay = v.playsInline = true;
+    box.className = "gz-video"; v.src = `../../trailers/golazo-cup/trailer-${G.lang}.mp4?v=5`; v.controls = v.autoplay = v.playsInline = true;
     x.type = "button"; x.className = "gz-go"; x.textContent = T("Close", "Cerrar"); x.onclick = () => { v.pause(); box.remove(); music.start(); };
     music.stop && music.stop(); tuneOff(); box.append(v, x); document.body.append(box);
   }
