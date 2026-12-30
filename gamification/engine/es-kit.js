@@ -1,7 +1,8 @@
 /* Shared parts for the Spanish games: the Spain / Latin America choice, speech with slow replay, the phrase card
    and the variant chip. Engineering only: each game keeps its own world, rules and art.
    A phrase is { es, latam?, en, say?, sayLatam? }. `es` is the Spain form, `latam` only where it differs.
-   Recorded clips: games/<id>/audio/<es|latam>-<key>.mp3 are used when listed in audio/clips.json; otherwise the device voice. */
+   Recorded clips: audio/clips.json maps { variant: { text: file } } (made by tools/record-es.py, Spain only, in Diego's voice);
+   a line with no recording uses the device voice. */
 import { flag, LATAM } from "./es-flags.js?v=1";
 const KEY = "pl-spanish-v";
 export const VARIANTS = {
@@ -44,10 +45,14 @@ if (SS) addEventListener("pointerdown", () => { if (SS.speaking || SS.pending) r
 /* createSpeaker(G, music) -> say(text, { key, slow, female, pitch }). Ducks the music, obeys the mute button. */
 export function createSpeaker(G, music) {
   let cur = null, keep = null, clips = null, token = 0, told = 0, lit = null, timer = 0;
-  const ready = {};
-  fetch("audio/clips.json").then((r) => (r.ok ? r.json() : null)).then((j) => { clips = j; (j || []).forEach((n) => { ready[n] = new Audio(`audio/${n}.mp3`); ready[n].preload = "auto"; }); }).catch(() => {});
+  const ready = {}, player = new Audio();
+  /* fetch the chosen Spanish's recordings in the background, so each line starts the moment it is asked for */
+  let loading = false;
+  const warm = async () => { if (loading || !clips) return; const list = Object.values(clips[getVariant()] || {}).filter((n) => !ready[n]); if (!list.length) return; loading = true; const next = async () => { for (let n; (n = list.pop()); ) { try { const r = await fetch(`audio/${n}`); if (r.ok) ready[n] = URL.createObjectURL(await r.blob()); } catch {} } }; await Promise.all([next(), next()]); loading = false; };
+  fetch("audio/clips.json").then((r) => (r.ok ? r.json() : null)).then((j) => { clips = j; setTimeout(warm, 2500); }).catch(() => {});
+  onVariant(warm);
   const quiet = () => { clearTimeout(timer); lit?.classList.remove("on"); lit = null; music?.duck?.(false); };
-  const stop = () => { token++; cur && cur.pause(); cur = null; if (SS && (SS.speaking || SS.pending)) SS.cancel(); quiet(); };
+  const stop = () => { token++; if (cur) { cur.onended = cur.onerror = null; cur.pause(); } cur = null; if (SS && (SS.speaking || SS.pending)) SS.cancel(); quiet(); };
   G.sfx.onChange((on) => !on && stop());
   function say(text, { key, slow = false, female = false, pitch } = {}) {
     if (!G.sfx.isOn()) { if (performance.now() - told > 8000) { told = performance.now(); G.toast("Sound is off. Tap the speaker at the top to hear Spanish.", 2600); } return; }
@@ -63,8 +68,10 @@ export function createSpeaker(G, music) {
       /* some browsers swallow the line after a cancel: if nothing has started, say it again with the default voice */
       if (!plain) timer = setTimeout(() => { if (mine === token && !SS.speaking) { SS.cancel(); synth(true); } }, 700);
     };
-    const clip = key && ready[`${v}-${key}`];
-    if (clip) { cur = clip; cur.currentTime = 0; cur.playbackRate = slow ? 0.7 : 1; cur.onended = end; cur.onerror = () => synth(); cur.play().catch(() => synth()); } else synth();
+    const file = clips?.[v]?.[text];
+    if (!file) return synth();
+    cur = player; cur.src = ready[file] || `audio/${file}`; cur.defaultPlaybackRate = cur.playbackRate = slow ? 0.7 : pitch > 1.4 ? 1.5 : 1;
+    cur.onended = end; cur.onerror = () => synth(); cur.play().catch(() => synth());
   }
   return { say, stop };
 }

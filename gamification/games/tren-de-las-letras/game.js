@@ -7,7 +7,7 @@ import { createMusic } from "../../engine/pl-music.js?v=4";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { bake } from "../../engine/pl-bake.js?v=1";
 import { landscape } from "../../engine/pl-world.js?v=5";
-import { createSpeaker, chooseVariant, variantChip, chosen, getVariant, onVariant } from "../../engine/es-kit.js?v=3";
+import { createSpeaker, chooseVariant, variantChip, chosen, getVariant, onVariant } from "../../engine/es-kit.js?v=4";
 
 const G = createGame({ id: "tren-de-las-letras", name: { en: "El tren de las letras", es: "El tren de las letras" }, levels: 5, theme: { bg: "#141838", sig: "#ffd98a" }, only: "en" });
 const music = createMusic(G, {}); addEventListener("pointerdown", () => music.start(), { once: true });
