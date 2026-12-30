@@ -173,7 +173,8 @@ function touchFlying(el) {
       { k: { en: "Airspeed", es: "Vel. del aire" }, v: u.speed(air(s) * METRE), f: { en: "through the air", es: "respecto al aire" }, why: { en: "Airspeed: how fast air rushes past the wings. It holds you up", es: "El aire que pasa por las alas es lo que te sostiene" } },
       { k: { en: "Ground speed", es: "Vel. suelo" }, v: u.speed(Math.hypot(vx, vy) * METRE), f: { en: `wind ${u.speed(Math.hypot(...w) * METRE)}`, es: `viento ${u.speed(Math.hypot(...w) * METRE)}` }, why: { en: "Ground speed = airspeed plus the wind", es: "Velocidad sobre el suelo = velocidad del aire más el viento" } },
     ]; });
-  const menu = () => G.menu(start, { en: TX.en.intro, es: TX.es.intro });
+  G.lesson = (back) => skyStory(G, S3.THREE, back);
+const menu = () => G.menu(start, { en: TX.en.intro, es: TX.es.intro });
   G.onLang = () => { B.els.drop.textContent = "📦 " + T("drop"); if (!live) menu(); };
   s = newFlight(LEVELS[0]); build(0); S3.run(update); menu();
   window.__g = { get s() { return s; }, start, update, release, LEVELS };

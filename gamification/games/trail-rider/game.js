@@ -113,7 +113,8 @@ function update(dt) {
   let from = null; const end = () => { from = null; drag = 0; };
   S3.el.addEventListener("pointerdown", (e) => { from = e.clientX; S3.el.setPointerCapture(e.pointerId); }); S3.el.addEventListener("pointermove", (e) => { if (from !== null) { const dx = e.clientX - from; drag = Math.abs(dx) < 6 ? 0 : Math.max(-1, Math.min(1, dx / 55)); } }); S3.el.addEventListener("pointerup", end); S3.el.addEventListener("pointercancel", end);
   addEventListener("pointerdown", audio);
-  const menu = () => { panel.hidden = true; G.menu(start, { en: TX.en.intro, es: TX.es.intro }); };
+  G.lesson = (back) => energyStory(G, S3.THREE, back);
+const menu = () => { panel.hidden = true; G.menu(start, { en: TX.en.intro, es: TX.es.intro }); };
   G.onLang = () => { B.els.gas.textContent = T("gas"); B.els.brake.textContent = T("brake"); if (!live) menu(); else buildPanel(); };
   build(0); S3.run(update); menu();
   window.__g = { get q() { return q; }, get road() { return road; }, get obs() { return obs; }, start, LEVELS };

@@ -281,6 +281,7 @@ science(G, () => {
 (async () => {
   if (!(await init())) return;
   build(0); requestAnimationFrame(frame);
+  G.lesson = (back) => { lesson = atomStory(G, THREE, () => { lesson = null; back(); }); };
   const s = G.screen(`<h2>${G.t({ en: "Reaction Rush", es: "Prisa química" })}</h2><p>${T("intro")}</p><button class="pk-btn" id="rr-go">${T("go")}</button> <button class="pk-btn" id="rr-how">${T("lesson")}</button>`);
   s.querySelector("#rr-go").onclick = () => { G.sfx.play("levelup"); music.start(); G.menu((n) => startLevel(n), T("intro")); };
   s.querySelector("#rr-how").onclick = () => { music.start(); lesson = atomStory(G, THREE, () => (lesson = null)); };
