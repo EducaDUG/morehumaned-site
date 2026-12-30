@@ -5,6 +5,10 @@ const card = (g, d, t, gs, ds, ts) => ({
   es: { title: "Cómo se juega", ok: "Entendido", items: [["Objetivo", gs], ["Qué hacer", ds], ["Pista", ts]] }
 });
 export const HELP = {
+  "tren-de-las-letras": card("Drive to Salamanca and learn Spanish sounds by ear.", "Listen to the letter, then swipe or use the arrows to drive under its lantern. Tap the speaker to hear it again.", "The turtle says it slowly. Say each sound out loud yourself.",
+    "Conduce hasta Salamanca y aprende los sonidos del español.", "Escucha la letra y desliza para pasar bajo su farol.", "La tortuga lo dice despacio. Repite en voz alta."),
+  "plaza-mayor": card("Talk your way round the great square of Salamanca.", "Touch the ground to walk to the golden arrow, then choose what to say.", "Think about the time of day, and whether it is tú or usted.",
+    "Habla con la gente de la Plaza Mayor.", "Toca el suelo para caminar hasta la flecha y elige qué decir.", "Piensa en la hora y en tú o usted."),
   "nature-positive": card("Grow a happy town and leave the valley wilder than you found it, in 50 years.", "Drag on the world to ride. Stand on a plot, choose what to do there, then press 5 years.", "Saplings are not a forest yet. Restore early, and let healthy nature bring visitors.",
     "Haz crecer un pueblo feliz y deja el valle más salvaje que antes, en 50 años.", "Arrastra sobre el mundo para cabalgar. Ponte en una parcela, elige qué hacer y pulsa 5 años.", "Un plantón aún no es un bosque. Restaura pronto y la naturaleza sana traerá visitantes."),
   "ant-trails": card("Keep the colony fed and safe.", "Swipe from an ant to its job. You then ride behind it. Tap to go back to the garden.", "Foragers carry food, soldiers fight beetles, nurses save eggs.",

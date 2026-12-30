@@ -2,7 +2,7 @@
    hangs as a lit picture you can walk into. Reads data/games.json, so a new game adds a picture
    with no edit here. Plain ES module, no build step. */
 import { loadThree } from "../engine/game/assets.js?v=29";
-import { logoSVG } from "../engine/logos.js?v=4";
+import { logoSVG } from "../engine/logos.js?v=5";
 import { buildHall, WING_COLOR } from "./greathall.js?v=2";
 import { buildRoom, RW } from "./wingroom.js?v=1";
 import { createQuest } from "./quest.js?v=1";

@@ -1,6 +1,6 @@
 // Play Lab app: a game launcher. Everything comes from data/games.json; pictures from app/shots/<id>.jpg
 // (tools/capture-shots.mjs). A game without a picture falls back to its badge, so a new game needs no edit here.
-import { logoSVG } from "../engine/logos.js?v=2";
+import { logoSVG } from "../engine/logos.js?v=5";
 
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const GENRE = {
@@ -156,7 +156,7 @@ if (!still) requestAnimationFrame(loop);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 // Self-update: the installed app can stay open for days, so it looks for new games itself (on return, and hourly) and reloads only when something changed.
-const FILES = ["../data/games.json", "../engine/logos.js?v=2", "index.html", ...[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map((e) => e.getAttribute("src") || e.getAttribute("href"))];
+const FILES = ["../data/games.json", "../engine/logos.js?v=5", "index.html", ...[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map((e) => e.getAttribute("src") || e.getAttribute("href"))];
 const snapshot = async (opts) => (await Promise.all(FILES.map(async (f) => { const r = await fetch(f, opts); if (!r.ok) throw new Error(f); return r.text(); }))).join("\n");
 const running = snapshot().catch(() => null); // what this window was built from
 const busy = () => document.hidden || !sheet.hidden || document.activeElement?.id === "q"; // never pull the screen from under someone

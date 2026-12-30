@@ -5,7 +5,7 @@
 /* ONE SOUNDTRACK PER GAME (Diego, 2026-12-27). Each game id gets its own instruments, groove, melody, key and tempo.
    A new game must add its own line here. Tiny Electron keeps the original relaxing sound, so it has no line.
    [bpm, root, chords, lead instrument, melody (32 steps: scale degree 0-9 or .), bass (16 steps: x root, f fifth, o octave), drums, pad] */
-import { createPlayer, playlist } from "./music-library.js?v=1";
+import { createPlayer, playlist } from "./music-library.js?v=2";
 const C = { calm: [[0, [0, 4, 7]], [5, [0, 4, 7]], [-3, [0, 3, 7]], [7, [0, 4, 7]]], deep: [[0, [0, 3, 7]], [-4, [0, 4, 7]], [-2, [0, 4, 7]], [-5, [0, 3, 7]]], hope: [[0, [0, 4, 7]], [7, [0, 4, 7]], [9, [0, 3, 7]], [5, [0, 4, 7]]], dusk: [[0, [0, 3, 7, 10]], [5, [0, 3, 7]], [-2, [0, 4, 7]], [3, [0, 4, 7, 11]]], drone: [[0, [0, 7, 12]], [0, [0, 5, 12]], [-2, [0, 7, 12]], [0, [0, 7, 14]]] };
 const MAJ = [0, 2, 4, 7, 9], MIN = [0, 3, 5, 7, 10], DOR = [0, 2, 3, 7, 9], EGY = [0, 1, 4, 7, 8], JPN = [0, 2, 3, 7, 8], LYD = [0, 4, 6, 7, 11];
 const STYLES = {
