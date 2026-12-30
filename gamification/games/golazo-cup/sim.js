@@ -186,7 +186,7 @@ export function handball(rng, side) {
 export function periodPlan(m, rng) {
   const P = PERIODS[m.period], stop = P.stop[0] + Math.floor(rng() * (P.stop[1] - P.stop[0] + 1)), j = () => Math.floor(rng() * 4);
   const s = m.period === 0 ? [[13 + j(), "us"], [22 + j(), "maths"], [31 + j(), rng() < 0.5 ? "them" : "swing"]]
-    : m.period === 1 ? [[49 + j(), "maths"], [57 + j(), "them"], [78 + j(), "swing"], [90 + stop - 1, "last"]]
+    : m.period === 1 ? [[49 + j(), "maths"], [57 + j(), "them"], [78 + j(), "swing"], [84 + j(), "offside"], [90 + stop - 1, "last"]]
     : [[P.from + 6 + j(), m.period === 2 ? "us" : "them"], ...(m.period === 2 ? [[P.from + 11, "maths"]] : []), [P.to, "swing"]];
   /* a shout for handball now and then */
   if (m.period < 2 && rng() < 0.45) s.splice(s.findIndex(([min]) => min > (m.period ? 66 : 38) + 3) >>> 0, 0, [(m.period ? 66 : 38) + j(), "hand"]);
@@ -212,6 +212,8 @@ export const reboundChance = (m, side) => (side === "you" ? (m.kind ? 0.28 : 0.1
 function plan(m, slot, rng) {
   const d = m.goals.you - m.goals.opp, late = slot.min >= 70;
   if (slot.kind === "maths") return [{ k: "maths" }];
+  /* the biggest goal there could be: the side that is behind levels, or a level match gets a "winner" */
+  if (slot.kind === "offside") return [{ k: "offside", side: d < 0 ? "you" : d > 0 ? "opp" : rng() < 0.5 ? "you" : "opp" }];
   if (slot.kind === "hand") return [handball(rng, rng() < 0.5 ? "you" : "opp")];
   if (slot.kind === "us") return [rng() < 0.4 ? ourRun() : ourKick(m, rng, rng() < (m.kind ? 0.5 : 0.18))];
   if (slot.kind === "them" && m.comfort) return [ourKick(m, rng, rng() < 0.45)];

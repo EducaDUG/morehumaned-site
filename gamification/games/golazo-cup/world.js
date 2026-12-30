@@ -274,6 +274,7 @@ export function makePlayers(S) {
       pose(kind, f = 1) {
         const { L: l, R: r } = limbs; body.rotation.set(0, 0, 0); body.position.set(0, 0, 0);
         if (kind === "sit") { for (const a of [l, r]) { a.hip.rotation.set(-1.45, 0, a.sx * 0.08); a.knee.rotation.x = 1.45; a.sh.rotation.set(-0.5, 0, a.sx * 0.15); a.el.rotation.x = -0.9; } torso.rotation.set(0.12, 0, 0); body.position.y = -0.4; }
+        if (kind === "despair") { for (const a of [l, r]) { a.hip.rotation.set(0, 0, a.sx * 0.05); a.knee.rotation.x = 0.04; a.sh.rotation.set(-0.5, 0, a.sx * 2.5); a.el.rotation.x = -2.2; } torso.rotation.set(0.25, 0, 0); }
         if (kind === "stand") { for (const a of [l, r]) { a.hip.rotation.set(0, 0, a.sx * 0.04); a.knee.rotation.x = 0.04; a.sh.rotation.set(0, 0, a.sx * 0.13); a.el.rotation.x = -0.15; } torso.rotation.set(0.02, 0, 0); }
         if (kind === "kick") { const back = f < 0.45 ? f / 0.45 : 0, thru = f < 0.45 ? 0 : (f - 0.45) / 0.55; r.hip.rotation.x = back * 1.0 - thru * 1.5 + (f >= 0.45 ? 1 - thru * 1.0 : 0) * (1 - thru); r.knee.rotation.x = back * 1.7 + (f >= 0.45 ? 1.7 * (1 - Math.min(1, thru * 2)) : 0); l.hip.rotation.x = -0.15; l.knee.rotation.x = 0.25; l.sh.rotation.z = -1.1; r.sh.rotation.z = 0.7; r.sh.rotation.x = 0.4; torso.rotation.set(0.15 - thru * 0.2, -0.35 + f * 0.6, 0); }
         if (kind === "wall") { for (const a of [l, r]) { a.sh.rotation.set(-0.45, 0, -a.sx * 0.28); a.el.rotation.x = -0.25; a.knee.rotation.x = 0.05; a.hip.rotation.x = 0; } body.position.y = f * 0.45; }
