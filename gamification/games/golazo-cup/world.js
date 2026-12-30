@@ -78,15 +78,18 @@ export function stadium(S) {
   stand(88, 0, -60.5, 0); stand(88, 0, 60.5, Math.PI); stand(116, -42, 0, Math.PI / 2); stand(116, 42, 0, -Math.PI / 2);
   /* the four corners are roofed too */
   for (const [cx, cz] of [[-52, -70.5], [52, -70.5], [-52, 70.5], [52, 70.5]]) { mesh(new THREE.BoxGeometry(20, 0.3, 21), roofSkin, cx, 18.3, cz); mesh(new THREE.BoxGeometry(20, 18, 0.5), concrete, cx, 9, cz + Math.sign(cz) * 10); mesh(new THREE.BoxGeometry(0.5, 18, 21), concrete, cx + Math.sign(cx) * 10, 9, cz); }
-  /* a fully closed arena, like the great covered grounds: a vaulted roof with trusses and lamps, and a skin of silver bands outside */
-  const lid = new THREE.Group(), shell = new THREE.Group(); lid.visible = shell.visible = false; scene.add(lid, shell);
+  /* a closed arena with a glass roof that slides apart: you see the pitch and the stands straight through it */
+  const lid = new THREE.Group(), shell = new THREE.Group(), leaves = [new THREE.Group(), new THREE.Group()]; lid.visible = shell.visible = false; lid.add(...leaves); scene.add(lid, shell);
+  const glass = std(0xaad8ff, { transparent: true, opacity: 0.13, roughness: 0.04, metalness: 0.55, emissive: 0x0d2440, side: THREE.DoubleSide, depthWrite: false });
+  const arch = (u) => ({ x: -62 + u * 124, y: 20 + Math.sin(u * Math.PI) * 13 });
   for (let i = 0; i < 6; i++) {
-    const half = (u) => ({ x: -62 + u * 124, y: 20 + Math.sin(u * Math.PI) * 13 }), a = half(i / 6), b = half((i + 1) / 6), len = Math.hypot(b.x - a.x, b.y - a.y), tilt = Math.atan2(b.y - a.y, b.x - a.x);
-    mesh(new THREE.BoxGeometry(len, 0.3, 161), roofSkin, (a.x + b.x) / 2, (a.y + b.y) / 2, 0, lid).rotation.z = tilt;
-    for (let z = -72; z <= 72; z += 18) { mesh(new THREE.BoxGeometry(len, 0.8, 0.5), steel, (a.x + b.x) / 2, (a.y + b.y) / 2 - 0.6, z, lid).rotation.z = tilt; }
+    const a = arch(i / 6), b = arch((i + 1) / 6), len = Math.hypot(b.x - a.x, b.y - a.y), tilt = Math.atan2(b.y - a.y, b.x - a.x), leaf = leaves[i < 3 ? 0 : 1], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    mesh(new THREE.BoxGeometry(len, 0.12, 161), glass, mx, my, 0, leaf).rotation.z = tilt;
+    for (let z = -80; z <= 80; z += 16) mesh(new THREE.BoxGeometry(len, 0.35, 0.28), steel, mx, my - 0.2, z, leaf).rotation.z = tilt;
+    mesh(new THREE.BoxGeometry(0.3, 0.3, 161), steel, a.x, a.y, 0, leaf); if (i === 2 || i === 5) mesh(new THREE.BoxGeometry(0.55, 0.55, 161), steel, b.x, b.y, 0, leaf);
   }
-  for (const x of [-30, -10, 10, 30]) for (let z = -63; z <= 63; z += 9) mesh(new THREE.BoxGeometry(3.2, 0.25, 1.1), basic({ color: 0xf4faff }), x, 20 + Math.sin(((x + 62) / 124) * Math.PI) * 13 - 1.3, z, lid);
-  for (const z of [-80.5, 80.5]) { const gable = new THREE.Shape(); gable.moveTo(-62, 0); for (let i = 0; i <= 12; i++) gable.lineTo(-62 + (i / 12) * 124, 20 + Math.sin((i / 12) * Math.PI) * 13); gable.lineTo(62, 0); mesh(new THREE.ShapeGeometry(gable), std(0x222b40, { side: THREE.DoubleSide }), 0, 0, z, lid); }
+  for (const x of [-30, -10, 10, 30]) for (let z = -56; z <= 56; z += 16) mesh(new THREE.BoxGeometry(2.2, 0.2, 0.7), basic({ color: 0xf4faff }), x, arch((x + 62) / 124).y - 0.7, z, leaves[x < 0 ? 0 : 1]);
+  for (const z of [-80.5, 80.5]) { const gable = new THREE.Shape(); gable.moveTo(-62, 20); for (let i = 1; i <= 12; i++) { const p = arch(i / 12); gable.lineTo(p.x, p.y); } mesh(new THREE.ShapeGeometry(gable), glass, 0, 0, z, lid); }
   for (const x of [-62, 62]) mesh(new THREE.BoxGeometry(0.4, 20, 161), concrete, x, 10, 0, lid);
   /* round-cornered silver bands wrapped about the whole ground, some of them lit */
   const loop = (path, w, h, r) => { path.moveTo(-w + r, -h); path.lineTo(w - r, -h); path.quadraticCurveTo(w, -h, w, -h + r); path.lineTo(w, h - r); path.quadraticCurveTo(w, h, w - r, h); path.lineTo(-w + r, h); path.quadraticCurveTo(-w, h, -w, h - r); path.lineTo(-w, -h + r); path.quadraticCurveTo(-w, -h, -w + r, -h); return path; };
@@ -144,7 +147,13 @@ export function stadium(S) {
       const ta = flagTex(a, hang(0)), tb = flagTex(b, hang(1)); flags.forEach((f) => { f.m.material.map = f.side ? tb : ta; f.m.material.needsUpdate = true; });
     },
     /* open sky, or a closed roof for this match; lid(false) lifts it off while something is viewed from high up */
-    cover(on) { this.covered = on; lid.visible = shell.visible = on; towers.visible = !on; },
+    cover(on) {
+      this.covered = on; lid.visible = shell.visible = on; towers.visible = !on; this.slide(0);
+      /* under a closed arena the stand roofs are glass as well */
+      Object.assign(roofSkin, on ? { transparent: true, opacity: 0.16, depthWrite: false } : { transparent: false, opacity: 1, depthWrite: true }); roofSkin.color.set(on ? 0xaad8ff : 0x3f4a66); roofSkin.needsUpdate = true;
+    },
+    /* 0 is shut, 1 is wide open */
+    slide(open) { leaves.forEach((l, i) => l.position.set((i ? 1 : -1) * open * 44, open * 1.4, 0)); },
     lid(on) { lid.visible = on && !!this.covered; },
     cheer(v) { excite = Math.max(excite, v); },
     confetti(x, z, cols) {
