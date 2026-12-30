@@ -59,3 +59,5 @@
   .gz-pick{width:min(900px,100% - 20px);margin:auto}
   .gz-maths output{font-size:22px}.gz-keys button{min-height:34px}
 }
+.gz-video{position:fixed;inset:0;z-index:60;background:rgba(5,8,20,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+.gz-video video{max-width:100%;max-height:80vh;border-radius:12px}
