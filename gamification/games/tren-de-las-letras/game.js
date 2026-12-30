@@ -6,7 +6,7 @@ import { createGame } from "../../engine/pl-kit.js?v=9";
 import { createMusic } from "../../engine/pl-music.js?v=4";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { landscape } from "../../engine/pl-world.js?v=4";
-import { createSpeaker, chooseVariant, variantChip, chosen, getVariant, onVariant } from "../../engine/es-kit.js?v=1";
+import { createSpeaker, chooseVariant, variantChip, chosen, getVariant, onVariant } from "../../engine/es-kit.js?v=2";
 
 const G = createGame({ id: "tren-de-las-letras", name: { en: "El tren de las letras", es: "El tren de las letras" }, levels: 5, theme: { bg: "#141838", sig: "#ffd98a" }, only: "en" });
 const music = createMusic(G, {}); addEventListener("pointerdown", () => music.start(), { once: true });
@@ -49,13 +49,13 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.r
 /* ---------- screen furniture ---------- */
 document.head.insertAdjacentHTML("beforeend", `<style>
 .tl{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:system-ui;color:#fff}
-.tl-call{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:center;background:rgba(20,18,48,.9);border:2px solid #ffd98a;border-radius:14px;padding:8px 10px}
-.tl-call b{flex:1;font:800 15px/1.25 system-ui}.tl-call .big{font:900 34px/1 Georgia,serif;color:#ffd98a;min-width:42px;text-align:center}.tl-call button{pointer-events:auto}
+.tl-call{position:absolute;left:8px;right:8px;top:8px;margin:auto;max-width:560px;display:flex;gap:10px;align-items:center;background:linear-gradient(165deg,rgba(38,31,66,.95),rgba(14,11,28,.96));border:1px solid #c99a3bcc;border-radius:22px;padding:9px 12px;box-shadow:0 14px 34px #000a,inset 0 1px 0 #ffffff22;font-family:EsSans,system-ui}
+.tl-call b{flex:1;font:800 15px/1.25 system-ui}.tl-call .big{font:700 38px/1 EsSerif,Georgia,serif;color:#fbe7b0;min-width:42px;text-align:center}.tl-call button{pointer-events:auto}
 .tl-board{position:absolute;left:8px;right:8px;top:80px;display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 .tl-board i{font-style:normal;min-width:24px;padding:3px 4px;border-radius:6px;background:rgba(10,10,30,.75);border:1px solid #ffd98a66;text-align:center;font:900 15px Georgia,serif;color:#ffffff55}.tl-board i.on{background:#ffd98a;color:#2a1608}
-.tl-card{position:absolute;left:8px;right:8px;bottom:56px;display:flex;gap:10px;align-items:center;background:#fff6e0;color:#3a2010;border:3px solid #8a4a22;border-radius:14px;padding:8px 12px;pointer-events:auto}
+.tl-card{position:absolute;left:8px;right:8px;bottom:62px;margin:auto;max-width:520px;display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,#fffaf0,#f4e6c6);color:#2e1c0c;border:1px solid #c99a3b;border-radius:22px;padding:10px 14px;box-shadow:0 16px 36px #000a,inset 0 0 0 4px #fff8;font-family:EsSans,system-ui;pointer-events:auto}
 .tl-card .e{font-size:38px;line-height:1}.tl-card div{flex:1;font:700 13px/1.3 system-ui}.tl-card div b{font-size:19px;display:block}
-.tl-say{position:absolute;left:8px;bottom:8px;max-width:58%;font:700 12px system-ui;background:rgba(20,18,48,.85);border-radius:12px;padding:6px 10px}
+.tl-say{position:absolute;left:8px;bottom:10px;max-width:52%;font:600 12px EsSans,system-ui;color:#fbe7b0;background:rgba(20,16,40,.92);border:1px solid #c99a3b80;border-radius:14px;padding:7px 11px}
 .tl-name{width:100%;font:800 22px system-ui;text-align:center;min-height:52px;border-radius:12px;border:3px solid #ffd98a;margin:6px 0 10px}
 </style>`);
 const UI = G.el("", "tl"); G.stage.append(UI);

@@ -2,6 +2,7 @@
    and the variant chip. Engineering only: each game keeps its own world, rules and art.
    A phrase is { es, latam?, en, say?, sayLatam? }. `es` is the Spain form, `latam` only where it differs.
    Recorded clips: games/<id>/audio/<es|latam>-<key>.mp3 are used when listed in audio/clips.json; otherwise the device voice. */
+import { flag, LATAM } from "./es-flags.js?v=1";
 const KEY = "pl-spanish-v";
 export const VARIANTS = {
   es: { flag: "ES", name: "Spanish from Spain", short: "Spain", langs: ["es-ES"], sample: "¡Vale! Vamos a tomar un zumo." },
@@ -57,29 +58,69 @@ export function createSpeaker(G, music) {
   return { say, stop };
 }
 
+/* The premium look of the Spanish games: deep ink, gold hairlines, glass, Fraunces titles and Public Sans text. */
+const FONT = (n) => new URL(`./site/fonts/${n}`, import.meta.url).href;
+const SERIF = '"EsSerif",Georgia,serif', SANS = '"EsSans",system-ui,sans-serif';
+const GOLD = "linear-gradient(180deg,#fbe7b0 0%,#e9c46a 48%,#c99a3b 100%)", INK = "linear-gradient(165deg,rgba(38,31,66,.94),rgba(14,11,28,.96))";
 const CSS = `
-.es-chip{position:absolute;right:8px;bottom:8px;z-index:14;min-height:40px;border-radius:20px;border:2px solid #ffd98a;background:rgba(30,16,20,.9);color:#fff;font:800 13px system-ui;padding:0 12px;display:flex;align-items:center;gap:6px;pointer-events:auto}
-.es-pick{position:absolute;inset:0;z-index:30;background:linear-gradient(180deg,rgba(20,14,40,.72),rgba(20,10,10,.88));display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
-.es-pick>div{width:min(100%,420px);text-align:center;color:#fff;font-family:system-ui}
-.es-pick h2{font:900 22px system-ui;margin:0 0 4px}.es-pick p{margin:0 0 12px;font:600 14px/1.35 system-ui;opacity:.9}
-.es-opt{display:flex;gap:8px;margin-bottom:10px;align-items:stretch}.es-opt>button{border-radius:14px;border:3px solid #ffd98a;background:#fff8e8;color:#3a1c12;cursor:pointer;min-height:64px}
-.es-opt .go{flex:1;text-align:left;padding:8px 14px;font:900 17px system-ui}.es-opt .go small{display:block;font:700 13px system-ui;opacity:.75}
-.es-opt .go.on{background:#ffd98a}.es-opt .hear{width:64px;font-size:22px}
-.es-say{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:12px;border:2px solid #8a4a22;background:#fff;font-size:18px;cursor:pointer;color:#3a1c12}`;
+@font-face{font-family:"EsSerif";font-weight:300 900;font-display:swap;src:url(${FONT("fraunces-latin-1.woff2")}) format("woff2")}
+@font-face{font-family:"EsSans";font-weight:300 900;font-display:swap;src:url(${FONT("public-sans-latin-3.woff2")}) format("woff2")}
+body{font-family:${SANS}}
+.pk-top{background:linear-gradient(180deg,#1b1632,#110d22);border-bottom:1px solid #c99a3b80;box-shadow:0 2px 18px #0008}
+.pk-top h1{font:600 1.12rem/1.15 ${SERIF};letter-spacing:.02em;color:#fbe7b0}
+.pk-top a,.pk-top button,#pk-help{color:#f3d58e;border:1px solid #c99a3b99;box-shadow:none;font-family:${SANS}}.pk-top a{border-color:transparent}
+.pk-bar{background:linear-gradient(180deg,#171230,#0d0a1b);border-top:1px solid #c99a3b80;gap:10px}
+.pk-btn{font:700 1rem ${SANS};letter-spacing:.03em;border-radius:999px;background:${GOLD};color:#2a1a06;border:1px solid #fff3cf;box-shadow:0 6px 18px #0007,inset 0 1px 0 #fff9}
+.pk-btn.alt{background:${INK};color:#f6e3b4;border:1px solid #c99a3baa;box-shadow:0 6px 18px #0007,inset 0 1px 0 #ffffff1f}
+.pk-btn:active{box-shadow:0 2px 8px #0007}
+.pk-screen{background:radial-gradient(ellipse at 50% 30%,rgba(62,44,96,.55),rgba(8,6,18,.92));backdrop-filter:blur(7px) saturate(1.2)}
+.pk-screen>.pk-card{max-width:30rem;padding:24px 20px;border-radius:26px;background:${INK};border:1px solid #c99a3b8c;box-shadow:0 30px 70px #000a,inset 0 1px 0 #ffffff24;margin:auto}
+.pk-card h2{font:600 clamp(1.6rem,6vw,2.3rem)/1.15 ${SERIF};color:#fbe7b0;letter-spacing:.01em}
+.pk-card h2::after{content:"";display:block;width:64px;height:2px;margin:12px auto 4px;background:linear-gradient(90deg,transparent,#e9c46a,transparent)}
+.pk-card p{color:#ded8ee}
+.pk-lv{border-radius:20px;border:1px solid #c99a3b66;background:linear-gradient(165deg,#3a305e,#1d1736);font:600 1.6rem ${SERIF};color:#f6e3b4;box-shadow:0 8px 20px #0007,inset 0 1px 0 #ffffff22}
+.pk-lv.next{background:${GOLD};color:#2a1a06;border-color:#fff3cf;box-shadow:0 0 0 4px #e9c46a33,0 10px 24px #000a}.pk-lv.next small{color:#6a4710}
+.pk-toast,.pk-hud>*{background:${INK};border:1px solid #c99a3b80;border-radius:16px;box-shadow:0 10px 26px #0008;font-family:${SANS}}
+.es-chip{position:absolute;right:10px;bottom:10px;z-index:14;min-height:42px;border-radius:999px;border:1px solid #c99a3bcc;background:${INK};color:#fbe7b0;font:700 13px ${SANS};padding:0 14px 0 9px;display:flex;align-items:center;gap:8px;pointer-events:auto;cursor:pointer;box-shadow:0 8px 20px #0008}
+.es-chip .es-flag{width:28px;height:19px;border-radius:4px}
+.es-flag{display:block;width:30px;height:20px;border-radius:4px;flex:none;box-shadow:0 2px 6px #0008,0 0 0 1px #ffffff40}
+.es-pick{position:absolute;inset:0;z-index:30;display:flex;overflow:auto;padding:14px;background:radial-gradient(ellipse at 50% 20%,rgba(74,50,112,.62),rgba(8,6,18,.94));backdrop-filter:blur(8px) saturate(1.2)}
+.es-pick>div{width:min(100%,780px);margin:auto;text-align:center;color:#fff;font-family:${SANS}}
+.es-kicker{font:700 11px ${SANS};letter-spacing:.34em;text-transform:uppercase;color:#d9b660;margin-bottom:6px}
+.es-pick h2{font:600 clamp(28px,6vw,42px)/1.1 ${SERIF};margin:0;color:#fbe7b0;text-shadow:0 4px 24px #000a}
+.es-pick p{margin:8px 0 18px;font:400 14px/1.45 ${SANS};color:#d8d2ea}
+.es-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.es-opt{position:relative;display:flex;flex-direction:column;border-radius:24px;background:${INK};border:1px solid #c99a3b73;box-shadow:0 24px 50px #0009,inset 0 1px 0 #ffffff24;padding:16px;text-align:left;transition:transform .25s,border-color .25s,box-shadow .25s;cursor:pointer}
+.es-opt:hover,.es-opt:focus-within{transform:translateY(-4px);border-color:#f3d58e;box-shadow:0 30px 60px #000b,0 0 0 1px #f3d58e66,0 0 40px #e9c46a33}
+.es-opt.on{border-color:#f3d58e}
+.es-flags .es-flag{width:40px;height:27px}
+.es-flags{min-height:104px;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-content:center;margin-bottom:12px}
+.es-flags.one .es-flag{width:156px;height:104px;border-radius:10px;box-shadow:0 12px 26px #000a,0 0 0 1px #ffffff55}
+.es-opt h3{margin:0;font:600 22px/1.2 ${SERIF};color:#fff6dc}
+.es-opt q{display:block;margin:5px 0 14px;font:italic 400 15px ${SERIF};color:#c9c1e2}
+.es-acts{display:flex;gap:10px;margin-top:auto}
+.es-acts button{min-height:50px;border-radius:999px;cursor:pointer;font:700 15px ${SANS};letter-spacing:.03em}
+.es-acts .go{flex:1;background:${GOLD};border:1px solid #fff3cf;color:#2a1a06;box-shadow:0 8px 20px #0007,inset 0 1px 0 #fff9}
+.es-acts .hear{padding:0 18px;background:transparent;border:1px solid #c99a3baa;color:#f6e3b4}
+.es-say{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:999px;border:1px solid #c99a3b;background:linear-gradient(180deg,#fff,#f6ead0);font-size:18px;cursor:pointer;color:#3a1c12;box-shadow:0 3px 10px #0003}
+@media(max-width:640px){.es-pick{padding:10px}.es-pick p{margin:6px 0 12px}.es-opt{padding:12px}.es-flags{min-height:0;margin-bottom:8px;gap:5px}.es-flags .es-flag{width:27px;height:18px}.es-flags.one .es-flag{width:96px;height:64px}.es-opt q{margin:3px 0 10px}.es-acts button{min-height:46px}}`;
 let styled = false;
 const style = () => { if (styled) return; styled = true; document.head.insertAdjacentHTML("beforeend", `<style>${CSS}</style>`); };
 
 /* The chooser. Both choices are fully correct; players can change it any time with the chip. */
 export function chooseVariant(G, speaker, done) {
   style(); const box = G.el("", "es-pick");
-  box.innerHTML = `<div role="dialog" aria-label="Choose your Spanish"><h2>Which Spanish?</h2><p>Both are right. Pick one to learn. You can change it at any time.</p>${Object.entries(VARIANTS).map(([k, v]) => `<div class="es-opt"><button type="button" class="go ${variant === k ? "on" : ""}" data-v="${k}">${v.name}<small>${v.sample}</small></button><button type="button" class="hear" data-h="${k}" aria-label="Hear ${v.short}">🔊</button></div>`).join("")}</div>`;
+  const art = { es: `<div class="es-flags one">${flag("es")}</div>`, latam: `<div class="es-flags">${LATAM.map(flag).join("")}</div>` };
+  box.innerHTML = `<div role="dialog" aria-label="Choose your Spanish"><div class="es-kicker">Tu español</div><h2>Which Spanish?</h2><p>Both are right. Pick one to learn. You can change it at any time.</p><div class="es-cards">${Object.entries(VARIANTS).map(([k, v]) => `<div class="es-opt ${variant === k ? "on" : ""}" data-card="${k}">${art[k]}<h3>${v.name}</h3><q lang="es">${v.sample}</q><div class="es-acts"><button type="button" class="go" data-v="${k}">Choose ${v.short}</button><button type="button" class="hear" data-h="${k}" aria-label="Hear ${v.name}">🔊 Listen</button></div></div>`).join("")}</div></div>`;
   G.stage.append(box);
-  box.querySelectorAll("[data-h]").forEach((b) => (b.onclick = () => { const was = variant; variant = b.dataset.h; speaker.say(VARIANTS[b.dataset.h].sample, { key: "sample" }); variant = was; }));
-  box.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { speaker.stop(); setVariant(b.dataset.v); G.sfx.play("click"); box.remove(); done && done(); }));
+  const pick = (k) => { speaker.stop(); setVariant(k); G.sfx.play("click"); box.remove(); done && done(); };
+  box.querySelectorAll("[data-h]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const was = variant; variant = b.dataset.h; speaker.say(VARIANTS[b.dataset.h].sample, { key: "sample" }); variant = was; }));
+  box.querySelectorAll("[data-v]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); pick(b.dataset.v); }));
+  box.querySelectorAll("[data-card]").forEach((c) => (c.onclick = () => pick(c.dataset.card)));
 }
 export function variantChip(G, speaker) {
   style(); const b = document.createElement("button"); b.type = "button"; b.className = "es-chip";
-  const paint = () => (b.textContent = "🗣 " + VARIANTS[getVariant()].short); paint(); onVariant(paint);
+  const paint = () => { const v = getVariant(); b.innerHTML = `${(v === "es" ? ["es"] : ["mx", "co", "ar"]).map(flag).join("")}<span>${VARIANTS[v].short}</span>`; }; paint(); onVariant(paint);
   b.onclick = () => { if (!G.stage.querySelector(".es-pick")) chooseVariant(G, speaker); }; G.stage.append(b); return b;
 }
 export function sayButton(speaker, text, opts = {}) {
