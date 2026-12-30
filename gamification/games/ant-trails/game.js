@@ -3,6 +3,7 @@
    a route that is safe both ways. Spider webs trap ants. Perspective 3D garden with a horizon (drag empty ground to look around), 12 levels, every level changes the planning problem. */
 import { createGame, clamp } from "../../engine/pl-kit.js?v=8";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
+import { gardenFloor } from "./garden.js?v=1";
 const G = createGame({ id: "ant-trails", name: { en: "Ant Trails", es: "Senderos de hormigas" }, levels: 12, theme: { bg: "#27492b", sig: "#FFC83D" } });
 const TXT = { en: { intro: "Swipe from an ant to its job. Ants follow the trail you draw.", forager: "Foragers carry food home", soldier: "Soldiers fight beetles", nurse: "Nurses rescue eggs", web: "Webs trap ants. Draw around them!", look: "Drag empty ground to look around", wrong: "Wrong job!", food: "Food", lost: "Lost", done: "Colony fed!" },
   es: { look: "Arrastra el suelo vacío para mirar", intro: "Desliza desde una hormiga hasta su trabajo. Las hormigas siguen el sendero que dibujas.", forager: "Las obreras recolectoras llevan comida", soldier: "Las soldado luchan contra escarabajos", nurse: "Las nodrizas rescatan huevos", web: "¡Las telarañas atrapan! Rodéalas.", wrong: "¡Otro trabajo!", food: "Comida", lost: "Perdidos", done: "¡Colonia alimentada!" } };
@@ -58,6 +59,7 @@ const noShadow = (m) => { m.castShadow = false; return m; };
   const mound = S3.ball(8.5, "#8a6240", wx(nest.x), -3.7, wz(nest.y) + 1); mound.scale.y = 0.42; noShadow(S3.cyl(3.4, 3.7, 0.5, "#24160d", wx(nest.x), 2.8, wz(nest.y) + 1, undefined, undefined, 18));
   for (let k = 0; k < 9; k++) { const a = k * 0.7; const s = S3.ball(0.7 + (k % 3) * 0.2, "#a8a39a", wx(nest.x) + Math.cos(a) * 4.4, 2.6, wz(nest.y) + 1 + Math.sin(a) * 4.4); s.scale.y = 0.6; }
 })();
+const floor = gardenFloor(S3, wz(nest.y) + 1);
 /* meshes for ants, tasks, webs, effects */
 function mkAnt(a) {
   const j = JOB[a.job], k = a.job === "s" ? 1.2 : 1, g = S3.group(), mat = j.col, dk = j.dark;
@@ -67,7 +69,7 @@ function mkAnt(a) {
   if (a.job === "s") [0.5, -0.5].forEach((z) => { const mn = S3.box(1.1, 0.25, 0.25, "#f3e1b8", 3.1, 1.6, z * 1.2, g); mn.rotation.y = z * 0.9; });
   if (a.job === "n") S3.ball(0.5, "#ffe3ef", -0.4, 3.1, 0, g);
   const legs = []; for (let i = 0; i < 6; i++) { const pv = S3.group((i % 3 - 1) * 1.1, 1.3, 0, g), side = i < 3 ? 1 : -1, lg = S3.box(0.2, 0.2, 2.6, dk, 0, -0.3, side * 1.2, pv); lg.rotation.x = side * 0.9; legs.push(pv); }
-  g.scale.setScalar(k * 1.25); g.userData.legs = legs; g.userData.abd = abd;
+  floor.gloss(g); g.scale.setScalar(k * 1.25); g.userData.legs = legs; g.userData.abd = abd;
   const ic = S3.label(j.icon, { bg: "rgba(0,0,0,0)", h: 3.4 }); ic.position.set(0, 7.5, 0); g.add(ic); g.userData.icon = ic; return g;
 }
 const MARK = { crumb: "#ffd54a", egg: "#ff9bc2", beetle: "#ff5a46" };
@@ -80,7 +82,7 @@ function mkTask(t) {
     const legs = []; for (let i = 0; i < 6; i++) { const pv = S3.group((i % 3 - 1) * 1.3, 1.2, 0, body), side = i < 3 ? 1 : -1, lg = S3.box(0.22, 0.22, 3, "#161f3d", 0, -0.2, side * 1.5, pv); lg.rotation.x = side * 0.9; legs.push(pv); } g.userData.legs = legs; }
   const ring = new THREE.Mesh(new THREE.RingGeometry(3.6, 4.3, 36), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.12; g.add(ring);
   const mk = S3.cone(1.1, 2.2, MARK[t.type], 0, 8, 0, g); mk.rotation.x = Math.PI; noShadow(mk);
-  g.userData = { ...g.userData, body, ring, mk }; if (t.type !== "beetle") body.scale.multiplyScalar(1.6); return g;
+  g.userData = { ...g.userData, body, ring, mk }; if (t.type !== "beetle") body.scale.multiplyScalar(1.6); floor.gloss(body); return g;
 }
 function mkWeb(w) {
   const g = S3.group(); const pos = []; const N = 10;

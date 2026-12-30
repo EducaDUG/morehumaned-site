@@ -3,7 +3,8 @@ import { landscape } from "../../engine/pl-world.js?v=3";
 export function grove(S3, world, patches) {
   const { THREE } = S3; let r = 23; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, movers = [];
   const calm = (m) => ((m.castShadow = false), m);
-  const land = landscape(THREE, S3.scene, "meadow", { y: -1.1, inner: 30, seed: 8 }); movers.push((t) => land.tick(t));
+  /* one backdrop for the whole visit: the level world is rebuilt, the far landscape is not */
+  const land = S3.land || (S3.land = landscape(THREE, S3.scene, "meadow", { y: -1.1, inner: 30, seed: 8 })); movers.push((t) => land.tick(t));
   /* stream with stepping stones */
   for (let i = 0; i < 60; i++) { const a = 2.2 + i * 0.036, d = 17 + Math.sin(i * 0.35) * 2.2, x = Math.cos(a) * d, z = Math.sin(a) * d, w = calm(S3.cyl(1.2, 1.2, 0.06, 0x4ab8e8, x, 0.03 + (i % 2) * 0.004, z, world, { roughness: 0.1, metalness: 0.2 })); if (i % 9 === 4) calm(S3.ball(0.55, 0xa8a298, x, 0.05, z, world)).scale.y = 0.35; if (i % 6 === 0) movers.push((t) => (w.scale.x = w.scale.z = 1 + Math.sin(t * 2 + i) * 0.05)); }
   /* trodden paths from the hut to each patch */
