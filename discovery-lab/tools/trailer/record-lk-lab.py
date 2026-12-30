@@ -104,9 +104,10 @@ async def main():
         await ctx.add_init_script(f"window.__trailer=true;localStorage.setItem('dl-lang','{LANG}');" + CLOCK + HELP)
         PG = await ctx.new_page(); CDP = await ctx.new_cdp_session(PG)
         await PG.goto(f"http://127.0.0.1:{srv.server_port}/{SIM}/activity.html", wait_until="domcontentloaded", timeout=60000)
+        PG.on("dialog", lambda d: asyncio.ensure_future(d.accept()))  # assessed Labs confirm before submitting
         await tick(3000)
         for _ in range(600):
-            if await js("()=>!!document.querySelector('.lk-view, #lab-root iframe')") or LAB["full"]: break
+            if await js("(full)=>!!document.querySelector(full?'#student-name':'.lk-view, #lab-root iframe')", LAB["full"]): break
             await asyncio.sleep(0.1); await frame()
         await tick(1000)
         PG.on("console", lambda m: print(m.text, flush=True) if m.text.startswith("MISS") else None)
@@ -143,7 +144,9 @@ async def main():
         if not got: raise SystemExit("no PDF downloaded")
         await got[0].save_as(os.path.join(OUT, "evidence.pdf"))
         mark("pdf"); marks.append(("end", round(N[0] / FPS + 3, 3)))
-        CAP[0] = True; await tick(2500)
+        CAP[0] = True
+        try: await tick(2500)
+        except Exception as e: print("tail skipped:", str(e)[:80], flush=True)  # submitting can reload the page
         open(os.path.join(OUT, "marks.txt"), "w").write("\n".join(f"{n} {t}" for n, t in marks))
         await b.close()
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", os.path.join(FR, "%06d.jpg"), "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", os.path.join(OUT, "raw.mp4")], check=True)
