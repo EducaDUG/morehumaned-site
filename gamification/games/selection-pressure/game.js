@@ -1,7 +1,7 @@
 /* Selection Pressure: UI, input and the field notebook around sim.js. The habitat is drawn by view3d.js (3D island,
    paintable ground, beetles, circling and diving hawks), with view2d.js as the no-WebGL fallback. EN + ES. */
 import { createWorld, step, paint, setAllTone, toneAt, conspicuity, sample, histogram, syncHawks, addPlants, W, H } from "./sim.js?v=1";
-import { createView3D, rgbOf } from "./view3d.js?v=5";
+import { createView3D, rgbOf } from "./view3d.js?v=6";
 import { createView2D } from "./view2d.js?v=1";
 import { sfx, muteButton } from "../../engine/game/audio.js?v=29";
 import { createMusic } from "../../engine/pl-music.js?v=3";
