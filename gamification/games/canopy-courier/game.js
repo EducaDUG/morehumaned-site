@@ -91,6 +91,8 @@ function boot() {
     if (on) { pauseEl = el("cc-pause", `<h2>${L("Paused", "En pausa")}</h2><button type="button" class="pk-btn">${L("Fly on", "Seguir")}</button><button type="button" class="pk-btn alt">${L("Flights", "Vuelos")}</button>`); const [a, b] = pauseEl.querySelectorAll("button"); a.onclick = () => setPause(false); b.onclick = () => { setPause(false); menu(); }; }
   }
   bPause.onclick = () => setPause(true);
+  /* switching language while paused redraws the pause card */
+  document.addEventListener("click", () => setTimeout(() => { if (paused) { setPause(false); setPause(true); } }));
   document.addEventListener("visibilitychange", () => document.hidden && setPause(true));
   G.onLang = () => { paintPlace(); tell(guideFn, false); bar(barFn); readHtml = ""; paintReads(); tags.forEach((t) => (t.d.textContent = t.fn())); card && (card.remove(), (card = null)); SS && SS.cancel(); if (mode === "menu") menu(); else if (guideFn) say(guideFn()); };
   const hud = (on) => { top.hidden = side.hidden = !on; if (!on) { guide.hidden = true; G.bar.hidden = true; dials.hidden = true; } };
