@@ -5,7 +5,7 @@ import { createGame } from "../../engine/pl-kit.js?v=9";
 import { createMusic } from "../../engine/pl-music.js?v=4";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { landscape } from "../../engine/pl-world.js?v=4";
-import { createSpeaker, chooseVariant, variantChip, chosen, es, other, getVariant, onVariant } from "../../engine/es-kit.js?v=1";
+import { createSpeaker, chooseVariant, variantChip, chosen, es, other, getVariant, onVariant } from "../../engine/es-kit.js?v=2";
 import { PH, LEVELS, WHO, WEATHER, COUNTRIES } from "./lines.js?v=1";
 import { plazaWorld } from "./world.js?v=1";
 
@@ -20,12 +20,12 @@ const T$ = (k) => fill(es(PH[k])), EN = (k) => PH[k].en.replace("{name}", myName
 
 document.head.insertAdjacentHTML("beforeend", `<style>
 .pm{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:system-ui}
-.pm-goal{position:absolute;left:8px;right:8px;top:8px;background:rgba(58,28,12,.9);border:2px solid #ffd98a;border-radius:14px;padding:8px 12px;color:#fff;font:800 14px/1.3 system-ui;text-align:center}
-.pm-talk{position:absolute;left:6px;right:6px;bottom:6px;max-height:74%;overflow:auto;background:#fff6e0;color:#3a2010;border:3px solid #8a4a22;border-radius:16px;padding:10px;pointer-events:auto}
-.pm-head{display:flex;gap:8px;align-items:center}.pm-head div{flex:1}.pm-head small{font:800 11px system-ui;text-transform:uppercase;color:#8a4a22;display:block}.pm-head b{font:900 19px/1.2 system-ui}
+.pm-goal{position:absolute;left:8px;right:8px;top:8px;margin:auto;max-width:560px;background:linear-gradient(165deg,rgba(38,31,66,.94),rgba(14,11,28,.95));border:1px solid #c99a3bcc;border-radius:20px;padding:9px 14px;color:#fbe7b0;font:600 14px/1.35 EsSans,system-ui;text-align:center;box-shadow:0 14px 34px #0008}
+.pm-talk{position:absolute;left:6px;right:6px;bottom:6px;margin:auto;max-width:560px;max-height:74%;overflow:auto;background:linear-gradient(180deg,#fffaf0,#f4e6c6);color:#2e1c0c;border:1px solid #c99a3b;border-radius:24px;padding:13px;pointer-events:auto;box-shadow:0 20px 46px #000a,inset 0 0 0 4px #fff8;font-family:EsSans,system-ui}
+.pm-head{display:flex;gap:8px;align-items:center}.pm-head div{flex:1}.pm-head small{font:800 11px system-ui;text-transform:uppercase;color:#8a4a22;display:block}.pm-head b{font:700 22px/1.2 EsSerif,Georgia,serif}
 .pm-en{margin:4px 0 6px;font:600 13px system-ui;opacity:.8;min-height:17px}.pm-en button{border:0;background:none;text-decoration:underline;font:700 12px system-ui;color:#8a4a22;padding:2px 0;cursor:pointer}
 .pm-q{font:800 12px system-ui;margin:4px 0;color:#8a4a22}
-.pm-opt{display:flex;gap:6px;margin-top:6px}.pm-opt .pick{flex:1;min-height:46px;border-radius:12px;border:2px solid #8a4a22;background:#fff;text-align:left;padding:6px 10px;font:800 16px system-ui;color:#3a2010;cursor:pointer}
+.pm-opt{display:flex;gap:6px;margin-top:6px}.pm-opt .pick{flex:1;min-height:48px;border-radius:16px;border:1px solid #c99a3b99;background:#fff;text-align:left;padding:7px 13px;font:700 16px EsSans,system-ui;color:#2e1c0c;cursor:pointer;box-shadow:0 4px 12px #5a3a1020}
 .pm-opt .pick small{display:block;font:600 12px system-ui;opacity:.7}.pm-opt .pick.no{background:#ffe0d8}.pm-opt .pick.yes{background:#d8f4d0}
 .pm-note{margin-top:6px;font:800 13px/1.35 system-ui;color:#8a2a1a}.pm-note.good{color:#1e6a2a}
 .pm-diff{margin-top:6px;font:700 12px system-ui;background:#ffe9b8;border-radius:8px;padding:4px 8px}
