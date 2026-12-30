@@ -65,3 +65,8 @@
 .gz-kits button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border-radius:10px;border:2px solid #ffffff33;background:#0e1430;color:#fff;font:inherit;cursor:pointer}
 .gz-kits button[aria-pressed="true"]{border-color:#ffd23f;background:#2a2f55}
 .gz-kits i{width:22px;height:32px;border-radius:4px;box-sizing:border-box;display:block}
+/* panels ease in */
+@keyframes gz-in { from { opacity: 0; transform: translateY(14px); } }
+.gz-title, .gz-pick, .gz-panel:not(.gz-maths) { animation: gz-in .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .gz-title, .gz-pick, .gz-panel:not(.gz-maths) { animation: none; } }
+.gz-ui .gz-skip{align-self:flex-end;margin:0 12px 14px 0;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #ffffff55;background:#0a1030cc;color:#fff;font:700 14px system-ui;cursor:pointer}

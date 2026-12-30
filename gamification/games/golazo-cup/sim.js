@@ -177,15 +177,16 @@ export function periodPlan(m, rng) {
     : [[P.from + 6 + j(), m.period === 2 ? "us" : "them"], [P.to, "swing"]];
   return { stop, end: P.to + stop, slots: s.map(([min, kind]) => ({ min, kind })) };
 }
-const ourKick = (m, rng, pen) => (pen ? { k: "pen", side: "you" } : { k: "fk", side: "you", dist: 18 + Math.floor(rng() * 9), x: Math.round((rng() * 14 - 7) * 2) / 2 });
-const theirKick = (m, rng, pen) => (pen ? { k: "pen", side: "opp" } : { k: "fk", side: "opp", dist: 19 + Math.floor(rng() * 6), x: Math.round((rng() * 12 - 6) * 2) / 2 });
+const ourKick = (m, rng, pen) => (pen ? { k: "pen", side: "you" } : { k: "fk", side: "you", dist: 18 + Math.floor(rng() * 9), x: Math.round((rng() * 24 - 12) * 2) / 2 });
+const theirKick = (m, rng, pen) => (pen ? { k: "pen", side: "opp" } : { k: "fk", side: "opp", dist: 19 + Math.floor(rng() * 7), x: Math.round((rng() * 20 - 10) * 2) / 2 });
 const theirRun = () => ({ k: "attack", side: "opp" });
+const ourRun = () => ({ k: "attack", side: "you" }); /* a goal from open play, no foul needed */
 const red = (side) => ({ k: "card", side, colour: "red" });
 /* what happens when the whistle goes: a list of events for this slot */
 export function decide(m, slot, rng) {
   const d = m.goals.you - m.goals.opp, late = slot.min >= 70;
   if (slot.kind === "maths") return [{ k: "maths" }];
-  if (slot.kind === "us") return [ourKick(m, rng, rng() < (m.kind ? 0.5 : 0.18))];
+  if (slot.kind === "us") return [rng() < 0.4 ? ourRun() : ourKick(m, rng, rng() < (m.kind ? 0.5 : 0.18))];
   if (slot.kind === "them" && m.comfort) return [ourKick(m, rng, rng() < 0.45)];
   if (slot.kind === "them") {
     const out = rng() < 0.3 ? [{ k: "card", side: "you", colour: "yellow" }] : [];
@@ -200,7 +201,7 @@ export function decide(m, slot, rng) {
   }
   if (d === 0) {
     if (slot.kind === "last") return m.kind ? [ourKick(m, rng, rng() < 0.55)] : [theirRun()];
-    return [m.kind ? ourKick(m, rng, late && rng() < 0.3) : rng() < 0.55 ? theirRun() : theirKick(m, rng, false)];
+    return [m.kind ? (rng() < 0.35 ? ourRun() : ourKick(m, rng, late && rng() < 0.3)) : rng() < 0.55 ? theirRun() : theirKick(m, rng, false)];
   }
   const out = m.men.opp > 9 && late && rng() < (m.kind ? 0.6 : 0.2) ? [red("opp")] : [];
   return [...out, ourKick(m, rng, m.kind ? late && rng() < 0.55 : rng() < 0.12)];
@@ -211,6 +212,8 @@ export function attackChance(m, wall = 0) {
   if (wall >= 5) p = 0.56 + (wall - 5) * 0.14 + (m.kind ? -0.06 : 0.08);
   return clamp(p, 0.08, 0.92);
 }
+/* chance that one of your open-play attacks ends in a goal */
+export const runChance = (m) => clamp(0.55 + (m.you.rating - m.opp.rating) * 0.004 + (11 - m.men.opp) * 0.11 - (11 - m.men.you) * 0.1 + (m.kind ? 0.14 : -0.14), 0.08, 0.85);
 /* their direct free kick: how likely it beats your wall of n */
 export const directChance = (m, n) => clamp([0, 0.55, 0.42, 0.28, 0.2][Math.min(4, n)] + (m.opp.rating - m.you.rating) * 0.003 + (m.kind ? -0.08 : 0.1), 0.06, 0.8);
 /* a real, physical shot that ends the way the director rolled it */

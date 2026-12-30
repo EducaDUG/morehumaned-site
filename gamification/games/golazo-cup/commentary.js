@@ -1,5 +1,5 @@
 /* The commentator's lines that name a team, in Diego's voice. tools/voice-lines.mjs reads all of them for recording. */
-import { TEAMS } from "./sim.js?v=7";
+import { TEAMS } from "./sim.js?v=9";
 
 const THE = ["USA", "UAE", "PHI"];
 const en = (t) => (THE.includes(t.id) ? "the " : "") + t.en, cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -12,4 +12,22 @@ export const CALLS = {
   red: (t) => [`Red card for ${en(t)}.`, `Tarjeta roja para ${t.es}.`],
   winner: (t) => [`${cap(en(t))} win the match!`, `¡${t.es} gana el partido!`],
 };
-export const LINES = TEAMS.flatMap((t) => Object.values(CALLS).map((f) => f(t)));
+/* short remarks, several for every moment, so the match never sounds the same twice */
+export const CHAT = {
+  play: [["Lovely passing here.", "Qué buen toque."], ["They keep the ball.", "Mantienen la posesión."], ["Looking for space.", "Buscando espacios."], ["The pace picks up!", "¡Sube el ritmo!"], ["Nice and patient.", "Con mucha paciencia."], ["Down the wing!", "¡Por la banda!"], ["What a touch!", "¡Qué control!"], ["The crowd wants more.", "La grada pide más."], ["Pressure all over.", "Presión en todo el campo."], ["This is wide open.", "Partido muy abierto."], ["Still anyone's game.", "Todo por decidir."], ["Watch this run.", "Atención a esa carrera."]],
+  foul: [["Ouch, that's late.", "¡Uy, llegó tarde!"], ["He is down.", "Se queda en el suelo."], ["Clumsy challenge there.", "Una entrada torpe."], ["The referee saw it.", "El árbitro lo ha visto."], ["What a chance now!", "¡Menuda ocasión ahora!"]],
+  goalYou: [["What a goal! The crowd goes wild.", "¡Qué golazo! La afición enloquece."], ["Top, top finish!", "¡Qué definición!"], ["Absolutely unstoppable!", "¡Imparable!"], ["Listen to that!", "¡Escucha ese estadio!"], ["Pure magic!", "¡Pura magia!"], ["Right in there!", "¡Hasta el fondo!"]],
+  goalThem: [["They scored. There is still time, keep fighting.", "Han marcado. Todavía hay tiempo, sigue luchando."], ["Heads up, team.", "Arriba esas cabezas."], ["That one hurts.", "Ese duele."], ["Time to respond.", "Hay que responder."]],
+  save: [["The keeper says no!", "¡El portero dice no!"], ["Huge hands!", "¡Vaya manos!"], ["So, so close.", "Casi, casi."], ["Brilliant stop.", "Paradón del portero."]],
+  wall: [["Straight into the wall.", "Directo a la barrera."], ["The wall holds firm.", "La barrera aguanta."], ["No way through.", "Por ahí no pasa."]],
+  miss: [["Just off target.", "Por muy poco."], ["That flew away.", "Se ha ido lejos."], ["Oh, what a miss!", "¡Uy, qué fallo!"], ["Try again, champion.", "Otra vez será."]],
+  post: [["Off the post!", "¡Al palo!"], ["The woodwork saves them!", "¡Les salva el poste!"]],
+  ourSave: [["What a save!", "¡Qué parada!"], ["Safe hands!", "¡Manos seguras!"], ["Our keeper is huge!", "¡Qué grande el portero!"]],
+  ourWall: [["Great wall!", "¡Gran barrera!"], ["Bravely blocked.", "Bloqueado con valentía."]],
+  theyMiss: [["They wasted it!", "¡La han desperdiciado!"], ["What a relief!", "¡Qué alivio!"]],
+  yellow: [["Into the book.", "Amarilla para él."], ["Careful now.", "Cuidado ahora."]],
+  kickoff: [["Here we go!", "¡Allá vamos!"], ["The ball is rolling.", "Ya rueda el balón."], ["Eyes on the game.", "Atentos al juego."]],
+  late: [["Final minutes now!", "¡Últimos minutos!"], ["Hearts are racing.", "Corazones a mil."], ["One last push!", "¡Un último esfuerzo!"]],
+  half: [["Time to breathe.", "A tomar aire."], ["Plenty to talk about.", "Hay mucho que comentar."]],
+};
+export const LINES = [...TEAMS.flatMap((t) => Object.values(CALLS).map((f) => f(t))), ...Object.values(CHAT).flat()];

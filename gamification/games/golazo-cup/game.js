@@ -4,8 +4,8 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
-import * as M from "./sim.js?v=7";
-import { CALLS } from "./commentary.js?v=6";
+import * as M from "./sim.js?v=9";
+import { CALLS, CHAT } from "./commentary.js?v=9";
 import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=8";
 
 const G = createGame({ id: "golazo-cup", name: { en: "Golazo Global Cup", es: "Golazo Copa Mundial" }, levels: 4 });
@@ -62,7 +62,22 @@ function boot() {
   /* ---------- camera ---------- */
   const cam = { p: new THREE.Vector3(30, 22, 30), look: new THREE.Vector3(), tp: new THREE.Vector3(30, 22, 30), tl: new THREE.Vector3(), k: 3 };
   const shot = (p, l, k = 3) => { cam.tp.set(...p); cam.tl.set(...l); cam.k = k; };
-  const cut = (p, l) => { shot(p, l); cam.p.copy(cam.tp); cam.look.copy(cam.tl); };
+  /* scene changes dissolve: a copy of the last picture lies on top and fades away */
+  const glass = document.createElement("canvas"), gx = glass.getContext("2d"), view = G.stage.querySelector("canvas");
+  glass.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0"; view.after(glass);
+  let fading = 0;
+  const fade = () => { if (fading <= 0 && glass.width > 1) { fading = 1; glass.style.opacity = 1; } };
+  const blend = () => {
+    let last = performance.now();
+    const f = (n) => {
+      const dt = Math.min(0.05, (n - last) / 1000); last = n;
+      if (fading > 0) { fading -= dt / 0.6; const k = Math.max(0, fading); glass.style.opacity = k * k * (3 - 2 * k); }
+      else { const w = view.width >> 1, h = view.height >> 1; if (w && h) { if (glass.width !== w || glass.height !== h) { glass.width = w; glass.height = h; } gx.drawImage(view, 0, 0, w, h); } }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  };
+  const cut = (p, l) => { fade(); shot(p, l); cam.p.copy(cam.tp); cam.look.copy(cam.tl); };
 
   /* ---------- sound: a crowd that swells, drums and the whistle ---------- */
   let ac = null, out = null, meter = null, roarBuf = null, crowdGain = null, crowdOn = false;
@@ -73,9 +88,19 @@ function boot() {
     crowdGain = ac.createGain(); crowdGain.gain.value = 0; crowdGain.connect(out);
     for (const name of CROWD) fetch(`crowd/${name}.mp3`).then((r) => r.arrayBuffer()).then((d) => ac.decodeAudioData(d, (buf) => {
       sounds[name] = buf;
-      if (name === "bed") { const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 0.05; src.loopEnd = buf.duration - 0.05; src.connect(crowdGain); src.start(); }
-    })).catch(() => {});
+      })).catch(() => {});
+    rumble();
     return ac;
+  };
+  /* brown noise: the sound of thousands of voices far off */
+  let tone_ = null, swell = 1, swellTo = 1, swellIn = 0, tension = 0;
+  const rumble = () => {
+    const buf = ac.createBuffer(2, ac.sampleRate * 7, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let v = 0; for (let i = 0; i < d.length; i++) { v = (v + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = v * 3.2; }
+      /* join the ends so the loop never clicks */
+      const n = ac.sampleRate >> 2; for (let i = 0; i < n; i++) { const k = i / n; d[i] = d[i] * k + d[d.length - n + i] * (1 - k); } }
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.loopEnd = buf.duration - 0.25;
+    tone_ = ac.createBiquadFilter(); tone_.type = "lowpass"; tone_.frequency.value = 600; src.connect(tone_); tone_.connect(crowdGain); src.start();
   };
   /* a rumble of thousands, with chants, claps and reactions that never come in the same order */
   const CROWD = ["bed", "chant1", "chant2", "chant3", "chant4", "clapping", "ooh", "aww"], sounds = {}, last = [];
@@ -96,14 +121,19 @@ function boot() {
   };
   const crowd = (dt) => {
     if (!ac) return;
-    party = Math.max(0, party - dt / 9);
-    crowdGain.gain.value = crowdOn ? 0.3 + roar * 0.22 + party * 0.5 : 0;
+    party = Math.max(0, party - dt / 11);
+    if ((swellIn -= dt) <= 0) { swellTo = 0.6 + Math.random() * 0.85; swellIn = 1.2 + Math.random() * 3; }
+    swell += (swellTo - swell) * Math.min(1, dt * 1.1);
+    /* louder as the ball nears either penalty area */
+    const near = period ? clamp((Math.abs(ball.position.z) - 12) / 30, 0, 1) : 0;
+    crowdGain.gain.value = crowdOn ? 0.3 * swell * (1 + 1.5 * near) + tension * 0.3 + (roar - 0.3) * 0.25 + party * 0.45 : 0;
+    if (tone_) tone_.frequency.value = 520 + 260 * swell + 800 * near + 700 * Math.max(tension, party);
     if (chants) chants.gain.value = crowdOn ? 1 : 0;
-    if (!crowdOn) { chantIn = 1.5; return; }
+    /* singing only when there is something to sing about: after a goal and at the breaks */
+    if (!crowdOn || (period && party < 0.25)) { chantIn = 0.4; return; }
     if ((chantIn -= dt) > 0) return;
-    const lasts = sing(party > 0.3 ? 0.75 : 0.3 + Math.random() * 0.25);
-    /* sometimes another end answers, sometimes there is a lull */
-    chantIn = lasts ? lasts * (Math.random() < 0.3 ? 0.6 : 1) + (Math.random() < 0.5 ? Math.random() * 1.5 : 2.5 + Math.random() * 4) : 1;
+    const lasts = sing(party > 0.25 ? 0.75 : 0.35);
+    chantIn = lasts ? lasts * 0.85 : 1;
   };
   const tone = (f, dur, vol, type = "sine", delay = 0, f2) => { if (!ac || !G.sfx.isOn()) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05); };
   /* a pea whistle: two shrill notes with a fast trill */
@@ -161,6 +191,16 @@ function boot() {
   const say = (...lines) => { hush(); if (!G.sfx.isOn()) return; queue = lines.map((f) => (typeof f === "function" ? f() : f)); next(); };
   const call = (kind, t) => () => CALLS[kind](t)[G.lang === "es" ? 1 : 0];
 
+  /* a shuffled bag for each moment: every remark is heard before any comes round again */
+  const bags = {};
+  const react = (kind) => {
+    if (!bags[kind] || !bags[kind].length) bags[kind] = CHAT[kind].map((l) => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    const line = bags[kind].pop(); return () => line[G.lang === "es" ? 1 : 0];
+  };
+  /* a passing remark, only when nothing else is being said */
+  const chat = (kind) => { if (G.sfx.isOn() && !queue.length && (voice.paused || voice.ended)) say(react(kind)); };
+  let chatIn = 4;
+
   /* ---------- screen furniture ---------- */
   const el = (cls, html = "") => { const d = G.el(html, cls); G.stage.append(d); return d; };
   const hud = el("gz-hud"), ui = el("gz-ui"), note = el("gz-banner");
@@ -206,9 +246,16 @@ function boot() {
   /* ---------- open play you watch ---------- */
   const play = { on: false, carrier: null, side: "you", fly: null, hold: 1, drive: null, camI: 0, camT: 0, ko: 0 };
   function kickoff(side) {
+    fade();
     for (const s of ["you", "opp"]) sides[s].forEach((p, i) => { const d = dirOf(s); put(p, SHAPE[i][0] * -d, d * (-HALF_L + Math.min(SHAPE[i][1] * 0.82, 50)), 0, 0); });
     play.side = side; play.carrier = onPitch(side).at(-1); play.fly = null; play.hold = 1.2; play.drive = null; play.ko = 3.5;
     put(play.carrier, 0.4, -dirOf(side) * 0.3, 0, dirOf(side) * 10); ball.position.set(0, 0.13, 0);
+  }
+  /* the keeper restarts, with both teams set in their shape */
+  function keeperBall(side) {
+    fade(); play.side = side; play.fly = null; play.drive = null; play.ko = 0; play.hold = 1.4; ball.position.set(0, 0.13, -dirOf(side) * (HALF_L - 6));
+    for (const s of ["you", "opp"]) { const lines = block(s), sd = dirOf(s); sides[s].forEach((p, i) => { const row = i === 0 ? 5 : i < 5 ? lines.back : i < 9 ? lines.mid : lines.fwd; put(p, SHAPE[i][0] * -sd, sd * (row - HALF_L), 0, ball.position.z); }); }
+    play.carrier = sides[side][0];
   }
   const passTo = (to, side) => { const a = ball.position.clone(), d = Math.hypot(to.g.position.x - a.x, to.g.position.z - a.z); play.fly = { a, to, t: 0, dur: clamp(d / 17, 0.25, 1.4), hi: d > 24 ? 3.5 : 0.25 }; play.side = side; play.carrier = null; thud(14); };
   const nearest = (list, x, z) => list.reduce((b, p) => (!b || Math.hypot(p.g.position.x - x, p.g.position.z - z) < Math.hypot(b.g.position.x - x, b.g.position.z - z) ? p : b), null);
@@ -258,7 +305,7 @@ function boot() {
   const ANGLES = [
     (b, d) => [[-33, 15, b.z * 0.85], [b.x * 0.6, 0.5, b.z]],            /* television side camera */
     (b, d) => [[b.x * 0.8, 5.5, b.z - d * 15], [b.x * 0.6, 1, b.z + d * 12]], /* behind the attack */
-    (b, d) => [[b.x + 11, 2.2, b.z + d * 7], [b.x, 1.1, b.z]],           /* pitch-side close-up */
+    (b, d) => [[b.x + 16, 4.2, b.z + d * 9], [b.x, 1, b.z]],           /* pitch-side close-up */
     (b, d) => [[b.x * 0.4 - 14, 30, b.z - d * 26], [b.x * 0.4, 0, b.z + d * 6]], /* high drone */
   ];
   function cameras(dt) {
@@ -300,10 +347,15 @@ function boot() {
   }
 
   /* ---------- score and celebrations ---------- */
+  let erupted = false;
+  const erupt = (side) => {
+    if (erupted) return; erupted = true; tension = 0;
+    cheer(1.6); eruption(side === "you"); if (side === "you") { party = 1; sound("chant1", 0.8, 1.04, 1.2); sound("clapping", 0.5, 1, 3); chantIn = 9; } else { sound("aww", 0.8, 1, 0.2); chantIn = 7; }
+  };
   async function goal(side, scorer) {
     m.goals[side]++; board(); const t = side === "you" ? m.you : m.opp;
     banner(T("GOAL!", "¡GOL!"), `${nm(t)} · ${scorer ? scorer.name : ""} · ${Math.floor(clock)}′`, 3, side === "you" ? "good" : "bad");
-    cheer(1.6); eruption(side === "you"); if (side === "you") { party = 1; sound("chant1", 0.8, 1.04, 1.2); sound("clapping", 0.5, 1, 3); chantIn = 9; } else { sound("aww", 0.8, 1, 0.2); chantIn = 7; } W.confetti(0, dirOf(side) * 46, [t.kit, t.trim, "#ffd23f", "#ffffff"]); say(call("goal", t), side === "you" ? SAY.goal : SAY.conceded);
+    erupt(side); erupted = false; W.confetti(0, dirOf(side) * 46, [t.kit, t.trim, "#ffd23f", "#ffffff"]); say(call("goal", t), react(side === "you" ? "goalYou" : "goalThem"));
     if (scorer) {
       const team = onPitch(side), z = dirOf(side) * 43;
       await anim(1.2, (f, dt) => { go(scorer, -18, z, 7, dt); team.forEach((p) => p !== scorer && p !== team[0] && go(p, scorer.g.position.x + Math.sin(p.num) * 2, scorer.g.position.z + Math.cos(p.num) * 2, 6.5, dt)); shot([scorer.g.position.x + 7, 2.4, scorer.g.position.z - dirOf(side) * 7], [scorer.g.position.x, 1.2, scorer.g.position.z], 4); });
@@ -319,6 +371,8 @@ function boot() {
   const WP = (s, x, y, z) => [-s * x, y, s * (HALF_L - z)];
   const spot = (p, s, x, z, lx, lz) => { const a = WP(s, x, 0, z), b = WP(s, lx, 0, lz); put(p, a[0], a[2], b[0], b[2]); };
   function setUp(side, x0, dist, nWall, penalty) {
+    tuneOff();
+    fade();
     const s = dirOf(side), atk = onPitch(side), def = onPitch(other(side)), keeper = sides[other(side)][0], taker = atk.at(-1);
     const bp = WP(s, x0, 0.13, dist); ball.position.set(...bp); ball.rotation.set(0, 0, 0);
     spot(keeper, s, 0, 0.35, x0, dist); keeper.pose("ready", 0);
@@ -359,6 +413,7 @@ function boot() {
     }
     const start = Math.min(keeper.react, end * 0.45), slow = still ? 1 : 0.72;
     let i = 0, dived = false;
+    tension = res.res === "wall" ? 0.4 : 1; /* the stadium holds its breath and rises */
     await anim(end / slow, (f, dt) => {
       const t = f * end; while (i < pts.length - 2 && pts[i + 1].t < t) i++;
       const p = pts[i], q = pts[i + 1], u = clamp((t - p.t) / (q.t - p.t || 1), 0, 1), w = WP(s, lerp(p.x, q.x, u), lerp(p.y, q.y, u), lerp(p.z, q.z, u)); if (p.z < -1.5) w[2] = s * (HALF_L + 1.5);
@@ -369,6 +424,7 @@ function boot() {
       if (most && t > start) { dived = true; gk.reach(aim, clamp((t - start) / (end - start), 0, 1) * most); }
       if (camBehind) shot([w[0] * 0.6, Math.max(2.4, w[1] + 1.4), w[2] - s * Math.max(9.5, Math.abs(w[2] - s * HALF_L) * 0.5 + 6)], [w[0], w[1] * 0.7 + 0.4, s * HALF_L], 6);
     });
+    tension = 0; if (res.res === "goal") erupt(s === dirOf("you") ? "you" : "opp");
     if (window.__gzqa) window.__gzqa.push({ res: res.res, gap: +gk.hands().distanceTo(ball.position).toFixed(2), x: +hit.x.toFixed(2), y: +hit.y.toFixed(2), end: +end.toFixed(2), pen: !!choice });
     if (window.__gzhold) await window.__gzhold();
     await aftermath(sp, res, hit, dived, i);
@@ -466,7 +522,9 @@ function boot() {
     if (res.res === "goal") { banner(T("GOAL!", "¡GOL!"), why, 2); await wait(0.9); await goal("you", sp.taker); }
     else {
       banner({ wall: T("BLOCKED", "BARRERA"), save: T("SAVED", "PARADÓN"), over: T("OVER", "ALTO"), wide: T("WIDE", "FUERA"), post: T("POST!", "¡PALO!"), short: T("TOO SOFT", "FLOJO") }[res.res], why, 3.2, "bad");
-      say({ wall: SAY.hitwall, over: SAY.over, save: SAY.saved }[res.res] || SAY.saved); await wait(2.2);
+      /* mostly a quick reaction, now and then the tip that teaches */
+      const tip = { wall: SAY.hitwall, over: SAY.over, save: SAY.saved }[res.res];
+      say(tip && Math.random() < 0.3 ? tip : react({ wall: "wall", save: "save", post: "post" }[res.res] || "miss")); await wait(2.2);
     }
     return res.res === "goal";
   }
@@ -497,14 +555,14 @@ function boot() {
     });
     if (n >= 5) {
       banner(T("They pass it!", "¡La pasan!"), T(`${n} in your wall leaves space behind.`, `Con ${n} en la barrera quedan huecos.`), 2.4, "bad");
-      return theirAttack(M.attackChance(m, n), sp);
+      return attack("opp", M.attackChance(m, n), sp);
     }
     const scores = rng() < M.directChance(m, n), k = M.keeperFor(m.you.rating, m.round, false, false, rng); k.x = x0 >= 0 ? -1 : 1;
     spot(sp.keeper, s, k.x, 0.35, x0, dist); sp.keeper.pose("ready", 0);
     const res = M.theirShot(dist, x0, n, k, scores, false, rng);
     await theirStrike(sp, x0, dist, res, k);
     if (res.res === "goal") await goal("opp", sp.taker);
-    else { banner(res.res === "wall" ? T("Your wall blocks it!", "¡Tu barrera lo tapa!") : res.res === "save" ? T("Great save!", "¡Paradón!") : T("Missed!", "¡Fuera!"), "", 2, "good"); await wait(2); }
+    else { banner(res.res === "wall" ? T("Your wall blocks it!", "¡Tu barrera lo tapa!") : res.res === "save" ? T("Great save!", "¡Paradón!") : T("Missed!", "¡Fuera!"), "", 2, "good"); say(react(res.res === "wall" ? "ourWall" : res.res === "save" ? "ourSave" : "theyMiss")); await wait(2); }
   }
   async function theirPenalty() {
     if (m.shoot) whistle(1, 0.4);
@@ -522,40 +580,45 @@ function boot() {
     const pts = M.flight(sh), hit = M.at(pts, 0) || pts.at(-1), res = { shot: sh, pts, hit, res: saved ? "save" : "goal" };
     await theirStrike(sp, 0, 11, res, { x: 0, react: 0.08, dive: 5 }, { screen, high: dive.high });
     if (saved) { banner(T("YOU SAVED IT!", "¡LO PARASTE!"), "", 2, "good"); cheer(1.5); await wait(2); } else await goal("opp", sp.taker);
+    if (saved) say(react("ourSave"));
     return !saved;
   }
 
   /* open play against a stretched defence */
-  async function theirAttack(chance, sp) {
-    const s = 1, atk = onPitch("opp"), def = onPitch("you"), gk = sides.you[0], scores = rng() < chance;
+  async function attack(side, chance, sp) {
+    const s = dirOf(side), atk = onPitch(side), def = onPitch(other(side)), gk = sides[other(side)][0], scores = rng() < chance;
+    const w = sp || rng() < 0.5 ? 1 : -1; /* left or right wing */
     const a = atk.at(-1), b = atk.at(-2), others = def.filter((p) => p !== gk);
-    if (!sp) { spot(a, s, -8, 36, 0, 0); spot(b, s, 9, 30, 0, 0); others.forEach((p, i) => spot(p, s, ((i * 9) % 30) - 15, 22 + (i % 3) * 7, 0, 40)); spot(gk, s, 0, 1, 0, 30); ball.position.set(...WP(s, -8, 0.13, 35.4)); banner(T("They break away!", "¡Contraataque rival!"), "", 1.8, "bad"); cut(WP(s, -16, 6, 46), WP(s, 0, 0, 20)); }
+    if (!sp) { spot(a, s, -8 * w, 36, 0, 0); spot(b, s, 9 * w, 30, 0, 0); others.forEach((p, i) => spot(p, s, ((i * 9) % 30) - 15, 22 + (i % 3) * 7, 0, 40)); spot(gk, s, 0, 1, 0, 30); ball.position.set(...WP(s, -8 * w, 0.13, 35.4)); if (side === "you") banner(T("You break away!", "¡Contraataque!"), "", 1.8, "good"); else banner(T("They break away!", "¡Contraataque rival!"), "", 1.8, "bad"); cut(WP(s, -16 * w, 6, 46), WP(s, 0, 0, 20)); }
     const move = (p, x, z, v, dt) => { const w = WP(s, x, 0, z); go(p, w[0], w[2], v, dt); };
     const roll = (p) => ball.position.set(p.g.position.x + Math.sin(p.g.rotation.y) * 0.5, 0.13, p.g.position.z + Math.cos(p.g.rotation.y) * 0.5);
-    const chase = (dt, carrier) => { others.slice(0, 3).forEach((p, i) => go(p, carrier.g.position.x + i * 2 - 2, carrier.g.position.z + 2 + i, 4.2, dt)); shot([carrier.g.position.x * 0.5 - 9, 6, carrier.g.position.z - 13], [ball.position.x * 0.5, 0.5, ball.position.z + 8], 2.5); };
-    await anim(1.4, (f, dt) => { move(a, -7, 24, 7, dt); move(b, 8, 16, 7.5, dt); roll(a); chase(dt, a); });
+    const chase = (dt, carrier) => { others.slice(3).forEach((p) => go(p, p.g.position.x, WP(s, 0, 0, 15)[2], 3, dt)); /* everyone tracks back */ others.slice(0, 3).forEach((p, i) => go(p, carrier.g.position.x + i * 2 - 2, carrier.g.position.z + s * (2 + i), 4.2, dt)); shot([carrier.g.position.x * 0.5 - 9 * s * w, 6, carrier.g.position.z - 13 * s], [ball.position.x * 0.5, 0.5, ball.position.z + 8 * s], 2.5); };
+    await anim(1.4, (f, dt) => { move(a, -7 * w, 24, 7, dt); move(b, 8 * w, 16, 7.5, dt); roll(a); chase(dt, a); });
     const p0 = ball.position.clone(); thud(16);
-    await anim(0.7, (f, dt) => { move(b, 6, 13, 6, dt); ball.position.lerpVectors(p0, b.g.position, f); ball.position.y = 0.13 + Math.sin(f * Math.PI) * 0.4; chase(dt, b); });
-    await anim(0.8, (f, dt) => { move(b, 4, 11, 6, dt); roll(b); chase(dt, b); move(gk, 1.2, 2, 3, dt); });
-    const from = ball.position.clone(), line = 2.3, target = new THREE.Vector3(...WP(s, scores ? -2.9 : -0.4, scores ? 0.5 : 0.9, scores ? -1 : line));
-    thud(26); face(gk, from.x, from.z);
+    await anim(0.7, (f, dt) => { move(b, 6 * w, 13, 6, dt); ball.position.lerpVectors(p0, b.g.position, f); ball.position.y = 0.13 + Math.sin(f * Math.PI) * 0.4; chase(dt, b); });
+    await anim(0.8, (f, dt) => { move(b, 4 * w, 11, 6, dt); roll(b); chase(dt, b); move(gk, 1.2 * w, 2, 3, dt); });
+    const from = ball.position.clone(), line = 2.3, target = new THREE.Vector3(...WP(s, (scores ? -2.9 : -0.4) * w, scores ? 0.5 : 0.9, scores ? -1 : line));
+    thud(26); face(gk, from.x, from.z); tension = 1;
     const aim = target.clone();
     if (scores) { const u = clamp((gk.g.position.z - from.z) / (target.z - from.z), 0, 1); aim.lerpVectors(from, target, u); aim.x += Math.sign(gk.g.position.x - aim.x) * 0.7; }
     await anim(0.6, (f) => { b.pose("kick", 0.45 + f * 0.55); ball.position.lerpVectors(from, target, f); ball.position.y += Math.sin(f * Math.PI) * 0.4; gk.reach(aim, f); });
+    if (scores) erupt(side);
+    tension = 0;
     if (window.__gzqa) window.__gzqa.push({ res: scores ? "goal" : "save", gap: +gk.hands().distanceTo(ball.position).toFixed(2), x: 0, y: 0, end: 0.6, open: true });
     if (window.__gzhold) await window.__gzhold();
     const get = gk.fall(), net = WP(s, 0, 0, -1.6)[2];
     await anim(1.5, (f, dt) => { get(f); if (!scores && f < 0.62) { ball.position.copy(gk.hands()); } else if (scores) { ball.position.z = Math.max(Math.min(ball.position.z, from.z), net); ball.position.y = Math.max(0.12, ball.position.y - dt * 3); } });
     get(1); b.pose("stand");
-    if (scores) await goal("opp", b);
-    else { cheer(1); banner(T("Your keeper holds it!", "¡Tu portero la atrapa!"), "", 1.8, "good"); await wait(1.8); }
+    if (scores) await goal(side, b);
+    else if (side === "opp") { cheer(1); banner(T("Your keeper holds it!", "¡Tu portero la atrapa!"), "", 1.8, "good"); say(react("ourSave")); await wait(1.8); }
+    else { sound("ooh", 0.9); banner(T("Their keeper holds it!", "¡La atrapa su portero!"), "", 1.8, "bad"); say(react("save")); await wait(1.8); }
   }
 
   /* the referee runs over, slows down, stops and shows the card */
   async function showCard(side, colour) {
-    const men = onPitch(side), who = men[1 + Math.floor(rng() * Math.min(5, men.length - 1))], x = ball.position.x * 0.5, z = clamp(ball.position.z, -36, 36);
+    const men = onPitch(side), who = m.fouler && m.fouler.side === side && m.fouler.p.g.visible ? m.fouler.p : men[1 + Math.floor(rng() * Math.min(5, men.length - 1))], x = ball.position.x * 0.5, z = clamp(ball.position.z, -36, 36);
     put(who, x, z, x + 1, z + 6); spot(ref, 1, 0, HALF_L, 0, 0); put(ref, x + 11, z + 8, x, z);
-    whistle(2); cheer(0.9);
+    whistle(2); cheer(0.9); if (colour !== "red") chat("yellow");
     [...onPitch("you"), ...onPitch("opp")].forEach((p, i) => { if (p === who) return; const dx = p.g.position.x - x, dz = p.g.position.z - z, d = Math.hypot(dx, dz); if (d < 11) { const a = d > 0.1 ? Math.atan2(dz, dx) : i; p.g.position.set(x + Math.cos(a) * 11, 0, z + Math.sin(a) * 11); face(p, x, z); } });
     const stopX = x + 1.0, stopZ = z + 1.2, total = Math.hypot(ref.g.position.x - stopX, ref.g.position.z - stopZ);
     cut([x + 14, 3, z + 2], [x + 6, 1, z + 5]);
@@ -570,7 +633,7 @@ function boot() {
     const card = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.23, 0.015), new THREE.MeshBasicMaterial({ color: colour === "red" ? 0xe4002b : 0xffd400 }));
     card.position.set(0, -0.4, 0); ref.limbs.R.el.add(card);
     const yaw = ref.g.rotation.y;
-    banner(colour === "red" ? T("RED CARD", "TARJETA ROJA") : T("YELLOW CARD", "TARJETA AMARILLA"), `${nm(side === "you" ? m.you : m.opp)} · ${who.name} · 0 m/s`, 3, colour === "red" ? "bad" : "");
+    banner(colour === "red" ? T("RED CARD", "TARJETA ROJA") : T("YELLOW CARD", "TARJETA AMARILLA"), `${nm(side === "you" ? m.you : m.opp)} · ${who.name} · ${T("referee stopped, 0 m/s", "árbitro parado, 0 m/s")}`, 3, colour === "red" ? "bad" : "");
     cut([ref.g.position.x + Math.sin(yaw + 0.85) * 3.6, 1.8, ref.g.position.z + Math.cos(yaw + 0.85) * 3.6], [ref.g.position.x + Math.sin(yaw) * 0.5, 1.6, ref.g.position.z + Math.cos(yaw) * 0.5]);
     await anim(0.7, (f) => ref.pose("card", f));
     if (colour === "red") say(call("red", side === "you" ? m.you : m.opp), SAY.red);
@@ -616,17 +679,31 @@ function boot() {
   async function eventRun(e) {
     if (e.k === "card") return showCard(e.side, e.colour);
     if (e.k === "maths") return maths();
-    if (e.k === "attack") return theirAttack(M.attackChance(m));
+    if (e.k === "attack") return attack(e.side, e.side === "you" ? M.runChance(m) : M.attackChance(m));
     return e.side === "you" ? ourKick(e) : theirKick(e);
   }
   /* the foul happens exactly where the kick will be taken. The area ends 16.5 m from the goal line */
   async function foulScene(e) {
-    const s = dirOf(e.side), pen = e.k === "pen", check = !m.varDone && rng() < 0.25; if (check) m.varDone = true;
+    const s = dirOf(e.side), pen = e.k === "pen", check = m.varAt !== m.period && (rng() < 0.55 || (m.period % 2 === 1 && !m.varDone));
+    if (check) { m.varAt = m.period; m.varDone = true; }
     const dist = pen ? (check ? 15.4 + rng() * 0.8 : 8 + rng() * 6) : check ? 17 + rng() * 0.7 : e.dist, x = pen ? (rng() - 0.5) * 20 : e.x;
     if (!pen) e.dist = Math.round(dist * 10) / 10;
-    const victim = onPitch(e.side).at(-1), foul = onPitch(other(e.side))[1], at = new THREE.Vector3(...WP(s, x, 0, dist));
+    const any = (list) => list[Math.floor(rng() * list.length)];
+    const victim = any(onPitch(e.side).slice(5)), foul = any(onPitch(other(e.side)).slice(1, 9)), at = new THREE.Vector3(...WP(s, x, 0, dist));
+    /* a different run, side and camera every time */
+    const th = (rng() - 0.5) * 1.8, camSide = rng() < 0.5 ? -1 : 1, tackle = rng() < 0.5 ? -1 : 1;
+    const fx = x + Math.sin(th) * 7.5, fd = dist + Math.cos(th) * 7.5, tx = x + tackle * 3.8, td = dist + 2.6;
+    /* nobody else may already be standing where it happens */
+    const path = [WP(s, fx, 0, fd), WP(s, x, 0, dist), WP(s, tx, 0, td)];
+    [...onPitch("you"), ...onPitch("opp"), ref].forEach((p, i) => {
+      if (p === victim || p === foul) return;
+      const near = (a, b) => { const dx = b[0] - a[0], dz = b[2] - a[2], u = clamp(((p.g.position.x - a[0]) * dx + (p.g.position.z - a[2]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(p.g.position.x - a[0] - dx * u, p.g.position.z - a[2] - dz * u); };
+      if (Math.min(near(path[0], path[1]), near(path[2], path[1])) > 4.5) return;
+      const a = i * 2.4, px = at.x + Math.cos(a) * (9 + (i % 4)), pz = at.z + Math.sin(a) * (9 + (i % 4));
+      p.g.position.set(clamp(px, -33, 33), 0, clamp(pz, -51, 51)); face(p, at.x, at.z); p.pose("stand");
+    });
     const run = async (slow, look) => {
-      spot(victim, s, x + 0.4, dist + 6, x, dist - 4); spot(foul, s, x - 3, dist + 3.5, x, dist); foul.body.rotation.x = 0; victim.body.rotation.x = 0;
+      spot(victim, s, fx, fd, x, dist); spot(foul, s, tx, td, x, dist); foul.body.rotation.x = 0; victim.body.rotation.x = 0;
       const from = victim.g.position.clone(), chaser = foul.g.position.clone(); play.fly = null;
       await anim(1.1 * slow, (f, dt) => {
         victim.g.position.lerpVectors(from, at, f); victim.run(dt, 5.5); foul.g.position.lerpVectors(chaser, at, f * 0.9); face(foul, at.x, at.z); foul.run(dt, 6);
@@ -635,11 +712,13 @@ function boot() {
       ball.position.set(at.x, 0.13, at.z); thud(9);
       await anim(0.55 * slow, (f) => { victim.body.rotation.x = Math.min(1, f * 1.8) * 1.45; victim.body.position.y = 0.06; foul.body.rotation.x = -Math.min(1, f * 2) * 0.9; foul.body.position.y = -0.1 * f; look(1); });
     };
-    cut(WP(s, x + 8, 3.6, dist + 5), WP(s, x, 0.5, dist));
-    await run(1, () => shot(WP(s, x + 7, 3, dist + 3), WP(s, x, 0.5, dist), 4));
+    cut(WP(s, x + 8 * camSide, 3.6, dist + 5), WP(s, x, 0.5, dist));
+    await run(1, () => shot(WP(s, x + 7 * camSide, 3, dist + 3), WP(s, x, 0.5, dist), 4));
+    if (!check) chat("foul");
     const call = (p) => (p ? T("PENALTY!", "¡PENALTI!") : T("FREE KICK", "TIRO LIBRE"));
     const where = `${dist.toFixed(1)} m ${T("from the goal line", "de la línea de fondo")}`;
     const overturned = check && rng() < 0.5, first = overturned ? !pen : pen;
+    m.fouler = { side: other(e.side), p: foul };
     whistle(first ? 2 : 1); banner(call(first), check ? "" : where, 1.4, e.side === "you" ? "good" : "bad");
     await wait(check ? 1.1 : 0.7);
     if (check) await varCheck(s, x, dist, pen, overturned, where, run);
@@ -676,27 +755,33 @@ function boot() {
     period = M.periodPlan(m, rng); clock = M.PERIODS[m.period].from; const P = M.PERIODS[m.period];
     kickoff(m.period % 2 ? "opp" : "you"); board(); whistle(1); cheer(0.8);
     banner([T("Kick-off", "¡Comienza!"), T("Second half", "Segunda parte"), T("Extra time", "Prórroga"), T("Extra time", "Prórroga")][m.period], `${P.from}′ → ${P.to}′`, 1.8);
-    let told = false;
-    const added = async (to, drive) => { if (!told && to > P.to) { await playTo(P.to); told = true; banner(T(`+${period.stop} added minutes`, `+${period.stop} minutos añadidos`), "", 2.2); } await playTo(to, drive); };
+    tuneOff(); music.stop && music.stop();
+    chat("kickoff");
+    const added = (to, drive) => playTo(to, drive);
     for (const slot of period.slots) {
-      const at = Math.min(period.end, Math.max(slot.min, clock + 3));
+      /* in stoppage time the next thing happens soon: no dead minutes */
+      const at = clock >= P.to ? clock + 0.5 : Math.min(period.end, Math.max(slot.min, clock + 3));
       const events = M.decide(m, { ...slot, min: at }, rng);
       if (!events.length) continue;
       const first = events[0];
-      const drive = first.k === "maths" ? null : first.side === "you" && first.k !== "card" ? { side: "you", x: first.x || 0, z: -HALF_L + (first.dist || 11) } : first.k === "card" ? null : { side: "opp", x: -(first.x || 0), z: HALF_L - (first.dist || 14) };
+      const drive = first.k === "maths" ? null : first.side === "you" && first.k !== "card" ? { side: "you", x: first.x || 0, z: -HALF_L + (first.dist || 11) + 14 } : first.k === "card" ? null : { side: "opp", x: -(first.x || 0), z: HALF_L - (first.dist || 14) - 14 };
       await added(at, drive);
+      const scored = m.goals.you + m.goals.opp;
       /* a fault in one moment must never freeze the match: note it, tidy up and play on */
       try {
         const kick = events.find((e) => e.k === "fk" || e.k === "pen"); if (kick) await foulScene(kick);
         for (const e of events) await eventRun(e);
       } catch (err) { console.error(err); ui.innerHTML = ""; banner(""); aimLine.visible = aimDot.visible = false; }
-      if (events.some((e) => e.k !== "maths")) kickoff(events.at(-1).side === "you" ? "opp" : "you");
+      if (events.some((e) => e.k !== "maths")) {
+        const next = other(events.at(-1).side);
+        if (m.goals.you + m.goals.opp > scored) kickoff(next); else keeperBall(next);
+      }
     }
-    await added(period.end);
+    await added(clock >= P.to ? Math.min(period.end, clock + 0.8) : period.end);
     whistle(m.period % 2 ? 3 : 2); period = null;
   }
   async function halfTime(label) {
-    tune("break"); say(SAY.half); cheer(1.5);
+    tune("break"); say(SAY.half, react("half")); cheer(1.5);
     banner(label, `${m.goals.you}-${m.goals.opp} · ${T("your fastest shot", "tu tiro más rápido")} ${stats.best ? Math.round(stats.best * 3.6) + " km/h" : "—"}`, 5.5);
     await anim(2, (f) => { shot([-26 + f * 30, 6, -28], [-34 + f * 26, 9, -66], 3); cheer(1); });
     await anim(2, (f) => { shot([22, 8 + f * 3, 30 - f * 50], [52, 9, 24 - f * 46], 3); cheer(1); });
@@ -714,14 +799,54 @@ function boot() {
     }
     m.pens = [a, b]; return a > b;
   }
+  /* the broadcast drone: over the roof, past the floodlights, down to the pitch, with beams and fireworks */
+  async function flyover() {
+    const people = [...sides.you, ...sides.opp, ref]; people.forEach((p) => (p.g.visible = false));
+    const show = (stage = new THREE.Group()); scene.add(show);
+    const beams = [[-48, -66], [48, -66], [-48, 66], [48, 66]].map(([x, z], i) => {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(5, 70, 20, 1, true), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x9fd0ff : 0xfff1c0, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      cone.geometry.translate(0, -35, 0); cone.rotation.x = Math.PI; cone.position.set(x, 8, z); show.add(cone); return cone;
+    });
+    const colours = [m.you.home.kit, m.opp.home.kit, "#ffd23f", "#ffffff", m.you.home.trim];
+    const rockets = [...Array(9).keys()].map((i) => {
+      const n = 110, dirs = [...Array(n)].map(() => new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(5 + Math.random() * 6)), geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+      const dots = new THREE.Points(geo, new THREE.PointsMaterial({ color: colours[i % colours.length], size: 1.1, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      dots.position.set((i % 2 ? 1 : -1) * (30 + Math.random() * 25), 34 + Math.random() * 18, -60 + Math.random() * 120); dots.visible = false; dots.frustumCulled = false; show.add(dots);
+      return { dots, dirs, at: 0.6 + i * 0.8, bang: false };
+    });
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const path = new THREE.CatmullRomCurve3([V(66, 66, 78), V(2, 56, 80), V(-78, 44, 38), V(-34, 15, -44), V(8, 8, -24), V(24, 17, 24), V(-30, 18, 40)]);
+    const look = new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, 0, 0), V(0, 4, -6), V(8, 5, 4), V(0, 5, 34), V(-6, 2, -4), V(0, 2, 0)]);
+    let skip = false; const mine = era;
+    ui.innerHTML = `<button type="button" class="gz-skip">${T("Skip", "Saltar")} ▶</button>`; ui.querySelector(".gz-skip").onclick = () => (skip = true);
+    banner(T("GOLAZO GLOBAL CUP", "COPA GOLAZO GLOBAL"), `${nm(m.you)} v ${nm(m.opp)} · ${M.ROUNDS[cup.round][G.lang]}`, 5);
+    fade(); roar = 1;
+    await new Promise((res) => { let t = 0; task((dt) => {
+      t += dt; const f = Math.min(1, t / 9.5), e = f * f * (3 - 2 * f);
+      path.getPoint(e, cam.p); look.getPoint(e, cam.look); cam.tp.copy(cam.p); cam.tl.copy(cam.look);
+      beams.forEach((b, i) => { b.rotation.z = Math.sin(t * 0.9 + i * 1.7) * 0.5; b.rotation.x = Math.PI + Math.cos(t * 0.7 + i) * 0.35; });
+      for (const r of rockets) {
+        const u = t - r.at; if (u < 0 || u > 1.8) { r.dots.visible = false; continue; }
+        if (!r.bang) { r.bang = true; tone(120, 0.3, 0.25, "triangle", 0, 40); }
+        r.dots.visible = true; r.dots.material.opacity = 1 - u / 1.8;
+        const a = r.dots.geometry.attributes.position; r.dirs.forEach((d, i) => { const k = 1 - Math.exp(-u * 2.6); a.setXYZ(i, d.x * k, d.y * k - u * u * 2.2, d.z * k); }); a.needsUpdate = true;
+      }
+      if (f >= 1 || skip) { res(); return true; }
+    }); });
+    if (mine !== era) return;
+    scene.remove(show); stage = null; ui.innerHTML = ""; banner(""); people.forEach((p) => (p.g.visible = true)); fade();
+  }
   async function match() {
     reset(); crowdMode(true);
     const oppId = M.opponentOf(cup);
     m = M.newMatch(cup.you, oppId, cup.round, rng); stats = { best: 0 }; focus = 0;
     teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; hud.last = ""; clock = 0; board();
+    tune("entrance");
+    try { await flyover(); } catch (err) { console.error(err); ui.innerHTML = ""; banner(""); [...sides.you, ...sides.opp, ref].forEach((p) => (p.g.visible = true)); } /* the show must never block the match */
     cut([-30, 18, 40], [0, 2, 0]);
     /* the walk-out: two files from the touchline to their places, with the entrance music */
-    tune("entrance"); say(call("plays", m.you), call("against", m.opp));
+    say(call("plays", m.you), call("against", m.opp));
     banner(`${nm(m.you)} v ${nm(m.opp)}`, M.ROUNDS[cup.round][G.lang], 4);
     const walk = ["you", "opp"].flatMap((side, k) => onPitch(side).map((p, i) => ({ p, ax: -34 - i * 1.3, az: k ? 1.6 : -1.6, bx: p.g.position.x, bz: p.g.position.z, turn: p.g.rotation.y })));
     await anim(6.4, (f, dt) => {
@@ -729,7 +854,7 @@ function boot() {
         const u = clamp(f * 1.12, 0, 1), x = lerp(w.ax, w.bx, u), z = lerp(w.az, w.bz, clamp((u - 0.45) / 0.55, 0, 1));
         w.p.g.position.set(x, w.p.g.position.y, z); w.p.g.rotation.y = u < 0.98 ? Math.atan2(w.bx - w.ax, (w.bz - w.az) * 0.3) : w.turn; if (u < 0.98) w.p.run(dt, 3.2); else w.p.pose("stand");
       }
-      shot([-30 + f * 40, 16 - f * 8, 40 - f * 28], [-12 + f * 12, 1.2, 0], 2);
+      shot([-46 + f * 34, 6 - f, 17 - f * 3], [-30 + f * 30, 1.2, 0], 2);
     });
     if (!store.get("lesson")) await lesson();
     m.period = 0; await runPeriod(); await halfTime(T("HALF TIME", "DESCANSO"));
@@ -804,7 +929,7 @@ function boot() {
   /* ---------- menus ---------- */
   function trailer() {
     const box = document.createElement("div"), v = document.createElement("video"), x = document.createElement("button");
-    box.className = "gz-video"; v.src = `../../trailers/golazo-cup/trailer-${G.lang}.mp4?v=2`; v.controls = v.autoplay = v.playsInline = true;
+    box.className = "gz-video"; v.src = `../../trailers/golazo-cup/trailer-${G.lang}.mp4?v=3`; v.controls = v.autoplay = v.playsInline = true;
     x.type = "button"; x.className = "gz-go"; x.textContent = T("Close", "Cerrar"); x.onclick = () => { v.pause(); box.remove(); music.start(); };
     music.stop && music.stop(); tuneOff(); box.append(v, x); document.body.append(box);
   }
@@ -832,7 +957,7 @@ function boot() {
     if (id === "back") return title();
     const t = M.team(id); lineUp(t); cut([1.5, 1.9, 6], [0, 0.6, 0]);
     let idle = true; task(() => { if (!idle) return true; shot([Math.sin(now * 0.3) * 2.5, 1.9, 6], [0, 0.55, 0], 1.5); });
-    const ok = await press(`<p class="gz-final">${flag(t)} <b>${nm(t)}</b></p><p>${T("Away kit", "Uniforme visitante")} · ${T("strength", "nivel")} ${t.rating}</p><button type="button" class="gz-go" data-v="ok">▶ ${T("Play the cup", "Jugar la copa")}</button><button type="button" class="gz-alt" data-v="back">‹ ${T("Back", "Volver")}</button>`, "gz-title");
+    const ok = await press(`<p class="gz-final">${flag(t)} <b>${nm(t)}</b></p><p>${T("Strength", "Nivel")} ${t.rating}</p><button type="button" class="gz-go" data-v="ok">▶ ${T("Play the cup", "Jugar la copa")}</button><button type="button" class="gz-alt" data-v="back">‹ ${T("Back", "Volver")}</button>`, "gz-title");
     idle = false;
     if (ok === "back") return pickTeam();
     cup = M.newCup(id, rng); store.set("cup", cup); await draw(); match();
@@ -860,10 +985,13 @@ function boot() {
     W.update(dt, t, still);
     roar = Math.max(0.3, roar - dt * 0.35);
     crowd(dt);
+    if (period && !period.told && clock >= M.PERIODS[m.period].to && !ui.innerHTML && bannerT <= 0) { period.told = true; const n = Math.max(period.stop, Math.ceil(clock - M.PERIODS[m.period].to)); banner(T(`+${n} added minutes`, `+${n} minutos añadidos`), "", 2.2); chat("late"); }
+    if (play.on && !ui.innerHTML && (chatIn -= dt) <= 0) { chat("play"); chatIn = 4 + Math.random() * 4; }
     /* the clock runs on through cutaways and stops only while you are deciding something */
     if (period && !play.on && !ui.innerHTML && !m.shoot) tick(dt);
     if (m && !hud.hidden) board();
   });
+  blend(); /* after the loop, so it copies each finished picture */
   /* play-testing: jump straight to any moment with ?test */
   if (qs.has("test")) window.__gz = {
     state: () => ({ m, clock, cup }),
@@ -885,7 +1013,7 @@ function boot() {
     async foul(pen, check, you = "JPN", opp = "FRA") {
       reset(); cup = M.newCup(you, rng); m = M.newMatch(you, opp, 0, rng); stats = { best: 0 }; focus = 0;
       teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; clock = 40; m.period = 0; board();
-      m.varDone = check === false;
+      m.varAt = check === false ? 0 : -1; m.varDone = check === false;
       const e = pen ? { k: "pen", side: "you" } : { k: "fk", side: "you", dist: 22, x: -3 };
       await foulScene(e); return { dist: e.dist, ball: [+ball.position.x.toFixed(1), +(52.5 - Math.abs(ball.position.z)).toFixed(1)] };
     },
@@ -893,7 +1021,7 @@ function boot() {
     moment(kind, you = "JPN", opp = "FRA") {
       reset(); crowdMode(true); cup = M.newCup(you, rng); m = M.newMatch(you, opp, 0, rng); stats = { best: 0 };
       teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; hud.last = ""; clock = 80; m.period = 1; board();
-      ({ draw, fk: () => ourKick({ k: "fk", side: "you", dist: 22, x: -3 }), red: () => showCard("opp", "red"), pen: () => ourKick({ k: "pen", side: "you" }), dive: theirPenalty, attack: () => theirAttack(1), passed: () => theirKick({ k: "fk", side: "opp", dist: 22, x: 3 }), shootout: () => shootout().then(fullTime), full: () => { m.goals.you = 2; fullTime(true); } })[kind]();
+      ({ draw, fk: () => ourKick({ k: "fk", side: "you", dist: 22, x: -3 }), red: () => showCard("opp", "red"), pen: () => ourKick({ k: "pen", side: "you" }), dive: theirPenalty, attack: () => attack("opp", 1), passed: () => theirKick({ k: "fk", side: "opp", dist: 22, x: 3 }), shootout: () => shootout().then(fullTime), full: () => { m.goals.you = 2; fullTime(true); } })[kind]();
     },
   };
 }
