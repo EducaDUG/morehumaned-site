@@ -6,7 +6,7 @@
 
 const MODES = { ion: [0, 2, 4, 5, 7, 9, 11], lyd: [0, 2, 4, 6, 7, 9, 11], dor: [0, 2, 3, 5, 7, 9, 10], aeo: [0, 2, 3, 5, 7, 8, 10], mix: [0, 2, 4, 5, 7, 9, 10] };
 const SOFT = { ion: [0, 1, 2, 4, 5], lyd: [0, 1, 2, 4, 5], dor: [0, 1, 2, 4, 5], aeo: [0, 2, 3, 4, 6], mix: [0, 1, 2, 4, 5] }; // notes safe to pass through
-const BASS = { hold: "x...............", two: "x.......f.......", walk: "x...f...o...f...", pulse: "x.x.x.x.x.x.f.f.", bounce: "x..x..f.x..o..f.", sparse: "x.........f....." };
+const BASS = { hold: "x...............", two: "x.......f.......", walk: "x...f...o...f...", pulse: "x.x.x.x.x.x.f.f.", bounce: "x..x..f.x..o..f.", son: "x..f.fx..f.f....", sparse: "x.........f....." };
 const ARP = { none: "", up: "0.1.2.3.", roll: "01231210", wave: "0..2..1.", high: "..3...2.", steps: "0.2.1.3.", ripple: "0123.21." };
 
 export const FAMILIES = [
@@ -154,6 +154,11 @@ const T = [
   ["Loom Stride", 104, 50, "dor", [0, 3, 6, 0], "marimba", "pizz", "shaker", "bounce", "steps", "none", 1601, "quest"],
   ["Thread Swing", 96, 55, "mix", [0, 6, 3, 0], "flute", "marimba", "pulse", "walk", "wave", "none", 1602, "quest"],
   ["Woven Bridge", 120, 52, "ion", [0, 4, 5, 3], "pizz", "vibes", "shaker", "bounce", "up", "none", 1603, "quest"],
+  // Mexico City (El gran mural): harp and jarana
+  ["Harp on the Scaffold", 100, 55, "ion", [0, 3, 4, 3], "harp", "guitar", "jarocho", "son", "roll", "none", 1701, "spain"],
+  ["Jacaranda Morning", 88, 50, "ion", [0, 4, 4, 0], "harp", "flute", "jarocho", "son", "ripple", "none", 1702, "spain"],
+  ["Painted Balconies", 94, 53, "mix", [0, 3, 6, 0], "guitar", "harp", "jarocho", "son", "up", "none", 1703, "spain"],
+  ["Volcano at Dusk", 76, 48, "lyd", [0, 1, 4, 0], "harp", "marimba", "shaker", "son", "wave", "wind", 1704, "spain"],
   ["Leaf Sail Morning", 112, 57, "lydian", [0, 1, 4, 3], "pizz", "flute", "shaker", "bounce", "up", "none", 1701, "quest"],
   ["Green Harbour Strings", 92, 55, "major", [0, 3, 4, 0], "pizz", "vibes", "shaker", "half", "up", "none", 1702, "quest"],
   ["Treetop Lanterns", 104, 50, "lydian", [0, 4, 3, 4], "pizz", "bells", "shaker", "bounce", "up", "none", 1703, "quest"],
@@ -174,7 +179,8 @@ export const PLAYLISTS = {
   "heart-racer": [79, 78, 34], "gut-run": [80, 64, 75], "cell-squad": [84, 88, 14],
   "dig-site": [81, 82, 89], "fault-line": [83, 10, 76], "selection-pressure": [85, 87, 12], "carbon-valley": [90, 86, 69],
   "slice-shop": [91, 98, 17], "reaction-rush": [92, 97, 99], "resonance-run": [93, 74],
-  "canopy-courier": [107, 108, 109], "lumen-drift": [116, 117, 118], "seam-riders": [119, 120, 121], "sunwing-run": [122, 123, 124], "reef-that-sings": [113, 114, 115], "golazo-cup": [110, 111, 112],
+  "canopy-courier": [107, 108, 109], "lumen-drift": [116, 117, 118], "seam-riders": [119, 120, 121], "sunwing-run": [126, 127, 128], "reef-that-sings": [113, 114, 115], "golazo-cup": [110, 111, 112],
+  "gran-mural": [122, 123, 124, 125],
   "tren-de-las-letras": [101, 102, 103], "plaza-mayor": [104, 105, 106]
 };
 
@@ -278,6 +284,7 @@ export function createPlayer(ctx, out) {
     else if (kind === "lofi") { if (k === 0 || k === 7 || k === 10) kick(0.13); if (k === 4 || k === 12) snare(0.035); if (k % 2 === 0) hat(k % 4 ? 0.012 : 0.007); }
     else if (kind === "brush") { if (k === 0 || k === 8) kick(0.08); if (k === 4 || k === 12) noise(d, t, 0.2, 0.02, 3200, "bandpass"); if (k % 2) hat(0.004); }
     else if (kind === "palmas") { if (k === 4 || k === 12) noise(d, t, 0.05, 0.03, 1400, "bandpass"); if (k === 10) noise(d, t, 0.04, 0.014, 1600, "bandpass"); if (k === 0 || k === 8) kick(0.06); }
+    else if (kind === "jarocho") { if (k === 0 || k === 6 || k === 12) kick(0.055); if ([2, 3, 5, 8, 9, 11, 14].includes(k)) noise(d, t, 0.035, k === 3 || k === 9 ? 0.022 : 0.011, 4200, "bandpass"); }
     else if (kind === "shaker") noise(d, t, 0.05, k % 4 === 2 ? 0.022 : 0.008, 6000);
     else if (kind === "tribal") { if (k === 0 || k === 3 || k === 8) sweep(d, 150, 90, t, 0.25, 0.1); if (k === 11 || k === 14) sweep(d, 230, 160, t, 0.15, 0.055); }
     else if (kind === "heart") { if (k === 0 || k === 8) kick(0.2); if (k === 2 || k === 10) kick(0.12); }
