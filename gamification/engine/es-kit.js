@@ -68,7 +68,8 @@ export function createSpeaker(G, music) {
       /* some browsers swallow the line after a cancel: if nothing has started, say it again with the default voice */
       if (!plain) timer = setTimeout(() => { if (mine === token && !SS.speaking) { SS.cancel(); synth(true); } }, 700);
     };
-    const file = clips?.[v]?.[text];
+    /* a line with the player's own name cannot be recorded ahead: with no voice on the device, at least say the recorded opening */
+    const file = clips?.[v]?.[text] || (text.includes("Me llamo ") && !hasVoice() ? clips?.[v]?.["Me llamo."] : null);
     if (!file) return synth();
     cur = player; cur.src = ready[file] || `audio/${file}`; cur.defaultPlaybackRate = cur.playbackRate = slow ? 0.7 : pitch > 1.4 ? 1.5 : 1;
     cur.onended = end; cur.onerror = () => synth(); cur.play().catch(() => synth());
