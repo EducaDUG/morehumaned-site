@@ -4,7 +4,7 @@
 import { createGame } from "../../engine/pl-kit.js?v=9";
 import { createMusic } from "../../engine/pl-music.js?v=4";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=1";
-import { createSpeaker, chooseVariant, variantChip, chosen, getVariant, onVariant } from "../../engine/es-kit.js?v=5";
+import { createSpeaker, chooseVariant, variantChip, chosen, getVariant, onVariant } from "../../engine/es-kit.js?v=6";
 import { softShadows, glow } from "../../engine/pl-detail.js";
 import { unbox } from "../../engine/pl-mystery.js";
 import { bake } from "../../engine/pl-bake.js?v=1";
