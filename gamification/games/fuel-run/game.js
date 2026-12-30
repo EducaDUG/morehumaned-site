@@ -4,7 +4,7 @@ import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
-import { LEVELS, height, slope, newRun, step, stars } from "./sim.js?v=1";
+import { LEVELS, height, slope, newRun, step, stars } from "./sim.js?v=2";
 import { street } from "./street.js?v=1";
 import { science } from "../../engine/pl-science.js?v=1";
 let town = null, lane = -2.3, want = -2.3, dragX = null;
