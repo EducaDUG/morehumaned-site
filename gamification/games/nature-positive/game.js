@@ -44,7 +44,9 @@ function boot() {
   const ICON = { timber: '<rect x="2" y="7" width="15" height="7" rx="3.5" fill="#a8703c"/><circle cx="16" cy="10.5" r="3.5" fill="#e3bd82"/>', stone: '<path d="M3 15 6 7l6-3 6 5 0 6Z" fill="#c4c6bd"/><path d="M12 4l6 5 0 6-7-4Z" fill="#8f928a"/>', bricks: '<path d="M2 5h16v4H2zM2 11h16v4H2z" fill="#c4563a"/><path d="M9 5v4M5 11v4M14 11v4" stroke="#f2d8c8"/>', food: '<path d="M10 18V6" stroke="#e8c64a" stroke-width="2"/><g fill="#f2d25a"><ellipse cx="7" cy="7" rx="2" ry="4" transform="rotate(-35 7 7)"/><ellipse cx="13" cy="7" rx="2" ry="4" transform="rotate(35 13 7)"/><ellipse cx="7" cy="12" rx="2" ry="4" transform="rotate(-35 7 12)"/><ellipse cx="13" cy="12" rx="2" ry="4" transform="rotate(35 13 12)"/><ellipse cx="10" cy="4" rx="2" ry="3.5"/></g>' };
   const stock = el("hv-stock", "", line);
   const map = document.createElement("canvas"); map.className = "hv-map"; map.width = map.height = 224; G.stage.append(map); const mg = map.getContext("2d");
-  const side = el("hv-side", `<button type="button" data-a="hawk"></button><button type="button" data-a="eye"></button><button type="button" data-a="talk"></button>`);
+  const side = el("hv-side", `<button type="button" data-a="hawk"></button><button type="button" data-a="eye"></button><button type="button" data-a="talk"></button><button type="button" data-a="speed" hidden></button>`);
+  /* the player picks how fast the hawk glides; it starts gently */
+  const GLIDE = [[9, "Gentle", "Suave"], [16, "Medium", "Media"], [28, "Fast", "Rápida"]]; let glide = 0;
   const ring = el("hv-ring", "<i></i>"); ring.hidden = true;
   const where = el("hv-where", "", G.bar), acts = el("hv-acts", "", G.bar);
   const meters = ["money", "people", "nature"].map((k) => { const b = document.createElement("button"); b.type = "button"; b.className = "hv-meter"; b.onclick = () => openCard(k); top.append(b); return b; });
@@ -60,7 +62,7 @@ function boot() {
     yearChip.textContent = `${L("Year", "Año")} ${s.year} / ${M.YEARS} · ${L(...VNAME[level])}`;
     const res = [["timber", s.res.timber + s.res.planks, L("Wood", "Madera")], ["stone", s.res.stone, L("Stone", "Piedra")], ["bricks", s.res.bricks, L("Bricks", "Ladrillos")], ["food", s.res.food, L("Food", "Comida")]];
     const html = res.map(([k, v, n]) => `<span title="${n}"><svg viewBox="0 0 20 20" role="img" aria-label="${n}">${ICON[k]}</svg>${Math.round(v)}</span>`).join(""); if (stock.innerHTML !== html) stock.innerHTML = html;
-    const [bh, be, bt] = side.children; bh.textContent = mode === "hawk" ? L("Land", "Bajar") : L("Hawk", "Halcón"); be.textContent = L("View", "Vista"); bt.textContent = L("Help me", "Ayuda");
+    const [bh, be, bt, bs] = side.children; bs.hidden = mode !== "hawk"; bs.innerHTML = `${L("Speed", "Vuelo")}<br>${L(GLIDE[glide][1], GLIDE[glide][2])}`; bh.textContent = mode === "hawk" ? L("Land", "Bajar") : L("Hawk", "Halcón"); be.textContent = L("View", "Vista"); bt.textContent = L("Help me", "Ayuda");
   }
   function openCard(kind) {
     closeCard(); cardKind = kind; const st = s.stats, fl = st.flow || {}, n = (v) => Math.round(v || 0);
@@ -199,6 +201,7 @@ function boot() {
     paintHud();
   }
   side.querySelector('[data-a="hawk"]').onclick = () => { if (mode === "ride" || mode === "hawk") hawk(mode === "ride"); };
+  side.querySelector('[data-a="speed"]').onclick = () => { glide = (glide + 1) % GLIDE.length; G.sfx.play("click"); paintHud(); };
   side.querySelector('[data-a="eye"]').onclick = () => { view.high = (view.high + 1) % 3; };
   side.querySelector('[data-a="talk"]').onclick = () => { const n = nowStep(); G.toast(L(...n.say), 4200); if (level === 0 && step < STEPS.length) voice.speak("step-" + n.id, true); if (n.at()) { const [x, y] = n.at(), [wx, wz] = centre(x, y); P.goal = [wx, wz]; } };
 
@@ -237,9 +240,9 @@ function boot() {
         const hit = W.blocked(nx, nz); if (hit) { const [bx, bz, r] = hit, d = Math.hypot(nx - bx, nz - bz) || 0.01; nx = bx + ((nx - bx) / d) * (r + 0.8); nz = bz + ((nz - bz) / d) * (r + 0.8); }
         P.x = nx; P.z = nz;
       } else {
-        H.h -= ix * 1.6 * dt; H.y = clamp(H.y - iy * 30 * dt, 14, 130);
-        H.x += Math.sin(H.h) * 34 * dt; H.z += Math.cos(H.h) * 34 * dt;
-        if (Math.hypot(H.x, H.z) > HALF + 80) { let a = Math.atan2(-H.x, -H.z) - H.h; a = Math.atan2(Math.sin(a), Math.cos(a)); H.h += a * dt * 1.4; }
+        H.h -= ix * 1.1 * dt; H.y = clamp(H.y - iy * 18 * dt, 14, 130);
+        H.x += Math.sin(H.h) * GLIDE[glide][0] * dt; H.z += Math.cos(H.h) * GLIDE[glide][0] * dt;
+        if (Math.hypot(H.x, H.z) > HALF + 20) { let a = Math.atan2(-H.x, -H.z) - H.h; a = Math.atan2(Math.sin(a), Math.cos(a)); H.h += a * dt * 1.4; }
       }
     } else if (mode === "menu" || mode === "story" || mode === "end") {
       const a = t * 0.06; H.x = Math.sin(a) * 100; H.z = Math.cos(a) * 100; H.h = a + Math.PI / 2 + 0.75; H.y = 40;
@@ -258,7 +261,7 @@ function boot() {
       camera.position.lerp(want, dt ? Math.min(1, dt * 6) : 1); look.set(P.x + fx * 9, W.height(P.x, P.z) + (tall ? 1.5 : 3), P.z + fz * 9); camera.lookAt(look);
     } else {
       const fx = Math.sin(H.h), fz = Math.cos(H.h);
-      W.hawk.visible = true; W.hawk.position.set(H.x, H.y, H.z); W.hawk.rotation.set(0, H.h, stick.x * -0.45); W.wings.forEach((w, i) => (w.rotation.z = Math.sin(t * 4.5) * (i ? -0.35 : 0.35)));
+      W.hawk.visible = true; W.hawk.position.set(H.x, H.y, H.z); W.hawk.rotation.set(0, H.h, stick.x * -0.45); W.wings.forEach((w, i) => (w.rotation.z = Math.sin(t * (2.4 + glide)) * (i ? -0.35 : 0.35)));
       want.set(H.x - fx * 12, H.y + 5, H.z - fz * 12); camera.position.lerp(want, dt ? Math.min(1, dt * 5) : 1); camera.lookAt(H.x + fx * 20, H.y - 8, H.z + fz * 20);
     }
     S.sun.position.set(P.x + 30, 30, P.z + 16); S.sun.target.position.set(P.x, 0, P.z); if (mode !== "ride") { S.sun.position.set(H.x + 20, 60, H.z + 18); S.sun.target.position.set(H.x, 0, H.z); }
