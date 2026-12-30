@@ -20,3 +20,7 @@ Players are built from simple jointed shapes, not scanned athletes, so it is not
 
 ## Sound and show
 Whistle and crowd are synthesised in game.js. Broadcast music: tools/golazo-music.py writes music/*.mp3. Lines that name a team: commentary.js, recorded with tools/record-voice.py golazo-cup.
+
+Flags: official artwork from Wikimedia Commons (public domain), flags/<TEAM>.png, 2026-12-30.
+Fouls are played at the true spot (inside 16.5 m is a penalty). VAR: foulScene and varCheck in game.js.
+Tests: tools/qa-golazo-keeper.py and tools/qa-golazo-match.py.

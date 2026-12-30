@@ -1,6 +1,7 @@
 /* Golazo Global Cup: the night stadium, the crowd and the players. All built here, nothing downloaded.
    World: x across the pitch (68 m), z along it (105 m), goals at z = -52.5 and +52.5. */
 export const HALF_L = 52.5, HALF_W = 34;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const TAU = Math.PI * 2;
 
 export function stadium(S) {
@@ -82,13 +83,15 @@ export function stadium(S) {
     im.frustumCulled = false; scene.add(im); groups.push({ im, list });
   }
   /* big waving flags in the crowd */
-  const flags = [], flagTex = (def) => tex(96, 64, (x, w, h) => {
-    const [kind, a, ...rest] = def, cols = [a, ...rest];
-    if (kind === "h") cols.forEach((c, i) => { x.fillStyle = c; x.fillRect(0, (i * h) / cols.length, w, h / cols.length + 1); });
-    else if (kind === "v") cols.forEach((c, i) => { x.fillStyle = c; x.fillRect((i * w) / cols.length, 0, w / cols.length + 1, h); });
-    else if (kind === "t") { x.fillStyle = a; x.fillRect(0, 0, w, h / 2); x.fillStyle = cols[1]; x.fillRect(0, h / 2, w, h / 2); x.fillStyle = cols[2]; x.beginPath(); x.moveTo(0, 0); x.lineTo(w * 0.46, h / 2); x.lineTo(0, h); x.fill(); x.fillStyle = "#fcd116"; x.beginPath(); x.arc(w * 0.15, h / 2, 6, 0, TAU); x.fill(); }
-    else { x.fillStyle = a; x.fillRect(0, 0, w, h); x.fillStyle = cols[1]; if (kind === "o") { x.beginPath(); x.arc(w / 2, h / 2, h * 0.28, 0, TAU); x.fill(); } else if (kind === "x") { x.fillRect(w / 2 - 6, 0, 12, h); x.fillRect(0, h / 2 - 6, w, 12); } else { x.beginPath(); x.moveTo(w / 2, 6); x.lineTo(w - 10, h / 2); x.lineTo(w / 2, h - 6); x.lineTo(10, h / 2); x.fill(); x.fillStyle = cols[2]; x.beginPath(); x.arc(w / 2, h / 2, 12, 0, TAU); x.fill(); } }
-  });
+  /* the official flags (Wikimedia Commons, public domain), each in its true proportions */
+  const flags = [], pics = {}, flagPic = (id) => { if (!pics[id]) { pics[id] = new Image(); pics[id].src = `flags/${id}.png`; } return pics[id]; };
+  /* a texture of one nation's flag; onSize tells the cloth how wide to hang once the picture has arrived */
+  const flagTex = (team, onSize) => {
+    const c = document.createElement("canvas"), t = new THREE.CanvasTexture(c), p = flagPic(team.id); c.width = 3; c.height = 2; t.anisotropy = 8; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    const paint = () => { c.width = p.naturalWidth; c.height = p.naturalHeight; c.getContext("2d").drawImage(p, 0, 0); t.needsUpdate = true; onSize && onSize(c.width / c.height); };
+    if (p.complete && p.naturalWidth) paint(); else p.addEventListener("load", paint, { once: true });
+    return t;
+  };
   for (let i = 0; i < 44; i++) {
     const s = seats[Math.floor(Math.random() * seats.length)];
     const g = new THREE.PlaneGeometry(2.6, 1.7, 9, 1), m = mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), s.p.x, s.p.y + 2.3, s.p.z);
@@ -110,10 +113,12 @@ export function stadium(S) {
   return {
     THREE,
     flagTex,
+    flagPic,
     /* paint the crowd and flags in the two teams' colours */
     dress(a, b) {
       for (const { im, list } of groups) { list.forEach((s, i) => { const r = Math.random(); colour.set(r < 0.36 ? a.kit : r < 0.56 ? a.flag[1] : r < 0.74 ? b.kit : r < 0.82 ? b.flag[1] : ["#d8d8e0", "#3a4a6a", "#20242e", "#b0782f"][i % 4]).multiplyScalar(0.9); im.setColorAt(i, colour); }); im.instanceColor.needsUpdate = true; }
-      const ta = flagTex(a.flag), tb = flagTex(b.flag); flags.forEach((f) => { f.m.material.map = f.side ? tb : ta; f.m.material.needsUpdate = true; });
+      const hang = (side) => (ratio) => flags.forEach((f) => f.side === side && (f.m.scale.x = ratio / (2.6 / 1.7)));
+      const ta = flagTex(a, hang(0)), tb = flagTex(b, hang(1)); flags.forEach((f) => { f.m.material.map = f.side ? tb : ta; f.m.material.needsUpdate = true; });
     },
     cheer(v) { excite = Math.max(excite, v); },
     confetti(x, z, cols) {
@@ -236,6 +241,49 @@ export function makePlayers(S) {
         body.position.set(side * e * 1.9, e * (high ? 0.85 : 0.15), 0); body.rotation.z = -side * e * (high ? 0.9 : 1.35);
         for (const n of ["L", "R"]) { const a = limbs[n]; a.sh.rotation.set(0, 0, a.sx * (0.75 + 2.2 * e)); a.el.rotation.x = -0.1; a.hip.rotation.x = -0.3; a.knee.rotation.x = 0.4; }
         torso.rotation.x = 0;
+      },
+      /* the point between the two gloves, in the world */
+      hands(out = new THREE.Vector3()) {
+        body.updateWorldMatrix(true, true);
+        const a = limbs.L.el.localToWorld(new THREE.Vector3(0, -0.3, 0)), b = limbs.R.el.localToWorld(new THREE.Vector3(0, -0.3, 0));
+        return out.addVectors(a, b).multiplyScalar(0.5);
+      },
+      /* a keeper goes for a point: at f = 1 the gloves are exactly there, with the whole body behind them */
+      reach(target, f) {
+        p.pose("ready", 0); g.updateWorldMatrix(true, false);
+        const t = g.worldToLocal(target.clone()), e = f * f * (3 - 2 * f);
+        const hold = Math.abs(t.x) < 0.6 && t.y < 1.7 && t.y >= 0.85; /* straight at him: catch it in front */
+        const low = Math.abs(t.x) < 1.3 && t.y < 0.85; /* low and close: down on his knees to smother it */
+        const sign = t.x >= 0 ? 1 : -1, lean = hold || low ? 0 : clamp(Math.atan2(Math.abs(t.x), Math.max(0.2, t.y - 0.35)), 0, 1.5);
+        const set = (u) => {
+          body.rotation.set(0, 0, -sign * lean * u); torso.rotation.set(0.35 + ((hold ? 0.18 : 0) - 0.35) * u, 0, 0);
+          for (const n of ["L", "R"]) {
+            const a = limbs[n], mix = (x, y) => x + (y - x) * u;
+            a.sh.rotation.set(mix(-0.5, hold ? -1.35 : 0), 0, mix(a.sx * 0.75, hold ? -a.sx * 0.2 : a.sx * 3.35)); a.el.rotation.x = mix(-0.5, hold ? -0.35 : 0);
+            const trail = a.sx === sign ? 0 : 0.35;
+            if (low) { torso.rotation.x = 0.35 + 0.9 * u; a.sh.rotation.set(mix(-0.5, -1.3), 0, mix(a.sx * 0.75, -a.sx * 0.2)); a.el.rotation.x = mix(-0.5, -0.05); a.hip.rotation.set(mix(-0.5, -1.25), 0, a.sx * 0.2); a.knee.rotation.x = mix(0.9, 1.95); continue; }
+            a.hip.rotation.set(mix(-0.5, hold ? -0.45 : -0.15 - trail), 0, mix(a.sx * 0.22, a.sx * 0.12)); a.knee.rotation.x = mix(0.9, hold ? 0.8 : 0.3 + trail);
+          }
+        };
+        set(1); body.position.set(0, 0, 0);
+        const h = g.worldToLocal(p.hands());
+        const to = new THREE.Vector3(clamp(t.x - h.x, -2.9, 2.9), Math.max(t.y - h.y, low ? -0.6 : hold ? -0.45 : -0.25), clamp(t.z - h.z, -1.5, 1.5));
+        set(e); body.position.set(to.x * e, to.y * e - 0.14 * (1 - e) + Math.sin(Math.PI * e) * (hold || low ? 0 : 0.18), to.z * e);
+      },
+      /* what gravity does next: he comes down, lies for a moment and gets back up. Returns a step(f) */
+      fall() {
+        const y0 = body.position.y, rz = body.rotation.z, lying = Math.abs(rz) > 0.7, keep = [];
+        for (const n of ["L", "R"]) for (const j of ["sh", "el", "hip", "knee"]) keep.push([limbs[n][j], limbs[n][j].rotation.clone()]);
+        const x0 = body.position.x, t0 = torso.rotation.x;
+        return (f) => {
+          const down = Math.min(1, f / 0.3), up = clamp((f - 0.62) / 0.38, 0, 1), u = up * up * (3 - 2 * up);
+          body.position.y = (y0 + ((lying ? 0.22 : 0) - y0) * down * down) * (1 - u);
+          body.position.x = x0 + (lying ? Math.sign(-rz) * 0.25 * down : 0);
+          body.rotation.z = (lying ? rz + (Math.sign(rz) * 1.55 - rz) * down : rz * (1 - down)) * (1 - u);
+          torso.rotation.x = t0 * (1 - u);
+          for (const [o, r] of keep) o.rotation.set(r.x * (1 - u), r.y * (1 - u), r.z * (1 - u));
+          if (f >= 1) p.pose("stand");
+        };
       },
       remove() { scene.remove(g); },
     };

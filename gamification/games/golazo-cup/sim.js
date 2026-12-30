@@ -99,7 +99,8 @@ export function judge(shot, { wall = 0, keeper, penalty = false }) {
   if (Math.abs(p.y - GOAL.h) < 0.12 && ax < half) return { res: "post", pts, hit: p };
   if (ax > half) return { res: "wide", pts, hit: p };
   if (p.y > GOAL.h) return { res: "over", pts, hit: p };
-  let reach = 0.85 + keeper.dive * Math.max(0, p.t - keeper.react), needs;
+  /* a man can only stretch so far, however long the ball takes */
+  let reach = Math.min(3.2, 0.85 + keeper.dive * Math.max(0, p.t - keeper.react)), needs;
   if (penalty && keeper.guess && Math.sign(p.x) !== keeper.guess && Math.abs(p.x) > 0.9) reach = 0.7;
   const d = Math.hypot(p.x - keeper.x, (p.y - 1.1) * 1.1);
   needs = keeper.react + Math.max(0, d - 0.85) / keeper.dive;
@@ -119,14 +120,15 @@ export function newMatch(youId, oppId, round, rng) {
   const kind = rng() < clamp(0.42 + (you.rating - opp.rating) * 0.006, 0.18, 0.75);
   return { you, opp, round, kind, comfort: kind && rng() < 0.14, goals: { you: 0, opp: 0 }, men: { you: 11, opp: 11 }, period: 0, log: [] };
 }
+/* 45 minutes of football in 30 seconds */
 export const PERIODS = [
-  { from: 0, to: 45, secs: 45, stop: [2, 3] }, { from: 45, to: 90, secs: 45, stop: [5, 9] },
-  { from: 90, to: 105, secs: 15, stop: [1, 2] }, { from: 105, to: 120, secs: 15, stop: [1, 3] },
+  { from: 0, to: 45, secs: 30, stop: [2, 3] }, { from: 45, to: 90, secs: 30, stop: [5, 9] },
+  { from: 90, to: 105, secs: 10, stop: [1, 2] }, { from: 105, to: 120, secs: 10, stop: [1, 3] },
 ];
 export function periodPlan(m, rng) {
   const P = PERIODS[m.period], stop = P.stop[0] + Math.floor(rng() * (P.stop[1] - P.stop[0] + 1)), j = () => Math.floor(rng() * 4);
-  const s = m.period === 0 ? [[8 + j(), "us"], [19 + j(), "them"], [29 + j(), "maths"], [38 + j(), rng() < 0.5 ? "us" : "swing"]]
-    : m.period === 1 ? [[52 + j(), "us"], [61 + j(), "them"], [69 + j(), "maths"], [77 + j(), "swing"], [85 + j(), "swing"], [90 + stop - 1, "last"]]
+  const s = m.period === 0 ? [[13 + j(), "us"], [31 + j(), rng() < 0.5 ? "them" : "swing"]]
+    : m.period === 1 ? [[55 + j(), "them"], [66 + j(), "maths"], [78 + j(), "swing"], [90 + stop - 1, "last"]]
     : [[P.from + 6 + j(), m.period === 2 ? "us" : "them"], [P.to, "swing"]];
   return { stop, end: P.to + stop, slots: s.map(([min, kind]) => ({ min, kind })) };
 }
@@ -138,7 +140,8 @@ const red = (side) => ({ k: "card", side, colour: "red" });
 export function decide(m, slot, rng) {
   const d = m.goals.you - m.goals.opp, late = slot.min >= 70;
   if (slot.kind === "maths") return [{ k: "maths" }];
-  if (slot.kind === "us") return [ourKick(m, rng, rng() < 0.22)];
+  if (slot.kind === "us") return [ourKick(m, rng, rng() < (m.kind ? 0.5 : 0.18))];
+  if (slot.kind === "them" && m.comfort) return [ourKick(m, rng, rng() < 0.45)];
   if (slot.kind === "them") {
     const out = rng() < 0.3 ? [{ k: "card", side: "you", colour: "yellow" }] : [];
     return [...out, rng() < 0.7 ? theirKick(m, rng, false) : theirRun()];
