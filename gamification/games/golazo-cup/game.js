@@ -4,8 +4,8 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
-import * as M from "./sim.js?v=10";
-import { CALLS, CHAT } from "./commentary.js?v=10";
+import * as M from "./sim.js?v=11";
+import { CALLS, CHAT } from "./commentary.js?v=12";
 import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=9";
 
 const G = createGame({ id: "golazo-cup", name: { en: "Golazo Global Cup", es: "Golazo Copa Mundial" }, levels: 4 });
@@ -667,19 +667,19 @@ function boot() {
       return { c: [(x0 + x1) / 2, 0, (z0 + z1) / 2], w: x1 - x0 + 6, h: (z1 - z0) * 0.85 + 4, deep: z1 - z0, up: 0.98 };
     };
     const E = -HALF_L; /* the goal you attack */
-    if (id === "box") return { g3, ...floor(-20.16, 20.16, E, E + 16.5, "40 m", "16 m") };
-    if (id === "goalbox") return { g3, ...floor(-9.16, 9.16, E, E + 5.5, "18 m", "5 m") };
-    if (id === "half") return { g3, ...floor(-34, 34, E, 0, "68 m", "52.5 m") };
-    if (id === "pitch") return { g3, ...floor(-34, 34, E, HALF_L, "68 m", "105 m") };
+    if (id === "box") return { g3, ...floor(-20.16, 20.16, E, E + 16.5, "40 m", "15 m") };
+    if (id === "goalbox") return { g3, ...floor(-9.16, 9.16, E, E + 5.5, "20 m", "5 m") };
+    if (id === "half") return { g3, ...floor(-34, 34, E, 0, "70 m", "50 m") };
+    if (id === "pitch") return { g3, ...floor(-34, 34, E, HALF_L, "70 m", "100 m") };
     if (id === "circle") {
       add(new THREE.CircleGeometry(9.15, 48), glow(), 0, 0.09, 0).rotation.x = -Math.PI / 2;
       add(new THREE.RingGeometry(9, 9.3, 64), edge, 0, 0.1, 0).rotation.x = -Math.PI / 2;
       bar([0, 0.16, 0], [9.15, 0.16, 0], 0.16); bar([-9.15, 0.16, 0], [0, 0.16, 0], 0.07); add(new THREE.SphereGeometry(0.34, 12, 8), edge, 0, 0.2, 0);
-      tag("9.15 m", 4.6, 0.5, -1.4); tag(T("diameter ?", "diámetro ?"), 0, 0.5, 4.5);
+      tag("9 m", 4.6, 0.5, -1.4); tag(T("diameter ?", "diámetro ?"), 0, 0.5, 4.5);
       return { g3, c: [0, 0, 0], w: 22, h: 17, deep: 18, up: 0.98 };
     }
-    if (id === "mouth") { add(new THREE.PlaneGeometry(7.32, 2.44), glow({ opacity: 0.4 }), 0, 1.22, E + 0.05); tag("7 m", 0, 3.1, E); tag("2.5 m", 4.4, 1.2, E); }
-    else { tag("7.32 m", 0, 3.1, E); tag("2.44 m", -4.4, 1.2, E); tag("2.44 m", 4.4, 1.2, E); }
+    if (id === "mouth") { add(new THREE.PlaneGeometry(7.32, 2.44), glow({ opacity: 0.4 }), 0, 1.22, E + 0.05); tag("7 m", 0, 3.1, E); tag("2 m", 4.4, 1.2, E); }
+    else { tag("7 m", 0, 3.1, E); tag("2 m", -4.4, 1.2, E); tag("2 m", 4.4, 1.2, E); }
     if (id === "frame") { bar([-3.66, 0, E + 0.1], [-3.66, 2.44, E + 0.1], 0.13); bar([-3.66, 2.44, E + 0.1], [3.66, 2.44, E + 0.1], 0.13); bar([3.66, 2.44, E + 0.1], [3.66, 0, E + 0.1], 0.13); }
     return { g3, c: [0, 1.5, E], w: 11.5, h: 5, deep: 0, up: 0.2 };
   }
@@ -710,12 +710,11 @@ function boot() {
       const paint = () => {
         const shown = lang() ? typed.replace(".", ",") : typed;
         ui.innerHTML = `<div class="gz-panel gz-maths"><h3>⏸ ${T("Pitch maths", "Matemáticas de cancha")} · ${Math.floor(clock)}′</h3><p>${q.q[lang()]}</p>${q.rule ? `<p class="gz-rule">${q.rule[lang()]}</p>` : ""}${wrong ? `<p class="gz-how">${T("Look how", "Mira cómo")}: ${q.how}</p>` : ""}<output>${shown || "?"} <small>${q.unit}</small></output>
-          <div class="gz-keys">${[1, 2, 3, "⌫", 4, 5, 6, ".", 7, 8, 9, 0, "✓"].map((k) => `<button type="button" data-k="${k}">${k === "." && lang() ? "," : k}</button>`).join("")}</div></div>`;
+          <div class="gz-keys">${[1, 2, 3, "⌫", 4, 5, 6, 0, 7, 8, 9, "✓"].map((k) => `<button type="button" data-k="${k}">${k}</button>`).join("")}</div></div>`;
         ui.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => {
           if (mine !== era) return; const k = b.dataset.k;
           if (k === "⌫") typed = typed.slice(0, -1);
           else if (k === "✓") { if (!typed) return; if (Math.abs(parseFloat(typed) - q.answer) < 1e-6) { focus = 1; G.sfx.play("levelup"); hush(); ui.innerHTML = ""; if (view) view.g3.children.forEach((o) => (o.visible = !o.isSprite)); return res(); } wrong = true; typed = ""; G.sfx.play("wrong"); }
-          else if (k === ".") { if (!typed.includes(".")) typed += typed ? "." : "0."; }
           else if (typed.length < 6) typed += k;
           paint();
         }));
@@ -962,33 +961,119 @@ function boot() {
   async function draw() {
     reset(); crowdMode(false); clearPlayers();
     const rival = M.team(M.opponentOf(cup)), you = M.team(cup.you); W.dress(you, rival);
+    const gap = rival.rating - you.rating, level = gap > -2 ? "drawHard" : gap < -9 ? "drawEasy" : "drawEven", final = cup.round === 3;
     const g = (stage = new THREE.Group()); scene.add(g);
-    const add = (geo, color, x, y, z, o = {}) => { const mm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.4, ...o })); mm.position.set(x, y, z); mm.castShadow = true; g.add(mm); return mm; };
-    add(new THREE.CylinderGeometry(6, 6.4, 0.3, 48), 0x141b38, 0, 0.15, 0);
-    add(new THREE.TorusGeometry(6.05, 0.08, 8, 80), 0xffd23f, 0, 0.32, 0, { emissive: 0xb58a10 }).rotation.x = Math.PI / 2;
-    add(new THREE.CylinderGeometry(0.55, 0.75, 0.9, 24), 0x26305c, 0, 0.75, 0);
-    add(new THREE.SphereGeometry(0.75, 28, 20, 0, Math.PI * 2, Math.PI * 0.22, Math.PI * 0.78), 0xbfe6ff, 0, 1.75, 0, { transparent: true, opacity: 0.28, side: THREE.DoubleSide });
-    const balls = [...Array(14)].map((_, i) => add(new THREE.SphereGeometry(0.17, 14, 10), [0xffd23f, 0xff5a7a, 0x5ad1ff, 0xffffff][i % 4], 0, 1.4, 0));
-    const hosts = [-1.6, 1.6].map((x, i) => { const p = make({ kit: "#202a52", trim: "#ffd23f", shorts: "#161c38", look: i ? "med" : "mix", name: "DRAW", num: "", seed: 3 + i * 5 }); p.g.position.set(x, 0.3, -0.3); p.g.rotation.y = -x * 0.3; return p; });
+    const lights = [S.hemi.intensity, S.sun.intensity], dim = (k) => { S.hemi.intensity = lights[0] * k; S.sun.intensity = lights[1] * k; };
+    cleanup = () => { dim(1); framing = null; };
+    const add = (geo, mat, x = 0, y = 0, z = 0, parent = g) => { const mm = new THREE.Mesh(geo, mat); mm.position.set(x, y, z); parent.add(mm); return mm; };
+    const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.4, ...o }), flat = (o) => new THREE.MeshBasicMaterial(o), glowing = (color, opacity) => flat({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const canvasTex = (w, h, paint) => { const c = document.createElement("canvas"); c.width = w; c.height = h; paint(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t; };
+    const gold = std(0xffcf45, { metalness: 0.65, roughness: 0.22, emissive: 0x5a3c00 });
+    /* the hall: a dark drum with a band of lettering and columns of light, so the night is all ours */
+    const wall = canvasTex(2048, 512, (x, w, h) => {
+      const k = x.createLinearGradient(0, 0, 0, h); k.addColorStop(0, "#02040f"); k.addColorStop(0.65, "#0c1650"); k.addColorStop(1, "#1b2a7a"); x.fillStyle = k; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 32; i++) { x.fillStyle = i % 4 ? "rgba(110,160,255,.20)" : "rgba(255,210,63,.45)"; x.fillRect(i * 64 + 30, 120, 4, 392); }
+      x.fillStyle = "#ffd23f"; x.font = "900 italic 54px system-ui"; x.textAlign = "center"; for (let i = 0; i < 3; i++) x.fillText(T("★ GOLAZO GLOBAL CUP ★", "★ COPA GOLAZO GLOBAL ★"), (i + 0.5) * (w / 3), 372, w / 3 - 30);
+    });
+    wall.wrapS = THREE.RepeatWrapping; wall.repeat.x = -1; /* seen from inside, so flip it back to read */
+    add(new THREE.CylinderGeometry(17, 17, 26, 64, 1, true), flat({ map: wall, side: THREE.BackSide, fog: false }), 0, 11, 0);
+    add(new THREE.CircleGeometry(17, 64), std(0x070b1f, { roughness: 0.25, metalness: 0.35 }), 0, 0.03).rotation.x = -Math.PI / 2;
+    add(new THREE.CylinderGeometry(4.6, 5, 0.34, 56), std(0x131a3c, { metalness: 0.4 }), 0, 0.17);
+    const rings = [4.62, 6.4, 9, 12].map((r, i) => { const t = add(new THREE.TorusGeometry(r, i ? 0.045 : 0.09, 8, 120), glowing(i % 2 ? 0x4f8cff : 0xffd23f, 0.85), 0, i ? 0.06 : 0.36); t.rotation.x = Math.PI / 2; return t; });
+    const beams = [...Array(8)].map((_, i) => { const geo = new THREE.ConeGeometry(1.5, 18, 20, 1, true); geo.translate(0, -9, 0); const a = (i / 8) * Math.PI * 2; return add(geo, glowing(i % 2 ? 0x7fb4ff : 0xffe2a0, 0.09), Math.sin(a) * 10, 16, Math.cos(a) * 10); });
+    /* gold dust in the air */
+    const N = 260, dust = new Float32Array(N * 3); for (let i = 0; i < N; i++) dust.set([(Math.random() - 0.5) * 18, Math.random() * 9, (Math.random() - 0.5) * 16], i * 3);
+    const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new THREE.BufferAttribute(dust, 3));
+    const motes = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffd98a, size: 0.06, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); motes.frustumCulled = false; g.add(motes);
+    /* the cup itself, turning at the back of the stage */
+    const trophy = new THREE.Group(); trophy.position.set(0, 0.3, -3.1); g.add(trophy);
+    add(new THREE.CylinderGeometry(0.62, 0.78, 1.3, 32), std(0x0c1230, { metalness: 0.5 }), 0, 0.65, 0, trophy);
+    add(new THREE.LatheGeometry([[0, 0], [0.45, 0], [0.45, 0.12], [0.16, 0.24], [0.11, 0.62], [0.2, 0.74], [0.5, 1.0], [0.62, 1.45], [0.66, 1.52], [0.56, 1.52]].map(([x, y]) => new THREE.Vector2(x, y)), 40), gold, 0, 1.3, 0, trophy);
+    for (const s of [-1, 1]) add(new THREE.TorusGeometry(0.3, 0.05, 10, 28, Math.PI * 1.25), gold, s * 0.66, 2.55, 0, trophy).rotation.z = s > 0 ? -Math.PI * 0.62 : Math.PI * 0.37;
+    add(new THREE.IcosahedronGeometry(0.34, 1), std(0xffdf75, { metalness: 0.6, roughness: 0.3, emissive: 0x6a4800, flatShading: true }), 0, 3.14, 0, trophy);
+    /* the glass bowl and its balls */
+    add(new THREE.CylinderGeometry(0.5, 0.72, 0.95, 28), gold, 0, 0.8, 0.4);
+    add(new THREE.SphereGeometry(0.82, 36, 24, 0, Math.PI * 2, Math.PI * 0.24, Math.PI * 0.76), std(0xbfe6ff, { transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.3, side: THREE.DoubleSide }), 0, 1.88, 0.4);
+    add(new THREE.TorusGeometry(0.57, 0.04, 10, 48), gold, 0, 2.48, 0.4).rotation.x = Math.PI / 2;
+    const balls = [...Array(18)].map((_, i) => add(new THREE.SphereGeometry(0.17, 18, 12), std([0xffd23f, 0xff5a7a, 0x5ad1ff, 0xffffff][i % 4], { roughness: 0.2, emissive: [0x3a2c00, 0x3a0a14, 0x08303f, 0x222222][i % 4] }), 0, 1.6, 0.4));
+    const hosts = [-2.3, 2.3].map((x, i) => { const p = make({ kit: "#eef1fb", trim: "#ffd23f", shorts: "#1b2550", look: i ? "med" : "mix", name: "DRAW", num: "", seed: 3 + i * 5 }); p.g.position.set(x, 0.34, -0.5); p.g.rotation.y = -x * 0.16; return p; });
     extras = hosts;
-    const card = document.createElement("canvas"); card.width = 512; card.height = 320;
-    const c = card.getContext("2d"); c.fillStyle = "#fff8e6"; c.fillRect(0, 0, 512, 320); { const p = W.flagPic(rival.id), k = Math.min(260 / p.naturalWidth, 160 / p.naturalHeight) || 0; if (k) { const fw = p.naturalWidth * k, fh = p.naturalHeight * k; c.drawImage(p, 256 - fw / 2, 108 - fh / 2, fw, fh); c.strokeStyle = "#c9c2ac"; c.strokeRect(256 - fw / 2, 108 - fh / 2, fw, fh); } } c.fillStyle = "#14182a"; c.font = "900 58px system-ui"; c.textAlign = "center"; c.fillText(nm(rival), 256, 262, 480);
-    const paper = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(card), depthTest: false })); paper.visible = false; paper.renderOrder = 12; g.add(paper);
-    cut([6, 4, 9], [0, 1.6, 0]); hud.hidden = true;
-    const spin = { on: true }; task(() => { if (!spin.on) { return true; } balls.forEach((b, i) => { if (b.userData.out) return; const a = now * 2.4 + i * 1.9; b.position.set(Math.cos(a) * 0.45 * ((i % 3) / 3 + 0.4), 1.45 + Math.abs(Math.sin(now * 3 + i)) * 0.55, Math.sin(a) * 0.4); }); });
-    banner(T("THE DRAW", "EL SORTEO"), M.ROUNDS[cup.round][G.lang], 3); cheer(0.7);
-    tune("draw");
-    await anim(2.6, (f) => shot([6 - f * 6, 4 - f * 1.6, 9 - f * 3.5], [0, 1.6, 0], 2));
-    const h = hosts[1];
-    await anim(1.1, (f) => { h.limbs.L.sh.rotation.set(-f * 2.1, 0, -0.2 - f * 0.4); h.limbs.L.el.rotation.x = -f * 0.5; });
-    const win = balls[0]; win.userData.out = true; const from = win.position.clone();
-    await anim(1.2, (f) => { win.position.set(lerp(from.x, 0, f), lerp(from.y, 2.9, f), lerp(from.z, 0.8, f)); win.scale.setScalar(1 + f); });
-    tune("reveal"); win.visible = false; paper.visible = true; cheer(1.5); W.confetti(0, 0, [rival.kit, "#ffd23f", "#ffffff"]);
-    await anim(0.8, (f) => { paper.position.set(0, lerp(2.9, 2.55, f), lerp(0.8, 2.2, f)); paper.scale.set(1.5 * f + 0.1, 0.94 * f + 0.06, 1); shot([0, 2.6, 6.4], [0, 2.2, 0], 3); });
-    await wait(1.4);
-    const rows = []; for (let i = 0; i < cup.alive.length; i += 2) { const a = M.team(cup.alive[i]), b = M.team(cup.alive[i + 1]); rows.push(`<div class="${i ? "" : "me"}">${flag(a)} ${a.id} <em>v</em> ${b.id} ${flag(b)}</div>`); }
-    await press(`<h3>${M.ROUNDS[cup.round][G.lang]}</h3>${kitPicker()}<div class="gz-ties">${rows.join("")}</div><button type="button" class="gz-go" data-v="go">▶ ${T("Play the match", "Jugar el partido")}</button>`);
-    spin.on = false; scene.remove(g); extras = []; hosts.forEach((p) => p.remove()); paper.visible = false;
+    const glowTex = canvasTex(128, 128, (x) => { const k = x.createRadialGradient(64, 64, 2, 64, 64, 64); k.addColorStop(0, "rgba(255,255,255,1)"); k.addColorStop(0.25, "rgba(255,225,130,.7)"); k.addColorStop(1, "rgba(255,200,60,0)"); x.fillStyle = k; x.fillRect(0, 0, 128, 128); });
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); halo.visible = false; halo.renderOrder = 10; g.add(halo);
+    /* the rival's card: a gold-edged slab that spins out of the light */
+    const face_ = canvasTex(640, 440, (x, w, h) => {
+      const k = x.createLinearGradient(0, 0, w, h); k.addColorStop(0, "#fffdf4"); k.addColorStop(1, "#f1e2b4"); x.fillStyle = k; x.fillRect(0, 0, w, h); x.strokeStyle = "#c99a1e"; x.lineWidth = 18; x.strokeRect(9, 9, w - 18, h - 18);
+      const p = W.flagPic(rival.id), s = Math.min(420 / p.naturalWidth, 250 / p.naturalHeight) || 0; if (s) { const fw = p.naturalWidth * s, fh = p.naturalHeight * s; x.drawImage(p, 320 - fw / 2, 178 - fh / 2, fw, fh); x.lineWidth = 2; x.strokeStyle = "#b9ae8c"; x.strokeRect(320 - fw / 2, 178 - fh / 2, fw, fh); }
+      x.fillStyle = "#101630"; x.font = "900 72px system-ui"; x.textAlign = "center"; x.fillText(nm(rival).toUpperCase(), 320, 385, 590);
+    });
+    const slab = new THREE.Group(); slab.visible = false; g.add(slab);
+    add(new THREE.BoxGeometry(2.56, 1.76, 0.1), gold, 0, 0, 0, slab); add(new THREE.PlaneGeometry(2.46, 1.69), flat({ map: face_ }), 0, 0, 0.056, slab); add(new THREE.PlaneGeometry(2.46, 1.69), flat({ map: face_ }), 0, 0, -0.056, slab).rotation.y = Math.PI;
+
+    let spin = 1, turn = 0, skip = false; const mine = era;
+    task((dt) => {
+      if (stage !== g) return true; turn += dt * spin;
+      balls.forEach((b, i) => { if (b.userData.out) return; const a = turn * 2.4 + i * 1.9, r = 0.52 * ((i % 4) / 4 + 0.3); b.position.set(Math.cos(a) * r, 1.6 + Math.abs(Math.sin(turn * 3 + i * 0.7)) * 0.55, 0.4 + Math.sin(a) * r); });
+      beams.forEach((b, i) => { b.rotation.z = Math.sin(now * 0.8 + i * 1.3) * 0.55; b.rotation.x = Math.cos(now * 0.6 + i) * 0.45; });
+      trophy.rotation.y += dt * 0.5; wall.offset.x += dt * 0.006;
+      rings.forEach((r, i) => (r.material.opacity = 0.55 + 0.3 * Math.sin(now * 3 - i * 0.9)));
+      for (let i = 0; i < N; i++) dust[i * 3 + 1] = (dust[i * 3 + 1] + dt * (0.2 + (i % 5) * 0.06)) % 9; dustGeo.attributes.position.needsUpdate = true;
+    });
+    /* a timed moment of the show; "skip" runs straight to the end of each */
+    const beat = (sec, fn) => new Promise((res) => { let t = 0; task((dt) => { t += dt; const f = skip ? 1 : Math.min(1, t / sec); fn && fn(f, dt, t); if (f >= 1) res(); return f >= 1; }); });
+    const ease = (f) => f * f * (3 - 2 * f);
+    hud.hidden = true;
+    const ties = []; for (let i = 0; i < cup.alive.length; i += 2) ties.push([M.team(cup.alive[i]), M.team(cup.alive[i + 1])]);
+    const tie = ([a, b], cls = "") => `<div class="${cls}">${flag(a)}<b>${a.id}</b><em>v</em><b>${b.id}</b>${flag(b)}</div>`;
+    ui.innerHTML = `<div class="gz-board"></div><button type="button" class="gz-skip">${T("Skip", "Saltar")} ▶</button>`;
+    const sheet = ui.querySelector(".gz-board"); ui.querySelector(".gz-skip").onclick = () => (skip = true);
+    framing = S.aspect < 1.3 ? { x: 0, y: -S.h * 0.08 } : null;
+    /* 1. swoop down into the hall, past the cup */
+    cut([-9, 8.5, 9], [0, 2.6, -3]); banner(final ? T("THE FINAL", "LA FINAL") : T("THE DRAW", "EL SORTEO"), M.ROUNDS[cup.round][G.lang], 2.6); tune("draw"); cheer(0.7); say(react("drawOpen"));
+    await beat(3, (f) => { const e = ease(f); shot([lerp(-9, 0, e), lerp(8.5, 2.9, e), lerp(9, 8.2, e)], [0, lerp(2.6, 1.8, e), lerp(-3, 0, e)], 4); });
+    /* 2. the other ties come out, quicker and quicker */
+    for (let i = 1; i < ties.length && mine === era; i++) {
+      if (!skip) { sheet.insertAdjacentHTML("beforeend", tie(ties[i])); tone(520 + i * 60, 0.14, 0.14, "triangle"); tone(1040 + i * 120, 0.1, 0.06, "sine", 0.05); }
+      await beat(Math.max(0.28, 0.62 - i * 0.05), (f) => shot([Math.sin(i * 0.9) * 1.2, 2.9, 8], [0, 1.8, 0], 2));
+    }
+    /* 3. the lights drop. Only your name is left */
+    sheet.classList.add("out"); if (!skip) banner(T("Your rival…", "Tu rival…"), "", 3.2);
+    let beatAt = 0.05, roll = 0;
+    await beat(3.4, (f, dt, t) => {
+      dim(1 - 0.6 * f); spin = 1 + f * 5; const e = ease(f);
+      shot([Math.sin(e * 1.4) * 1.1, lerp(2.9, 2.5, e), lerp(8, 4.6, e)], [0, 1.9, 0.4], 3);
+      if (!skip && t > beatAt) { beatAt = t + lerp(0.6, 0.22, f); tone(62, 0.16, 0.5, "sine", 0, 40); tone(55, 0.14, 0.35, "sine", 0.11, 36); }
+      if (!skip && f > 0.45 && t > roll) { roll = t + 0.055; tone(150 + Math.random() * 40, 0.05, 0.05 + f * 0.12, "triangle"); }
+      const h = hosts[1]; h.limbs.L.sh.rotation.set(-Math.min(1, f * 2) * 2.2, 0, -0.5); h.limbs.L.el.rotation.x = -Math.min(1, f * 2) * 0.5;
+    });
+    /* 4. one ball rises, shakes and bursts */
+    const win = balls[0]; win.userData.out = true; const from = win.position.clone(), top = new THREE.Vector3(0, 3.35, 1.1);
+    halo.visible = true; if (!skip) sound("ooh", 0.8);
+    await beat(1.7, (f) => {
+      const e = ease(f); win.position.lerpVectors(from, top, e); win.scale.setScalar(1 + e * 1.6);
+      if (f > 0.55) win.position.x += Math.sin(f * 90) * 0.05 * (f - 0.55) * 2;
+      halo.position.copy(win.position); halo.scale.setScalar(0.6 + e * 2.2 + Math.sin(f * 30) * 0.15); shot([0, lerp(2.5, 3, e), lerp(4.6, 5.6, e)], [0, lerp(1.9, 3, e), 0.8], 4);
+    });
+    if (mine !== era) return;
+    win.visible = false; slab.visible = true; halo.material.depthTest = true; halo.material.needsUpdate = true; /* the glow now sits behind the card */ dim(0.85); spin = 1; tune("reveal"); say(call("against", rival), react(level)); cheer(1.8); sound("ooh", 1);
+    W.confetti(0, 0, [rival.kit, rival.trim, "#ffd23f", "#ffffff"]);
+    banner(nm(rival).toUpperCase() + "!", { drawHard: T("A giant awaits", "Te espera un gigante"), drawEven: T("An even battle", "Duelo igualado"), drawEasy: T("A golden chance", "Gran oportunidad") }[level], 3, level === "drawHard" ? "bad" : "good");
+    const sparks = [...Array(90)].map(() => ({ m: add(new THREE.SphereGeometry(0.035, 6, 4), flat({ color: Math.random() < 0.5 ? 0xffd23f : 0xffffff }), top.x, top.y, top.z), v: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.35, Math.random() - 0.5).normalize().multiplyScalar(2 + Math.random() * 4) }));
+    await beat(1.5, (f, dt) => {
+      const e = 1 - Math.pow(1 - f, 3); slab.position.set(0, lerp(top.y, 3.05, e), lerp(top.z, 1.7, e)); slab.scale.setScalar(0.1 + 0.9 * e); slab.rotation.y = (1 - e) * Math.PI * 5;
+      halo.position.set(0, slab.position.y, slab.position.z - 0.4); halo.scale.setScalar(lerp(7, 4.2, f)); halo.material.opacity = lerp(1, 0.55, f);
+      for (const s of sparks) { s.v.y -= dt * 2.4; s.m.position.addScaledVector(s.v, dt); s.m.scale.setScalar(Math.max(0.01, 1 - f)); }
+      shot([0, 3, lerp(6.8, 7.4, e)], [0, 2.75, 1], 5);
+    });
+    sparks.forEach((s) => g.remove(s.m));
+    slab.scale.setScalar(1); slab.position.set(0, 3.05, 1.7); slab.rotation.y = 0;
+    task((dt) => { if (stage !== g) return true; slab.rotation.y = Math.sin(now * 1.3) * 0.22; slab.position.y = 3.05 + Math.sin(now * 2) * 0.05; });
+    await beat(1.6);
+    if (mine !== era) return;
+    /* 5. the matchup */
+    framing = S.aspect < 1.3 ? null : { x: S.w * 0.2, y: 0 }; dim(1); banner("");
+    const stars = (t) => "★".repeat(Math.max(1, Math.round((t.rating - 40) / 11)));
+    await press(`<p class="gz-kicker">${M.ROUNDS[cup.round][G.lang]}</p><div class="gz-vs"><div>${flag(you)}<b>${nm(you)}</b><small>${stars(you)}</small></div><em>VS</em><div>${flag(rival)}<b>${nm(rival)}</b><small>${stars(rival)}</small></div></div>${kitPicker()}${ties.length > 1 ? `<div class="gz-ties">${ties.slice(1).map((t) => tie(t)).join("")}</div>` : ""}<button type="button" class="gz-go" data-v="go">▶ ${T("Play the match", "Jugar el partido")}</button>`);
+    cleanup(); cleanup = null; scene.remove(g); extras = []; hosts.forEach((p) => p.remove()); stage = null;
   }
 
   /* ---------- menus ---------- */
