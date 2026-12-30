@@ -45,3 +45,18 @@
   .pk-bar{padding:4px}.pk-bar .pk-btn{min-height:40px;font-size:.8rem}
   .cc-side{flex-direction:row}
 }
+
+/* mission card and growth log */
+.cc-card{max-height:92%;overflow:auto}
+.cc-card p{margin:8px 0;font-size:15px}
+.cc-card .cc-purse{color:var(--sig);font-weight:800}
+.cc-log{position:absolute;left:6px;right:6px;top:40px;z-index:8;pointer-events:none;display:flex;justify-content:center}
+.cc-log[hidden]{display:none}
+.cc-log table{width:100%;max-width:430px;border-collapse:collapse;background:rgba(6,24,30,.93);border:2px solid var(--sig);border-radius:10px;color:#fff;font:700 12px/1.2 system-ui;font-variant-numeric:tabular-nums}
+.cc-log caption{background:rgba(6,24,30,.93);color:var(--sig);font:700 11px system-ui;padding:3px}
+.cc-log th,.cc-log td{text-align:center;padding:3px 2px;border-top:1px solid rgba(255,255,255,.14)}
+.cc-log th:first-child{text-align:left;padding-left:6px;white-space:nowrap}
+.cc-log td b{display:block;font-size:15px}
+.cc-log td small{color:#7be0a0;font-size:11px}
+.cc-log tr.r0 th{color:#ff9ac8}.cc-log tr.r1 th{color:#7ad6ff}
+.cc-log td.g{color:var(--sig);font-size:15px;outline:2px dashed var(--sig);outline-offset:-3px}

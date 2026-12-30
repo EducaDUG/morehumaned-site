@@ -41,14 +41,19 @@ function boot() {
 
   /* one instruction at a time, kept as a function so the language can change in mid-air */
   let guideFn = null, readFn = null, barFn = null;
-  const SS = window.speechSynthesis;
+  /* narration in Diego's own recorded voice (audio/, made by tools/record-voice.py). No device voice. */
+  const clips = { en: {}, es: {} }, voice = new Audio(); let wanted = "";
+  const spoken = (t) => t.replace(/[●▲]/g, "").replace(/\s+/g, " ").trim();
+  fetch("audio/captions.json").then((r) => r.json()).then((j) => { for (const l in j) for (const k in j[l]) clips[l][j[l][k]] = `audio/${l}-${k}.mp3`; if (wanted) say(wanted); }).catch(() => {});
+  let queue = [];
+  const hush = () => { wanted = ""; queue = []; voice.pause(); music.duck && music.duck(false); };
+  const step = () => { const src = queue.shift(); if (!src) return music.duck && music.duck(false); voice.src = src; voice.play().then(() => music.duck && music.duck(true)).catch(() => {}); };
+  voice.onended = voice.onerror = () => step();
   function say(text) {
-    if (!SS || !G.sfx.isOn() || !text) return; SS.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/[●▲]/g, "")); u.lang = G.lang === "es" ? "es-ES" : "en-GB"; u.rate = 0.96;
-    const vs = SS.getVoices().filter((v) => v.lang.toLowerCase().startsWith(G.lang)); if (vs.length) u.voice = vs.find((v) => /natural|online|google/i.test(v.name)) || vs[0];
-    u.onstart = () => music.duck && music.duck(true); u.onend = u.onerror = () => music.duck && music.duck(false); SS.speak(u);
+    hush(); if (!G.sfx.isOn() || !text) return; wanted = text;
+    queue = [].concat(text).map((t) => clips[G.lang][spoken(t)]).filter(Boolean); step();
   }
-  G.sfx.onChange((on) => !on && SS && SS.cancel());
+  G.sfx.onChange((on) => !on && hush());
   function tell(fn, speak = true) { guideFn = fn; line.textContent = fn ? fn() : ""; guide.hidden = !fn; if (fn && speak) say(fn()); }
   hear.onclick = () => guideFn && say(guideFn());
   function bar(fn) {
@@ -79,14 +84,14 @@ function boot() {
   }
   function infoCard(title, body) {
     card && card.remove(); card = el("cc-card", `<h3>${title}</h3><p>${body}</p><button type="button" class="pk-btn">OK</button>`); say(body);
-    card.querySelector("button").onclick = () => { card.remove(); card = null; SS && SS.cancel(); };
+    card.querySelector("button").onclick = () => { card.remove(); card = null; hush(); };
   }
   let here = 0;
   const paintPlace = () => { place.textContent = `Pip · ${L(...NURSERY[here])}`; bSpeed.textContent = L(SPEEDS[speed][1], SPEEDS[speed][2]); bSpeed.setAttribute("aria-label", L("Flying speed: ", "Velocidad de vuelo: ") + L(SPEEDS[speed][1], SPEEDS[speed][2])); bPause.setAttribute("aria-label", L("Pause", "Pausa")); hear.setAttribute("aria-label", L("Read it to me", "Léemelo")); };
   place.onclick = () => infoCard(`Pip · ${L(...NURSERY[here])}`, L("You are Pip, a sugar glider. Skin between your paws lets you glide from tree to tree. You carry seeds to the treetop nurseries above the clouds.", "Eres Pip, un petauro del azúcar. La piel entre tus patas te deja planear de árbol en árbol. Llevas semillas a los viveros sobre las nubes."));
   bSpeed.onclick = () => { speed = (speed + 1) % 3; localStorage.setItem("cc-speed", speed); paintPlace(); G.sfx.play("click"); };
   function setPause(on) {
-    if (paused === on || (on && mode === "menu")) return; paused = on; on && SS && SS.cancel();
+    if (paused === on || (on && mode === "menu")) return; paused = on; on && hush();
     pauseEl && pauseEl.remove(); pauseEl = null;
     if (on) { pauseEl = el("cc-pause", `<h2>${L("Paused", "En pausa")}</h2><button type="button" class="pk-btn">${L("Fly on", "Seguir")}</button><button type="button" class="pk-btn alt">${L("Flights", "Vuelos")}</button>`); const [a, b] = pauseEl.querySelectorAll("button"); a.onclick = () => setPause(false); b.onclick = () => { setPause(false); menu(); }; }
   }
@@ -94,7 +99,7 @@ function boot() {
   /* switching language while paused redraws the pause card */
   document.addEventListener("click", () => setTimeout(() => { if (paused) { setPause(false); setPause(true); } }));
   document.addEventListener("visibilitychange", () => document.hidden && setPause(true));
-  G.onLang = () => { paintPlace(); tell(guideFn, false); bar(barFn); readHtml = ""; paintReads(); tags.forEach((t) => (t.d.textContent = t.fn())); card && (card.remove(), (card = null)); SS && SS.cancel(); if (mode === "menu") menu(); else if (guideFn) say(guideFn()); };
+  G.onLang = () => { paintPlace(); tell(guideFn, false); bar(barFn); readHtml = ""; paintReads(); tags.forEach((t) => (t.d.textContent = t.fn())); card && (card.remove(), (card = null)); hush(); paintLog(); if (mode === "menu") menu(); else if (briefing >= 0) brief(briefing); else if (guideFn) say(guideFn()); };
   const hud = (on) => { top.hidden = side.hidden = !on; if (!on) { guide.hidden = true; G.bar.hidden = true; dials.hidden = true; } };
 
   /* ---------- flying ---------- */
@@ -112,12 +117,23 @@ function boot() {
     const bits = []; for (let i = 0; i < 34; i++) { const l = add(g, "low", W.M(i % 2 ? 0xc8e85a : 0xffd45a, { emissive: 0x8a7a10 }), 0.3, 0.07, 0.18); l.castShadow = false; bits.push(l); }
     return { x, z, tick: (t) => bits.forEach((l, i) => { const a = t * 2.4 + i * 0.9, r = 1.5 + (i % 5) * 0.35; l.position.set(Math.cos(a) * r, ((t * 5 + i * 0.73) % 24), Math.sin(a) * r); l.rotation.set(a, a * 2, 0); }) };
   }
+  /* sun drops: a trail to chase, with a combo and a running total */
+  let drops = [], combo = 0, haul = 0, purse = +localStorage.getItem("cc-drops") || 0;
+  const bank = (n) => { purse += n; localStorage.setItem("cc-drops", purse); };
+  function trail(from, to, y) {
+    const n = Math.max(0, Math.floor((from - to - 14) / 4));
+    for (let i = 0; i < n; i++) { const x = Math.sin(i * 0.55) * 3.6, h = y + Math.sin(i * 0.31) * 1.8, z = from - 10 - i * 4; const g = group(flightGroup, x, h, z); W.glow(g, 0xffd23f, 1.5, 0, 0, 0, 0.7); add(g, "ball", W.M(0xffe27a, { emissive: 0xffb000, emissiveIntensity: 0.9 }), 0.24, 0.34, 0.24).castShadow = false; drops.push({ g, x, y: h, z, done: false }); }
+  }
+  function dropTick(t) {
+    for (const d of drops) { if (d.done) continue; d.g.rotation.y = t * 3 + d.z; if (P.z < d.z) { d.done = true; if (Math.hypot(P.x - d.x, P.y - d.y) < 1.7) { combo++; const v = Math.min(5, 1 + Math.floor(combo / 4)); haul += v; bank(v); d.g.visible = false; G.sfx.play(combo % 4 === 0 ? "levelup" : "pickup"); } else combo = 0; } }
+  }
   function glide(o) {
     station = null; orbit = null; mode = "glide"; pip.g.rotation.y = 0; pip.g.visible = true; clearTags(); bar(null); dials.hidden = true; bSpeed.hidden = false;
     Object.assign(P, { x: 0, y: o.y || 12, z: o.from, tx: 0, ty: o.y || 12, vx: 0, vy: 0 });
     camPos.set(0, P.y + 2.4, P.z + 7); camLook.set(0, P.y, P.z - 8);
-    run = { got: 0, gusts: false, thermals: [], rings: [], step: 0, landing: null, hold: false, ...o };
-    readouts(() => !run ? [] : [`${L("Height above the mist", "Altura sobre la niebla")} ${Math.round(P.y * 1.5)} m`, `${L("Speed", "Velocidad")} ${run.hold ? 0 : Math.round(SPEEDS[speed][0] * 2.6)} km/h`].slice(run.extra ? 2 : 0).concat(run.extra ? run.extra() : []));
+    drops = []; combo = 0; haul = 0; run = { got: 0, gusts: false, thermals: [], rings: [], step: 0, landing: null, hold: false, ...o };
+    readouts(() => !run ? [] : [`${L("Height above the mist", "Altura sobre la niebla")} ${Math.round(P.y * 1.5)} m`, `${L("Speed", "Velocidad")} ${run.hold ? 0 : Math.round(SPEEDS[speed][0] * 2.6)} km/h`].slice(run.extra ? 2 : 0).concat(run.extra ? run.extra() : [], drops.length ? [`✨ ${L("Sun drops", "Gotas de sol")} ${haul}${combo >= 4 ? ` · x${Math.min(5, 1 + Math.floor(combo / 4))}` : ""}`] : []));
+    if (o.drops !== false) trail(o.from, o.st !== undefined ? STATIONS[o.st] + 30 : o.from - 100, o.y || 12);
   }
   function land(then) {
     if (run.landing) return; run.landing = { t: 0, from: [P.x, P.y, P.z], then }; bar(null); tell(null); G.sfx.play("whoosh");
@@ -143,6 +159,7 @@ function boot() {
     pip.g.position.set(P.x, P.y, P.z);
     pip.pose(t, { bank: still ? 0 : clamp(-P.vx * 0.075, -0.6, 0.6), pitch: clamp(P.vy * 0.05, -0.45, 0.45), spread: 1 - clamp(-P.vy * 0.03, 0, 0.18) });
     for (const r of run.rings) if (!r.done && P.z < r.z) { r.done = true; const hit = Math.hypot(P.x - r.x, P.y - r.y) < r.r + 0.6; if (hit) { run.got++; G.sfx.play("pickup"); r.o.scale.setScalar(r.r * 1.6); r.h.material.opacity = 0.8; } r.pass && r.pass(hit); }
+    dropTick(t);
     for (const th of run.thermals) th.tick(t);
     run.tick && run.tick(t, dt);
     if (guideMoth.visible) { const next = run.rings.find((r) => !r.done); guideMoth.position.set(next ? next.x + Math.sin(t * 3) * 0.5 : Math.sin(t) * 3, next ? next.y + 0.3 : P.y + 1, Math.max(next ? next.z : P.z - 10, P.z - 14)); }
@@ -241,45 +258,49 @@ function boot() {
   const CM = 0.2, guessCm = [8, 8];
   const chipGuess = () => [`● ${L("ribbon", "cinta")} ${guessCm[0]} cm`, `▲ ${L("ribbon", "cinta")} ${guessCm[1]} cm`];
   const moveBar = (after, rest) => [...[0, 1].flatMap((i) => [-1, 1].map((d) => ({ t: `${i ? "▲" : "●"} ${d > 0 ? "+" : "−"}`, alt: true, on: () => { guessCm[i] = clamp(guessCm[i] + d, 1, 20); after(); } }))), ...rest];
+  /* the growth log: every height measured stays on screen */
+  const log = el("cc-log"); log.hidden = true; let logState = null;
+  const paintLog = () => {
+    log.hidden = !logState; if (!logState) return; const { day, guess } = logState;
+    const row = (name, v, i) => `<tr class="r${i}"><th>${name}</th>${M.DAYS.map((d, k) => (k < day ? `<td><b>${v[k]}</b>${k ? `<small>+${v[k] - v[k - 1]}</small>` : ""}</td>` : k === 5 && guess ? `<td class="g">${guessCm[i]}?</td>` : "<td>·</td>")).join("")}</tr>`;
+    log.innerHTML = `<table><caption>${L("Growth log: height in cm (+ gained since the last ring)", "Registro: altura en cm (+ lo ganado desde el aro anterior)")}</caption><tr><th>${L("Day", "Día")}</th>${M.DAYS.map((d) => `<th>${d}</th>`).join("")}</tr>${row(L("● light", "● luz"), M.LIGHT, 0)}${row(L("▲ dark", "▲ oscuro"), M.DARK, 1)}</table>`;
+  };
   function flight2() {
-    clearFlight(); clearProps(); guessCm[0] = guessCm[1] = 8; arrive(0);
-    const ribs = [];
-    const rigs = [-2.6, 2.6].map((x, i) => {
-      const g = onDeck(x, 0, 0); plant(g, { cm: 1, leaves: 2 });
-      add(g, "box", W.M(0xf4e2bc), 0.14, 20 * CM + 0.2, 0.14, -1.1, 0.86 + 10 * CM, 0); for (let k = 0; k <= 20; k += 5) { add(g, "box", W.M(0x6b4525), 0.4, 0.07, 0.18, -1.1, 0.86 + k * CM, 0); tag(at(x - 1.6, 0.86 + k * CM, 0), () => `${k} cm`, "tick"); }
-      const r = ribbon(g, i ? 0x46c8ff : 0xff7ab8, i); r.position.set(0, 0.86 + guessCm[i] * CM, 0.1); ribs.push(r);
-      if (i) { const lid = add(g, "cyl", W.M(0x2a2440, { transparent: true, opacity: 0.32 }), 1.25, 0.2, 1.25, 0, 5.4, 0); lid.castShadow = false; }
-      return g;
-    });
-    tag(at(-2.6, -0.3, 2), () => L("● daylight", "● con luz"), "seen"); tag(at(2.6, -0.3, 2), () => L("▲ kept dark", "▲ a oscuras"), "seen");
-    const paint = () => { ribs.forEach((r, i) => (r.position.y = DECK_Y * 0 + 0.86 + guessCm[i] * CM)); readouts(() => [L("Start: both 1 cm", "Inicio: ambas 1 cm"), ...chipGuess()]); };
-    station.drag = (e) => { const b = S.el.getBoundingClientRect(), i = e.clientX - b.left < b.width / 2 ? 0 : 1; ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(ndc, camera); const k = (station.z - ray.ray.origin.z) / ray.ray.direction.z, y = ray.ray.origin.y + ray.ray.direction.y * k; guessCm[i] = clamp(Math.round((y - DECK_Y - 0.86) / CM), 1, 20); paint(); };
-    tell(() => L("Predict: how tall will each tip be on day 11? Drag each ribbon.", "Predice: ¿qué altura tendrá cada punta el día 11? Arrastra las cintas."));
-    const b = () => moveBar(() => { paint(); G.sfx.play("tick"); }, [{ t: L("Fly the mornings", "Volar las mañanas"), glow: true, on: record }]);
-    paint(); bar(b);
+    clearFlight(); clearProps(); guessCm[0] = M.LIGHT[2]; guessCm[1] = M.DARK[2]; record();
   }
   function record() {
-    const first = guessCm.slice(); clearProps(); clearFlight(); let day = 0, revised = false;
-    const z0 = STATIONS[0] - 6, gap = 24, arches = M.DAYS.map((d, k) => ring(0, 13, z0 - 20 - k * gap, 6.4, 0xffc247));
-    const pods = [0, 1].map((i) => { const g = group(flightGroup); add(g, "cyl", W.M(0x6b4525), 1.1, 0.3, 1.1, 0, -0.15, 0); add(g, "ball", W.M(i ? 0x46c8ff : 0xff7ab8, { emissive: i ? 0x1a5a80 : 0x80204a }), 0.7, 0.5, 0.7, 0, -0.7, 0); const p = plant(g, { cm: 1, leaves: 2, pale: !!i }); const r = ribbon(g, i ? 0x46c8ff : 0xff7ab8, i); r.position.z = 0.2; g.scale.setScalar(0.95); return { g, p, r }; });
+    let day = 0, revised = false, held = null;
+    const z0 = STATIONS[0] - 6, gap = 21, arches = M.DAYS.map((d, k) => ring(0, 13, z0 - 24 - k * gap, 6.4, 0xffc247)); arches.forEach((r) => (r.h.material.opacity = 0.07));
+    const pods = [0, 1].map((i) => { const g = group(flightGroup); add(g, "cyl", W.M(0x6b4525), 1.1, 0.3, 1.1, 0, -0.15, 0); add(g, "ball", W.M(i ? 0x46c8ff : 0xff7ab8, { emissive: i ? 0x1a5a80 : 0x80204a }), 0.7, 0.5, 0.7, 0, -0.7, 0); const p = plant(g, { cm: 1, leaves: 2, pale: !!i }); const r = ribbon(g, i ? 0x46c8ff : 0xff7ab8, i); r.position.z = 0.2; r.visible = false; g.scale.setScalar(0.95); return { g, p, r }; });
     const show = () => pods.forEach((q, i) => (q.r.position.y = 0.86 + guessCm[i] * CM));
-    const now = () => (day ? [`${L("Day", "Día")} ${M.DAYS[day - 1]}`, `● ${L("light", "luz")} ${M.LIGHT[day - 1]} cm`, `▲ ${L("dark", "oscuro")} ${M.DARK[day - 1]} cm`] : [L("Day 0", "Día 0")]);
+    const dayPos = new THREE.Vector3(0, 17, arches[0].z);
+    const setLog = () => { logState = { day, guess: day >= 3 }; paintLog(); };
+    const keepGoing = (text) => { run.hold = false; bar(null); tell(text); };
+    const guessing = (text, onGo) => { run.hold = true; tell(text); bar(() => moveBar(() => { show(); setLog(); G.sfx.play("tick"); }, [{ t: L("Fly on", "Seguir"), glow: true, on: onGo }])); };
+    let dayTag = null;
     arches.forEach((a, k) => (a.pass = () => {
-      day = k + 1; G.sfx.play("pickup"); pods[0].p.set(M.LIGHT[k], 2 + k, false); pods[1].p.set(M.DARK[k], 2 + (k > 2 ? 1 : 0), true);
-      if (k === 2) { run.hold = true; tell(() => L("Day 5: new evidence. Move your ribbons if you wish, then fly on.", "Día 5: nueva prueba. Mueve tus cintas si quieres y sigue volando.")); const held = guessCm.slice(); bar(() => moveBar(() => { show(); readHtml = ""; paintReads(); }, [{ t: L("Fly on", "Seguir"), glow: true, on: () => { revised = guessCm[0] !== held[0] || guessCm[1] !== held[1]; if (revised) G.fact(["Changing your mind: good science", "Cambiar de idea: buena ciencia"], "revise"); run.hold = false; bar(null); tell(() => L("Keep gliding through the mornings.", "Sigue planeando por las mañanas.")); } }])); }
-      if (k === 5) tell(() => L("Day 11. Gains: light 10 cm, dark 18 cm. Land to compare your ribbons.", "Día 11. Crecimiento: luz 10 cm, oscuro 18 cm. Aterriza y compara tus cintas."));
+      day = k + 1; G.sfx.play("levelup"); sparkleAt(new THREE.Vector3(0, 13, a.z - 6), 0xffd27a, 24); pods[0].p.set(M.LIGHT[k], 2 + k, false); pods[1].p.set(M.DARK[k], 2 + (k > 2 ? 1 : 0), true); setLog();
+      if (k < 5) dayPos.z = arches[k + 1].z; else { dayTag.remove(); dayTag = null; }
+      if (dayTag) dayTag.set(() => L(`Ring: day ${M.DAYS[k + 1]}`, `Aro: día ${M.DAYS[k + 1]}`));
+      if (k === 0) tell(() => L("Day 1 is saved in the growth log. Fly to the next ring to measure day 3.", "El día 1 queda en el registro. Vuela al siguiente aro para medir el día 3."));
+      if (k === 1) tell(() => L("Day 3 is saved. Look at the plus numbers: how much did each seedling gain?", "Guardado el día 3. Mira los números con más: ¿cuánto ganó cada plántula?"));
+      if (k === 2) { pods.forEach((q) => (q.r.visible = true)); show(); guessing(() => L("Your turn to predict day 11. So far, light gains 2 cm per ring and dark gains 4 cm. Set both guesses.", "Te toca predecir el día 11. Hasta ahora, con luz gana 2 cm por aro y a oscuras 4 cm. Pon tus dos apuestas."), () => { held = guessCm.slice(); keepGoing(() => L("Guesses locked in. Fly on and see if the pattern holds.", "Apuestas guardadas. Sigue volando y mira si el patrón se cumple.")); }); }
+      if (k === 3) { const was = guessCm.slice(); guessing(() => L("Day 7 is in the log. Keep your guesses, or change them if the evidence says so.", "Ya está el día 7. Mantén tus apuestas o cámbialas si las pruebas lo piden."), () => { revised = guessCm[0] !== was[0] || guessCm[1] !== was[1]; if (revised) G.fact(["Changing your mind: good science", "Cambiar de idea: buena ciencia"], "revise"); keepGoing(() => L("Two rings to go. Is the dark seedling still growing as fast?", "Quedan dos aros. ¿La plántula a oscuras sigue creciendo igual de rápido?")); }); }
+      if (k === 5) { run.near = run.hold = true; bar(() => [{ t: L("Land", "Aterrizar"), glow: true, on: () => { run.hold = false; land(run.then); } }]); }
+      if (k === 5) tell(() => L("Day 11. The dark seedling slowed down: its stored food was running low. Land to see your score.", "Día 11. La plántula a oscuras frenó: se le acababa el alimento guardado. Aterriza y mira tu puntuación."));
     }));
-    glide({ from: z0, st: 1, y: 13, rings: arches, extra: () => [...now(), ...chipGuess()], tick: () => pods.forEach((q, i) => q.g.position.set((i ? 1 : -1) * (S.aspect < 1 ? 3 : 4.8), 10.2, P.z - 11)),
+    glide({ from: z0, st: 1, y: 13, rings: arches, drops: false, extra: () => [], tick: () => pods.forEach((q, i) => q.g.position.set((i ? 1 : -1) * (S.aspect < 1 ? 3 : 4.8), 8.6, P.z - 11)),
       then: () => {
-        const close = guessCm.filter((g, i) => Math.abs(g - [11, 19][i]) <= 2).length;
-        arrive(1); clearFlight();
-        const rigs = [[-2.6, 11, false, 6], [2.6, 19, true, 2]].map(([x, cm, pale, n], i) => { const g = onDeck(x, 0, 0); plant(g, { cm, pale, leaves: n }); ribbon(g, i ? 0x46c8ff : 0xff7ab8, i).position.set(0, 0.86 + guessCm[i] * CM, 0.2); });
-        tag(at(-2.6, -0.3, 2), () => L(`● 11 cm · ribbon ${guessCm[0]} cm`, `● 11 cm · cinta ${guessCm[0]} cm`), "seen"); tag(at(2.6, -0.3, 2), () => L(`▲ 19 cm · ribbon ${guessCm[1]} cm`, `▲ 19 cm · cinta ${guessCm[1]} cm`), "seen");
-        readouts(() => [L("Gain ● 10 cm", "Creció ● 10 cm"), L("Gain ▲ 18 cm", "Creció ▲ 18 cm")]);
+        const off = guessCm.map((g, i) => Math.abs(g - [11, 19][i])), points = off.reduce((a, d) => a + (d === 0 ? 100 : d <= 2 ? 60 : d <= 4 ? 30 : 0), 0), close = off.filter((d) => d <= 2).length;
+        logState = null; paintLog(); arrive(1); clearFlight(); if (points) { bank(points); sparkleAt(new THREE.Vector3(0, DECK_Y + 5, station.z), 0xffd27a, 40); }
+        [[-2.6, 11, false, 6], [2.6, 19, true, 2]].forEach(([x, cm, pale, n], i) => { const g = onDeck(x, 0, 0); plant(g, { cm, pale, leaves: n }); ribbon(g, i ? 0x46c8ff : 0xff7ab8, i).position.set(0, 0.86 + guessCm[i] * CM, 0.2); });
+        tag(at(-2.6, -0.3, 2), () => L(`● grew to 11 cm · you said ${guessCm[0]}`, `● llegó a 11 cm · dijiste ${guessCm[0]}`), "seen"); tag(at(2.6, -0.3, 2), () => L(`▲ grew to 19 cm · you said ${guessCm[1]}`, `▲ llegó a 19 cm · dijiste ${guessCm[1]}`), "seen");
+        readouts(() => [`★ ${L("Prediction score", "Puntos por predecir")} ${points}`]);
         tell(() => L("Where did the dark seedling get the material to stretch? Fly inside a seed.", "¿De dónde sacó la plántula a oscuras lo necesario para estirarse? Entra en una semilla."));
         bar(() => [{ t: L("Fly inside the seed", "Entrar en la semilla"), glow: true, on: () => seed(revised || close === 2) }]);
       } });
-    show(); tell(() => L("Glide through each golden morning to see the record grow.", "Planea por cada mañana dorada y mira crecer el registro."));
+    dayTag = tag(dayPos, () => L(`Ring: day ${M.DAYS[0]}`, `Aro: día ${M.DAYS[0]}`), "seen");
+    tell(() => L("Each golden ring is a morning. Fly through it to measure both bean seedlings.", "Cada aro dorado es una mañana. Crúzalo para medir las dos plántulas de judía."));
   }
   function seed(three) {
     clearProps(); pip.g.visible = false; const z = station.z;
@@ -517,10 +538,23 @@ function boot() {
   const NAMES = [["Follow the light", "Sigue la luz"], ["Race my prediction", "Corre mi predicción"], ["The singing garden", "El jardín que canta"], ["Twelve plants", "Doce plantas"], ["Find the overlap", "Busca el solapamiento"]];
   function start(i) {
     gen++; waits.length = 0; level = i; here = i; G.closeScreen(); orbit = null; card && card.remove(); card = null; W.dusk(false); hat.visible = false; pip.g.rotation.y = 0; stationRingCount = 0;
-    stations.forEach((s, k) => s.wake(G.stars(k) > 0 && k < i)); hud(true); paintPlace(); dials.hidden = true; G.fact([NAMES[i][0], NAMES[i][1]], "lv" + i + gen, 1); FLIGHTS[i]();
+    stations.forEach((s, k) => s.wake(G.stars(k) > 0 && k < i)); hud(true); paintPlace(); dials.hidden = true; logState = null; paintLog(); clearFlight(); clearProps(); tell(null); bar(null); mode = "brief"; run = null; station = null; brief(i);
+  }
+  const MISSIONS = [
+    () => [L("You are Pip, a sugar glider, carrying seeds to the nurseries above the clouds.", "Eres Pip, un petauro del azúcar, y llevas semillas a los viveros sobre las nubes."), L("Drag your finger to steer. Chase the sun drops: a long streak is worth more.", "Arrastra el dedo para dirigir. Persigue las gotas de sol: una buena racha vale más."), L("At the nursery, work out why one bean seedling grew so much taller than the other.", "En el vivero, descubre por qué una plántula de judía creció mucho más que la otra.")],
+    () => [L("Two bean seedlings are growing: one in daylight, one in the dark.", "Crecen dos plántulas de judía: una con luz y otra a oscuras."), L("Each golden ring is a morning, two days after the last. Fly through it to measure them.", "Cada aro dorado es una mañana, dos días después de la anterior. Crúzalo para medirlas."), L("After three rings, predict their height on day 11. The closer you are, the more points.", "Tras tres aros, predice su altura el día 11. Cuanto más te acerques, más puntos.")],
+    () => [L("A nursery keeper says music makes bean plants grow taller. Is it true?", "Una cuidadora dice que la música hace crecer más las judías. ¿Es verdad?"), L("Change only one thing between the two perches, grow them, and compare the heights.", "Cambia solo una cosa entre las dos ramas, deja crecer y compara las alturas.")],
+    () => [L("Does more lamp light give a bean plant more leaves? Twelve seeds will tell us.", "¿Más luz de lámpara da más hojas a una judía? Doce semillas nos lo dirán."), L("Deal the seeds into two groups by chance, grow them, then measure them.", "Reparte las semillas en dos grupos al azar, hazlas crecer y mídelas.")],
+    () => [L("The festival bridge needs an answer: which light schedule gave more leaves?", "El puente del festival necesita una respuesta: ¿qué horario de luz dio más hojas?"), L("Share out the leaves to find each average, then match plants that are alike.", "Reparte las hojas para hallar cada media y empareja las plantas que coinciden.")],
+  ];
+  let briefing = -1;
+  function brief(i) {
+    briefing = i; const lines = MISSIONS[i]();
+    card && card.remove(); card = el("cc-card", `<h3>${L(...NAMES[i])}</h3>${lines.map((t) => `<p>${t}</p>`).join("")}<p class="cc-purse">✨ ${purse}</p><button type="button" class="pk-btn">${L("Fly!", "¡A volar!")}</button>`);
+    say(lines); card.querySelector("button").onclick = () => { card.remove(); card = null; briefing = -1; hush(); G.sfx.play("whoosh"); G.fact([NAMES[i][0], NAMES[i][1]], "lv" + i + gen, 1); FLIGHTS[i](); };
   }
   function menu() {
-    gen++; waits.length = 0; mode = "menu"; run = null; station = null; orbit = null; clearProps(); clearFlight(); hud(false); clearTags(); guideFn = null; guideMoth.visible = false; W.dusk(false); pip.g.visible = true; pip.g.rotation.y = 0;
+    gen++; waits.length = 0; briefing = -1; logState = null; paintLog(); mode = "menu"; run = null; station = null; orbit = null; clearProps(); clearFlight(); hud(false); clearTags(); guideFn = null; guideMoth.visible = false; W.dusk(false); pip.g.visible = true; pip.g.rotation.y = 0;
     stations.forEach((s, k) => s.wake(G.stars(k) > 0)); P.x = 0; P.y = 13; P.z = 0; camPos.set(0, 15.4, 7); camLook.set(0, 13, -8);
     G.menu(start, { en: "Glide between giant trees as Pip, a seed courier, and find out which bean plants thrive above the clouds. Simulated classroom data.", es: "Planea entre árboles gigantes como Pip, mensajero de semillas, y descubre qué judías prosperan sobre las nubes. Datos simulados." });
   }
