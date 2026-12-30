@@ -60,7 +60,7 @@ export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30,
     const moon = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 14), new THREE.MeshBasicMaterial({ color: 0xf2f0dc, fog: false })); moon.position.set(-190, 210, -380); grp.add(moon);
   }
   /* ruined temple columns around a night scene */
-  if (K.ruins) place(inner + 8, 70, 16, (x, z, i) => { const h = 6 + R() * 9, c = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, h, 8), std(0x8a80a8)); c.position.set(x, y + h / 2, z); c.rotation.z = (R() - 0.5) * 0.12; grp.add(c); const cap = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.8, 3.2), std(0x9a90b8)); cap.position.set(x, y + h + 0.3, z); grp.add(cap); });
+  if (K.ruins && !travel) place(inner + 8, 70, 16, (x, z, i) => { const h = 6 + R() * 9, c = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, h, 8), std(0x8a80a8)); c.position.set(x, y + h / 2, z); c.rotation.z = (R() - 0.5) * 0.12; grp.add(c); const cap = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.8, 3.2), std(0x9a90b8)); cap.position.set(x, y + h + 0.3, z); grp.add(cap); });
   /* villages, balloons, boats, lanterns and wildlife around the edge */
   const charm = travel ? () => {} : decorate(THREE, grp, kind, { inner, y, rand: R });
   /* drifting red cells and spores inside the body */

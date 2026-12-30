@@ -12,7 +12,7 @@ export function plazaWorld(S) {
   const g = mesh(new T.PlaneGeometry(52, 52), new T.MeshStandardMaterial({ map: floor, roughness: 0.95 }), 0, 0.02, 0); g.rotation.x = -Math.PI / 2; g.castShadow = false;
 
   /* the four arcaded sides */
-  const stone = M(0xe3ad63, { roughness: 0.9 }), trim = M(0xf2cc88, { roughness: 0.9 }), shade = M(0x6a4426, { roughness: 1 }), iron = M(0x2a2420, { metalness: 0.5 }), leaf = M(0x3f8a46), bloom = M(0xe0343c, { emissive: 0x500808 });
+  const stone = M(0xe3ad63, { roughness: 0.9 }), trim = M(0xf2cc88, { roughness: 0.9 }), shade = M(0x6a4426, { roughness: 1 }), iron = M(0x2a2420, { metalness: 0.5 }), leaf = M(0x3f8a46), bloom = M(0xe0343c);
   const pane = lit(0x35506a);
   const facade = (z, ry, town) => {
     const f = new T.Group(); f.rotation.y = ry; root.add(f);
@@ -53,7 +53,7 @@ export function plazaWorld(S) {
   for (const [x, z] of [[-7, -19], [7, -19], [-19, 3], [19, 6]]) { mesh(new T.CylinderGeometry(0.9, 0.7, 1, 14), M(0xb8683a), x, 0.5, z); mesh(new T.IcosahedronGeometry(1.1, 1), leaf, x, 1.7, z); for (let k = 0; k < 10; k++) mesh(new T.SphereGeometry(0.16, 8, 6), bloom, x + Math.sin(k * 2.4) * 0.9, 1.6 + (k % 3) * 0.35, z + Math.cos(k * 2.4) * 0.9); }
 
   /* pigeons that hop about */
-  const birds = Array.from({ length: 16 }, (_, i) => { const b = new T.Group(); b.position.set(Math.sin(i * 3.7) * 9 + (i % 3), 0, Math.cos(i * 2.3) * 9); root.add(b); const body = mesh(new T.SphereGeometry(0.22, 10, 8), M(i % 4 ? 0x8a8a9a : 0xd8d0c8), 0, 0.28, 0, b); body.scale.z = 1.5; const head = mesh(new T.SphereGeometry(0.11, 8, 6), M(0x4a5a70), 0, 0.52, 0.26, b); mesh(new T.ConeGeometry(0.04, 0.12, 6), M(0xe0a040), 0, 0.5, 0.4, b).rotation.x = Math.PI / 2; b.userData = { head, ph: i * 1.3, home: b.position.clone() }; return b; });
+  const birds = Array.from({ length: 16 }, (_, i) => { const b = new T.Group(); b.position.set(Math.sin(i * 3.7) * 9 + (i % 3), 0, Math.cos(i * 2.3) * 9); root.add(b); const body = mesh(new T.SphereGeometry(0.22, 10, 8), M(i % 4 ? 0x8a8a9a : 0xd8d0c8), 0, 0.28, 0, b); body.scale.z = 1.5; const head = mesh(new T.SphereGeometry(0.11, 8, 6), M(0x4a5a70), 0, 0.52, 0.26, b); head.userData.keep = true; mesh(new T.ConeGeometry(0.04, 0.12, 6), M(0xe0a040), 0, 0.5, 0.4, b).rotation.x = Math.PI / 2; b.userData = { head, ph: i * 1.3, home: b.position.clone() }; return b; });
 
   /* a townsperson: legs that swing, arms that wave, a face */
   function person({ skin, top, legs, hair, h = 1, hat, female, twin }) {
@@ -72,7 +72,7 @@ export function plazaWorld(S) {
       return { leg, arm, head };
     };
     const parts = twin ? [one(-0.65), one(0.65)] : [one(0)];
-    whole.scale.setScalar(h); whole.userData.pose = (t, walk, wave) => parts.forEach((q, i) => { const s = walk ? Math.sin(t * 9) * 0.6 : 0; q.leg[0].rotation.x = s; q.leg[1].rotation.x = -s; q.arm[0].rotation.x = -s * 0.8; q.arm[1].rotation.x = wave ? 0 : s * 0.8; q.arm[1].rotation.z = wave ? 2.5 + Math.sin(t * 8) * 0.3 : 0.18; q.head.rotation.z = Math.sin(t * 1.3 + i) * 0.05; });
+    whole.scale.setScalar(h); whole.userData.parts = parts; whole.userData.pose = (t, walk, wave) => parts.forEach((q, i) => { const s = walk ? Math.sin(t * 9) * 0.6 : 0; q.leg[0].rotation.x = s; q.leg[1].rotation.x = -s; q.arm[0].rotation.x = -s * 0.8; q.arm[1].rotation.x = wave ? 0 : s * 0.8; q.arm[1].rotation.z = wave ? 2.5 + Math.sin(t * 8) * 0.3 : 0.18; q.head.rotation.z = Math.sin(t * 1.3 + i) * 0.05; });
     return whole;
   }
 
