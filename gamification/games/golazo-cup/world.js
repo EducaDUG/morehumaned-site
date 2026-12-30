@@ -226,15 +226,16 @@ export function makePlayers(S) {
     const ys = pat[0] === "h" ? [0.18, 0.31, 0.44, 0.55] : [0.47, 0.43, 0.39], h = pat[0] === "h" ? 0.055 : 0.04;
     return ys.map((y, i) => [shell(girth(y + h / 2), girth(y - h / 2), h), 0, y, 0, pat[0] === "h" ? pat[1] : pat[1 + i], [1, 1, 0.68]]);
   };
-  function make({ kit, trim, shorts, socks = kit, pat = null, look = "mix", name = "", num = "", seed = 0, keeper = false }) {
-    const L = LOOKS[look], skin = L.skin[seed % L.skin.length], hair = L.hair[(seed * 7 + 1) % L.hair.length], boots = ["#111418", "#e8f23a", "#ff5a2a", "#f4f4f4"][seed % 4];
+  function make({ kit, trim, shorts, socks = kit, pat = null, look = "mix", name = "", num = "", seed = 0, keeper = false, suit = null }) {
+    const L = LOOKS[look], skin = L.skin[seed % L.skin.length], hair = L.hair[(seed * 7 + 1) % L.hair.length], boots = suit ? "#0b0b0d" : ["#111418", "#e8f23a", "#ff5a2a", "#f4f4f4"][seed % 4];
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
     const part = (parts, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(merge(THREE, parts), mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
     const hips = new THREE.Group(); hips.position.y = 0.95; body.add(hips);
     part([[cyl(0.155, 0.17, 0.2), 0, 0, 0, shorts, [1, 1, 0.78]]], hips);
     const torso = new THREE.Group(); hips.add(torso);
     part([[cyl(0.235, 0.155, 0.5), 0, 0.33, 0, kit, [1, 1, 0.68]], [ball(0.235), 0, 0.56, 0, kit, [1, 0.48, 0.68]], [cyl(0.155, 0.155, 0.09), 0, 0.085, 0, kit, [1, 1, 0.72]],
-      [cyl(0.07, 0.078, 0.035), 0, 0.665, 0, trim], [cyl(0.052, 0.06, 0.1), 0, 0.71, 0, skin], [cyl(0.157, 0.157, 0.035), 0, 0.05, 0, trim, [1, 1, 0.74]], ...pattern(pat)], torso);
+      [cyl(0.07, 0.078, 0.035), 0, 0.665, 0, trim], [cyl(0.052, 0.06, 0.1), 0, 0.71, 0, skin], [cyl(0.157, 0.157, 0.035), 0, 0.05, 0, trim, [1, 1, 0.74]], ...pattern(pat),
+      ...(suit ? [[new THREE.BoxGeometry(0.11, 0.24, 0.02), 0, 0.51, 0.152, "#ffffff"], [new THREE.BoxGeometry(0.04, 0.23, 0.02), 0, 0.49, 0.168, suit]] : [])], torso);
     const back = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ map: backTex(name, num, lum(kit) > 0.55 ? "#14182a" : "#ffffff"), transparent: true }));
     back.position.set(0, 0.4, -0.152); back.rotation.y = Math.PI; torso.add(back);
     const head = new THREE.Group(); head.position.y = 0.86; torso.add(head);
@@ -246,13 +247,13 @@ export function makePlayers(S) {
     const limbs = {};
     for (const [side, sx] of [["L", -1], ["R", 1]]) {
       const hip = new THREE.Group(); hip.position.set(sx * 0.095, -0.03, 0); hips.add(hip);
-      part([[cyl(0.108, 0.094, 0.22), 0, -0.11, 0, shorts], [cyl(0.09, 0.064, 0.24), 0, -0.32, 0, skin], [ball(0.064), 0, -0.44, 0, skin]], hip);
+      part([[cyl(0.108, 0.094, 0.22), 0, -0.11, 0, shorts], [cyl(0.09, 0.064, 0.24), 0, -0.32, 0, suit ? shorts : skin], [ball(0.064), 0, -0.44, 0, suit ? shorts : skin]], hip);
       const knee = new THREE.Group(); knee.position.y = -0.44; hip.add(knee);
-      part([[cyl(0.072, 0.047, 0.38), 0, -0.2, 0, socks], [cyl(0.075, 0.072, 0.05), 0, -0.05, 0, trim], [ball(0.062), 0, -0.415, 0.035, boots, [1, 0.72, 1.9]]], knee);
+      part([[cyl(0.072, 0.047, 0.38), 0, -0.2, 0, socks], [cyl(0.075, 0.072, 0.05), 0, -0.05, 0, suit ? socks : trim], [ball(0.062), 0, -0.415, 0.035, boots, [1, 0.72, 1.9]]], knee);
       const sh = new THREE.Group(); sh.position.set(sx * 0.248, 0.55, 0); torso.add(sh);
-      part([[ball(0.088), -sx * 0.012, 0, 0, kit], [cyl(0.075, 0.062, 0.2), 0, -0.1, 0, kit], [cyl(0.056, 0.048, 0.12), 0, -0.25, 0, keeper ? kit : skin]], sh);
+      part([[ball(0.088), -sx * 0.012, 0, 0, kit], [cyl(0.075, 0.062, 0.2), 0, -0.1, 0, kit], [cyl(0.056, 0.048, 0.12), 0, -0.25, 0, keeper || suit ? kit : skin]], sh);
       const el = new THREE.Group(); el.position.y = -0.3; sh.add(el);
-      part([[cyl(0.05, 0.036, 0.26), 0, -0.13, 0, keeper ? kit : skin], keeper ? [ball(0.066), 0, -0.3, 0, "#e8ff5a", [1, 1.25, 0.7]] : [ball(0.036), 0, -0.29, 0, skin, [0.9, 1.3, 0.7]]], el);
+      part([[cyl(0.05, 0.036, 0.26), 0, -0.13, 0, keeper || suit ? kit : skin], keeper ? [ball(0.066), 0, -0.3, 0, "#e8ff5a", [1, 1.25, 0.7]] : [ball(0.036), 0, -0.29, 0, skin, [0.9, 1.3, 0.7]]], el);
       sh.rotation.z = sx * 0.12; limbs[side] = { hip, knee, sh, el, sx };
     }
     const shade = new THREE.Mesh(blob, blobMat); shade.rotation.x = -Math.PI / 2; shade.position.y = 0.02; g.add(shade);
@@ -272,6 +273,7 @@ export function makePlayers(S) {
       /* named still poses, f from 0 to 1 */
       pose(kind, f = 1) {
         const { L: l, R: r } = limbs; body.rotation.set(0, 0, 0); body.position.set(0, 0, 0);
+        if (kind === "sit") { for (const a of [l, r]) { a.hip.rotation.set(-1.45, 0, a.sx * 0.08); a.knee.rotation.x = 1.45; a.sh.rotation.set(-0.5, 0, a.sx * 0.15); a.el.rotation.x = -0.9; } torso.rotation.set(0.12, 0, 0); body.position.y = -0.4; }
         if (kind === "stand") { for (const a of [l, r]) { a.hip.rotation.set(0, 0, a.sx * 0.04); a.knee.rotation.x = 0.04; a.sh.rotation.set(0, 0, a.sx * 0.13); a.el.rotation.x = -0.15; } torso.rotation.set(0.02, 0, 0); }
         if (kind === "kick") { const back = f < 0.45 ? f / 0.45 : 0, thru = f < 0.45 ? 0 : (f - 0.45) / 0.55; r.hip.rotation.x = back * 1.0 - thru * 1.5 + (f >= 0.45 ? 1 - thru * 1.0 : 0) * (1 - thru); r.knee.rotation.x = back * 1.7 + (f >= 0.45 ? 1.7 * (1 - Math.min(1, thru * 2)) : 0); l.hip.rotation.x = -0.15; l.knee.rotation.x = 0.25; l.sh.rotation.z = -1.1; r.sh.rotation.z = 0.7; r.sh.rotation.x = 0.4; torso.rotation.set(0.15 - thru * 0.2, -0.35 + f * 0.6, 0); }
         if (kind === "wall") { for (const a of [l, r]) { a.sh.rotation.set(-0.45, 0, -a.sx * 0.28); a.el.rotation.x = -0.25; a.knee.rotation.x = 0.05; a.hip.rotation.x = 0; } body.position.y = f * 0.45; }

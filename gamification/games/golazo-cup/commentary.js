@@ -1,5 +1,5 @@
 /* The commentator's lines that name a team, in Diego's voice. tools/voice-lines.mjs reads all of them for recording. */
-import { TEAMS, PITCH, HANDS } from "./sim.js?v=12";
+import { TEAMS, PITCH, HANDS } from "./sim.js?v=13";
 
 const THE = ["USA", "UAE", "PHI"];
 const en = (t) => (THE.includes(t.id) ? "the " : "") + t.en, cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -14,6 +14,7 @@ export const CALLS = {
 };
 /* short remarks, several for every moment, so the match never sounds the same twice */
 export const CHAT = {
+  bench: [["The coach is shouting instructions.", "El míster da instrucciones."], ["Look at that bench, full of nerves.", "Cuántos nervios en el banquillo."], ["The coach wants more.", "El entrenador pide más."], ["Orders from the touchline.", "Órdenes desde la banda."]],
   play: [["Lovely passing here.", "Qué buen toque."], ["They keep the ball.", "Mantienen la posesión."], ["Looking for space.", "Buscando espacios."], ["The pace picks up!", "¡Sube el ritmo!"], ["Nice and patient.", "Con mucha paciencia."], ["Down the wing!", "¡Por la banda!"], ["What a touch!", "¡Qué control!"], ["The crowd wants more.", "La grada pide más."], ["Pressure all over.", "Presión en todo el campo."], ["This is wide open.", "Partido muy abierto."], ["Still anyone's game.", "Todo por decidir."], ["Watch this run.", "Atención a esa carrera."]],
   foul: [["Ouch, that's late.", "¡Uy, llegó tarde!"], ["He is down.", "Se queda en el suelo."], ["Clumsy challenge there.", "Una entrada torpe."], ["The referee saw it.", "El árbitro lo ha visto."], ["What a chance now!", "¡Menuda ocasión ahora!"]],
   goalYou: [["What a goal! The crowd goes wild.", "¡Qué golazo! La afición enloquece."], ["Top, top finish!", "¡Qué definición!"], ["Absolutely unstoppable!", "¡Imparable!"], ["Listen to that!", "¡Escucha ese estadio!"], ["Pure magic!", "¡Pura magia!"], ["Right in there!", "¡Hasta el fondo!"]],
