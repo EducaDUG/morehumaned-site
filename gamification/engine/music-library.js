@@ -12,7 +12,7 @@ const ARP = { none: "", up: "0.1.2.3.", roll: "01231210", wave: "0..2..1.", high
 export const FAMILIES = [
   ["deep", "Deep focus", "Concentración profunda"], ["ocean", "Ocean", "Océano"], ["forest", "Forest and garden", "Bosque y jardín"],
   ["space", "Space", "Espacio"], ["workshop", "Workshop and puzzle", "Taller y rompecabezas"], ["road", "Open road and sky", "Carretera y cielo"],
-  ["city", "Mellow beats", "Ritmos suaves"], ["night", "Night calm", "Calma nocturna"], ["quest", "Adventure", "Aventura"], ["bright", "Bright and playful", "Alegre y juguetona"]
+  ["city", "Mellow beats", "Ritmos suaves"], ["night", "Night calm", "Calma nocturna"], ["quest", "Adventure", "Aventura"], ["bright", "Bright and playful", "Alegre y juguetona"], ["spain", "Spain and Latin America", "España y América Latina"]
 ];
 
 /* Ten tracks per family, in FAMILIES order. */
@@ -126,7 +126,14 @@ const T = [
   ["Jelly Jumps", 116, 55, "lyd", [0, 4, 1, 0], "vibes", "soft", "four", "bounce", "roll", "none", 1007],
   ["Market Stall", 98, 50, "ion", [0, 1, 3, 4], "harp", "marimba", "shaker", "walk", "up", "none", 1008],
   ["Nimble Minds", 114, 58, "mix", [0, 3, 6, 4], "celesta", "pluck", "pulse", "pulse", "steps", "none", 1009],
-  ["High Five", 106, 60, "ion", [0, 4, 3, 4], "soft", "vibes", "brush", "bounce", "ripple", "none", 1010]
+  ["High Five", 106, 60, "ion", [0, 4, 3, 4], "soft", "vibes", "brush", "bounce", "ripple", "none", 1010],
+  // Spain and Latin America: Salamanca (guitar and student band)
+  ["Night Line to Salamanca", 72, 45, "aeo", [0, 6, 5, 4], "guitar", "flute", "brush", "two", "roll", "wind", 1101],
+  ["Lantern Carriage", 66, 50, "dor", [0, 3, 0, 6], "guitar", "celesta", "none", "two", "ripple", "none", 1102],
+  ["Dawn over the Tormes", 78, 52, "ion", [0, 4, 5, 3], "bandurria", "guitar", "soft", "walk", "up", "stream", 1103],
+  ["Golden Stone", 84, 50, "ion", [0, 3, 4, 0], "guitar", "bandurria", "palmas", "walk", "steps", "none", 1104],
+  ["Under the Arches", 74, 57, "aeo", [0, 3, 6, 4], "guitar", "flute", "palmas", "two", "roll", "none", 1105],
+  ["Student Serenade", 88, 55, "mix", [0, 6, 3, 0], "bandurria", "guitar", "shaker", "bounce", "wave", "none", 1106]
 ];
 
 export const TRACKS = T.map((r, i) => ({ id: i + 1, title: r[0], family: FAMILIES[Math.floor(i / 10)][0], bpm: r[1], key: r[2], mode: r[3], chords: r[4], lead: r[5], lead2: r[6], drums: r[7], bass: r[8], arp: r[9], air: r[10], seed: r[11] }));
@@ -143,7 +150,8 @@ export const PLAYLISTS = {
   "packet-post": [66, 67, 62], "power-day": [68, 63, 5], "overload": [65, 70, 2],
   "heart-racer": [79, 78, 34], "gut-run": [80, 64, 75], "cell-squad": [84, 88, 14],
   "dig-site": [81, 82, 89], "fault-line": [83, 10, 76], "selection-pressure": [85, 87, 12], "carbon-valley": [90, 86, 69],
-  "slice-shop": [91, 98, 17], "reaction-rush": [92, 97, 99], "resonance-run": [93, 74]
+  "slice-shop": [91, 98, 17], "reaction-rush": [92, 97, 99], "resonance-run": [93, 74],
+  "tren-de-las-letras": [101, 102, 103], "plaza-mayor": [104, 105, 106]
 };
 
 export const playlist = (gameId) => {
@@ -211,7 +219,19 @@ export function createPlayer(ctx, out) {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random(), dur + 0.02);
   }
 
+  const plucks = new Map();
+  function ks(f) {
+    const key = f.toFixed(1); if (plucks.has(key)) return plucks.get(key);
+    const sr = ctx.sampleRate, N = Math.max(2, Math.round(sr / f)), len = Math.floor(sr * 1.6), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0), line = new Float32Array(N), r = rng(Math.round(f * 10) + 1);
+    for (let i = 0, p = 0; i < N; i++) { p = p * 0.45 + (r() * 2 - 1) * 0.55; line[i] = p; }
+    for (let i = 0; i < len; i++) { const j = i % N, v = line[j]; d[i] = v * Math.min(1, (len - i) / 2000); line[j] = (v + line[(j + 1) % N]) * 0.4975; }
+    plucks.set(key, b); return b;
+  }
+  function string(d, f, t, vol, dur = 1.6) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = ks(f); g.gain.setValueAtTime(vol, t); g.gain.setTargetAtTime(0.0001, t + dur * 0.5, dur * 0.2); s.connect(g); g.connect(d); s.start(t); s.stop(t + dur); }
+
   const VOICE = {
+    guitar: (d, f, t) => { string(d, f, t, 0.2); string(d, f / 2, t, 0.05); },
+    bandurria: (d, f, t, sd) => { for (let i = 0; i < 4; i++) string(d, f * 2 * (i % 2 ? 1.002 : 0.998), t + i * sd * 0.45, i ? 0.06 : 0.1, 0.5); },
     marimba: (d, f, t) => { note(d, f, t, 0.45, 0.09, "sine", 0.004); note(d, f * 4, t, 0.07, 0.015, "sine", 0.002); },
     kalimba: (d, f, t) => { note(d, f * 2, t, 0.9, 0.05, "sine", 0.003); note(d, f * 5.4, t, 0.1, 0.008, "sine", 0.002); },
     piano: (d, f, t) => { note(d, f, t, 1.5, 0.07, "triangle", 0.006, 1800); note(d, f * 2, t, 0.6, 0.018, "sine", 0.006); },
@@ -233,6 +253,7 @@ export function createPlayer(ctx, out) {
     if (kind === "soft") { if (k === 0 || k === 8) kick(0.09); if (k % 4 === 2) hat(0.006); }
     else if (kind === "lofi") { if (k === 0 || k === 7 || k === 10) kick(0.13); if (k === 4 || k === 12) snare(0.035); if (k % 2 === 0) hat(k % 4 ? 0.012 : 0.007); }
     else if (kind === "brush") { if (k === 0 || k === 8) kick(0.08); if (k === 4 || k === 12) noise(d, t, 0.2, 0.02, 3200, "bandpass"); if (k % 2) hat(0.004); }
+    else if (kind === "palmas") { if (k === 4 || k === 12) noise(d, t, 0.05, 0.03, 1400, "bandpass"); if (k === 10) noise(d, t, 0.04, 0.014, 1600, "bandpass"); if (k === 0 || k === 8) kick(0.06); }
     else if (kind === "shaker") noise(d, t, 0.05, k % 4 === 2 ? 0.022 : 0.008, 6000);
     else if (kind === "tribal") { if (k === 0 || k === 3 || k === 8) sweep(d, 150, 90, t, 0.25, 0.1); if (k === 11 || k === 14) sweep(d, 230, 160, t, 0.15, 0.055); }
     else if (kind === "heart") { if (k === 0 || k === 8) kick(0.2); if (k === 2 || k === 10) kick(0.12); }

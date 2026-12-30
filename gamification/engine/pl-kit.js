@@ -14,8 +14,8 @@ const AUTO_MUSIC = new Set(["ant-trails", "blackout-house", "power-day", "slice-
 const raf = window.requestAnimationFrame.bind(window); let held = null;
 window.requestAnimationFrame = (cb) => (held ? held.push(cb) : raf(cb));
 const qs = new URLSearchParams(location.search);
-export function createGame({ id, name, levels, theme = {}, sub, help }) {
-  let lang = qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en";
+export function createGame({ id, name, levels, theme = {}, sub, help, only }) {
+  let lang = only || (qs.get("lang") === "es" || (!qs.get("lang") && localStorage.getItem("pl-lang") === "es") ? "es" : "en");
   Object.entries(theme).forEach(([k, v]) => document.documentElement.style.setProperty("--" + k, v));
   document.body.innerHTML = `<header class="pk-top"><a id="pk-back" href="../../" aria-label="Play Lab">&larr; Play Lab</a><h1></h1><button id="pk-lang" type="button" aria-label="Language"></button><span id="pk-mute"></span></header><main class="pk-main"><div class="pk-stage" id="pk-stage"></div><div class="pk-bar" id="pk-bar" hidden></div></main>`;
   const $ = (s) => document.querySelector(s), stage = $("#pk-stage"), bar = $("#pk-bar"), key = "pl-prog-" + id;
@@ -30,9 +30,9 @@ export function createGame({ id, name, levels, theme = {}, sub, help }) {
   const prog = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
   G.stars = (i) => prog()[i] || 0; G.setStars = (i, s) => { const p = prog(); p[i] = Math.max(p[i] || 0, s); try { localStorage.setItem(key, JSON.stringify(p)); } catch {} };
   G.unlocked = (i) => i === 0 || G.stars(i - 1) > 0; G.total = () => Object.values(prog()).reduce((a, b) => a + b, 0);
-  const paint = () => { document.documentElement.lang = lang; $("h1").textContent = G.t(name); document.title = G.t(name) + " | Play Lab"; $("#pk-lang").textContent = lang === "es" ? "EN" : "ES"; setBack($("#pk-back"), lang); try { localStorage.setItem("pl-lang", lang); } catch {} };
+  const paint = () => { document.documentElement.lang = lang; $("h1").textContent = G.t(name); document.title = G.t(name) + " | Play Lab"; $("#pk-lang").textContent = lang === "es" ? "EN" : "ES"; setBack($("#pk-back"), lang); if (!only) try { localStorage.setItem("pl-lang", lang); } catch {} };
   $("#pk-lang").onclick = () => { lang = lang === "es" ? "en" : "es"; paint(); G.onLang && G.onLang(); };
-  $("#pk-mute").append(muteButton(lang)); paint();
+  $("#pk-mute").append(muteButton(lang)); if (only) $("#pk-lang").hidden = true; paint();
   help = help || HELP[id];
   /* "i" button: how to play, any time. help = { en: { title, ok, items: [[heading, text]] }, es: ... }. The game pauses while open. */
   if (help) {

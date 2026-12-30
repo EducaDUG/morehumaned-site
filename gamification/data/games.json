@@ -111,6 +111,8 @@
       }
     },
     "mechanics": [
+      "night-letters",
+      "square-talk",
       "nature-positive-town",
       "scaffolded-run",
       "fuel-gauge-driving",
@@ -1325,6 +1327,74 @@
         "computer"
       ],
       "logo": "nature-positive"
+    },
+    {
+      "id": "tren-de-las-letras",
+      "name": {
+        "en": "El tren de las letras",
+        "es": "El tren de las letras"
+      },
+      "blurb": {
+        "en": "Drive a night train to Salamanca and catch Spanish sounds by ear, as the sky turns to dawn. Spanish from Spain or Latin America.",
+        "es": "Conduce un tren nocturno a Salamanca y atrapa los sonidos del español. Español de España o de América Latina."
+      },
+      "status": "live",
+      "genre": "driving",
+      "vehicle": "train",
+      "subjects": [
+        "spanish"
+      ],
+      "fromAge": 8,
+      "ageBands": [
+        "primary",
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "night-letters",
+      "minutes": 10,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "tren-de-las-letras"
+    },
+    {
+      "id": "plaza-mayor",
+      "name": {
+        "en": "La Plaza Mayor",
+        "es": "La Plaza Mayor"
+      },
+      "blurb": {
+        "en": "Walk the great square of Salamanca from morning to night and talk to its people in Spanish. Spanish from Spain or Latin America.",
+        "es": "Recorre la Plaza Mayor de Salamanca y habla con su gente. Español de España o de América Latina."
+      },
+      "status": "live",
+      "genre": "adventure",
+      "vehicle": "walk",
+      "subjects": [
+        "spanish"
+      ],
+      "fromAge": 8,
+      "ageBands": [
+        "primary",
+        "lower-secondary",
+        "secondary"
+      ],
+      "pathways": [
+        "any"
+      ],
+      "mechanic": "square-talk",
+      "minutes": 10,
+      "devices": [
+        "phone",
+        "tablet",
+        "computer"
+      ],
+      "logo": "plaza-mayor"
     }
   ]
 }
