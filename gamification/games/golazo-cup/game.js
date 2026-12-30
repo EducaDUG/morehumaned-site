@@ -140,7 +140,7 @@ function boot() {
     chantIn = lasts ? lasts * 0.85 : 1;
   };
   const tone = (f, dur, vol, type = "sine", delay = 0, f2) => { if (!ac || !G.sfx.isOn()) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05); };
-  /* a pea whistle: two shrill notes with a fast trill */
+  /* a pea whistle: two shrill notes with a fast trill. One blast for a foul or penalty, two for a goal, three to end a half */
   const whistle = (n = 1, long = 0.55) => {
     if (!ac || !G.sfx.isOn()) return;
     for (let i = 0; i < n; i++) {
@@ -413,7 +413,7 @@ function boot() {
   /* ---------- score and celebrations ---------- */
   let erupted = false;
   const erupt = (side) => {
-    if (erupted) return; erupted = true; tension = 0;
+    if (erupted) return; erupted = true; tension = 0; whistle(2, 0.4);
     cheer(1.6); eruption(side === "you"); if (side === "you") { party = 1; sound("chant1", 0.8, 1.04, 1.2); sound("clapping", 0.5, 1, 3); chantIn = 9; } else { sound("aww", 0.8, 1, 0.2); chantIn = 7; }
   };
   async function goal(side, scorer) {
@@ -773,7 +773,7 @@ function boot() {
   async function showCard(side, colour) {
     const men = onPitch(side), who = m.fouler && m.fouler.side === side && m.fouler.p.g.visible ? m.fouler.p : men[1 + Math.floor(rng() * Math.min(5, men.length - 1))], x = ball.position.x * 0.5, z = clamp(ball.position.z, -36, 36);
     put(who, x, z, x + 1, z + 6); spot(ref, 1, 0, HALF_L, 0, 0); put(ref, x + 11, z + 8, x, z);
-    whistle(2); cheer(0.9); if (colour !== "red") chat("yellow");
+    whistle(1); cheer(0.9); if (colour !== "red") chat("yellow");
     [...onPitch("you"), ...onPitch("opp")].forEach((p, i) => { if (p === who) return; const dx = p.g.position.x - x, dz = p.g.position.z - z, d = Math.hypot(dx, dz); if (d < 11) { const a = d > 0.1 ? Math.atan2(dz, dx) : i; p.g.position.set(x + Math.cos(a) * 11, 0, z + Math.sin(a) * 11); face(p, x, z); } });
     const stopX = x + 1.0, stopZ = z + 1.2, total = Math.hypot(ref.g.position.x - stopX, ref.g.position.z - stopZ);
     cut([x + 14, 3, z + 2], [x + 6, 1, z + 5]);
@@ -940,7 +940,7 @@ function boot() {
     const where = `${dist.toFixed(1)} m ${T("from the goal line", "de la línea de fondo")}`;
     const overturned = check && rng() < 0.5, first = overturned ? !pen : pen;
     m.fouler = { side: other(e.side), p: foul };
-    whistle(first ? 2 : 1); banner(call(first), check ? "" : where, 1.4, e.side === "you" ? "good" : "bad");
+    whistle(1); banner(call(first), check ? "" : where, 1.4, e.side === "you" ? "good" : "bad");
     await wait(check ? 1.1 : 0.7);
     if (check) await varCheck(s, x, dist, pen, overturned, where, run);
     victim.body.rotation.x = foul.body.rotation.x = 0; victim.body.position.y = foul.body.position.y = 0; victim.pose("stand"); foul.pose("stand");
@@ -986,7 +986,7 @@ function boot() {
     await flight(1, view); thud(12); sound("ooh", 0.8);
     const after = touch.clone().add(new THREE.Vector3((rng() - 0.5) * 2.4, 0, (from.z - hit.z) * 0.18)); after.y = 0.13;
     await anim(0.6, (f) => { pose(); ball.position.lerpVectors(touch, after, f); ball.position.y += Math.sin(f * Math.PI) * 0.35; onPitch(e.side).slice(6).forEach((p) => p !== shooter && p.g.position.distanceTo(man.g.position) < 16 && p.pose("cheer", now + p.num)); });
-    whistle(e.first ? 2 : 1); banner(e.first ? T("PENALTY!", "¡PENALTI!") : T("Play on!", "¡Sigan!"), T("Handball? The players appeal…", "¿Mano? Los jugadores reclaman…"), 1.8, ""); await wait(1.8);
+    if (e.first) whistle(1); banner(e.first ? T("PENALTY!", "¡PENALTI!") : T("Play on!", "¡Sigan!"), T("Handball? The players appeal…", "¿Mano? Los jugadores reclaman…"), 1.8, ""); await wait(1.8);
     /* VAR: the replay, slowed right down, with the arm ringed */
     tune("var"); say(SAY.handVar); banner("📺 VAR", T("Was it handball?", "¿Fue mano?"), 2.2);
     const { screen } = await toScreen(s, x, dist);
@@ -1003,7 +1003,7 @@ function boot() {
     put(ref, ref.g.position.x, ref.g.position.z, hit.x, hit.z); cut([ref.g.position.x + Math.sin(ref.g.rotation.y) * 3.4, 1.9, ref.g.position.z + Math.cos(ref.g.rotation.y) * 3.4], [ref.g.position.x, 1.3, ref.g.position.z]);
     await anim(0.6, (f) => ref.pose("card", f));
     const changed = e.first !== e.pen;
-    tune("reveal"); whistle(e.pen ? 2 : 1); sound("ooh", 1); cheer(1.4);
+    tune("reveal"); whistle(1); sound("ooh", 1); cheer(1.4);
     banner(e.pen ? T("PENALTY!", "¡PENALTI!") : T("NO PENALTY", "NO ES PENALTI"), h.why[G.lang === "es" ? 1 : 0] + (changed ? T(" VAR changes the call!", " ¡El VAR cambia la decisión!") : ""), 3, e.pen === (e.side === "you") ? "good" : "bad");
     const why = () => h.why[G.lang === "es" ? 1 : 0];
     if (h.hot || changed) say(e.pen ? SAY.handPen : SAY.handNo, why, react("furious")); else say(e.pen ? SAY.handPen : SAY.handNo, why);
@@ -1037,7 +1037,7 @@ function boot() {
     scene.remove(line); scene.remove(ring);
     cut([ref.g.position.x - side * -s * 3.2, 1.9, ref.g.position.z + 3], [ref.g.position.x, 1.3, ref.g.position.z]);
     await anim(0.5, (f) => ref.pose("card", f));
-    tune("reveal"); whistle(pen ? 2 : 1); say(pen ? SAY.varPen : SAY.varFk); sound("ooh", 0.9); cheer(1.3);
+    tune("reveal"); whistle(1); say(pen ? SAY.varPen : SAY.varFk); sound("ooh", 0.9); cheer(1.3);
     banner(pen ? T("PENALTY!", "¡PENALTI!") : T("FREE KICK", "TIRO LIBRE"), overturned ? T("VAR changes the call!", "¡El VAR cambia la decisión!") : T("The call stands", "Se mantiene la decisión"), 2.2, pen ? "good" : "");
     await wait(1.8); scene.remove(screen); ref.pose("stand");
   }
@@ -1070,7 +1070,7 @@ function boot() {
       }
     }
     await added(clock >= P.to ? Math.min(period.end, clock + 0.8) : period.end);
-    whistle(m.period % 2 ? 3 : 2); period = null;
+    whistle(3); period = null;
   }
   async function halfTime(label) {
     tune("break"); say(SAY.half, react("half")); cheer(1.5);
