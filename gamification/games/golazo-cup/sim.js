@@ -1,0 +1,202 @@
+/* Golazo Global Cup: the rules with no graphics. Teams, ball physics, keeper, the match director and the maths stops.
+   Pure functions, tested with `node games/golazo-cup/test.mjs`.
+   Set-piece frame: x = metres to the shooter's right of the goal centre, y = height, z = distance from the goal line. */
+
+export const BALL = { m: 0.43, r: 0.11 };
+export const GOAL = { w: 7.32, h: 2.44 };
+export const WALL_AT = 9.15, WALL_H = 1.85, JUMP = 0.45, G = 9.81;
+
+/* rating = game strength, in the order Diego asked: Spain, Germany, France, Argentina, Brazil first */
+const T = (id, en, es, rating, kit, trim, shorts, flag, look, names) => ({ id, en, es, rating, kit, trim, shorts, flag, look, names: names.split(" ") });
+export const TEAMS = [
+  T("ESP", "Spain", "España", 96, "#f4ecd2", "#8c1f2f", "#1d2a4d", ["h", "#c60b1e", "#ffc400", "#ffc400", "#c60b1e"], "med", "Aldana Berrocal Cifuentes Duarte Escobar Ferrán Galván Ibarra Lucena Montero Navas"),
+  T("GER", "Germany", "Alemania", 93, "#14563f", "#e9e4d2", "#f2f2f2", ["h", "#111111", "#dd0000", "#ffce00"], "fair", "Adler Brandt Eberle Falk Hartwig Jansen Kessler Lorenz Menzel Riedel Vogt"),
+  T("FRA", "France", "Francia", 92, "#eef1f6", "#c8334a", "#eef1f6", ["v", "#0055a4", "#ffffff", "#ef4135"], "mix", "Arnaud Belmont Chevalier Diallo Fontaine Girard Kanté Lacroix Moreau Ndiaye Perrin"),
+  T("ARG", "Argentina", "Argentina", 91, "#3b2a78", "#e9d27a", "#2a1f5a", ["h", "#74acdf", "#ffffff", "#74acdf"], "med", "Acosta Bianchi Cabral Domínguez Ferreyra Giménez Ledesma Molina Paz Quiroga Sosa"),
+  T("BRA", "Brazil", "Brasil", 90, "#1c49b8", "#ffd617", "#ffffff", ["d", "#009c3b", "#ffdf00", "#002776"], "mix", "Alves Barbosa Cardoso Dantas Freitas Lima Macedo Nunes Pires Rocha Teixeira"),
+  T("ENG", "England", "Inglaterra", 87, "#b3172f", "#ffffff", "#ffffff", ["x", "#ffffff", "#ce1124"], "mix", "Ashby Bramwell Carter Denton Ellery Fowler Hartley Kingsley Marsh Okafor Whitlock"),
+  T("POR", "Portugal", "Portugal", 86, "#e9efe9", "#0b6b4a", "#e9efe9", ["v", "#046a38", "#da291c", "#da291c"], "med", "Abreu Brito Couto Faria Leitão Macário Neves Pacheco Queirós Sequeira Vilar"),
+  T("URU", "Uruguay", "Uruguay", 83, "#f4f4f4", "#3b7fd1", "#f4f4f4", ["h", "#ffffff", "#0038a8", "#ffffff", "#0038a8"], "med", "Arrieta Borges Castelli Duran Etcheverry Larrosa Morales Olivera Pintos Rivero Viera"),
+  T("ECU", "Ecuador", "Ecuador", 80, "#14306e", "#ffdd00", "#14306e", ["h", "#ffd100", "#ffd100", "#0072ce", "#ef3340"], "mix", "Angulo Bolaños Caicedo Delgado Estupiñán Hurtado Mina Ordóñez Preciado Quiñónez Tenorio"),
+  T("JPN", "Japan", "Japón", 80, "#f2f2ee", "#1b2a6b", "#f2f2ee", ["o", "#ffffff", "#bc002d"], "east", "Aoki Endo Fujita Hara Inoue Kato Mori Nakano Ono Sato Ueda"),
+  T("USA", "United States", "Estados Unidos", 79, "#16213f", "#c8334a", "#16213f", ["h", "#b22234", "#ffffff", "#3c3b6e", "#ffffff", "#b22234"], "mix", "Adams Brooks Carson Dawson Ellis Foster Hayes Miller Reyes Sullivan Turner"),
+  T("MEX", "Mexico", "México", 78, "#f3efe4", "#8a1f3c", "#8a1f3c", ["v", "#006847", "#ffffff", "#ce1126"], "med", "Aguirre Barrios Cisneros Elizondo Fuentes Juárez Luna Macías Ochoa Ríos Zamora"),
+  T("KOR", "South Korea", "Corea del Sur", 76, "#e8ebf2", "#1d1d2b", "#1d1d2b", ["o", "#ffffff", "#cd2e3a"], "east", "Ahn Bae Choi Han Jang Kang Lim Oh Seo Shin Yoon"),
+  T("PAR", "Paraguay", "Paraguay", 74, "#1b3f8f", "#ffffff", "#1b3f8f", ["h", "#d52b1e", "#ffffff", "#0038a8"], "med", "Aquino Benítez Cáceres Duarte Franco Galeano Insfrán Meza Ovelar Recalde Villalba"),
+  T("AUS", "Australia", "Australia", 73, "#0f3b32", "#ffcd00", "#0f3b32", ["o", "#012169", "#ffffff"], "fair", "Abbott Barnes Callaghan Doyle Fraser Hughes Kerrigan McRae Nolan Sheridan Walsh"),
+  T("CRC", "Costa Rica", "Costa Rica", 68, "#f4f4f4", "#ce1126", "#002b7f", ["h", "#002b7f", "#ffffff", "#ce1126", "#ffffff", "#002b7f"], "med", "Araya Brenes Calvo Chaves Fallas Jiménez Mora Quesada Solano Ugalde Vargas"),
+  T("QAT", "Qatar", "Catar", 63, "#f4f1ea", "#8a1538", "#f4f1ea", ["v", "#ffffff", "#8a1538", "#8a1538"], "gulf", "Fahad Hamad Jassim Khalid Majid Nasser Rashid Salem Saud Talal Yousef"),
+  T("UAE", "United Arab Emirates", "Emiratos Árabes", 60, "#20242b", "#c8334a", "#20242b", ["h", "#00732f", "#ffffff", "#000000"], "gulf", "Ahmed Bader Faris Hassan Ismail Mansour Omar Saeed Sultan Tariq Zayed"),
+  T("NZL", "New Zealand", "Nueva Zelanda", 58, "#17181c", "#ffffff", "#17181c", ["o", "#00247d", "#cc142b"], "fair", "Anderson Bishop Cooper Henare Keane McKay Parata Reid Tamati Walker Young"),
+  T("CHN", "China", "China", 56, "#f2f0ea", "#d6001c", "#f2f0ea", ["o", "#de2910", "#ffde00"], "east", "Chen Gao He Li Liu Ma Sun Wang Wu Zhang Zhou"),
+  T("IDN", "Indonesia", "Indonesia", 52, "#f5f5f0", "#ce1126", "#0e5a43", ["h", "#ce1126", "#ffffff"], "sea", "Arya Bagus Dimas Fajar Gilang Hendra Irfan Putra Rizky Satria Wahyu"),
+  T("PHI", "Philippines", "Filipinas", 50, "#f4f6fb", "#0038a8", "#0038a8", ["t", "#0038a8", "#ce1126", "#ffffff"], "sea", "Aguilar Bautista Castillo Dizon Espino Flores Garcia Lozada Mendoza Ramos Santos"),
+  T("IND", "India", "India", 48, "#f28c28", "#14306e", "#14306e", ["h", "#ff9933", "#ffffff", "#138808"], "south", "Anand Bose Chetri Das Fernandes Iyer Mehta Nair Rao Singh Thapa"),
+];
+export const team = (id) => TEAMS.find((t) => t.id === id);
+
+export function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pick = (r, a) => a[Math.floor(r() * a.length)];
+
+/* ---------- tournament ---------- */
+export const ROUNDS = [{ en: "Round of 16", es: "Octavos de final" }, { en: "Quarter-final", es: "Cuartos de final" }, { en: "Semi-final", es: "Semifinal" }, { en: "Final", es: "Final" }];
+export function newCup(youId, rng) {
+  const others = TEAMS.filter((t) => t.id !== youId).map((t) => [rng() + t.rating / 250, t.id]).sort((a, b) => b[0] - a[0]).slice(0, 15).map((x) => x[1]);
+  for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+  return { you: youId, round: 0, alive: [youId, ...others], beaten: [] };
+}
+export const opponentOf = (cup) => cup.alive[1];
+/* you won: play the other ties (stronger teams usually go through) and draw the next round */
+export function advance(cup, rng) {
+  const next = [cup.you];
+  for (let i = 2; i < cup.alive.length; i += 2) { const a = team(cup.alive[i]), b = team(cup.alive[i + 1]); next.push(rng() < 0.5 + (a.rating - b.rating) / 50 ? a.id : b.id); }
+  const rest = next.slice(1);
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  return { you: cup.you, round: cup.round + 1, alive: [cup.you, ...rest], beaten: [...cup.beaten, cup.alive[1]] };
+}
+
+/* ---------- ball ---------- */
+/* aim = the point on the goal plane the launch direction points at. Gravity then pulls the ball below it. */
+export function launch(dist, x0, speed, aimX, aimY, curve = 0) {
+  const dx = aimX - x0, flat = Math.hypot(dx, dist), az = Math.atan2(dx, dist), el = Math.atan2(aimY - BALL.r, flat);
+  return { speed, az, el, curve, x0, dist };
+}
+export function flight(s) {
+  const dt = 1 / 240; let x = s.x0, y = BALL.r, z = s.dist, t = 0, az = s.az;
+  let vh = s.speed * Math.cos(s.el), vy = s.speed * Math.sin(s.el);
+  const pts = [{ t, x, y, z, v: s.speed }];
+  while (t < 4 && z > -1.6 && vh > 1) {
+    const v = Math.hypot(vh, vy), drag = 0.011 * v;
+    vh -= drag * vh * dt; vy -= (G + drag * vy) * dt;
+    az += s.curve * 0.3 * dt; /* spin turns the direction of the velocity, not its size */
+    x += vh * Math.sin(az) * dt; z -= vh * Math.cos(az) * dt; y += vy * dt; t += dt;
+    if (y < BALL.r) { y = BALL.r; if (vy < -1.5) { vy = -vy * 0.55; vh *= 0.85; } else { vy = 0; vh -= 2.2 * dt; } }
+    pts.push({ t, x, y, z, v: Math.hypot(vh, vy) });
+  }
+  return pts;
+}
+export const at = (pts, z) => { for (let i = 1; i < pts.length; i++) if (pts[i].z <= z) return pts[i]; return null; };
+export function wallSpan(dist, x0, n) {
+  /* the wall stands on the line from the ball to the near post */
+  const side = x0 >= 0 ? 1 : -1, k = WALL_AT / dist, cx = x0 + (side * 2.6 - x0) * k;
+  return { z: dist - WALL_AT, cx, half: (n * 0.55) / 2 };
+}
+export const energy = (v) => 0.5 * BALL.m * v * v;
+export const scatter = (speed, rng) => (rng() - 0.5) * 2 * (0.1 + 1.7 * Math.pow(Math.max(0, speed - 24) / 11, 2)) * (Math.PI / 180);
+
+/* result of a shot: goal | wall | save | post | wide | over | short */
+export function judge(shot, { wall = 0, keeper, penalty = false }) {
+  const pts = flight(shot);
+  if (wall) {
+    const w = wallSpan(shot.dist, shot.x0, wall), p = at(pts, w.z);
+    if (p && Math.abs(p.x - w.cx) < w.half + BALL.r && p.y < WALL_H + JUMP) return { res: "wall", pts, hit: p };
+  }
+  const p = at(pts, 0);
+  if (!p || (p.y <= BALL.r + 0.01 && p.v < 8)) return { res: "short", pts, hit: p || pts[pts.length - 1] };
+  const ax = Math.abs(p.x), half = GOAL.w / 2;
+  if (Math.abs(ax - half) < 0.14 && p.y < GOAL.h + 0.1) return { res: "post", pts, hit: p };
+  if (Math.abs(p.y - GOAL.h) < 0.12 && ax < half) return { res: "post", pts, hit: p };
+  if (ax > half) return { res: "wide", pts, hit: p };
+  if (p.y > GOAL.h) return { res: "over", pts, hit: p };
+  let reach = 0.85 + keeper.dive * Math.max(0, p.t - keeper.react), needs;
+  if (penalty && keeper.guess && Math.sign(p.x) !== keeper.guess && Math.abs(p.x) > 0.9) reach = 0.7;
+  const d = Math.hypot(p.x - keeper.x, (p.y - 1.1) * 1.1);
+  needs = keeper.react + Math.max(0, d - 0.85) / keeper.dive;
+  return { res: d < reach ? "save" : "goal", pts, hit: p, needs, time: p.t };
+}
+export function keeperFor(rating, round, penalty, kind, rng) {
+  const skill = clamp((rating - 48) / 48, 0, 1) * 0.6 + round * 0.12 + (kind ? -0.12 : 0.18);
+  return penalty
+    ? { x: 0, react: 0.27 - 0.06 * skill, dive: 4 + 1.6 * skill, guess: rng() < 0.5 ? -1 : 1 }
+    : { x: 0, react: 0.52 - 0.14 * skill, dive: 3.4 + 1.6 * skill };
+}
+
+/* ---------- match director: keeps games tight and thrilling ---------- */
+export function newMatch(youId, oppId, round, rng) {
+  const you = team(youId), opp = team(oppId);
+  /* about 6 matches in 10 lean your way, more if you are much stronger */
+  const kind = rng() < clamp(0.42 + (you.rating - opp.rating) * 0.006, 0.18, 0.75);
+  return { you, opp, round, kind, comfort: kind && rng() < 0.14, goals: { you: 0, opp: 0 }, men: { you: 11, opp: 11 }, period: 0, log: [] };
+}
+export const PERIODS = [
+  { from: 0, to: 45, secs: 60, stop: [2, 3] }, { from: 45, to: 90, secs: 60, stop: [5, 9] },
+  { from: 90, to: 105, secs: 20, stop: [1, 2] }, { from: 105, to: 120, secs: 20, stop: [1, 3] },
+];
+export function periodPlan(m, rng) {
+  const P = PERIODS[m.period], stop = P.stop[0] + Math.floor(rng() * (P.stop[1] - P.stop[0] + 1)), j = () => Math.floor(rng() * 4);
+  const s = m.period === 0 ? [[8 + j(), "us"], [19 + j(), "them"], [29 + j(), "maths"], [38 + j(), rng() < 0.5 ? "us" : "swing"]]
+    : m.period === 1 ? [[52 + j(), "us"], [61 + j(), "them"], [69 + j(), "maths"], [77 + j(), "swing"], [85 + j(), "swing"], [90 + stop - 1, "last"]]
+    : [[P.from + 6 + j(), m.period === 2 ? "us" : "them"], [P.to, "swing"]];
+  return { stop, end: P.to + stop, slots: s.map(([min, kind]) => ({ min, kind })) };
+}
+const ourKick = (m, rng, pen) => (pen ? { k: "pen", side: "you" } : { k: "fk", side: "you", dist: 18 + Math.floor(rng() * 9), x: Math.round((rng() * 14 - 7) * 2) / 2 });
+const theirKick = (m, rng, pen) => (pen ? { k: "pen", side: "opp" } : { k: "fk", side: "opp", dist: 19 + Math.floor(rng() * 6), x: Math.round((rng() * 12 - 6) * 2) / 2 });
+const theirRun = () => ({ k: "attack", side: "opp" });
+const red = (side) => ({ k: "card", side, colour: "red" });
+/* what happens when the whistle goes: a list of events for this slot */
+export function decide(m, slot, rng) {
+  const d = m.goals.you - m.goals.opp, late = slot.min >= 70;
+  if (slot.kind === "maths") return [{ k: "maths" }];
+  if (slot.kind === "us") return [ourKick(m, rng, rng() < 0.22)];
+  if (slot.kind === "them") {
+    const out = rng() < 0.3 ? [{ k: "card", side: "you", colour: "yellow" }] : [];
+    return [...out, rng() < 0.7 ? theirKick(m, rng, false) : theirRun()];
+  }
+  if (m.comfort) return slot.kind === "last" ? [] : [rng() < 0.75 ? ourKick(m, rng, false) : theirKick(m, rng, false)];
+  if (d >= 2) return m.men.you > 9 ? [red("you"), rng() < 0.5 ? theirRun() : theirKick(m, rng, rng() < 0.5)] : [theirRun()];
+  if (d === 1) {
+    if (!late) return [rng() < 0.5 ? ourKick(m, rng, false) : theirKick(m, rng, false)];
+    if (!m.kind) return [rng() < 0.45 ? theirKick(m, rng, true) : theirRun()];
+    return rng() < 0.4 ? [theirKick(m, rng, false)] : [];
+  }
+  if (d === 0) {
+    if (slot.kind === "last") return m.kind ? [ourKick(m, rng, rng() < 0.55)] : [theirRun()];
+    return [m.kind ? ourKick(m, rng, late && rng() < 0.3) : rng() < 0.55 ? theirRun() : theirKick(m, rng, false)];
+  }
+  const out = m.men.opp > 9 && late && rng() < (m.kind ? 0.6 : 0.2) ? [red("opp")] : [];
+  return [...out, ourKick(m, rng, m.kind ? late && rng() < 0.55 : rng() < 0.12)];
+}
+/* chance that an open-play or passed-free-kick attack of theirs ends in a goal */
+export function attackChance(m, wall = 0) {
+  let p = 0.36 + (m.opp.rating - m.you.rating) * 0.004 + (11 - m.men.you) * 0.11 - (11 - m.men.opp) * 0.1 + (m.kind ? -0.14 : 0.16);
+  if (wall >= 5) p = 0.56 + (wall - 5) * 0.14 + (m.kind ? -0.06 : 0.08);
+  return clamp(p, 0.08, 0.92);
+}
+/* their direct free kick: how likely it beats your wall of n */
+export const directChance = (m, n) => clamp([0, 0.55, 0.42, 0.28, 0.2][Math.min(4, n)] + (m.opp.rating - m.you.rating) * 0.003 + (m.kind ? -0.08 : 0.1), 0.06, 0.8);
+/* a real, physical shot that ends the way the director rolled it */
+export function theirShot(dist, x0, wall, keeper, wantGoal, penalty, rng) {
+  let last = null;
+  for (let i = 0; i < 900; i++) {
+    const s = launch(dist, x0, penalty ? 21 + rng() * 9 : 22 + rng() * 10, rng() * 9 - 4.5, penalty ? rng() * 3.4 : 2 + rng() * 6, penalty ? 0 : rng() * 1.6 - 0.8);
+    const r = judge(s, { wall, keeper, penalty }); r.shot = s;
+    if (wantGoal ? r.res === "goal" : r.res === "save" || r.res === "wall" || r.res === "post" || r.res === "over") return r;
+    last = r;
+  }
+  return last;
+}
+/* 6 zones: side -1 0 1, high true/false. Dive the right way to save. */
+export const penaltySaved = (shot, dive) => shot.side === dive.side && (shot.high === dive.high || shot.side === 0 || !dive.high);
+export function theirPenalty(m, rng) {
+  const side = pick(rng, [-1, -1, 1, 1, 0]), high = rng() < 0.3, speed = 22 + Math.floor(rng() * 8);
+  return { side, high, speed, tell: rng() < (m.kind ? 0.85 : 0.55) ? side : pick(rng, [-1, 0, 1].filter((s) => s !== side)) };
+}
+export function shootoutOver(a, b, ka, kb) {
+  const left = (k) => Math.max(0, 5 - k);
+  if (a > b + left(kb) || b > a + left(ka)) return true;
+  return ka >= 5 && ka === kb && a !== b;
+}
+
+/* ---------- maths stops: the answer is typed, never picked ---------- */
+export function mathsStop(m, minute, round, rng) {
+  const n = (a, b) => a + Math.floor(rng() * (b - a + 1)), min = Math.floor(minute), end = m.period === 0 ? 45 : m.period === 1 ? 90 : m.period === 2 ? 105 : 120;
+  const list = [
+    () => ({ id: "left", answer: end - min, unit: "min", q: [`${min} minutes have gone. How many minutes are left until minute ${end}?`, `Van ${min} minutos. ¿Cuántos faltan para el minuto ${end}?`], how: `${end} − ${min} = ${end - min}` }),
+    () => { const v = n(2, 6) * 5, t = n(1, 3); return { id: "speed", answer: v, unit: "m/s", q: [`The ball travels ${v * t} metres in ${t} seconds. What is its speed?`, `El balón recorre ${v * t} metros en ${t} segundos. ¿Cuál es su rapidez?`], how: `speed = distance ÷ time = ${v * t} ÷ ${t} = ${v} m/s` }; },
+    () => { const v = n(3, 6) * 5; return { id: "kmh", answer: v * 3.6, unit: "km/h", q: [`A shot flies at ${v} metres per second. How many kilometres per hour is that? Multiply by 3.6.`, `Un tiro va a ${v} metros por segundo. ¿Cuántos kilómetros por hora son? Multiplica por 3,6.`], how: `${v} × 3.6 = ${v * 3.6} km/h` }; },
+  ];
+  if (round >= 1) list.push(() => { const v = n(2, 5) * 5, d = v * 2; return { id: "time", answer: 2, unit: "s", q: [`The goal is ${d} metres away and the ball moves at ${v} metres per second. How many seconds does it take?`, `La portería está a ${d} metros y el balón va a ${v} metros por segundo. ¿Cuántos segundos tarda?`], how: `time = distance ÷ speed = ${d} ÷ ${v} = 2 s` }; });
+  if (round >= 2) list.push(() => { const v = n(1, 3) * 10; return { id: "ke", answer: (2 * v * v) / 2, unit: "J", q: [`A heavy training ball has a mass of 2 kilograms and moves at ${v} metres per second. What is its kinetic energy, half times mass times speed squared?`, `Un balón pesado tiene 2 kilos y va a ${v} metros por segundo. ¿Cuál es su energía cinética, un medio por masa por rapidez al cuadrado?`], how: `½ × 2 × ${v}² = ${v * v} J` }; });
+  return minute && rng() < 0.4 ? list[0]() : pick(rng, list.slice(1))();
+}
