@@ -289,15 +289,17 @@ function boot() {
     fade();
     for (const s of ["you", "opp"]) sides[s].forEach((p, i) => { const d = dirOf(s); put(p, SHAPE[i][0] * -d, d * (-HALF_L + Math.min(SHAPE[i][1] * 0.82, 50)), 0, 0); });
     play.side = side; play.carrier = onPitch(side).at(-1); play.fly = null; play.wind = null; play.hold = 1.2; play.drive = null; play.ko = 3.5;
-    put(play.carrier, 0.4, -dirOf(side) * 0.3, 0, dirOf(side) * 10); ball.position.set(0, 0.13, 0);
+    /* the kick-off is a pass: the taker stands over the ball and a teammate waits just behind */
+    const d = dirOf(side), mate = onPitch(side).at(-2), mx = -5, mz = -d * 6, len = Math.hypot(mx, mz);
+    put(mate, mx, mz, 0, 0); put(play.carrier, (-mx / len) * 0.55, (-mz / len) * 0.55, mx, mz); ball.position.set(0, 0.13, 0); play.tap = mate; play.hold = 1.1;
   }
   /* the keeper restarts, with both teams set in their shape */
   function keeperBall(side) {
-    fade(); play.side = side; play.fly = null; play.wind = null; play.drive = null; play.ko = 0; play.hold = 1.4; ball.position.set(0, 0.13, -dirOf(side) * (HALF_L - 6));
+    fade(); play.side = side; play.fly = null; play.wind = null; play.tap = null; play.drive = null; play.ko = 0; play.hold = 1.4; ball.position.set(0, 0.13, -dirOf(side) * (HALF_L - 6));
     for (const s of ["you", "opp"]) { const lines = block(s), sd = dirOf(s); sides[s].forEach((p, i) => { const row = i === 0 ? 5 : i < 5 ? lines.back : i < 9 ? lines.mid : lines.fwd; put(p, SHAPE[i][0] * -sd, sd * (row - HALF_L), 0, ball.position.z); }); }
     play.carrier = sides[side][0];
   }
-  const passTo = (to, side) => { const a = ball.position.clone(), d = Math.hypot(to.g.position.x - a.x, to.g.position.z - a.z); play.fly = { a, to, t: 0, dur: clamp(d / 17, 0.25, 1.4), hi: d > 24 ? 3.5 : 0.25 }; play.side = side; play.carrier = null; thud(14); };
+  const passTo = (to, side) => { play.tap = null; const a = ball.position.clone(), d = Math.hypot(to.g.position.x - a.x, to.g.position.z - a.z); play.fly = { a, to, t: 0, dur: clamp(d / 17, 0.25, 1.4), hi: d > 24 ? 3.5 : 0.25 }; play.side = side; play.carrier = null; thud(14); };
   const nearest = (list, x, z) => list.reduce((b, p) => (!b || Math.hypot(p.g.position.x - x, p.g.position.z - z) < Math.hypot(b.g.position.x - x, b.g.position.z - z) ? p : b), null);
   const turn = (p, x, z, dt) => { let a = Math.atan2(x - p.g.position.x, z - p.g.position.z) - p.g.rotation.y; p.g.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 16); };
   /* nobody passes behind their own back: turn to the target, swing, then the ball goes */
@@ -320,6 +322,9 @@ function boot() {
       const k = play.wind, p = k.p; k.t += dt; turn(p, k.to.g.position.x, k.to.g.position.z, dt);
       const yaw = p.g.rotation.y; b.set(p.g.position.x + Math.sin(yaw) * 0.55, 0.13, p.g.position.z + Math.cos(yaw) * 0.55);
       if (k.t >= 0.32) { play.wind = null; face(p, k.to.g.position.x, k.to.g.position.z); passTo(k.to, k.side); }
+    } else if (play.tap && c) {
+      play.hold -= dt; b.set(0, 0.13, 0);
+      if (play.hold <= 0) wind(play.tap, play.side);
     } else if (c) {
       play.hold -= dt; const yaw = c.g.rotation.y;
       b.set(c.g.position.x + Math.sin(yaw) * 0.55, 0.13 + Math.abs(Math.sin(now * 9)) * 0.06, c.g.position.z + Math.cos(yaw) * 0.55);
@@ -342,6 +347,7 @@ function boot() {
         if (p === chaser && play.ko <= 0) { x = b.x; z = b.z; v = 5.9; }
         if (p === play.carrier) { x = dr ? dr.x : clamp(p.g.position.x + Math.sin(now + i) * 5, -28, 28); z = dr ? dr.z : play.ko > 0 ? p.g.position.z : clamp(p.g.position.z + sd * 9, -44, 44); v = dr ? 7 : 4.6; }
         if (play.fly && p === play.fly.to) { x = p.g.position.x; z = p.g.position.z; } /* waits and watches it arrive */
+        if (play.tap && (p === play.carrier || p === play.tap) && !play.wind) { p.pose("stand"); face(p, b.x, b.z); return; }
         if (play.wind && p === play.wind.p) { p.pose("kick", 0.2 + Math.min(1, play.wind.t / 0.32) * 0.55); return; }
         if (go(p, x, z, v, dt) < 0.3) face(p, b.x, b.z);
       });
@@ -709,7 +715,7 @@ function boot() {
       shot([mid.x * 0.4 + 36, 24, mid.z + s * 4], [mid.x * 0.5 + ball.position.x * 0.3, 0, mid.z * 0.7 + ball.position.z * 0.3], 2.5);
     });
     const owner = sides.you.includes(chaser) ? "you" : "opp";
-    Object.assign(play, { side: owner, carrier: chaser, fly: null, wind: null, drive: null, ko: 0, hold: 0.8, camT: 0 }); m.playedOn = true;
+    Object.assign(play, { side: owner, carrier: chaser, fly: null, wind: null, tap: null, drive: null, ko: 0, hold: 0.8, camT: 0 }); m.playedOn = true;
     return false;
   }
 
