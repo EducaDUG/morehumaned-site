@@ -1,0 +1,61 @@
+/* Golazo Global Cup: broadcast-style graphics over the stadium */
+:root{--bg:#0b1230;--sig:#ffd23f}
+.pk-stage{user-select:none;-webkit-user-select:none}
+.gz-hud{position:absolute;left:8px;right:8px;top:8px;z-index:6;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:none}
+.gz-hud[hidden]{display:none}
+.gz-x{pointer-events:auto;width:40px;height:40px;border-radius:12px;border:1px solid #ffffff33;background:#0a1030d9;color:#fff;font:900 22px system-ui;cursor:pointer}
+.gz-score{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#16204ae8,#0a1030e8);border:1px solid #ffffff2e;border-radius:12px;padding:5px 10px;font:800 14px system-ui;color:#fff;box-shadow:0 6px 18px #0007}
+.gz-score strong{background:#fff;color:#0a1030;border-radius:7px;padding:2px 9px;font-size:17px}
+.gz-men{font:800 11px system-ui;font-style:normal}
+.gz-clock{background:var(--sig);color:#141414;border-radius:10px;padding:7px 9px;font:900 14px system-ui;min-width:46px;text-align:center}
+.gz-dots{flex-basis:100%;text-align:center;font-size:12px;line-height:1.4}
+.gz-flag{width:24px;height:16px;border-radius:3px;vertical-align:middle;box-shadow:0 0 0 1px #ffffff55}
+.gz-banner{position:absolute;left:50%;top:19%;transform:translate(-50%,10px);z-index:11;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;width:max-content;max-width:94%}
+.gz-banner.on{opacity:1;transform:translate(-50%,0)}
+.gz-banner b{display:block;font:italic 900 clamp(24px,7vw,46px) var(--font-display,system-ui);color:#fff;text-shadow:0 3px 0 #0009,0 0 24px #000a;letter-spacing:.01em}
+.gz-banner span{display:inline-block;margin-top:4px;background:#0a1030e6;border:1px solid #ffffff2e;border-radius:10px;padding:5px 12px;font:700 13px system-ui;color:#fff}
+.gz-banner.good b{color:#ffe36b}.gz-banner.bad b{color:#ff8a9c}
+.gz-ui{position:absolute;inset:0;z-index:9;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.gz-ui>*{pointer-events:auto}
+.gz-panel,.gz-title,.gz-pick{width:min(520px,100% - 16px);margin-bottom:8px;background:linear-gradient(180deg,#17224ef0,#0a1030f5);border:1px solid #ffffff2b;border-radius:20px;padding:12px 14px;text-align:center;color:#fff;box-shadow:0 14px 40px #0009,inset 0 1px 0 #ffffff22;max-height:calc(100% - 66px);overflow:auto}
+.gz-ui h2{margin:0 0 6px;font:italic 900 clamp(28px,8vw,44px) var(--font-display,system-ui)}.gz-ui h2 em{color:var(--sig);display:inline-block}
+.gz-ui h3{margin:2px 0 8px;font:900 19px var(--font-display,system-ui)}
+.gz-ui p{margin:4px 0 8px;line-height:1.4;font-size:14px;color:#dbe3ff}
+.gz-kicker{font:800 11px system-ui!important;letter-spacing:.3em;color:var(--sig)!important}
+.gz-go,.gz-alt{display:inline-block;min-height:48px;border:0;border-radius:14px;padding:0 22px;margin:6px;font:900 16px system-ui;cursor:pointer;box-shadow:0 4px 0 #0007}
+.gz-go{background:linear-gradient(180deg,#ffe36b,#f2b415);color:#1a1405}.gz-alt{background:#2a3566;color:#fff}
+.gz-big{font-size:44px;line-height:1}.gz-demo{font:900 18px system-ui!important;color:var(--sig)!important}
+.gz-final{font:900 22px system-ui!important;color:#fff!important}
+.gz-pick{margin:auto;max-height:calc(100% - 16px)}
+.gz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.gz-grid button{background:#22306a;border:1px solid #ffffff26;border-radius:14px;color:#fff;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px system-ui;min-height:76px}
+.gz-grid .gz-flag{width:40px;height:27px}.gz-grid small{color:var(--sig);letter-spacing:.08em}
+.gz-aim{width:min(560px,100% - 12px);margin-bottom:6px;background:#0a1030e8;border:1px solid #ffffff2b;border-radius:18px;padding:8px 10px;color:#fff;display:grid;gap:4px}
+.gz-read{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.gz-read div{background:#1b2657;border-radius:9px;padding:4px 6px;display:flex;flex-direction:column;min-width:0}
+.gz-read small{font:800 9px system-ui;letter-spacing:.08em;color:#9fb4ff}.gz-read b{font:900 13px system-ui}.gz-read i{font:600 10px system-ui;color:#c9d3f5}
+.gz-aim label{display:grid;grid-template-columns:82px 1fr 62px;align-items:center;gap:6px;font:800 13px system-ui}
+.gz-aim input{width:100%;height:32px;accent-color:#ffd23f}
+.gz-aim output{text-align:right;font-weight:900}
+.gz-aim #shoot{min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#ff5a78,#d4133f);color:#fff;font:italic 900 20px system-ui;cursor:pointer;box-shadow:0 4px 0 #0007}
+.gz-hint{position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#0a1030d9;border-radius:999px;padding:5px 12px;font:700 12px system-ui;color:#fff;white-space:nowrap;pointer-events:none}
+.gz-step{display:flex;gap:18px;justify-content:center;align-items:center}
+.gz-step button{width:56px;height:56px;border-radius:50%;border:0;background:var(--sig);font:900 28px system-ui;cursor:pointer}
+.gz-step b{font:900 44px system-ui;min-width:60px}
+.gz-count b{color:var(--sig)}
+.gz-dive{display:grid;grid-template-columns:repeat(3,minmax(64px,96px));gap:8px;justify-content:center}
+.gz-dive button{min-height:52px;border:0;border-radius:14px;background:#2f6bff;color:#fff;font:900 24px system-ui;cursor:pointer;box-shadow:0 4px 0 #0007}
+.gz-maths output{display:block;font:900 30px system-ui;background:#fff;color:#0a1030;border-radius:12px;padding:4px;margin:6px auto;max-width:220px}
+.gz-keys{display:grid;grid-template-columns:repeat(3,minmax(60px,86px));gap:6px;justify-content:center}
+.gz-keys button{min-height:44px;border:0;border-radius:12px;background:#2a3a7a;color:#fff;font:900 19px system-ui;cursor:pointer}
+.gz-how{color:#ffe36b!important;font-weight:800}
+.gz-ties{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-bottom:6px}
+.gz-ties div{background:#22306a;border-radius:10px;padding:6px;font:800 13px system-ui}.gz-ties .me{background:#6b5410;box-shadow:0 0 0 2px var(--sig)}.gz-ties em{color:#9fb4ff;font-style:normal;margin:0 4px}
+/* wide screens: controls sit to the side so the goal stays clear */
+@media (min-aspect-ratio:13/10){
+  .gz-ui{align-items:flex-end}
+  .gz-panel,.gz-title{width:min(380px,46%);margin:0 10px 10px}
+  .gz-aim{width:min(360px,44%);margin:0 8px 8px}.gz-read{grid-template-columns:repeat(2,1fr)}
+  .gz-pick{width:min(900px,100% - 20px);margin:auto}
+  .gz-maths output{font-size:22px}.gz-keys button{min-height:34px}
+}

@@ -1,0 +1,658 @@
+/* Golazo Global Cup: watch the match from the stadium cameras; when the whistle goes, you take over.
+   Set speed and direction (velocity) to score, build the wall, dive for penalties and answer the referee's maths stops.
+   sim.js holds the rules, world.js builds the stadium and players, this file is the play. */
+import { createGame } from "../../engine/pl-kit.js?v=8";
+import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
+import { createMusic } from "../../engine/pl-music.js?v=5";
+import * as M from "./sim.js?v=2";
+import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=4";
+
+const G = createGame({ id: "golazo-cup", name: { en: "Golazo Global Cup", es: "Golazo Copa Mundial" }, levels: 4 });
+const T = (en, es) => (G.lang === "es" ? es : en), L = T;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const qs = new URLSearchParams(location.search), SPEEDUP = +qs.get("fast") || 1;
+
+/* every spoken sentence (recorded in Diego's voice with tools/record-voice.py golazo-cup) */
+const SAY = {
+  welcome: () => L("Welcome to the Golazo Global Cup. Choose your national team.", "Bienvenido a la Copa Golazo. Elige tu selección nacional."),
+  speed: () => L("Speed says how fast the ball goes, for example twenty five metres per second.", "La rapidez dice lo rápido que va el balón, por ejemplo veinticinco metros por segundo."),
+  velocity: () => L("Velocity is speed with a direction. Change either one and the velocity changes.", "La velocidad es rapidez con dirección. Si cambias una de las dos, cambia la velocidad."),
+  freekick: () => L("Free kick. Drag to aim, set the speed, and send the ball over the wall.", "Tiro libre. Arrastra para apuntar, elige la rapidez y pasa el balón por encima de la barrera."),
+  penalty: () => L("Penalty. Aim for a corner. A faster ball gives the keeper less time.", "Penalti. Apunta a una esquina. Un balón más rápido deja menos tiempo al portero."),
+  wall: () => L("Their free kick. How many players do you want in your wall?", "Tiro libre del rival. ¿Cuántos jugadores pones en la barrera?"),
+  dive: () => L("Penalty against you. Watch the taker, then choose where to dive.", "Penalti en contra. Mira al lanzador y elige hacia dónde lanzarte."),
+  goal: () => L("What a goal! The crowd goes wild.", "¡Qué golazo! La afición enloquece."),
+  conceded: () => L("They scored. There is still time, keep fighting.", "Han marcado. Todavía hay tiempo, sigue luchando."),
+  hitwall: () => L("Into the wall. Lift your direction or use more spin.", "En la barrera. Apunta más alto o dale más efecto."),
+  over: () => L("Over the bar. Aim a little lower next time.", "Por encima del larguero. Apunta un poco más bajo."),
+  saved: () => L("The keeper saved it. Go wider or hit it faster.", "Lo para el portero. Busca la esquina o pega más fuerte."),
+  red: () => L("Red card! That team must play with one player fewer.", "¡Tarjeta roja! Ese equipo juega con un jugador menos."),
+  half: () => L("Half time. Listen to those supporters.", "Descanso. Escucha a esa afición."),
+  extra: () => L("It is a draw. We are going to extra time.", "Hay empate. Vamos a la prórroga."),
+  shootout: () => L("Still level. The penalty shootout will decide it.", "Sigue el empate. Lo decidirá la tanda de penaltis."),
+  win: () => L("You win the match! Now let us see the draw.", "¡Ganas el partido! Ahora veamos el sorteo."),
+  lose: () => L("Out of the cup this time. Go again from the round of sixteen.", "Eliminado esta vez. Vuelve a empezar desde los octavos."),
+  champion: () => L("Champions of the world! What a tournament you played.", "¡Campeones del mundo! Qué torneo has jugado."),
+};
+
+const store = { get(k) { try { return JSON.parse(localStorage.getItem("pl-golazo-" + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem("pl-golazo-" + k, JSON.stringify(v)); } catch {} } };
+
+const S = await stage3d(G, { sky: 0x0d1433, fov: 50, shadow: 28 });
+if (S) boot();
+
+function boot() {
+  const { THREE, scene, camera } = S;
+  const W = stadium(S), make = makePlayers(S), ball = makeBall(S);
+  const rng = M.mulberry((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  camera.far = 800; camera.updateProjectionMatrix();
+
+  /* ---------- time: everything is cancelled cleanly when you leave a match ---------- */
+  let era = 0, tasks = [], now = 0;
+  const task = (fn) => tasks.push({ era, fn });
+  const anim = (dur, fn) => new Promise((res) => { let t = 0; task((dt) => { t += dt; const f = Math.min(1, t / dur); fn && fn(f, dt); if (f >= 1) res(); return f >= 1; }); });
+  const wait = (s) => anim(s);
+  const reset = () => { era++; tasks = []; G.closeScreen(); ui.innerHTML = ""; hud.hidden = true; banner(""); aimLine.visible = aimDot.visible = false; };
+
+  /* ---------- camera ---------- */
+  const cam = { p: new THREE.Vector3(30, 22, 30), look: new THREE.Vector3(), tp: new THREE.Vector3(30, 22, 30), tl: new THREE.Vector3(), k: 3 };
+  const shot = (p, l, k = 3) => { cam.tp.set(...p); cam.tl.set(...l); cam.k = k; };
+  const cut = (p, l) => { shot(p, l); cam.p.copy(cam.tp); cam.look.copy(cam.tl); };
+
+  /* ---------- sound: a crowd that swells, drums and the whistle ---------- */
+  let ac = null, out = null, crowdGain = null, crowdOn = false, drumAt = 0;
+  const audio = () => {
+    if (ac) return ac; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    ac = new AC(); out = ac.createGain(); out.gain.value = G.sfx.isOn() ? 1 : 0; out.connect(ac.destination);
+    const buf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = buf.getChannelData(0); let last = 0;
+    for (let i = 0; i < d.length; i++) { last = (last + 0.08 * (Math.random() * 2 - 1)) / 1.03; d[i] = last * 2.6 * (0.75 + 0.25 * Math.sin((i / ac.sampleRate) * 7.3)); }
+    crowdGain = ac.createGain(); crowdGain.gain.value = 0;
+    for (const [f, q] of [[480, 0.7], [1150, 1.1]]) { const src = ac.createBufferSource(), bp = ac.createBiquadFilter(); src.buffer = buf; src.loop = true; bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q; src.connect(bp); bp.connect(crowdGain); src.start(0, f % 2); }
+    crowdGain.connect(out); return ac;
+  };
+  const tone = (f, dur, vol, type = "sine", delay = 0, f2) => { if (!ac || !G.sfx.isOn()) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05); };
+  const whistle = (n = 1) => { for (let i = 0; i < n; i++) { tone(2350, 0.28, 0.12, "square", i * 0.34); tone(2500, 0.28, 0.08, "square", i * 0.34); } };
+  const thud = (v) => tone(150, 0.16, clamp(v / 60, 0.2, 0.6), "triangle", 0, 45);
+  let roar = 0.3;
+  const cheer = (v) => { roar = Math.max(roar, v); W.cheer(v); };
+  G.sfx.onChange((on) => { if (out) out.gain.value = on ? 1 : 0; if (!on) hush(); });
+  const music = createMusic(G, { vol: 0.3 });
+  addEventListener("pointerdown", () => { audio(); ac && ac.resume(); if (!crowdOn) music.start(); }, { capture: true });
+  const crowdMode = (on) => { crowdOn = on; on ? music.stop && music.stop() : music.start(); };
+
+  /* ---------- your own recorded voice ---------- */
+  const clips = { en: {}, es: {} }, voice = new Audio();
+  fetch("audio/captions.json").then((r) => r.json()).then((j) => { for (const l in j) for (const k in j[l]) clips[l][j[l][k]] = `audio/${l}-${k}.mp3`; }).catch(() => {});
+  const hush = () => voice.pause();
+  const say = (fn) => { hush(); if (!G.sfx.isOn()) return; const src = clips[G.lang][fn()]; if (!src) return; voice.src = src; voice.play().catch(() => {}); };
+
+  /* ---------- screen furniture ---------- */
+  const el = (cls, html = "") => { const d = G.el(html, cls); G.stage.append(d); return d; };
+  const hud = el("gz-hud"), ui = el("gz-ui"), note = el("gz-banner");
+  hud.hidden = true;
+  let bannerT = 0;
+  function banner(text, sub = "", secs = 2.4, cls = "") { note.className = "gz-banner" + (text ? " on " + cls : ""); note.innerHTML = text ? `<b>${text}</b>${sub ? `<span>${sub}</span>` : ""}` : ""; bannerT = secs; }
+  const press = (html, cls = "gz-panel") => new Promise((res) => { ui.innerHTML = `<div class="${cls}">${html}</div>`; const mine = era; ui.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { if (mine !== era) return; G.sfx.play("click"); ui.innerHTML = ""; res(b.dataset.v); })); });
+  const flagImg = {};
+  const flag = (t) => `<img class="gz-flag" alt="" src="${(flagImg[t.id] ||= W.flagTex(t.flag).image.toDataURL())}">`;
+  const nm = (t) => (G.lang === "es" ? t.es : t.en);
+
+  /* ---------- aiming gear ---------- */
+  const aimGeo = new THREE.BufferGeometry(); aimGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(600), 3));
+  const aimLine = new THREE.Points(aimGeo, new THREE.PointsMaterial({ color: 0xfff27a, size: 0.17 })); aimLine.frustumCulled = false; scene.add(aimLine);
+  const aimDot = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.34, 28), new THREE.MeshBasicMaterial({ color: 0xff3d68, side: THREE.DoubleSide, depthTest: false, transparent: true })); aimDot.renderOrder = 9; scene.add(aimDot);
+  aimLine.visible = aimDot.visible = false;
+
+  /* ---------- the teams on the pitch ---------- */
+  let sides = { you: [], opp: [] }, ref = null, extras = [];
+  const SHAPE = [[0, 3], [-22, 22], [-8, 19], [8, 19], [22, 22], [-23, 46], [-8, 42], [8, 42], [23, 46], [-9, 62], [9, 62]];
+  const dirOf = (side) => (side === "you" ? -1 : 1);
+  const other = (side) => (side === "you" ? "opp" : "you");
+  const clearPlayers = () => { [...sides.you, ...sides.opp, ...extras, ref].forEach((p) => p && p.remove()); sides = { you: [], opp: [] }; extras = []; ref = null; };
+  const footballer = (t, i, seed) => make({ kit: i === 0 ? (t.id.charCodeAt(0) % 2 ? "#ff7a1a" : "#3ddc84") : t.kit, trim: t.trim, shorts: i === 0 ? "#1a1c22" : t.shorts, look: t.look, name: t.names[i], num: i === 0 ? 1 : i + 1, seed, keeper: i === 0 });
+  function teamsOn(you, opp) {
+    clearPlayers();
+    /* if both away shirts look alike, the rival wears its trim colour */
+    const near = (a, b) => [1, 3, 5].reduce((s, i) => s + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) < 130;
+    const rival = near(you.kit, opp.kit) ? { ...opp, kit: opp.trim, trim: opp.kit } : opp;
+    sides.you = you.names.map((_, i) => footballer(you, i, i * 3 + you.rating)); sides.opp = rival.names.map((_, i) => footballer(rival, i, i * 5 + opp.rating + 1));
+    ref = make({ kit: "#ffe94a", trim: "#111111", shorts: "#15171c", look: "mix", name: "REF", num: "", seed: 6 });
+    ref.g.position.set(6, 0, 6); W.dress(you, opp);
+  }
+  const onPitch = (side) => sides[side].filter((p) => p.g.visible);
+  const face = (p, x, z) => (p.g.rotation.y = Math.atan2(x - p.g.position.x, z - p.g.position.z));
+  const put = (p, x, z, lx, lz) => { p.g.position.set(x, 0, z); if (lx !== undefined) face(p, lx, lz); p.pose("stand"); };
+  /* walk or run towards a point; returns the distance left */
+  function go(p, x, z, v, dt) {
+    const dx = x - p.g.position.x, dz = z - p.g.position.z, d = Math.hypot(dx, dz), step = Math.min(d, v * dt);
+    if (d > 0.15) { p.g.position.x += (dx / d) * step; p.g.position.z += (dz / d) * step; const want = Math.atan2(dx, dz); let a = want - p.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); p.g.rotation.y += a * Math.min(1, dt * 9); }
+    p.run(dt, dt ? step / dt : 0); return d - step;
+  }
+
+  /* ---------- open play you watch ---------- */
+  const play = { on: false, carrier: null, side: "you", fly: null, hold: 1, drive: null, camI: 0, camT: 0 };
+  function kickoff(side) {
+    for (const s of ["you", "opp"]) sides[s].forEach((p, i) => { const d = dirOf(s); put(p, SHAPE[i][0] * -d, d * (-HALF_L + Math.min(SHAPE[i][1] * 0.82, 50)), 0, 0); });
+    play.side = side; play.carrier = onPitch(side).at(-1); play.fly = null; play.hold = 1.2; play.drive = null;
+    put(play.carrier, 0.4, -dirOf(side) * 0.3, 0, dirOf(side) * 10); ball.position.set(0, 0.13, 0);
+  }
+  const passTo = (to, side) => { const a = ball.position.clone(), d = Math.hypot(to.g.position.x - a.x, to.g.position.z - a.z); play.fly = { a, to, t: 0, dur: clamp(d / 17, 0.25, 1.4), hi: d > 24 ? 3.5 : 0.25 }; play.side = side; play.carrier = null; thud(14); };
+  const nearest = (list, x, z) => list.reduce((b, p) => (!b || Math.hypot(p.g.position.x - x, p.g.position.z - z) < Math.hypot(b.g.position.x - x, b.g.position.z - z) ? p : b), null);
+  function openPlay(dt) {
+    const c = play.carrier, b = ball.position, dr = play.drive, d = dirOf(play.side);
+    if (play.fly) {
+      const f = play.fly; f.t += dt; const k = Math.min(1, f.t / f.dur), to = f.to.g.position;
+      b.set(lerp(f.a.x, to.x, k), 0.13 + Math.sin(k * Math.PI) * f.hi, lerp(f.a.z, to.z + d * 0.5, k));
+      if (k >= 1) { play.fly = null; play.carrier = f.to; play.hold = 0.5 + Math.random() * 1.1; }
+    } else if (c) {
+      play.hold -= dt; const yaw = c.g.rotation.y;
+      b.set(c.g.position.x + Math.sin(yaw) * 0.55, 0.13 + Math.abs(Math.sin(now * 9)) * 0.06, c.g.position.z + Math.cos(yaw) * 0.55);
+      if (play.hold <= 0 && !dr) {
+        const mates = onPitch(play.side).filter((p) => p !== c && p !== sides[play.side][0]);
+        if (Math.random() < 0.2) passTo(nearest(onPitch(other(play.side)), b.x + (Math.random() * 16 - 8), b.z + d * 8), other(play.side));
+        else { const fwd = mates.filter((p) => (p.g.position.z - c.g.position.z) * d > -4); passTo((fwd.length ? fwd : mates)[Math.floor(Math.random() * (fwd.length || mates.length))], play.side); }
+      }
+    }
+    for (const s of ["you", "opp"]) {
+      const sd = dirOf(s), team = onPitch(s), chaser = s !== play.side ? nearest(team.slice(1), b.x, b.z) : null;
+      sides[s].forEach((p, i) => {
+        if (!p.g.visible) return;
+        let x = SHAPE[i][0] * -sd + b.x * 0.28, z = sd * (-HALF_L + SHAPE[i][1]) + b.z * 0.55 + (s === play.side ? sd * 9 : -sd * 2), v = 3.6;
+        if (i === 0) { x = clamp(b.x * 0.12, -3, 3); z = sd * (-HALF_L + 1.6 + clamp((b.z * sd + HALF_L) * 0.04, 0, 3)); v = 2.5; }
+        x += Math.sin(now * 0.7 + i * 2.1 + sd) * 2.4; z = clamp(z + Math.cos(now * 0.55 + i) * 2.4, -HALF_L + 1, HALF_L - 1); x = clamp(x, -32, 32);
+        if (p === chaser) { x = b.x; z = b.z; v = 5.9; }
+        if (p === play.carrier) { x = dr ? dr.x : clamp(p.g.position.x + Math.sin(now + i) * 5, -28, 28); z = dr ? dr.z : clamp(p.g.position.z + sd * 9, -44, 44); v = dr ? 7 : 4.6; }
+        if (play.fly && p === play.fly.to) { x = p.g.position.x; z = p.g.position.z + sd * 1.5; v = 2; }
+        if (go(p, x, z, v, dt) < 0.3) face(p, b.x, b.z);
+      });
+    }
+    /* referee keeps up, a few metres off the ball */
+    if (go(ref, b.x + 7, b.z + 5, 4.8, dt) < 0.4) face(ref, b.x, b.z);
+    cameras(dt);
+  }
+  const ANGLES = [
+    (b, d) => [[-33, 15, b.z * 0.85], [b.x * 0.6, 0.5, b.z]],            /* television side camera */
+    (b, d) => [[b.x * 0.8, 5.5, b.z - d * 15], [b.x * 0.6, 1, b.z + d * 12]], /* behind the attack */
+    (b, d) => [[b.x + 11, 2.2, b.z + d * 7], [b.x, 1.1, b.z]],           /* pitch-side close-up */
+    (b, d) => [[b.x * 0.4 - 14, 30, b.z - d * 26], [b.x * 0.4, 0, b.z + d * 6]], /* high drone */
+  ];
+  function cameras(dt) {
+    play.camT -= dt;
+    if (play.camT <= 0) { play.camI = (play.camI + 1) % ANGLES.length; play.camT = 3.6; const [p, l] = ANGLES[play.camI](ball.position, dirOf(play.side)); cut(p, l); }
+    const [p, l] = ANGLES[play.camI](ball.position, dirOf(play.side)); shot(p, l, 2.2);
+  }
+
+  /* ---------- the scoreboard and the match clock ---------- */
+  let m = null, cup = null, clock = 0, period = null, stats = null, focus = 0;
+  function board() {
+    const added = period && clock > M.PERIODS[m.period].to, to = added ? M.PERIODS[m.period].to : 0;
+    const t = m.shoot ? T("Penalties", "Penaltis") : added ? `${to}+${Math.max(1, Math.ceil(clock - to))}′` : `${Math.floor(clock)}′`;
+    const men = (n) => (n < 11 ? `<i class="gz-men">${"🟥".repeat(11 - n)} ${n}</i>` : "");
+    const html = `<button type="button" class="gz-x" aria-label="${T("Back to menu", "Volver al menú")}">‹</button><div class="gz-score">${flag(m.you)}<b>${m.you.id}</b>${men(m.men.you)}<strong>${m.goals.you}-${m.goals.opp}</strong>${men(m.men.opp)}<b>${m.opp.id}</b>${flag(m.opp)}</div><div class="gz-clock">${t}</div>${m.shoot ? `<div class="gz-dots">${m.shoot.dots.you}<br>${m.shoot.dots.opp}</div>` : ""}`;
+    if (hud.last !== html) { hud.innerHTML = hud.last = html; hud.querySelector(".gz-x").onclick = leave; }
+  }
+  async function leave() {
+    if (hud.asking) return; hud.asking = true; G.paused = true;
+    const s = G.screen(`<h2>${T("Leave this match?", "¿Salir del partido?")}</h2><button class="pk-btn alt" data-a="stay">${T("Keep playing", "Seguir")}</button><button class="pk-btn" data-a="go">${T("Main menu", "Menú principal")}</button>`);
+    s.querySelector("[data-a=stay]").onclick = () => { G.closeScreen(); G.paused = false; hud.asking = false; };
+    s.querySelector("[data-a=go]").onclick = () => { G.paused = false; hud.asking = false; title(); };
+  }
+  async function playTo(minute, drive) {
+    const P = M.PERIODS[m.period], rate = (P.to - P.from) / P.secs;
+    play.on = true; play.camT = 0;
+    await new Promise((res) => task((dt) => {
+      clock = Math.min(minute, clock + dt * rate); openPlay(dt);
+      if (drive && !play.drive && (minute - clock) / rate < 2.6) { play.drive = drive; const who = nearest(onPitch(drive.side).slice(1), drive.x, drive.z); passTo(who, drive.side); }
+      if (clock >= minute) { res(); return true; }
+    }));
+    play.on = false;
+  }
+
+  /* ---------- score and celebrations ---------- */
+  async function goal(side, scorer) {
+    m.goals[side]++; board(); const t = side === "you" ? m.you : m.opp;
+    banner(T("GOAL!", "¡GOL!"), `${nm(t)} · ${scorer ? scorer.name : ""} · ${Math.floor(clock)}′`, 3, side === "you" ? "good" : "bad");
+    cheer(1.6); W.confetti(0, dirOf(side) * 46, [t.kit, t.trim, "#ffd23f", "#ffffff"]); say(side === "you" ? SAY.goal : SAY.conceded);
+    if (scorer) {
+      const team = onPitch(side), z = dirOf(side) * 43;
+      await anim(1.5, (f, dt) => { go(scorer, -18, z, 6, dt); team.forEach((p) => p !== scorer && p !== team[0] && go(p, scorer.g.position.x + Math.sin(p.num) * 2, scorer.g.position.z + Math.cos(p.num) * 2, 6.5, dt)); shot([scorer.g.position.x + 7, 2.4, scorer.g.position.z - dirOf(side) * 7], [scorer.g.position.x, 1.2, scorer.g.position.z], 4); });
+      await anim(1.6, (f) => { team.forEach((p) => p !== team[0] && p.pose("cheer", f + p.num)); });
+    } else await wait(2.4);
+    /* the fans with their flags */
+    const d = dirOf(side);
+    await anim(1.8, (f) => shot([-14 + f * 28, 7, d * 34], [-10 + f * 20, 8, d * 64], 3));
+  }
+
+  /* ---------- set pieces ---------- */
+  /* set-piece frame to the world: s is the direction of attack */
+  const WP = (s, x, y, z) => [-s * x, y, s * (HALF_L - z)];
+  const spot = (p, s, x, z, lx, lz) => { const a = WP(s, x, 0, z), b = WP(s, lx, 0, lz); put(p, a[0], a[2], b[0], b[2]); };
+  function setUp(side, x0, dist, nWall, penalty) {
+    const s = dirOf(side), atk = onPitch(side), def = onPitch(other(side)), keeper = sides[other(side)][0], taker = atk.at(-1);
+    const bp = WP(s, x0, 0.13, dist); ball.position.set(...bp); ball.rotation.set(0, 0, 0);
+    spot(keeper, s, 0, 0.35, x0, dist); keeper.pose("ready", 0);
+    spot(taker, s, x0 - 1.1, dist + 2.3, x0, dist);
+    const rest = def.filter((p) => p !== keeper), wall = [];
+    const w = M.wallSpan(dist, x0, nWall);
+    rest.slice(0, nWall).forEach((p, i) => { const x = w.cx - w.half + 0.275 + i * 0.55; spot(p, s, x, w.z, x0, dist); wall.push(p); });
+    const box = (i, lo) => [((i * 7.3) % 22) - 11, penalty ? 17.5 + (i % 3) : lo + ((i * 3.7) % 8)];
+    rest.slice(nWall).forEach((p, i) => { const [x, z] = box(i, 6); spot(p, s, x, z, x0, dist); });
+    atk.filter((p) => p !== taker && p !== atk[0]).forEach((p, i) => { const [x, z] = box(i + 4, 7); spot(p, s, x + 1.2, z + 0.6, x0, dist); });
+    spot(ref, s, x0 + 9, dist - 1, x0, dist);
+    return { s, taker, keeper, wall };
+  }
+  /* run-up, strike, flight and what the keeper does */
+  async function strike(sp, x0, dist, res, keeper, camBehind, choice) {
+    const { s, taker, keeper: gk, wall } = sp, from = WP(s, x0 - 1.1, 0, dist + 2.3), to = WP(s, x0 - 0.25, 0, dist + 0.45), v = res.shot.speed;
+    await anim(0.55, (f, dt) => { taker.g.position.set(lerp(from[0], to[0], f), 0, lerp(from[2], to[2], f)); face(taker, ball.position.x, ball.position.z); taker.run(dt, 5); });
+    await anim(0.28, (f) => taker.pose("kick", f * 0.75));
+    thud(v); cheer(0.8);
+    const pts = res.pts, end = res.res === "wall" ? res.hit.t : res.res === "save" || res.res === "post" ? res.hit.t : pts.at(-1).t;
+    const hit = res.hit, side = clamp((hit.x - keeper.x) / 2.4, -1, 1), high = hit.y > 1.25;
+    /* which way that is for the keeper's own body */
+    const wx = -s * side, yaw = gk.g.rotation.y, local = wx * Math.cos(yaw), react = keeper.react, slow = still ? 1 : 0.72;
+    let i = 0;
+    await anim(end / slow, (f, dt) => {
+      const t = f * end; while (i < pts.length - 2 && pts[i + 1].t < t) i++;
+      const p = pts[i], w = WP(s, p.x, p.y, p.z); if (p.z < -1.5) w[2] = s * (HALF_L + 1.5);
+      ball.position.set(...w); ball.rotation.x -= dt * 14; ball.rotation.z += res.shot.curve * dt * 14;
+      taker.pose("kick", Math.min(1, 0.75 + t));
+      wall.forEach((pl) => pl.pose("wall", Math.max(0, Math.sin(clamp(t / 0.75, 0, 1) * Math.PI))));
+      if (t > react) gk.dive(choice ? choice.screen * Math.cos(yaw) : local, choice ? choice.high : high, clamp((t - react) / 0.5, 0, 1) * (res.res === "goal" ? 0.72 : 1));
+      if (camBehind) shot([w[0] * 0.6, Math.max(2.4, w[1] + 1.4), w[2] - s * Math.max(9.5, Math.abs(w[2] - s * HALF_L) * 0.5 + 6)], [w[0], w[1] * 0.7 + 0.4, s * HALF_L], 6);
+    });
+    /* after the last touch */
+    const b0 = ball.position.clone();
+    const to2 = res.res === "goal" ? [b0.x, 0.13, s * (HALF_L + 1.4)] : res.res === "save" || res.res === "wall" || res.res === "post" ? [b0.x + (b0.x > 0 ? 4 : -4), 0.13, b0.z - s * 7] : [b0.x, 0.13, s * (HALF_L + 4)];
+    await anim(0.6, (f) => { ball.position.set(lerp(b0.x, to2[0], f), Math.max(0.13, b0.y * (1 - f) + Math.sin(f * Math.PI) * 0.6), lerp(b0.z, to2[2], f)); });
+    if (res.res === "post") { tone(880, 0.5, 0.3, "triangle"); cheer(1.1); }
+    if (res.res === "save") cheer(1);
+  }
+
+  /* you set the velocity: drag to aim (direction), slider for speed, slider for spin */
+  function aimPanel(sp, x0, dist, penalty, nWall, keeper) {
+    const s = sp.s, set = { x: clamp(x0 * 0.2, -2, 2), y: penalty ? 1.2 : 5, v: penalty ? 22 : 23, c: 0 };
+    const sight = [[1, 0.72, 0.5, 0.36][m.round], 0][penalty ? 1 : 0] + (focus ? 0.3 : 0), numbers = m.round < 2 || focus > 0;
+    ui.innerHTML = `<div class="gz-aim"><div class="gz-read" id="rd"></div>
+      <label><span>⚡ ${T("Speed", "Rapidez")}</span><input id="v" type="range" min="16" max="34" step="0.5" value="${set.v}"><output id="ov"></output></label>
+      ${penalty ? "" : `<label><span>🌀 ${T("Spin", "Efecto")}</span><input id="c" type="range" min="-1" max="1" step="0.1" value="0"><output id="oc"></output></label>`}
+      <button type="button" id="shoot">${T("SHOOT", "CHUTAR")}</button></div><div class="gz-hint">👆 ${T("Drag the pitch to set the direction", "Arrastra el campo para fijar la dirección")}</div>`;
+    const rd = ui.querySelector("#rd"), mark = new THREE.Vector3();
+    const draw = () => {
+      const sh = M.launch(dist, x0, set.v, set.x, set.y, set.c), deg = (r) => Math.round((Math.abs(r) * 180) / Math.PI);
+      const pts = M.flight(sh), goalP = M.at(pts, 0), wp = nWall ? M.at(pts, dist - M.WALL_AT) : null, a = aimGeo.attributes.position.array;
+      const limit = penalty ? 2.5 + (focus ? 3 : 0) : dist * sight; let n = 0, lastZ = dist + 1;
+      for (const p of pts) { if (dist - p.z > limit || n >= 198) break; if (lastZ - p.z < 0.35) continue; lastZ = p.z; a.set(WP(s, p.x, p.y, p.z), n * 3); n++; }
+      aimGeo.setDrawRange(0, n); aimGeo.attributes.position.needsUpdate = true; aimLine.visible = true;
+      mark.set(...WP(s, set.x, set.y, 0)); aimDot.position.copy(mark); aimDot.visible = true;
+      const az = Math.atan2(set.x - x0, dist);
+      const dir = `${deg(az)}° ${az < 0 ? T("left", "izq.") : T("right", "der.")}, ${deg(sh.el)}° ${T("up", "arriba")}`;
+      ui.querySelector("#ov").textContent = `${set.v} m/s`; const oc = ui.querySelector("#oc"); if (oc) oc.textContent = set.c ? (set.c > 0 ? "↷" : "↶") : "—";
+      rd.innerHTML = `<div><small>${T("SPEED", "RAPIDEZ")}</small><b>${set.v} m/s</b><i>${Math.round(set.v * 3.6)} km/h</i></div><div><small>${T("DIRECTION", "DIRECCIÓN")}</small><b>${dir}</b><i>${T("speed + direction = velocity", "rapidez + dirección = velocidad")}</i></div><div><small>${T("KINETIC ENERGY", "ENERGÍA CINÉTICA")}</small><b>${Math.round(M.energy(set.v))} J</b><i>½ × 0.43 × ${set.v}²</i></div>` +
+        (penalty ? `<div><small>${T("DISTANCE", "DISTANCIA")}</small><b>11 m</b><i>${numbers ? `≈ ${(Math.hypot(11, set.x) / set.v).toFixed(2)} s` : T("time = distance ÷ speed", "tiempo = distancia ÷ rapidez")}</i></div>`
+          : `<div><small>${T("WALL", "BARRERA")} · 9 m</small><b>${numbers && wp ? `${T("ball", "balón")} ${wp.y.toFixed(1)} m` : `2.3 m`}</b><i>${numbers ? T("wall reaches 2.3 m", "la barrera llega a 2,3 m") : T("jumping height", "altura saltando")}</i></div><div><small>${T("GOAL", "PORTERÍA")} · ${dist} m</small><b>${numbers && goalP ? `${goalP.y.toFixed(1)} m · ${goalP.t.toFixed(2)} s` : `2.44 m`}</b><i>${numbers ? T("height and time there", "altura y tiempo allí") : T("crossbar height", "altura del larguero")}</i></div>`);
+      return sh;
+    };
+    ui.querySelector("#v").oninput = (e) => { set.v = +e.target.value; draw(); };
+    const c = ui.querySelector("#c"); if (c) c.oninput = (e) => { set.c = +e.target.value; draw(); };
+    draw();
+    return new Promise((res) => {
+      const mine = era; let drag = null;
+      const move = (dx, dy) => { set.x = clamp(set.x + dx, -6, 6); set.y = clamp(set.y + dy, 0.2, penalty ? 4 : 10); draw(); };
+      const down = (e) => (drag = [e.clientX, e.clientY]), mv = (e) => { if (!drag || mine !== era) return; const k = 11 / Math.max(320, S.w); move((e.clientX - drag[0]) * k, -(e.clientY - drag[1]) * k * 0.9); drag = [e.clientX, e.clientY]; }, up = () => (drag = null);
+      S.el.addEventListener("pointerdown", down); addEventListener("pointermove", mv); addEventListener("pointerup", up);
+      const done = () => { if (mine !== era) return; S.el.removeEventListener("pointerdown", down); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); aiming = null; const sh = draw(); ui.innerHTML = ""; aimLine.visible = aimDot.visible = false; res(sh); };
+      aiming = { move, done, pen: penalty };
+      ui.querySelector("#shoot").onclick = done;
+    });
+  }
+  let aiming = null;
+  keys({ ArrowLeft: () => aiming?.move(-0.25, 0), ArrowRight: () => aiming?.move(0.25, 0), ArrowUp: () => aiming?.move(0, 0.25), ArrowDown: () => aiming?.move(0, -0.25), " ": () => aiming?.done() });
+
+  async function ourKick(e) {
+    const pen = e.k === "pen", dist = pen ? 11 : e.dist, x0 = pen ? 0 : e.x, nWall = pen ? 0 : 4;
+    const sp = setUp("you", x0, dist, nWall, pen), k = M.keeperFor(m.opp.rating, m.round, pen, m.kind, rng);
+    k.x = pen ? 0 : x0 >= 0 ? -1.1 : 1.1; if (focus) k.react += 0.06;
+    spot(sp.keeper, sp.s, k.x, 0.35, x0, dist); sp.keeper.pose("ready", 0);
+    const s = sp.s, back = pen ? 7.5 : 8.6;
+    cut(WP(s, x0 * 1.1 + 1.6, 3.4, dist + back + 5), WP(s, 0, 1, 0)); shot(WP(s, x0 * 1.1 - 0.2, 2.9, dist + back), WP(s, x0 * 0.3, 1.1, 0), 2.5);
+    banner(pen ? T("PENALTY!", "¡PENALTI!") : T("FREE KICK", "TIRO LIBRE"), pen ? "11 m" : `${dist} m`, 1.8, "good"); say(pen ? SAY.penalty : SAY.freekick);
+    const sh = await aimPanel(sp, x0, dist, pen, nWall, k);
+    /* a harder strike is a little less accurate */
+    sh.az += M.scatter(sh.speed, rng); sh.el += M.scatter(sh.speed, rng) * 0.6;
+    const res = M.judge(sh, { wall: nWall, keeper: k, penalty: pen }); res.shot = sh; focus = 0;
+    stats.best = Math.max(stats.best, sh.speed);
+    await strike(sp, x0, dist, res, k, true);
+    const h = res.hit, why = {
+      goal: () => T(`${res.time.toFixed(2)} s to the line. The keeper needed ${res.needs.toFixed(2)} s.`, `${res.time.toFixed(2)} s hasta la línea. El portero necesitaba ${res.needs.toFixed(2)} s.`),
+      wall: () => T(`Ball was ${h.y.toFixed(1)} m high. The wall reaches 2.3 m.`, `El balón iba a ${h.y.toFixed(1)} m. La barrera llega a 2,3 m.`),
+      save: () => T(`Keeper got there: ${res.needs.toFixed(2)} s needed, ball took ${res.time.toFixed(2)} s.`, `Llegó el portero: necesitaba ${res.needs.toFixed(2)} s y el balón tardó ${res.time.toFixed(2)} s.`),
+      over: () => T(`${h.y.toFixed(1)} m at the goal. The bar is at 2.44 m.`, `${h.y.toFixed(1)} m en la portería. El larguero está a 2,44 m.`),
+      wide: () => T("The direction was outside the post.", "La dirección se fue fuera del poste."),
+      post: () => T("Off the woodwork! A few centimetres.", "¡Al palo! Por unos centímetros."),
+      short: () => T("Too slow. Gravity brought it down first.", "Demasiado lento. La gravedad lo bajó antes."),
+    }[res.res]();
+    if (res.res === "goal") { banner(T("GOAL!", "¡GOL!"), why, 2); await wait(0.9); await goal("you", sp.taker); }
+    else {
+      banner({ wall: T("BLOCKED", "BARRERA"), save: T("SAVED", "PARADÓN"), over: T("OVER", "ALTO"), wide: T("WIDE", "FUERA"), post: T("POST!", "¡PALO!"), short: T("TOO SOFT", "FLOJO") }[res.res], why, 3.2, "bad");
+      say({ wall: SAY.hitwall, over: SAY.over, save: SAY.saved }[res.res] || SAY.saved); await wait(3);
+    }
+    return res.res === "goal";
+  }
+
+  /* their direct shot, after you have chosen (or dived) */
+  async function theirStrike(sp, x0, dist, res, k, choice) {
+    const s = sp.s;
+    shot(WP(s, 2.2, 3.6, -6.5), WP(s, x0 * 0.4, 1, dist), 2.5); await wait(0.8);
+    banner(T("Their shot", "Su disparo"), `${Math.round(res.shot.speed)} m/s · ${Math.round(M.energy(res.shot.speed))} J`, 1.4);
+    await strike(sp, x0, dist, res, k, false, choice);
+  }
+  async function theirKick(e) {
+    if (e.k === "pen") return theirPenalty();
+    const x0 = e.x, dist = e.dist; let n = 3, sp = setUp("opp", x0, dist, n, false);
+    const s = sp.s, view = () => shot(WP(s, x0 * 0.3 + 5, 7.5, -7), WP(s, x0 * 0.6, 0, dist * 0.6), 3);
+    cut(WP(s, x0 + 8, 9, -10), WP(s, x0, 0, dist)); view();
+    banner(T("Free kick against you", "Tiro libre en contra"), `${dist} m`, 1.8, "bad"); say(SAY.wall);
+    await new Promise((res) => {
+      const mine = era;
+      const paint = () => {
+        const free = m.men.you - 1 - n;
+        ui.innerHTML = `<div class="gz-panel"><h3>${T("Your wall", "Tu barrera")}</h3><div class="gz-step"><button type="button" data-d="-1" aria-label="-">−</button><b>${n}</b><button type="button" data-d="1" aria-label="+">+</button></div>
+          <p class="gz-count">🧱 ${T("in the wall", "en la barrera")}: <b>${n}</b> · 🛡️ ${T("free to defend", "libres para defender")}: <b>${free}</b> · ⚔️ ${T("their attackers", "sus atacantes")}: <b>${m.men.opp - 2}</b></p><button type="button" class="gz-go" data-go>${T("Ready", "Listo")}</button></div>`;
+        ui.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { n = clamp(n + +b.dataset.d, 1, 7); G.sfx.play("click"); sp = setUp("opp", x0, dist, n, false); paint(); }));
+        ui.querySelector("[data-go]").onclick = () => { if (mine !== era) return; ui.innerHTML = ""; res(); };
+      };
+      paint();
+    });
+    if (n >= 5) {
+      banner(T("They pass it!", "¡La pasan!"), T(`${n} in your wall leaves space behind.`, `Con ${n} en la barrera quedan huecos.`), 2.4, "bad");
+      return theirAttack(M.attackChance(m, n), sp);
+    }
+    const scores = rng() < M.directChance(m, n), k = M.keeperFor(m.you.rating, m.round, false, false, rng); k.x = x0 >= 0 ? -1 : 1;
+    spot(sp.keeper, s, k.x, 0.35, x0, dist); sp.keeper.pose("ready", 0);
+    const res = M.theirShot(dist, x0, n, k, scores, false, rng);
+    await theirStrike(sp, x0, dist, res, k);
+    if (res.res === "goal") await goal("opp", sp.taker);
+    else { banner(res.res === "wall" ? T("Your wall blocks it!", "¡Tu barrera lo tapa!") : res.res === "save" ? T("Great save!", "¡Paradón!") : T("Missed!", "¡Fuera!"), "", 2, "good"); await wait(2); }
+  }
+  async function theirPenalty() {
+    const shoot = M.theirPenalty(m, rng), sp = setUp("opp", 0, 11, 0, true), s = sp.s;
+    cut(WP(s, 0, 3.6, -7.5), WP(s, 0, 1, 11)); banner(T("PENALTY AGAINST YOU", "PENALTI EN CONTRA"), "", 1.6, "bad"); say(SAY.dive);
+    /* left and right as seen on your screen, which is the shooter's mirror image */
+    const where = (sd) => (sd === 0 ? T("the middle", "el centro") : -sd < 0 ? T("your left", "tu izquierda") : T("your right", "tu derecha"));
+    sp.taker.g.rotation.y += shoot.tell * 0.35;
+    const t = (11 / shoot.speed).toFixed(2);
+    const pick = await press(`<p class="gz-count">👀 ${T("The taker is shaping towards", "El lanzador se perfila hacia")} <b>${where(shoot.tell)}</b><br>${shoot.speed} m/s · 11 m · ${T("you have about", "tienes unos")} ${t} s</p>
+      <div class="gz-dive"><button type="button" data-v="-1,1">↖</button><span></span><button type="button" data-v="1,1">↗</button><button type="button" data-v="-1,0">←</button><button type="button" data-v="0,0">●</button><button type="button" data-v="1,0">→</button></div>`);
+    const [screen, high] = pick.split(",").map(Number), dive = { side: -screen, high: !!high };
+    const saved = M.penaltySaved(shoot, dive), x = shoot.side * 2.9 + (rng() - 0.5) * 0.5, y = shoot.high ? 1.9 : 0.5;
+    const sh = M.launch(11, 0, shoot.speed, x, y + 4.9 * (11 / shoot.speed) ** 2 * 1.1);
+    const pts = M.flight(sh), hit = M.at(pts, 0) || pts.at(-1), res = { shot: sh, pts, hit, res: saved ? "save" : "goal" };
+    await theirStrike(sp, 0, 11, res, { x: 0, react: 0.08, dive: 5 }, { screen, high: dive.high });
+    if (saved) { banner(T("YOU SAVED IT!", "¡LO PARASTE!"), "", 2, "good"); cheer(1.5); await wait(2); } else await goal("opp", sp.taker);
+    return !saved;
+  }
+
+  /* open play against a stretched defence */
+  async function theirAttack(chance, sp) {
+    const s = 1, atk = onPitch("opp"), def = onPitch("you"), gk = sides.you[0], scores = rng() < chance;
+    const a = atk.at(-1), b = atk.at(-2), others = def.filter((p) => p !== gk);
+    if (!sp) { spot(a, s, -8, 36, 0, 0); spot(b, s, 9, 30, 0, 0); others.forEach((p, i) => spot(p, s, ((i * 9) % 30) - 15, 22 + (i % 3) * 7, 0, 40)); spot(gk, s, 0, 1, 0, 30); ball.position.set(...WP(s, -8, 0.13, 35.4)); banner(T("They break away!", "¡Contraataque rival!"), "", 1.8, "bad"); cut(WP(s, -16, 6, 46), WP(s, 0, 0, 20)); }
+    const move = (p, x, z, v, dt) => { const w = WP(s, x, 0, z); go(p, w[0], w[2], v, dt); };
+    const roll = (p) => ball.position.set(p.g.position.x + Math.sin(p.g.rotation.y) * 0.5, 0.13, p.g.position.z + Math.cos(p.g.rotation.y) * 0.5);
+    const chase = (dt, carrier) => { others.slice(0, 3).forEach((p, i) => go(p, carrier.g.position.x + i * 2 - 2, carrier.g.position.z + 2 + i, 4.2, dt)); shot([carrier.g.position.x * 0.5 - 9, 6, carrier.g.position.z - 13], [ball.position.x * 0.5, 0.5, ball.position.z + 8], 2.5); };
+    await anim(1.4, (f, dt) => { move(a, -7, 24, 7, dt); move(b, 8, 16, 7.5, dt); roll(a); chase(dt, a); });
+    const p0 = ball.position.clone(); thud(16);
+    await anim(0.7, (f, dt) => { move(b, 6, 13, 6, dt); ball.position.lerpVectors(p0, b.g.position, f); ball.position.y = 0.13 + Math.sin(f * Math.PI) * 0.4; chase(dt, b); });
+    await anim(0.8, (f, dt) => { move(b, 4, 11, 6, dt); roll(b); chase(dt, b); move(gk, 1.2, 2, 3, dt); });
+    const from = ball.position.clone(), target = new THREE.Vector3(...WP(s, scores ? -2.9 : -1.2, scores ? 0.5 : 0.9, scores ? -1 : 2));
+    thud(26); face(gk, from.x, from.z);
+    await anim(0.6, (f) => { b.pose("kick", 0.45 + f * 0.55); ball.position.lerpVectors(from, target, f); ball.position.y += Math.sin(f * Math.PI) * 0.4; gk.dive((target.x > gk.g.position.x ? 1 : -1) * Math.cos(gk.g.rotation.y), false, f * (scores ? 0.6 : 0.9)); });
+    if (scores) await goal("opp", b);
+    else { cheer(1); banner(T("Your keeper holds it!", "¡Tu portero la atrapa!"), "", 1.8, "good"); await wait(1.8); }
+  }
+
+  /* the referee runs over, slows down, stops and shows the card */
+  async function showCard(side, colour) {
+    const men = onPitch(side), who = men[1 + Math.floor(rng() * Math.min(5, men.length - 1))], x = ball.position.x * 0.5, z = clamp(ball.position.z, -36, 36);
+    put(who, x, z, x + 1, z + 6); spot(ref, 1, 0, HALF_L, 0, 0); put(ref, x + 11, z + 8, x, z);
+    whistle(2); cheer(0.9);
+    [...onPitch("you"), ...onPitch("opp")].forEach((p, i) => { if (p === who) return; const dx = p.g.position.x - x, dz = p.g.position.z - z, d = Math.hypot(dx, dz); if (d < 11) { const a = d > 0.1 ? Math.atan2(dz, dx) : i; p.g.position.set(x + Math.cos(a) * 11, 0, z + Math.sin(a) * 11); face(p, x, z); } });
+    const stopX = x + 1.0, stopZ = z + 1.2, total = Math.hypot(ref.g.position.x - stopX, ref.g.position.z - stopZ);
+    cut([x + 14, 3, z + 2], [x + 6, 1, z + 5]);
+    await new Promise((res) => task((dt) => {
+      const left = Math.hypot(ref.g.position.x - stopX, ref.g.position.z - stopZ), v = clamp(left * 1.15, 0.7, 5.5);
+      const rest = go(ref, stopX, stopZ, v, dt); face(who, ref.g.position.x, ref.g.position.z);
+      banner(T("The referee is coming", "Viene el árbitro"), `${T("speed", "rapidez")} ${v.toFixed(1)} m/s · ${left < total * 0.55 ? T("slowing down", "frenando") : T("running", "corriendo")}`, 1);
+      shot([ref.g.position.x + 3, 2.2, ref.g.position.z - 4.5], [(ref.g.position.x + who.g.position.x) / 2, 1.2, (ref.g.position.z + who.g.position.z) / 2], 3);
+      if (rest < 0.2) { res(); return true; }
+    }));
+    face(ref, x, z); ref.run(0, 0); ref.pose("stand");
+    const card = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.23, 0.015), new THREE.MeshBasicMaterial({ color: colour === "red" ? 0xe4002b : 0xffd400 }));
+    card.position.set(0, -0.4, 0); ref.limbs.R.el.add(card);
+    const yaw = ref.g.rotation.y;
+    banner(colour === "red" ? T("RED CARD", "TARJETA ROJA") : T("YELLOW CARD", "TARJETA AMARILLA"), `${nm(side === "you" ? m.you : m.opp)} · ${who.name} · 0 m/s`, 3, colour === "red" ? "bad" : "");
+    cut([ref.g.position.x + Math.sin(yaw + 0.85) * 3.6, 1.8, ref.g.position.z + Math.cos(yaw + 0.85) * 3.6], [ref.g.position.x + Math.sin(yaw) * 0.5, 1.6, ref.g.position.z + Math.cos(yaw) * 0.5]);
+    await anim(0.7, (f) => ref.pose("card", f));
+    if (colour === "red") say(SAY.red);
+    await wait(1.8); ref.limbs.R.el.remove(card);
+    if (colour === "red") {
+      m.men[side]--; board(); cheer(1.2);
+      await anim(1.6, (f, dt) => { go(who, -40, who.g.position.z, 4, dt); shot([who.g.position.x + 5, 2.6, who.g.position.z + 6], [who.g.position.x, 1, who.g.position.z], 3); });
+      who.g.visible = false;
+    }
+    ref.pose("stand");
+  }
+
+  /* the game stops and asks: you type the answer */
+  async function maths() {
+    const q = M.mathsStop(m, clock, m.round, rng); let typed = "", wrong = false;
+    whistle(1); shot([0, 26, 34], [0, 0, 0], 1.5);
+    await new Promise((res) => {
+      const mine = era;
+      const paint = () => {
+        ui.innerHTML = `<div class="gz-panel gz-maths"><h3>⏸ ${T("Referee's maths stop", "Parada matemática")} · ${Math.floor(clock)}′</h3><p>${q.q[G.lang === "es" ? 1 : 0]}</p>${wrong ? `<p class="gz-how">${T("Look how", "Mira cómo")}: ${q.how}</p>` : ""}<output>${typed || "?"} <small>${q.unit}</small></output>
+          <div class="gz-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "✓"].map((k) => `<button type="button" data-k="${k}">${k}</button>`).join("")}</div></div>`;
+        ui.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => {
+          if (mine !== era) return; const k = b.dataset.k;
+          if (k === "⌫") typed = typed.slice(0, -1);
+          else if (k === "✓") { if (!typed) return; if (+typed === q.answer) { focus = 1; G.sfx.play("levelup"); ui.innerHTML = ""; return res(); } wrong = true; typed = ""; G.sfx.play("wrong"); }
+          else if (typed.length < 4) typed += k;
+          paint();
+        }));
+      };
+      paint();
+    });
+    banner(T("Correct!", "¡Correcto!"), T("Next shot: longer aim line, slower keeper.", "Próximo tiro: guía más larga y portero más lento."), 2.6, "good"); await wait(1.6);
+  }
+
+  /* ---------- one whole match ---------- */
+  async function lesson() {
+    for (const [icon, head, say_, demo] of [["⚡", T("Speed", "Rapidez"), SAY.speed, "25 m/s"], ["🧭", T("Velocity", "Velocidad"), SAY.velocity, T("25 m/s, up and to the left", "25 m/s, arriba a la izquierda")]]) {
+      say(say_); await press(`<div class="gz-big">${icon}</div><h3>${head}</h3><p>${say_()}</p><p class="gz-demo">${demo}</p><button type="button" class="gz-go" data-v="ok">${T("Next", "Siguiente")}</button>`);
+    }
+    store.set("lesson", 1);
+  }
+  async function eventRun(e) {
+    if (e.k === "card") return showCard(e.side, e.colour);
+    if (e.k === "maths") return maths();
+    if (e.k === "attack") return theirAttack(M.attackChance(m));
+    return e.side === "you" ? ourKick(e) : theirKick(e);
+  }
+  async function runPeriod() {
+    period = M.periodPlan(m, rng); clock = M.PERIODS[m.period].from; const P = M.PERIODS[m.period];
+    kickoff(m.period % 2 ? "opp" : "you"); board(); whistle(1); cheer(0.8);
+    banner([T("Kick-off", "¡Comienza!"), T("Second half", "Segunda parte"), T("Extra time", "Prórroga"), T("Extra time", "Prórroga")][m.period], `${P.from}′ → ${P.to}′`, 1.8);
+    let told = false;
+    const added = async (to, drive) => { if (!told && to > P.to) { await playTo(P.to); told = true; banner(T(`+${period.stop} added minutes`, `+${period.stop} minutos añadidos`), "", 2.2); } await playTo(to, drive); };
+    for (const slot of period.slots) {
+      const at = Math.min(period.end, Math.max(slot.min, clock + 3));
+      const events = M.decide(m, { ...slot, min: at }, rng);
+      if (!events.length) continue;
+      const first = events[0];
+      const drive = first.k === "maths" ? null : first.side === "you" && first.k !== "card" ? { side: "you", x: first.x || 0, z: -HALF_L + (first.dist || 11) } : first.k === "card" ? null : { side: "opp", x: -(first.x || 0), z: HALF_L - (first.dist || 14) };
+      await added(at, drive);
+      if (first.k !== "maths" && first.k !== "card" && first.k !== "attack") { whistle(1); banner(T("FOUL!", "¡FALTA!"), "", 1); const foul = nearest(onPitch(other(first.side)).slice(1), ball.position.x, ball.position.z); await anim(0.9, (f) => { foul.body.rotation.x = Math.min(1, f * 3) * 1.25; foul.body.position.y = 0.05; shot([ball.position.x + 6, 2.4, ball.position.z + 6], [ball.position.x, 0.6, ball.position.z], 4); }); foul.body.rotation.x = 0; }
+      for (const e of events) await eventRun(e);
+      if (events.some((e) => e.k !== "maths")) kickoff(events.at(-1).side === "you" ? "opp" : "you");
+    }
+    await added(period.end);
+    whistle(m.period % 2 ? 3 : 2); period = null;
+  }
+  async function halfTime(label) {
+    say(SAY.half); cheer(1.5);
+    banner(label, `${m.goals.you}-${m.goals.opp} · ${T("your fastest shot", "tu tiro más rápido")} ${stats.best ? Math.round(stats.best * 3.6) + " km/h" : "—"}`, 5.5);
+    await anim(2.8, (f) => { shot([-26 + f * 30, 6, -28], [-34 + f * 26, 9, -66], 3); cheer(1); });
+    await anim(2.8, (f) => { shot([22, 8 + f * 3, 30 - f * 50], [52, 9, 24 - f * 46], 3); cheer(1); });
+  }
+  async function shootout() {
+    say(SAY.shootout); banner(T("PENALTY SHOOTOUT", "TANDA DE PENALTIS"), "", 2.4); await wait(2.4);
+    let a = 0, b = 0, ka = 0, kb = 0; m.shoot = { dots: { you: "", opp: "" } };
+    const goalsBefore = { ...m.goals };
+    for (;;) {
+      board();
+      if (await ourKick({ k: "pen", side: "you" })) { a++; m.shoot.dots.you += "🟢"; } else m.shoot.dots.you += "🔴";
+      ka++; m.goals = { ...goalsBefore }; board(); if (M.shootoutOver(a, b, ka, kb)) break;
+      if (await theirPenalty()) { b++; m.shoot.dots.opp += "🟢"; } else m.shoot.dots.opp += "🔴";
+      kb++; m.goals = { ...goalsBefore }; board(); if (M.shootoutOver(a, b, ka, kb)) break;
+    }
+    m.pens = [a, b]; return a > b;
+  }
+  async function match() {
+    reset(); crowdMode(true);
+    const oppId = M.opponentOf(cup);
+    m = M.newMatch(cup.you, oppId, cup.round, rng); stats = { best: 0 }; focus = 0;
+    teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; hud.last = ""; clock = 0; board();
+    cut([-30, 18, 40], [0, 2, 0]);
+    banner(`${nm(m.you)} v ${nm(m.opp)}`, M.ROUNDS[cup.round][G.lang], 3);
+    await anim(3, (f) => shot([-30 + f * 40, 16 - f * 8, 40 - f * 28], [0, 1.5, 0], 2));
+    if (!store.get("lesson")) await lesson();
+    m.period = 0; await runPeriod(); await halfTime(T("HALF TIME", "DESCANSO"));
+    m.period = 1; await runPeriod();
+    let won = m.goals.you > m.goals.opp;
+    if (m.goals.you === m.goals.opp) {
+      say(SAY.extra); banner(T("EXTRA TIME", "PRÓRROGA"), "15′ + 15′", 2.6); await wait(2.6);
+      m.period = 2; await runPeriod(); m.period = 3; await runPeriod();
+      won = m.goals.you > m.goals.opp;
+      if (m.goals.you === m.goals.opp) won = await shootout();
+    }
+    await fullTime(won);
+  }
+  async function fullTime(won) {
+    hud.hidden = true; const round = cup.round, champion = won && round === 3;
+    const t = won ? m.you : m.opp;
+    cheer(1.8); W.confetti(0, 0, [t.kit, t.trim, "#ffd23f"]);
+    onPitch(won ? "you" : "opp").forEach((p, i) => { put(p, -8 + (i % 6) * 3, -3 + Math.floor(i / 6) * 3, -8 + (i % 6) * 3, 20); });
+    onPitch(won ? "opp" : "you").forEach((p, i) => put(p, 18 + (i % 3) * 2, -14 + i * 2.4, 0, 0));
+    cut([0, 3, 17], [0, 1.4, 0]);
+    let dance = true; task((dt) => { if (!dance) return true; onPitch(won ? "you" : "opp").forEach((p) => p.pose("cheer", now + p.num)); shot([Math.sin(now * 0.25) * 17, 4, Math.cos(now * 0.25) * 17], [0, 1.3, 0], 2); });
+    say(champion ? SAY.champion : won ? SAY.win : SAY.lose);
+    if (champion) { store.set("cup", null); store.set("titles", (store.get("titles") || 0) + 1); } else if (won) { cup = M.advance(cup, rng); store.set("cup", cup); } else store.set("cup", null);
+    G.setStars(round, won ? 3 : 1);
+    const pens = m.pens ? ` (${m.pens[0]}-${m.pens[1]} ${T("on penalties", "en penaltis")})` : "";
+    await wait(2.5);
+    const a = await press(`<div class="gz-big">${champion ? "🏆" : won ? "🎉" : "💪"}</div><h3>${champion ? T("WORLD CHAMPIONS!", "¡CAMPEONES DEL MUNDO!") : won ? T("YOU WIN!", "¡HAS GANADO!") : T("Knocked out", "Eliminado")}</h3><p class="gz-final">${flag(m.you)} ${m.goals.you}-${m.goals.opp} ${flag(m.opp)}${pens}</p>
+      <button type="button" class="gz-go" data-v="next">${champion ? T("New cup", "Nueva copa") : won ? T("See the draw", "Ver el sorteo") : T("Back to the round of 16", "Volver a octavos")}</button><button type="button" class="gz-alt" data-v="menu">${T("Main menu", "Menú principal")}</button>`);
+    dance = false;
+    if (a === "menu" || champion) return title();
+    if (won) { await draw(); return match(); }
+    cup = M.newCup(m.you.id, rng); store.set("cup", cup); await draw(); match();
+  }
+
+  /* ---------- the draw: officials, the glass bowl, a name on a card ---------- */
+  async function draw() {
+    reset(); crowdMode(false); clearPlayers();
+    const rival = M.team(M.opponentOf(cup)), you = M.team(cup.you); W.dress(you, rival);
+    const g = new THREE.Group(); scene.add(g);
+    const add = (geo, color, x, y, z, o = {}) => { const mm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.4, ...o })); mm.position.set(x, y, z); mm.castShadow = true; g.add(mm); return mm; };
+    add(new THREE.CylinderGeometry(6, 6.4, 0.3, 48), 0x141b38, 0, 0.15, 0);
+    add(new THREE.TorusGeometry(6.05, 0.08, 8, 80), 0xffd23f, 0, 0.32, 0, { emissive: 0xb58a10 }).rotation.x = Math.PI / 2;
+    add(new THREE.CylinderGeometry(0.55, 0.75, 0.9, 24), 0x26305c, 0, 0.75, 0);
+    add(new THREE.SphereGeometry(0.75, 28, 20, 0, Math.PI * 2, Math.PI * 0.22, Math.PI * 0.78), 0xbfe6ff, 0, 1.75, 0, { transparent: true, opacity: 0.28, side: THREE.DoubleSide });
+    const balls = [...Array(14)].map((_, i) => add(new THREE.SphereGeometry(0.17, 14, 10), [0xffd23f, 0xff5a7a, 0x5ad1ff, 0xffffff][i % 4], 0, 1.4, 0));
+    const hosts = [-1.6, 1.6].map((x, i) => { const p = make({ kit: "#202a52", trim: "#ffd23f", shorts: "#161c38", look: i ? "med" : "mix", name: "DRAW", num: "", seed: 3 + i * 5 }); p.g.position.set(x, 0.3, -0.3); p.g.rotation.y = -x * 0.3; return p; });
+    extras = hosts;
+    const card = document.createElement("canvas"); card.width = 512; card.height = 320;
+    const c = card.getContext("2d"); c.fillStyle = "#fff8e6"; c.fillRect(0, 0, 512, 320); c.drawImage(W.flagTex(rival.flag).image, 136, 28, 240, 160); c.fillStyle = "#14182a"; c.font = "900 58px system-ui"; c.textAlign = "center"; c.fillText(nm(rival), 256, 262, 480);
+    const paper = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(card), depthTest: false })); paper.visible = false; paper.renderOrder = 12; g.add(paper);
+    cut([6, 4, 9], [0, 1.6, 0]); hud.hidden = true;
+    const spin = { on: true }; task(() => { if (!spin.on) { return true; } balls.forEach((b, i) => { if (b.userData.out) return; const a = now * 2.4 + i * 1.9; b.position.set(Math.cos(a) * 0.45 * ((i % 3) / 3 + 0.4), 1.45 + Math.abs(Math.sin(now * 3 + i)) * 0.55, Math.sin(a) * 0.4); }); });
+    banner(T("THE DRAW", "EL SORTEO"), M.ROUNDS[cup.round][G.lang], 3); cheer(0.7);
+    await anim(2.6, (f) => shot([6 - f * 6, 4 - f * 1.6, 9 - f * 3.5], [0, 1.6, 0], 2));
+    const h = hosts[1];
+    await anim(1.1, (f) => { h.limbs.L.sh.rotation.set(-f * 2.1, 0, -0.2 - f * 0.4); h.limbs.L.el.rotation.x = -f * 0.5; });
+    const win = balls[0]; win.userData.out = true; const from = win.position.clone();
+    await anim(1.2, (f) => { win.position.set(lerp(from.x, 0, f), lerp(from.y, 2.9, f), lerp(from.z, 0.8, f)); win.scale.setScalar(1 + f); });
+    whistle(1); win.visible = false; paper.visible = true; cheer(1.5); W.confetti(0, 0, [rival.kit, "#ffd23f", "#ffffff"]);
+    await anim(0.8, (f) => { paper.position.set(0, lerp(2.9, 2.55, f), lerp(0.8, 2.2, f)); paper.scale.set(1.5 * f + 0.1, 0.94 * f + 0.06, 1); shot([0, 2.6, 6.4], [0, 2.2, 0], 3); });
+    await wait(1.4);
+    const rows = []; for (let i = 0; i < cup.alive.length; i += 2) { const a = M.team(cup.alive[i]), b = M.team(cup.alive[i + 1]); rows.push(`<div class="${i ? "" : "me"}">${flag(a)} ${a.id} <em>v</em> ${b.id} ${flag(b)}</div>`); }
+    await press(`<h3>${M.ROUNDS[cup.round][G.lang]}</h3><div class="gz-ties">${rows.join("")}</div><button type="button" class="gz-go" data-v="go">▶ ${T("Play the match", "Jugar el partido")}</button>`);
+    spin.on = false; scene.remove(g); extras = []; hosts.forEach((p) => p.remove()); paper.visible = false;
+  }
+
+  /* ---------- menus ---------- */
+  function lineUp(t) {
+    clearPlayers(); W.dress(t, t);
+    extras = [0, 1, 2, 3, 4].map((i) => { const p = footballer(t, [9, 5, 10, 7, 0][i], i + t.rating); p.g.position.set((i - 2) * 1.2, 0, i % 2 ? -0.6 : 0); p.g.rotation.y = (2 - i) * 0.12; return p; });
+    ball.position.set(0.4, 0.13, 0.9);
+  }
+  async function title() {
+    reset(); crowdMode(false); m = null;
+    const saved = store.get("cup");
+    lineUp(M.team(saved?.you || "ESP")); cut([4, 2.2, 7.5], [0, 1.1, 0]);
+    let idle = true; task(() => { if (!idle) return true; shot([Math.sin(now * 0.18) * 3.4, 2, 6.4], [0, 0.45, 0], 1.5); extras.forEach((p, i) => p.run(0.016, 0)); });
+    const a = await press(`<p class="gz-kicker">⚽ PLAY LAB</p><h2>Golazo <em>Global Cup</em></h2><p>${T("Watch the match. When the whistle blows, your physics takes the shot.", "Mira el partido. Cuando pita el árbitro, tu física lanza el tiro.")}</p>
+      ${saved ? `<button type="button" class="gz-go" data-v="resume">▶ ${T("Continue", "Continuar")}: ${M.ROUNDS[saved.round][G.lang]}</button>` : ""}<button type="button" class="${saved ? "gz-alt" : "gz-go"}" data-v="new">${saved ? T("New cup", "Nueva copa") : T("Choose your team", "Elige tu selección")}</button>${store.get("titles") ? `<p class="gz-demo">🏆 × ${store.get("titles")}</p>` : ""}`, "gz-title");
+    idle = false;
+    if (a === "resume") { cup = saved; await draw(); return match(); }
+    pickTeam();
+  }
+  async function pickTeam() {
+    say(SAY.welcome);
+    const grid = M.TEAMS.map((t) => `<button type="button" data-v="${t.id}">${flag(t)}<b>${nm(t)}</b><small>${"★".repeat(Math.max(1, Math.round((t.rating - 40) / 11)))}</small></button>`).join("");
+    const id = await press(`<h3>${T("Choose your national team", "Elige tu selección")}</h3><div class="gz-grid">${grid}</div><button type="button" class="gz-alt" data-v="back">‹ ${T("Back", "Volver")}</button>`, "gz-pick");
+    if (id === "back") return title();
+    const t = M.team(id); lineUp(t); cut([1.5, 1.9, 6], [0, 0.6, 0]);
+    let idle = true; task(() => { if (!idle) return true; shot([Math.sin(now * 0.3) * 2.5, 1.9, 6], [0, 0.55, 0], 1.5); });
+    const ok = await press(`<p class="gz-final">${flag(t)} <b>${nm(t)}</b></p><p>${T("Away kit", "Uniforme visitante")} · ${T("strength", "nivel")} ${t.rating}</p><button type="button" class="gz-go" data-v="ok">▶ ${T("Play the cup", "Jugar la copa")}</button><button type="button" class="gz-alt" data-v="back">‹ ${T("Back", "Volver")}</button>`, "gz-title");
+    idle = false;
+    if (ok === "back") return pickTeam();
+    cup = M.newCup(id, rng); store.set("cup", cup); await draw(); match();
+  }
+
+  let lift = 0;
+  G.onLang = () => title();
+  title();
+
+  S.run((dt, t) => {
+    if (G.paused) return;
+    dt *= SPEEDUP; now += dt;
+    const live = tasks; tasks = []; const keep = live.filter((k) => k.era === era && !k.fn(dt)); tasks = keep.concat(tasks).filter((k) => k.era === era);
+    if (bannerT > 0 && (bannerT -= dt) <= 0) banner("");
+    const k = Math.min(1, dt * cam.k); cam.p.lerp(cam.tp, k); cam.look.lerp(cam.tl, k); camera.position.copy(cam.p); camera.lookAt(cam.look);
+    S.sun.target.position.copy(cam.look); S.sun.position.set(cam.look.x + 12, 30, cam.look.z + 14);
+    aimDot.lookAt(camera.position);
+    /* on tall screens the picture slides up so the ball is never under the controls */
+    const panel = ui.firstElementChild, want = panel && S.aspect < 1.3 ? Math.min(S.h * 0.3, panel.offsetHeight * 0.55) : 0;
+    lift += (want - lift) * Math.min(1, dt * 6);
+    /* and moves closer to the goal while you aim */
+    const zoom = aiming && S.aspect < 1 ? (aiming.pen ? 1.6 : 1.3) : 1;
+    if (Math.abs(zoom - camera.zoom) > 0.005) { camera.zoom += (zoom - camera.zoom) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
+    if (lift > 1) camera.setViewOffset(S.w, S.h, 0, lift, S.w, S.h); else if (camera.view) camera.clearViewOffset();
+    W.update(dt, t, still);
+    roar = Math.max(0.3, roar - dt * 0.35);
+    if (crowdGain) crowdGain.gain.value = crowdOn ? 0.16 + roar * 0.3 : 0;
+    if (crowdOn && ac && (drumAt -= dt) <= 0) { drumAt = 3.2; for (const d of [0, 0.4, 0.8, 1.0, 1.2]) tone(90, 0.18, 0.16, "sine", d, 55); }
+    if (m && !hud.hidden) board();
+  });
+  /* play-testing: jump straight to any moment with ?test */
+  if (qs.has("test")) window.__gz = {
+    state: () => ({ m, clock, cup }),
+    moment(kind, you = "JPN", opp = "FRA") {
+      reset(); crowdMode(true); cup = M.newCup(you, rng); m = M.newMatch(you, opp, 0, rng); stats = { best: 0 };
+      teamsOn(m.you, m.opp); kickoff("you"); hud.hidden = false; hud.last = ""; clock = 80; m.period = 1; board();
+      ({ red: () => showCard("opp", "red"), pen: () => ourKick({ k: "pen", side: "you" }), dive: theirPenalty, attack: () => theirAttack(1), passed: () => theirKick({ k: "fk", side: "opp", dist: 22, x: 3 }), shootout: () => shootout().then(fullTime), full: () => { m.goals.you = 2; fullTime(true); } })[kind]();
+    },
+  };
+}

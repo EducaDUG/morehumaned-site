@@ -57,6 +57,9 @@ export const LOGOS = {
     p("M100 104L146 104A46 46 0 0 0 133 71Z", "#8F3A1C") + p("M104 100L158 100A54 54 0 0 0 142 62Z", "#FFD54A") + sparkle(40, 50, 1) + sparkle(168, 120, 0.7)],
 
   /* Nature Positive: a village roof and a great tree sharing one valley */
+  "golazo-cup": ["circle", "#4C7BFF", "#0B1F4D",
+    p("M0 138H200V200H0Z", "#2F8F3A") + p("M38 138V66H162V138H152V76H48V138Z", "#FFFFFF") + p("M70 138Q60 60 148 88", "none").replace("fill=\"none\"", "fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"8\" stroke-dasharray=\"2 13\" stroke-linecap=\"round\"") +
+    c(78, 144, 30, "#FFFFFF") + p("M78 128L92 139L87 155H69L64 139Z", "#14182A") + c(148, 88, 9, "#FF3D68") + sparkle(40, 46, 1) + sparkle(166, 50, 0.8)],
   "tren-de-las-letras": ["circle", "#6a5ae8", "#141838",
     c(152, 48, 18, "#FFF2C0") + p("M0 150L200 132V200H0Z", "#2e3a5a") + r(46, 96, 108, 58, "#B3263A", 26) + r(112, 66, 46, 60, "#B3263A", 8) + r(106, 58, 58, 12, "#23232E", 4) + r(62, 66, 20, 34, "#23232E", 4) + r(122, 80, 26, 24, "#FFDF8A", 4) + c(62, 160, 18, "#E8B84A") + c(108, 160, 18, "#E8B84A") + c(146, 156, 24, "#E8B84A") + c(54, 122, 12, "#FFF2B0") + sparkle(34, 52, 1) + sparkle(96, 36, 0.7)],
   "plaza-mayor": ["squircle", "#FFD98A", "#B8642A",
