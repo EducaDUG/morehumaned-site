@@ -56,7 +56,8 @@ export function createGame({ id, name, levels, theme = {}, sub, help, only }) {
   G.menu = (onPick, intro) => {
     const next = [...Array(levels).keys()].find((i) => G.stars(i) === 0) ?? 0;
     const s = G.screen(`<h2>${G.t(name)}</h2><p>${intro ? G.t(intro) : ""}</p><div class="pk-levels">${[...Array(levels).keys()].map((i) => `<button type="button" class="pk-lv ${i === next ? "next" : ""}" data-i="${i}" ${G.unlocked(i) ? "" : "disabled"}>${i + 1}<small>${"\u2605".repeat(G.stars(i)) + "\u2606".repeat(3 - G.stars(i))}</small></button>`).join("")}</div><p>\u2605 ${G.total()} / ${levels * 3}</p>`);
-    s.querySelector(".pk-card").append(resetButton(lang, [key], G.total() > 0));
+    const saved = [key, ...["pl-story-", "pl-help-", "pl-intro-"].map((p) => p + id), ...(id === "nature-positive" ? [...Array(levels).keys()].map((i) => "pl-hv-save-" + i) : [])]; /* lessons and openings too, so they play again */
+    s.querySelector(".pk-card").append(resetButton(lang, saved, saved.some((k) => { try { return localStorage.getItem(k) !== null; } catch { return false; } })));
     s.querySelectorAll(".pk-lv").forEach((b) => (b.onclick = () => { G.closeScreen(); sfx.play("click"); onPick(+b.dataset.i); }));
   };
   show.watch(id);
