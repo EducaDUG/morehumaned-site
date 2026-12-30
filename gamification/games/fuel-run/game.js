@@ -4,18 +4,18 @@ import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
-import { LEVELS, height, slope, newRun, step, stars } from "./sim.js?v=2";
-import { street } from "./street.js?v=1";
+import { LEVELS, height, slope, newRun, step, stars } from "./sim.js?v=3";
+import { street } from "./street.js?v=2";
 import { science } from "../../engine/pl-science.js?v=1";
-let town = null, lane = -2.3, want = -2.3, dragX = null;
+let town = null, lane = -2.3, want = -2.3, dragX = null, bumped = 0;
 const G = createGame({ id: "fuel-run", name: { en: "Fuel Run", es: "Ruta de combustible" }, levels: LEVELS.length, theme: { bg: "#f6b26b", sig: "#ffd54a" } });
 const music = createMusic(G, { root: 55, bpm: 104, scale: [0, 2, 4, 7, 9], prog: [[0, [0, 4, 7]], [5, [0, 4, 7]], [-3, [0, 3, 7]], [7, [0, 4, 7]]], pad: 0.025, bass: 0.09, arp: { p: 0.6, every: 2, pattern: [0, 2, 4, 1, 3], type: "triangle", vol: 0.04 }, hat: 0.012, vol: 0.5 });
 const voice = createVoice(G, music);
 const TX = {
-  en: { intro: "Get your car to town on one tank. Hold GAS to drive. Let go to coast for free.", go: "Start driving", gas: "GAS", brake: "BRAKE", fuel: "Fuel", time: "Time", left: "to town", hint: "Hold GAS (or the right arrow). Let go and watch the fuel stop dropping.", empty: "Out of fuel. The tow truck is bringing a can.", station: "Topped up!", st: "Slow down at the pump to refuel", arrived: "You made it to town.", used: "Fuel went on", roll: "rolling", air: "pushing air", climb: "climbing",
+  en: { intro: "Get your car to town on one tank. Hold GAS to drive. Let go to coast for free.", go: "Start driving", gas: "GAS", brake: "BRAKE", fuel: "Fuel", time: "Time", left: "to town", hint: "Hold GAS (or the up arrow). Let go and watch the fuel stop dropping.", empty: "Out of fuel. The tow truck is bringing a can.", station: "Topped up!", st: "Slow down at the pump to refuel", oncoming: "Traffic coming! Keep left", arrived: "You made it to town.", used: "Fuel went on", roll: "rolling", air: "pushing air", climb: "climbing",
     l: ["First drive", "Little hills", "Big hills", "Headwind", "Heavy load", "Fuel stop", "Windy haul", "Mountain day"],
     b: ["The engine only burns fuel while you press GAS. Let go before the finish and coast in.", "Climbing costs fuel. Going down is free, so lift your foot at the top.", "Build a little speed before a hill, then ease off over the crest.", "The wind pushes back. Air drag grows fast with speed, so slow and steady saves fuel.", "A heavy car needs more fuel to roll and to climb.", "There is a pump halfway. Brake so you arrive slowly.", "Wind and cargo together. Plan where to coast.", "Everything you know, all at once."] },
-  es: { intro: "Lleva tu coche al pueblo con un depósito. Mantén ACELERAR para avanzar. Suelta y rueda gratis.", go: "A conducir", gas: "ACELERAR", brake: "FRENAR", fuel: "Gasolina", time: "Tiempo", left: "al pueblo", hint: "Mantén ACELERAR (o la flecha derecha). Suelta y verás que la gasolina deja de bajar.", empty: "Sin gasolina. La grúa trae un bidón.", station: "¡Depósito listo!", st: "Frena en el surtidor para repostar", arrived: "Has llegado al pueblo.", used: "La gasolina se fue en", roll: "rodar", air: "empujar el aire", climb: "subir",
+  es: { intro: "Lleva tu coche al pueblo con un depósito. Mantén ACELERAR para avanzar. Suelta y rueda gratis.", go: "A conducir", gas: "ACELERAR", brake: "FRENAR", fuel: "Gasolina", time: "Tiempo", left: "al pueblo", hint: "Mantén ACELERAR (o la flecha arriba). Suelta y verás que la gasolina deja de bajar.", empty: "Sin gasolina. La grúa trae un bidón.", station: "¡Depósito listo!", st: "Frena en el surtidor para repostar", oncoming: "¡Vienen coches! Por la izquierda", arrived: "Has llegado al pueblo.", used: "La gasolina se fue en", roll: "rodar", air: "empujar el aire", climb: "subir",
     l: ["Primer viaje", "Colinas suaves", "Grandes colinas", "Viento en contra", "Carga pesada", "Parada a repostar", "Ruta ventosa", "Día de montaña"],
     b: ["El motor solo gasta mientras aceleras. Suelta antes de la meta y llega rodando.", "Subir gasta gasolina. Bajar es gratis, así que levanta el pie en la cima.", "Toma un poco de impulso antes de la cuesta y suelta al pasar la cima.", "El viento empuja en contra. La resistencia del aire crece mucho con la velocidad.", "Un coche pesado gasta más al rodar y al subir.", "Hay un surtidor a mitad de camino. Frena para llegar despacio.", "Viento y carga a la vez. Planifica dónde rodar.", "Todo lo aprendido, a la vez."] },
 };
@@ -39,6 +39,13 @@ function makeCar() {
   if (L.cargo) { S3.box(1.2, 0.7, 1.2, 0xc98a4b, -0.35, 2.4, 0, body); S3.box(1.25, 0.12, 1.25, 0x8a5a32, -0.35, 2.4, 0, body); }
   return g;
 }
+/* a real finish: black and white squares painted across the road, on the two posts and on the banner overhead */
+function chequered(x0) {
+  const q = 0.75, col = (i, j) => ((i + j) % 2 ? 0x111118 : 0xffffff), y = (x) => height(L, x), half = ROAD / 2, n = Math.round(ROAD / q);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < n; j++) { const x = x0 + (i - 1.5) * q; S3.box(q, 0.05, q, col(i, j), x, y(x) + 0.11, -half + (j + 0.5) * q, world).rotation.z = Math.atan(slope(L, x)); }
+  for (const z of [-half - 0.25, half + 0.25]) for (let i = 0; i < 8; i++) S3.box(0.4, 0.55, 0.4, col(i, z > 0 ? 1 : 0), x0, y(x0) + 0.28 + i * 0.55, z, world);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < n; j++) S3.box(0.3, q, q, col(i, j), x0, y(x0) + 3.9 + i * q, -half + (j + 0.5) * q, world);
+}
 function build(i) {
   if (world) S3.scene.remove(world); world = S3.group(); L = LEVELS[i]; puffs = [];
   const x1 = L.len + 80;
@@ -48,8 +55,7 @@ function build(i) {
   ground(-60, x1 + 80, -60, -8.5, 0x74b04c, 0); ground(-60, x1 + 80, 8.5, 60, 0x74b04c, 0);
   for (let x = -40; x < x1; x += 4) for (const z of [-2.3, 2.3]) S3.box(1.6, 0.04, 0.14, 0xffffff, x, height(L, x) + 0.08, z, world).rotation.z = Math.atan(slope(L, x));
   town = street(S3, L, height, world); lane = want = -2.3;
-  for (const z of [-ROAD / 2, ROAD / 2]) S3.box(0.25, 3, 0.25, 0xffffff, L.len, height(L, L.len) + 1.5, z, world);
-  S3.box(0.3, 0.9, ROAD + 0.3, 0x1b1b2e, L.len, height(L, L.len) + 3.2, 0, world);
+  chequered(L.len);
   for (const x of L.stations || []) { const y = height(L, x), g = S3.group(x, y, -6.4, world); S3.box(0.9, 2, 0.7, 0x22b8a0, 0, 1, 0, g); S3.box(0.6, 0.5, 0.75, 0xffffff, 0, 1.5, 0, g); S3.box(5, 0.3, 4, 0xff7a3d, 0, 3.6, 0.8, g); S3.cyl(0.12, 0.12, 3.6, 0xdddddd, 0, 1.8, -0.8, g); const l = S3.label("⛽", { h: 1.6 }); l.position.set(0, 5, 0); g.add(l); }
   car = makeCar(); truck = S3.group(0, 0, -5, world); S3.box(2.6, 1.3, 1.6, 0xffc533, 0, 1.1, 0, truck); S3.box(0.9, 0.9, 1.5, 0xffc533, 1.6, 0.9, 0, truck); S3.ball(0.2, 0xff5a3d, 0, 2, 0, truck, { emissive: 0xff5a3d }); truck.visible = false;
 }
@@ -64,7 +70,7 @@ function finish() {
 function update(dt) {
   if (!run || !car) return; tm += dt;
   if (live) {
-    const gas = B.held.gas || down.ArrowRight || down.d || down[" "], brake = B.held.brake || down.ArrowLeft || down.a;
+    const gas = B.held.gas || down.ArrowUp || down.w || down[" "], brake = B.held.brake || down.ArrowDown || down.s;
     const pedal = brake ? "brake" : gas ? "gas" : null;
     for (const e of step(L, run, pedal, dt)) { if (e === "empty") { G.toast(T("empty"), 2100); G.sfx.play("wrong"); } if (e === "station") { G.toast(T("station")); G.sfx.play("correct"); } if (e === "refuelled") G.sfx.play("pickup"); if (e === "finish") { G.sfx.play("win"); finish(); } }
     if (pedal === "gas" && run.fuel > 0 && Math.random() < dt * 14) { const p = S3.ball(0.22, 0xdddddd, run.x - 1.9, height(L, run.x) + 0.7, lane, world, { transparent: true, opacity: 0.6 }); p.userData.a = 0; puffs.push(p); }
@@ -73,7 +79,9 @@ function update(dt) {
     h.tip(st ? T("st") : lvl === 0 && run.t < 14 ? T("hint") : slope(L, run.x) < -0.08 ? "↘" : "");
   }
   for (let i = puffs.length - 1; i >= 0; i--) { const p = puffs[i]; p.userData.a += dt; p.position.y += dt; p.scale.setScalar(1 + p.userData.a * 2); if (p.userData.a > 0.7) { world.remove(p); puffs.splice(i, 1); } }
-  const y = height(L, run.x); const turn = (down.q ? -1 : 0) + (down.e ? 1 : 0) + (down.ArrowUp ? -1 : 0) + (down.ArrowDown ? 1 : 0); want = Math.max(-3.4, Math.min(-1.1, want + turn * dt * 4)); const dz = (want - lane) * Math.min(1, dt * 5); lane += dz;
+  const y = height(L, run.x); const turn = (down.ArrowRight || down.d ? 1 : 0) - (down.ArrowLeft || down.a ? 1 : 0); want = Math.max(-3.6, Math.min(3.6, want + turn * dt * 6));
+  /* the other side of the road belongs to the traffic coming towards you: a bump slows you and puts you back */
+  bumped -= dt; if (live && town && town.traffic && bumped <= 0 && lane > 0.6 && town.traffic.some((c) => Math.abs(c.g.position.x - run.x) < c.half + 1.6)) { bumped = 2; run.v *= 0.25; want = -2.3; G.toast(T("oncoming"), 1800); G.sfx.play("thud"); } const dz = (want - lane) * Math.min(1, dt * 5); lane += dz;
   car.rotation.order = "YZX"; car.position.set(run.x, y, lane); car.rotation.y = -dz * 2.5; car.rotation.z = Math.atan(slope(L, run.x)); wheels.forEach((w) => (w.rotation.z -= (run.v * dt) / 0.5));
   truck.visible = run.tow > 0; if (truck.visible) truck.position.set(run.x - 4 - run.tow * 6, height(L, run.x - 4), -5);
   /* chase camera: behind the car, looking up the street */
@@ -84,13 +92,13 @@ function update(dt) {
 }
 (async () => {
   S3 = await stage3d(G, { sky: 0x8fd3ff, fog: [60, 165], fov: 52, sun: 0.9, amb: 0.7 }); lookAround(G, S3.renderer, { turn: 0.2 }); if (!S3) return;
-  S3.el.addEventListener("pointerdown", (e) => (dragX = e.clientX)); S3.el.addEventListener("pointermove", (e) => { if (dragX !== null) { want = Math.max(-3.4, Math.min(-1.1, want + (e.clientX - dragX) * 0.02)); dragX = e.clientX; } }); addEventListener("pointerup", () => (dragX = null));
+  S3.el.addEventListener("pointerdown", (e) => (dragX = e.clientX)); S3.el.addEventListener("pointermove", (e) => { if (dragX !== null) { want = Math.max(-3.6, Math.min(3.6, want + (e.clientX - dragX) * 0.025)); dragX = e.clientX; } }); addEventListener("pointerup", () => (dragX = null));
   B = buttons(G, [{ id: "brake", label: T("brake"), hold: true, alt: true }, { id: "gas", label: T("gas"), hold: true }]); B.els.gas.style.minWidth = "150px"; B.show(false); h.show(false); down = keys();
   G.onLang = () => { B.els.gas.textContent = T("gas"); B.els.brake.textContent = T("brake"); if (!live) menu(); };
   const menu = () => G.menu(start, { en: TX.en.intro, es: TX.es.intro });
   L = LEVELS[0]; build(0); run = newRun(L); S3.run(update); menu();
   /* the science of the drive: one unit of fuel is one millilitre, which gives real car figures */
-  science(G, (u) => { if (!live || !run) return null; const gas = (B.held.gas || down.ArrowRight || down.d || down[" "]) && run.fuel > 0, used = run.used.roll + run.used.air + run.used.climb;
+  science(G, (u) => { if (!live || !run) return null; const gas = (B.held.gas || down.ArrowUp || down.w || down[" "]) && run.fuel > 0, used = run.used.roll + run.used.air + run.used.climb;
     const now = gas && run.v > 1 ? (9.5 * 0.026 + 0.35 / run.v) * 100 : 0, trip = run.x > 5 ? (used / run.x) * 100 : 0;
     return [
       { k: { en: "Speed", es: "Velocidad" }, v: u.speed(run.v), f: { en: "right now", es: "ahora" }, u: 1, why: { en: "Speed is how far you go in each unit of time", es: "La velocidad es cuánto avanzas en cada unidad de tiempo" } },

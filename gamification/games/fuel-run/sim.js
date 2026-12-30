@@ -1,15 +1,15 @@
 /* Fuel Run rules (pure, testable). A car on a hilly road. The engine burns fuel for the work it does:
    rolling resistance (mass), air drag (speed squared, plus headwind), and climbing (mass x g x slope). Coasting burns nothing. */
-export const CAN = 50; // litres in a tow-truck jerrycan (game units)
+export const CAN = 38; // litres in a tow-truck jerrycan (game units)
 export const LEVELS = [
-  { len: 300, fuel: 110, hills: [], par: 36 },
-  { len: 380, fuel: 130, hills: [[2.2, 95]], par: 46 },
-  { len: 420, fuel: 135, hills: [[4, 120]], par: 46 },
-  { len: 440, fuel: 135, hills: [[2.5, 100]], wind: 7, par: 54 },
-  { len: 440, fuel: 110, hills: [[3.5, 110]], cargo: 0.6, par: 49 },
-  { len: 520, fuel: 65, hills: [[4, 130], [1.2, 47]], stations: [260], par: 63 },
-  { len: 560, fuel: 55, hills: [[5, 140]], wind: 5, cargo: 0.4, stations: [200, 390], par: 73 },
-  { len: 640, fuel: 105, hills: [[5.5, 150], [1.5, 55]], wind: 6, cargo: 0.5, stations: [300], par: 80 },
+  { len: 300, fuel: 68, hills: [], par: 36 },
+  { len: 380, fuel: 81, hills: [[2.2, 95]], par: 46 },
+  { len: 420, fuel: 89, hills: [[4, 120]], par: 46 },
+  { len: 440, fuel: 106, hills: [[2.5, 100]], wind: 7, par: 54 },
+  { len: 440, fuel: 80, hills: [[3.5, 110]], cargo: 0.6, par: 49 },
+  { len: 520, fuel: 47, hills: [[4, 130], [1.2, 47]], stations: [260], par: 63 },
+  { len: 560, fuel: 48, hills: [[5, 140]], wind: 5, cargo: 0.4, stations: [200, 390], par: 73 },
+  { len: 640, fuel: 86, hills: [[5.5, 150], [1.5, 55]], wind: 6, cargo: 0.5, stations: [300], par: 80 },
 ];
 export function height(L, x) { let h = 0; for (const [a, wl] of L.hills) h += a * (1 - Math.cos((x / wl) * Math.PI * 2)) * 0.5; return h; }
 export const slope = (L, x) => (height(L, x + 0.5) - height(L, x - 0.5));
