@@ -3,6 +3,7 @@
    pl-kit.js shows the next unseen one when the game plays the matching sound, so the fact lands on the action.
    Games can also call G.fact([en, es]) for a fact tied to one exact event (Ant Trails does). Format: ["English", "Español"]. */
 export const FACTS = {
+  "reef-that-sings": { ok: [], bad: [], up: [] },
   "canopy-courier": { ok: [], bad: [], up: [] },
   "tren-de-las-letras": { ok: [], bad: [], up: [] },
   "plaza-mayor": { ok: [], bad: [], up: [] },

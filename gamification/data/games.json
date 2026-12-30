@@ -1396,6 +1396,7 @@
       ],
       "logo": "plaza-mayor"
     },
+    {"id": "reef-that-sings", "name": {"en": "The Reef That Sings", "es": "El arrecife que canta"}, "blurb": {"en": "Skipper a little hydrofoil through a storm, follow a giant manta, learn the song of the buoys and bring a broken reef back to life.", "es": "Pilota un pequeño hidroala en plena tormenta, sigue a una manta gigante, aprende la canción de las boyas y devuelve la vida a un arrecife roto."}, "status": "live", "genre": "sea", "vehicle": "hydrofoil", "subjects": ["biology", "science"], "fromAge": 12, "ageBands": ["lower-secondary", "secondary"], "pathways": ["any"], "mechanic": "echo-song-voyage", "minutes": 20, "devices": ["phone", "tablet", "computer"], "logo": "reef-that-sings"},
     {
       "id": "canopy-courier",
       "name": {
