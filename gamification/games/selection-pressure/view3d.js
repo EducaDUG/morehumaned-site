@@ -3,6 +3,8 @@
 import { W, H, GW, GH } from "./sim.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { landscape } from "../../engine/pl-world.js?v=3";
+import { valley } from "../../engine/pl-valley.js?v=1";
+import { grain } from "../../engine/pl-detail.js?v=1";
 
 const S = 0.1; // world units -> scene units (board is 100 x 70)
 const DARK = [46, 34, 30], LIGHT = [216, 190, 150];
@@ -38,14 +40,10 @@ export async function createView3D(canvas) {
     smg.putImageData(img, 0, 0); sg.imageSmoothingEnabled = true; sg.imageSmoothingQuality = "high"; sg.drawImage(small, 0, 0, 400, 280); sg.drawImage(speck, 0, 0); soilTex.needsUpdate = true;
   }
   const top = new THREE.Mesh(new THREE.PlaneGeometry(W * S, H * S), lam(0xffffff, { map: soilTex })); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; scene.add(top);
-  const earth = new THREE.Mesh(new THREE.BoxGeometry(W * S + 2, 7, H * S + 2), lam(0x6b4a32)); earth.position.y = -3.6; scene.add(earth);
+  const earth = new THREE.Mesh(new THREE.BoxGeometry(W * S + 2, 7, H * S + 2), lam(0xa87850, { map: grain(THREE, "rock", { repeat: [8, 1] }) })); earth.position.y = -3.6; scene.add(earth);
   const meadow = new THREE.Mesh(new THREE.CircleGeometry(400, 48), lam(0x6f9d5a)); meadow.rotation.x = -Math.PI / 2; meadow.position.y = -7.2; scene.add(meadow);
-  const rockG = new THREE.DodecahedronGeometry(1, 0), rockM = lam(0x8d8a84), leafG = new THREE.ConeGeometry(1, 3, 6), trunkG = new THREE.CylinderGeometry(0.35, 0.5, 2.4, 6), trunkM = lam(0x7a5434), pineM = lam(0x3f7d46);
+  const rockG = new THREE.DodecahedronGeometry(1, 0), rockM = lam(0x8d8a84), leafG = new THREE.ConeGeometry(1, 3, 6), pineM = lam(0x3f7d46);
   const rnd = (i) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
-  for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, x = Math.cos(a) * (58 + rnd(i) * 30), z = Math.sin(a) * (44 + rnd(i + 9) * 30);
-    if (i % 3 === 0) { const r = new THREE.Mesh(rockG, rockM); r.scale.setScalar(1 + rnd(i + 3) * 3); r.position.set(x, -6, z); r.rotation.set(rnd(i) * 3, rnd(i + 1) * 3, 0); scene.add(r); }
-    else { const tree = new THREE.Group(), trunk = new THREE.Mesh(trunkG, trunkM); trunk.position.y = 1.2; tree.add(trunk); for (let k = 0; k < 2; k++) { const leaf = new THREE.Mesh(leafG, pineM); leaf.scale.set(2.6 - k * 0.6, 1.5, 2.6 - k * 0.6); leaf.position.y = 3.8 + k * 2; tree.add(leaf); } tree.position.set(x, -7.2, z); tree.scale.setScalar(0.8 + rnd(i + 5) * 0.9); scene.add(tree); } }
-
   scene.traverse((o) => { if (o.isMesh && o !== top && o !== meadow && o !== earth) o.castShadow = true; }); meadow.receiveShadow = true;
 
   /* a fence, boulders and grass around the rim: things with height that slide past each other as the view turns */
@@ -58,7 +56,11 @@ export async function createView3D(canvas) {
   [[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd]].forEach(([x, z], i) => { const m = solid(rockG, rockM, x, 1, z); m.scale.set(3, 2.6, 3); m.rotation.y = i; });
 
   /* the valley all around: hills, cottages, balloons and birds */
-  const fog0 = scene.fog, land = landscape(THREE, scene, "meadow", { y: -7.4, inner: 72, seed: 11 }); scene.fog = fog0;
+  const fog0 = scene.fog, land = landscape(THREE, scene, "meadow", { y: -7.9, inner: 72, seed: 11, travel: true }); scene.fog = fog0;
+  /* the countryside all around the island: forests, river, snow peaks, farmhouses, deer and birds */
+  meadow.visible = false;
+  const country = new THREE.Group(); country.position.y = -7.2; scene.add(country);
+  const vale = valley(THREE, country, { w: W * S / 2 + 3, d: H * S / 2 + 3, s: 2.2 });
   for (let i = 0; i < 520; i++) { const x = (rnd(i * 3) - 0.5) * (W * S + 14), z = (rnd(i * 3 + 1) - 0.5) * (H * S + 14); if (Math.abs(x) < W * S / 2 + 0.6 && Math.abs(z) < H * S / 2 + 0.6) continue; const tuft = new THREE.Mesh(leafG, pineM); tuft.scale.set(0.22, 0.35 + rnd(i) * 0.5, 0.22); tuft.position.set(x, 0, z); scene.add(tuft); }
 
   /* ---- instanced things ---- */
@@ -215,7 +217,7 @@ export async function createView3D(canvas) {
       else if (ev.k === "miss") burst(ev.x, ev.y, 6, 0xffffff, 5);
     },
     frame(world, t, dt, { selected, brush, drought }) {
-      land.tick(t);
+      land.tick(t); vale.tick(t);
       dryness += ((drought ? 1 : 0) - dryness) * Math.min(1, dt * 2);
       scene.background.copy(sky).lerp(dry, dryness); scene.fog.color.copy(scene.background); sun.intensity = 0.62 + dryness * 0.16;
       beetles(world.beetles, t); plants(world.plants, t); hawks(world.hawks, t, dt); particles(dt);
