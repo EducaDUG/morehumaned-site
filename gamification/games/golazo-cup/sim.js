@@ -140,8 +140,8 @@ export function judge(shot, { wall = 0, keeper, penalty = false }) {
   const p = at(pts, 0);
   if (!p || (p.y <= BALL.r + 0.01 && p.v < 8)) return { res: "short", pts, hit: p || pts[pts.length - 1] };
   const ax = Math.abs(p.x), half = GOAL.w / 2;
-  if (Math.abs(ax - half) < 0.14 && p.y < GOAL.h + 0.1) return { res: "post", pts, hit: p };
-  if (Math.abs(p.y - GOAL.h) < 0.12 && ax < half) return { res: "post", pts, hit: p };
+  if (Math.abs(ax - half) < 0.19 && p.y < GOAL.h + 0.14) return { res: "post", pts, hit: p };
+  if (Math.abs(p.y - GOAL.h) < 0.17 && ax < half) return { res: "post", pts, hit: p };
   if (ax > half) return { res: "wide", pts, hit: p };
   if (p.y > GOAL.h) return { res: "over", pts, hit: p };
   /* a man can only stretch so far, however long the ball takes */
@@ -245,14 +245,18 @@ export const runChance = (m) => clamp(0.55 + (m.you.rating - m.opp.rating) * 0.0
 export const directChance = (m, n) => clamp([0, 0.55, 0.42, 0.28, 0.2][Math.min(4, n)] + (m.opp.rating - m.you.rating) * 0.003 + (m.kind ? -0.08 : 0.1), 0.06, 0.8);
 /* a real, physical shot that ends the way the director rolled it */
 export function theirShot(dist, x0, wall, keeper, wantGoal, penalty, rng) {
-  let last = null;
-  for (let i = 0; i < 900; i++) {
+  /* a miss of theirs often rattles the frame */
+  const wood = !wantGoal && rng() < 0.3;
+  let last = null, miss = null;
+  for (let i = 0; i < 1500; i++) {
     const s = launch(dist, x0, penalty ? 21 + rng() * 9 : 22 + rng() * 10, rng() * 9 - 4.5, penalty ? rng() * 3.4 : 2 + rng() * 6, penalty ? 0 : rng() * 1.6 - 0.8);
     const r = judge(s, { wall, keeper, penalty }); r.shot = s;
-    if (wantGoal ? r.res === "goal" : r.res === "save" || r.res === "wall" || r.res === "post" || r.res === "over") return r;
+    const near = r.res === "save" || r.res === "wall" || r.res === "post" || r.res === "over";
+    if (wantGoal ? r.res === "goal" : wood ? r.res === "post" : near) return r;
+    if (!wantGoal && near) { miss = miss || r; if (wood && i > 1200) return miss; }
     last = r;
   }
-  return last;
+  return miss || last;
 }
 /* 6 zones: side -1 0 1, high true/false. Dive the right way to save. */
 export const penaltySaved = (shot, dive) => shot.side === dive.side && (shot.high === dive.high || shot.side === 0 || !dive.high);
