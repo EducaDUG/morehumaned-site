@@ -6,7 +6,10 @@ import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { makeCritter } from "../../engine/chars/critters.js?v=1";
 import { LEVELS, KINDS, newForest, load, pick, pickDecoy, deposit, short, endDay, alive, stars } from "./sim.js?v=1";
-import { grove } from "./grove.js?v=1";
+import { grove } from "./grove.js?v=2";
+import { camp } from "./camp.js?v=1";
+import { softShadows, grain } from "../../engine/pl-detail.js?v=1";
+let village = null, leafMap = null;
 let around = null, heading = Math.PI, camPos = null, map;
 const G = createGame({ id: "gather-grove", name: { en: "Gather Grove", es: "Bosque de recolección" }, levels: LEVELS.length, theme: { bg: "#17301f", sig: "#ffd54a" } });
 const music = createMusic(G, { root: 57, bpm: 84, scale: [0, 2, 4, 7, 9], prog: [[0, [0, 4, 7]], [5, [0, 4, 7]], [2, [0, 3, 7]], [-5, [0, 4, 7]]], pad: 0.035, bass: 0.06, bassType: "sine", arp: { p: 0.45, every: 2, pattern: [0, 2, 1, 4, 3], type: "triangle", vol: 0.04 }, bell: 0.04, reverb: 0.5, vol: 0.5 });
@@ -25,7 +28,7 @@ const HUT = { x: 0, z: 0 };
 function makePatch(p) {
   const g = S3.group(p.x, 0, p.z, world), fruit = [], K = KINDS[p.kind].K, gold = (i) => [Math.cos(i * 2.4), Math.sin(i * 2.4), Math.sqrt((i + 0.5) / K)];
   /* a leafy crown made of clumps, with every fruit sitting ON the outside so it can be seen and counted (standards 3ee) */
-  const crown = (balls) => balls.forEach(([x, y, z, r, col]) => S3.ball(r, col, x, y, z, g));
+  const crown = (balls) => balls.forEach(([x, y, z, r, col]) => { const m = S3.ball(r, col, x, y, z, g); m.material.map = leafMap || (leafMap = grain(S3.THREE, "ground", { repeat: [3, 2] })); });
   const onLeaves = (balls, cy, i, low, high) => { const uy = high - ((high - low) * (i + 0.5)) / K, h = Math.sqrt(1 - uy * uy), a = i * 2.4 + 1.2, u = [Math.cos(a) * h, uy, Math.sin(a) * h]; let far = 0; for (const [x, y, z, r] of balls) { const o = [x, y - cy, z], b = u[0] * o[0] + u[1] * o[1] + u[2] * o[2], q = b * b - (o[0] * o[0] + o[1] * o[1] + o[2] * o[2]) + r * r; if (q > 0) far = Math.max(far, b + Math.sqrt(q)); } return [u[0] * (far + 0.14), cy + u[1] * (far + 0.14), u[2] * (far + 0.14)]; };
   if (p.kind === "berry") { const L = [[0, 0.8, 0, 1.1, 0x2f7f4f], [-0.8, 0.6, 0.3, 0.75, 0x3a9058], [0.8, 0.6, -0.2, 0.8, 0x2a7448]]; crown(L); for (let i = 0; i < K; i++) { const f = S3.group(...onLeaves(L, 0.8, i, -0.25, 0.95), g); for (const [x, y, z] of [[0, 0, 0], [0.19, -0.1, 0.05], [-0.15, -0.13, -0.08]]) S3.ball(0.17, 0x4b3fd6, x, y, z, f, { roughness: 0.2 }); S3.ball(0.045, 0xdfe0ff, -0.05, 0.09, 0.14, f); fruit.push(f); } }
   else if (p.kind === "apple") { const L = [[0, 2.9, 0, 1.45, 0x4f9a3f], [-0.95, 2.6, 0.3, 0.9, 0x5cab45], [0.95, 2.7, -0.3, 0.95, 0x438a36], [0.2, 3.7, 0.2, 0.95, 0x62b34c], [-0.3, 2.7, -0.9, 0.9, 0x478f39], [0.3, 2.6, 0.9, 0.85, 0x55a241]]; S3.cyl(0.3, 0.42, 2, 0x7a4a2a, 0, 1, 0, g); crown(L);
@@ -43,7 +46,7 @@ function build(i) {
   for (let k = 0; k < 130; k++) { const x = rnd() * 40 - 20, z = rnd() * 40 - 20; if (k % 3) S3.cone(0.12, 0.45, 0x8cc765, x, 0.2, z, world, 5); else S3.ball(0.12, [0xfff3d6, 0xff9bc2, 0xffd54a][k % 9 / 3 | 0], x, 0.15, z, world); }
   S3.box(3.4, 2.2, 3, 0xc98a4b, HUT.x, 1.1, HUT.z - 1.5, world); const roof = S3.cone(3, 1.8, 0x8a3b2a, HUT.x, 3.1, HUT.z - 1.5, world, 4); roof.rotation.y = Math.PI / 4; S3.box(0.9, 1.3, 0.1, 0x4a2e1a, 0, 0.65, 0.05, world); const mat = S3.cyl(2.4, 2.4, 0.06, 0xe9cf8a, 0, 0.04, 1.2, world, undefined, 32); mat.castShadow = false;
   const hl = S3.label("🧺", { h: 1.6 }); hl.position.set(0, 5, -1.5); world.add(hl);
-  around = grove(S3, world, s.patches); patchM = s.patches.map(makePatch);
+  around = grove(S3, world, s.patches); village = camp(S3, world, s.patches); patchM = s.patches.map(makePatch);
   decoyM = s.decoys.map((d) => { const g = S3.group(d.x, 0, d.z, world); for (const [x, z] of [[0, 0], [0.5, 0.3], [-0.3, 0.45]]) { S3.cyl(0.09, 0.07, 0.4, 0xe0902a, x, 0.2, z, g); S3.cyl(0.33, 0.28, 0.12, 0xff6a10, x, 0.45, z, g); S3.cyl(0.13, 0.13, 0.03, 0x8a3200, x, 0.53, z, g); } return { g, d }; });
   flies = []; for (let k = 0; k < 6; k++) { const f = S3.group(rnd() * 24 - 12, 2, rnd() * 24 - 12, world); for (const x of [-0.14, 0.14]) S3.box(0.24, 0.02, 0.3, [0xffd54a, 0xff9bc2, 0x8fd3ff][k % 3], x, 0, 0, f); flies.push(f); }
   me = makeCritter(S3.THREE, ["beaver", "hedgehog", "squirrel"][i % 3]); me.scale.setScalar(1.15); world.add(me); pos = { x: 0, z: 3 }; heading = Math.PI; camPos = null;
@@ -96,7 +99,7 @@ function update(dt) {
   decoyM.forEach(({ g, d }) => (g.visible = !d.taken));
   flies.forEach((f, k) => { f.position.x += Math.sin(tm * 0.7 + k * 2) * dt * 2; f.position.z += Math.cos(tm * 0.5 + k) * dt * 2; f.position.y = 2 + Math.sin(tm * 3 + k) * 0.4; f.children.forEach((w, j) => (w.rotation.z = Math.sin(tm * 18) * (j ? -0.9 : 0.9))); });
   /* walk behind your forager */
-  me.rotation.y = heading; around && around(tm); const tall = S3.aspect < 1, back = tall ? 7.5 : 8, fx = Math.sin(heading), fz = Math.cos(heading), want = new S3.THREE.Vector3(pos.x - fx * back, tall ? 5.2 : 4.4, pos.z - fz * back), c = S3.camera;
+  me.rotation.y = heading; around && around(tm); village && village(tm); const tall = S3.aspect < 1, back = tall ? 7.5 : 8, fx = Math.sin(heading), fz = Math.cos(heading), want = new S3.THREE.Vector3(pos.x - fx * back, tall ? 5.2 : 4.4, pos.z - fz * back), c = S3.camera;
   if (!camPos) camPos = want.clone(); else camPos.lerp(want, Math.min(1, dt * 6)); c.position.copy(camPos); c.lookAt(pos.x + fx * 6, 0.9, pos.z + fz * 6); drawMap();
   const eve = live ? Math.max(0, 1 - s.time / 20) : 0; S3.sun.color.setRGB(1, 0.95 - 0.35 * eve, 0.85 - 0.55 * eve); S3.sun.position.set(pos.x + 12, 24 - 14 * eve, pos.z + 10); S3.sun.target.position.set(pos.x, 0, pos.z);
 }
@@ -106,7 +109,7 @@ function drawMap() {
   x.save(); x.translate(...p(pos.x, pos.z)); x.rotate(Math.PI - heading); x.fillStyle = "#fff"; x.beginPath(); x.moveTo(0, -7); x.lineTo(5, 6); x.lineTo(-5, 6); x.fill(); x.restore();
 }
 (async () => {
-  S3 = await stage3d(G, { sky: 0xbfe6d0, fog: [34, 75], fov: 48, sun: 0.95, amb: 0.7 }); lookAround(G, S3.renderer); if (!S3) return;
+  S3 = await stage3d(G, { sky: 0xbfe6d0, fog: [34, 75], fov: 48, sun: 0.95, amb: 0.7 }); if (!S3) return; lookAround(G, S3.renderer); softShadows(S3.THREE, S3.renderer, S3.sun, 20, 2048);
   map = document.createElement("canvas"); map.width = map.height = 104; map.style.cssText = "position:absolute;right:8px;top:54px;width:104px;height:104px;z-index:6;pointer-events:none;display:none"; G.stage.append(map);
   B = buttons(G, [{ id: "pick", label: "✋ " + T("pick"), hold: true, tap: doPick }]); B.els.pick.style.minWidth = "200px"; B.show(false); h.show(false); down = keys({ Enter: doPick, " ": doPick });
   S3.el.addEventListener("pointerdown", (e) => { S3.el.setPointerCapture(e.pointerId); joy = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; });

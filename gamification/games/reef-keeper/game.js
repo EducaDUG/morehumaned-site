@@ -5,7 +5,7 @@ import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { LEVELS, SP, create, add, step, inGoal } from "./sim.js?v=2";
-import { makeReef } from "./reef.js?v=1";
+import { makeReef } from "./reef.js?v=2";
 const G = createGame({ id: "reef-keeper", name: { en: "Reef Keeper", es: "Guardián del arrecife" }, levels: LEVELS.length, theme: { bg: "#06202e", sig: "#4adfd0" } });
 const music = createMusic(G, { root: 50, bpm: 84, scale: [0, 2, 4, 7, 9], prog: [[0, [0, 4, 7]], [5, [0, 4, 7]], [2, [0, 3, 7]], [7, [0, 4, 7]]], pad: 0.035, bass: 0.06, bassType: "sine", arp: { p: 0.5, every: 2, pattern: [0, 2, 4, 2, 1, 3], type: "triangle", vol: 0.03 }, hat: 0.006, reverb: 0.5, vol: 0.5 });
 const voice = createVoice(G, music); { const c = G.stage.querySelector(".pl-cap"); if (c) c.style.cssText += ";top:auto;bottom:210px"; }

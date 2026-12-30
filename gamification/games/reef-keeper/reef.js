@@ -1,5 +1,7 @@
 /* Reef Keeper art: a living underwater diorama. Gradient water, sun shafts, moving caustics, many coral shapes, swaying weed,
    striped grazers that dive to nibble, sharks that hunt them, clownfish, a turtle, bubbles. Rules stay in sim.js. */
+import { sea, fishBody } from "./sea.js?v=1";
+
 export function makeReef(THREE, stage) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding;
@@ -23,7 +25,8 @@ export function makeReef(THREE, stage) {
   /* sand with ripples, plus a moving caustic light net on top of it */
   const floor = new THREE.PlaneGeometry(70, 70, 90, 90); floor.rotateX(-Math.PI / 2);
   { const p = floor.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hill(p.getX(i), p.getZ(i)) + Math.sin(p.getX(i) * 3 + p.getZ(i)) * 0.04); floor.computeVertexNormals(); }
-  mesh(floor, mat(0xc29a63, { roughness: 0.95 }), scene).receiveShadow = true;
+  const deeps = sea(THREE, scene, renderer, hill), FISH = fishBody(THREE);
+  mesh(floor, mat(0xc29a63, { roughness: 0.95, map: deeps.sandMap, bumpMap: deeps.sandMap, bumpScale: 0.08 }), scene).receiveShadow = true;
   const caustic = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, 256, 256); x.strokeStyle = "rgba(170,240,255,.55)"; x.lineWidth = 3;
     const pts = []; for (let i = 0; i < 26; i++) pts.push([rnd() * 256, rnd() * 256]);
     for (const [px, py] of pts) for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { x.beginPath(); for (let a = 0; a <= 6.4; a += 0.8) { const r = 24 + Math.sin(a * 3 + px) * 7; x[a ? "lineTo" : "moveTo"](px + ox + Math.cos(a) * r, py + oy + Math.sin(a) * r); } x.stroke(); }
@@ -36,7 +39,7 @@ export function makeReef(THREE, stage) {
   /* rocks around the edge, and a rock arch at the back */
   const rock = new THREE.DodecahedronGeometry(1, 1);
   { const p = rock.attributes.position; for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i), k = 1 + 0.18 * Math.sin(v.x * 5) * Math.cos(v.y * 4 + v.z * 3); p.setXYZ(i, v.x * k, v.y * k, v.z * k); } rock.computeVertexNormals(); }
-  for (let k = 0; k < 46; k++) { const a = rnd() * 6.283, d = 10 + rnd() * 9, s = 0.5 + rnd() * 1.7; const r = mesh(rock, mat([0x5a6f86, 0x6b5a82, 0x4a7a78][k % 3], { roughness: 0.9, flatShading: true }), scene, Math.cos(a) * d, hill(Math.cos(a) * d, Math.sin(a) * d), Math.sin(a) * d, s, s * (0.55 + rnd() * 0.5), s); r.rotation.set(rnd() * 3, rnd() * 3, 0); }
+  for (let k = 0; k < 46; k++) { const a = rnd() * 6.283, d = 10 + rnd() * 9, s = 0.5 + rnd() * 1.7; const r = mesh(rock, mat([0x6a829c, 0x7d6a96, 0x578c89][k % 3], { roughness: 0.85, flatShading: true, map: deeps.rockMap }), scene, Math.cos(a) * d, hill(Math.cos(a) * d, Math.sin(a) * d), Math.sin(a) * d, s, s * (0.55 + rnd() * 0.5), s); r.rotation.set(rnd() * 3, rnd() * 3, 0); }
   { const arch = mesh(new THREE.TorusGeometry(4.2, 1.25, 10, 22, Math.PI), mat(0x54658a, { roughness: 0.95, flatShading: true }), scene, -2, 0, -14); arch.rotation.y = 0.25; }
 
   /* corals: five shapes, each with its own material so it can bleach */
@@ -68,14 +71,14 @@ export function makeReef(THREE, stage) {
   const eye = (p, x, y, z, r) => { for (const s of [-1, 1]) { mesh(SPH, mat(0xffffff), p, x, y, z * s, r); mesh(SPH, mat(0x0b1020), p, x + r * 0.35, y, (z + r * 0.7) * s, r * 0.55); } };
   const fin = (p, m, x, y, z, sx, sy, sz = 0.05) => { const f = mesh(SPH, m, p, x, y, z, sx, sy, sz); return f; };
   function grazer(k) {
-    const [body, stripe] = [[0xffc21f, 0x1f4fd8], [0x1fb6ff, 0x0b2a66], [0xff6a2a, 0xffffff]][k % 3], g = new THREE.Group(), bm = mat(body, { emissive: body, emissiveIntensity: 0.25, roughness: 0.4 }), sm = mat(stripe, { emissive: stripe, emissiveIntensity: 0.15 });
-    mesh(SPH, bm, g, 0, 0, 0, 0.5, 0.34, 0.16); for (const x of [-0.14, 0.14]) mesh(SPH, sm, g, x, 0, 0, 0.055, 0.34 * Math.sqrt(1 - (x / 0.5) ** 2) + 0.006, 0.168);
+    const [body, stripe] = [[0xffc21f, 0x1f4fd8], [0x1fb6ff, 0x0b2a66], [0xff6a2a, 0xffffff]][k % 3], g = new THREE.Group(), bm = mat(body, { emissive: body, emissiveIntensity: 0.2, roughness: 0.22, metalness: 0.25, envMap: deeps.env }), sm = mat(stripe, { emissive: stripe, emissiveIntensity: 0.15 });
+    mesh(FISH, bm, g, 0, 0, 0, 0.55, 0.36, 0.17); for (const x of [-0.14, 0.14]) mesh(SPH, sm, g, x, 0, 0, 0.055, 0.34 * Math.sqrt(1 - (x / 0.5) ** 2) + 0.006, 0.168);
     fin(g, sm, -0.05, 0.32, 0, 0.26, 0.11); fin(g, sm, -0.05, -0.3, 0, 0.18, 0.09); eye(g, 0.3, 0.07, 0.11, 0.065);
     const tail = new THREE.Group(); tail.position.x = -0.46; g.add(tail); const t = mesh(CONE, bm, tail, -0.14, 0, 0, 0.24, 0.3, 0.05); t.rotation.z = -Math.PI / 2; return { g, tail };
   }
   function shark() {
-    const g = new THREE.Group(), top = mat(0x6f8fb8, { roughness: 0.35, emissive: 0x1a2c48, emissiveIntensity: 0.5 }), belly = mat(0xeaf4ff, { roughness: 0.5 });
-    mesh(SPH, top, g, 0, 0, 0, 1.35, 0.4, 0.36); mesh(SPH, belly, g, 0.08, -0.1, 0, 1.2, 0.32, 0.33); mesh(CONE, top, g, 1.35, 0.03, 0, 0.22, 0.6, 0.2).rotation.z = -Math.PI / 2;
+    const g = new THREE.Group(), top = mat(0x6f8fb8, { roughness: 0.25, metalness: 0.3, envMap: deeps.env, emissive: 0x1a2c48, emissiveIntensity: 0.4 }), belly = mat(0xeaf4ff, { roughness: 0.5 });
+    mesh(FISH, top, g, 0, 0, 0, 1.45, 0.43, 0.38); mesh(FISH, belly, g, 0.06, -0.09, 0, 1.3, 0.36, 0.36); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) mesh(SPH, mat(0x26405e), g, 0.5 - k * 0.12, 0.02, s * 0.36, 0.014, 0.16, 0.012).rotation.z = 0.25; mesh(CONE, top, g, 1.35, 0.03, 0, 0.22, 0.6, 0.2).rotation.z = -Math.PI / 2;
     const d = mesh(CONE, top, g, -0.1, 0.55, 0, 0.36, 0.7, 0.06); d.rotation.z = 0.4; for (const s of [-1, 1]) { const f = mesh(CONE, top, g, 0.25, -0.18, s * 0.5, 0.22, 0.75, 0.05); f.rotation.set(s * 1.9, 0, 0.5); }
     eye(g, 0.95, 0.1, 0.24, 0.07);
     const tail = new THREE.Group(); tail.position.x = -1.2; g.add(tail); mesh(CONE, top, tail, -0.25, 0, 0, 0.17, 0.7, 0.12).rotation.z = Math.PI / 2; for (const s of [-1, 1]) { const f = mesh(CONE, top, tail, -0.62, s * 0.28, 0, 0.17, 0.66, 0.04); f.rotation.z = s > 0 ? 0.6 : Math.PI - 0.6; } return { g, tail };
@@ -142,6 +145,7 @@ export function makeReef(THREE, stage) {
     murk = near(murk, Math.max(0, Math.min(1, (p.A - 30) / 55)), dt, 1); scene.fog.color.copy(clearFog).lerp(murkFog, murk); scene.fog.near = 24 - murk * 10;
     sun.intensity = shade ? 0.55 : 0.95;
     const sway = yaw + Math.sin(tm * 0.12) * 0.22, dist = W < H ? 19 : 21; camera.position.set(Math.sin(sway) * dist, 7.4 + Math.sin(tm * 0.3) * 0.3, Math.cos(sway) * dist); camera.lookAt(0, 2.7, 0);
+    deeps.tick(tm);
     renderer.render(scene, camera);
   }
   return { frame, react, resize, el };
