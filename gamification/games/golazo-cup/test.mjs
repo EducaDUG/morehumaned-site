@@ -57,3 +57,10 @@ let cup = c; for (let i = 0; i < 3; i++) cup = S.advance(cup, S.mulberry(i)); as
 for (let i = 0; i < 300; i++) { const q = S.mathsStop({ period: 0 }, 22, i % 4, S.mulberry(i)); assert(Number.isFinite(q.answer) && q.q[0] && q.q[1]); }
 assert.equal(S.mathsStop({ period: 0 }, 22, 0, () => 0).answer, 23);
 console.log("all checks passed");
+/* kits: every team has a real home and away, and no pairing can be confused */
+{
+  const bad = [];
+  for (const a of S.TEAMS) for (const b of S.TEAMS) if (a !== b) for (const c of ["home", "away"]) { const k = S.matchKits(a, b, c); if (S.contrast(k.you, k.opp) < 150) bad.push(`${a.id}(${c}) v ${b.id} ${S.contrast(k.you, k.opp) | 0}`); }
+  assert(bad.length === 0, "look-alike kits: " + bad.join(", "));
+  console.log("kits: ok");
+}

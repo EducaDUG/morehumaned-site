@@ -33,6 +33,51 @@ export const TEAMS = [
   T("PHI", "Philippines", "Filipinas", 50, "#f4f6fb", "#0038a8", "#0038a8", ["t", "#0038a8", "#ce1126", "#ffffff"], "sea", "Aguilar Bautista Castillo Dizon Espino Flores Garcia Lozada Mendoza Ramos Santos"),
   T("IND", "India", "India", 48, "#f28c28", "#14306e", "#14306e", ["h", "#ff9933", "#ffffff", "#138808"], "south", "Anand Bose Chetri Das Fernandes Iyer Mehta Nair Rao Singh Thapa"),
 ];
+/* Real home and away colours (checked against each team's Wikipedia kit, 2026-12-31), no crests or sponsors.
+   [shirt, trim, shorts, socks, pattern?]. Patterns: v upright stripes, h hoops, band chest stripes */
+const KITS = {
+  ESP: [["d40b12", "ffc400", "0b1a5c", "d40b12"], ["f2efe4", "6a2335", "6a2335", "6a2335"]],
+  GER: [["ffffff", "111111", "111111", "ffffff", ["band", "111111", "dd0000", "ffce00"]], ["0d1533", "5fd0d0", "241e76", "241e76"]],
+  FRA: [["1d3f8f", "ffffff", "ffffff", "e1141f"], ["cdeadd", "1d3f8f", "cdeadd", "cdeadd"]],
+  ARG: [["ffffff", "14182a", "ffffff", "ffffff", ["v", "75aadb"]], ["1b1e5a", "6f7bd8", "111133", "1b1e5a"]],
+  BRA: [["ffe540", "0a8a3a", "2f66e0", "ffffff"], ["11183d", "3ad07a", "2a4a9f", "0f0f14"]],
+  ENG: [["ffffff", "101250", "000040", "ffffff"], ["f01018", "ffffff", "000040", "f01018"]],
+  POR: [["c4121f", "046a38", "a73737", "2d7f7b"], ["e9f7f4", "3fb8a8", "ffffff", "ffffff"]],
+  URU: [["80bbff", "ffffff", "0a0216", "0a0216"], ["150a28", "7a6ad8", "0a0216", "0a0216"]],
+  ECU: [["ffdb0b", "253167", "253167", "1a1a1a"], ["0d183b", "ffdb0b", "ffffff", "1a1a1a"]],
+  JPN: [["0b1480", "ffffff", "ffffff", "0b1480"], ["ffffff", "14182a", "111111", "ffffff"]],
+  USA: [["ffffff", "212d45", "212d45", "ffffff", ["h", "d4141c"]], ["121410", "b8202c", "0c0e0a", "0c0e0a"]],
+  MEX: [["1f7a52", "ffffff", "ffffff", "d40d12"], ["f6f4ee", "6a1020", "0d392d", "ffffff"]],
+  KOR: [["d20010", "ffffff", "101010", "d20010"], ["8f74cd", "ffffff", "8f74cd", "8f74cd"]],
+  PAR: [["ffffff", "0038a8", "1420e0", "1420e0", ["v", "e01018"]], ["000060", "4fb3c8", "000060", "232532"]],
+  AUS: [["ffc20e", "07563e", "07563e", "ffffff"], ["07563e", "f08a70", "07563e", "07563e"]],
+  CRC: [["d8101c", "ffffff", "000066", "d8101c"], ["9cc6ee", "000066", "ffffff", "ffffff"]],
+  QAT: [["7c202b", "ffffff", "7c202b", "7c202b"], ["f6f3ec", "7c202b", "ffffff", "7c202b"]],
+  UAE: [["ffffff", "ba001d", "ba001d", "ffffff"], ["ba001d", "ffffff", "111111", "ba001d"]],
+  NZL: [["ffffff", "111111", "ffffff", "ffffff"], ["101010", "ffffff", "101010", "101010"]],
+  CHN: [["ee0c10", "ffde00", "ee0c10", "ee0c10"], ["ffe900", "ee0c10", "ffe900", "ffe900"]],
+  IDN: [["e60a06", "ffffff", "e60a06", "e60a06"], ["ffffff", "e60a06", "ffffff", "ffffff"]],
+  PHI: [["0044ff", "ffffff", "0044ff", "0044ff", ["band", "ffffff", "d4141c", "ffffff"]], ["ffffff", "0038a8", "ffffff", "ffffff"]],
+  IND: [["00a9ff", "ffffff", "00a9ff", "00a9ff"], ["ff6607", "14306e", "ff6607", "ff6607"]],
+};
+const kitOf = ([kit, trim, shorts, socks, pat]) => ({ kit: "#" + kit, trim: "#" + trim, shorts: "#" + shorts, socks: "#" + socks, pat: pat ? [pat[0], ...pat.slice(1).map((c) => "#" + c)] : null });
+for (const t of TEAMS) { const [home, away] = KITS[t.id].map(kitOf); Object.assign(t, home, { home, away }); }
+/* how different two shirts look from the stands (stripes count as a blend of both colours) */
+export function contrast(a, b) {
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const seen = (k) => (k.pat && k.pat[0] !== "band" ? rgb(k.kit).map((v, i) => (v + rgb(k.pat[1])[i]) / 2) : rgb(k.kit));
+  return seen(a).reduce((s, v, i) => s + Math.abs(v - seen(b)[i]), 0);
+}
+/* you wear the kit you chose; the rival wears home unless the two would be confused */
+export function matchKits(you, opp, choice = "home") {
+  let mine = you[choice];
+  if (Math.max(contrast(mine, opp.home), contrast(mine, opp.away)) < 150) mine = you[choice === "home" ? "away" : "home"]; /* neither rival shirt would do, so you change */
+  const h = contrast(mine, opp.home), a = contrast(mine, opp.away);
+  return { you: mine, opp: h >= 170 || h >= a ? opp.home : opp.away };
+}
+/* first colour that nobody else is wearing, for keepers and the referee */
+export const spare = (options, worn) => options.find((c) => worn.every((w) => contrast({ kit: c }, w) >= 170)) || options[0];
+
 export const team = (id) => TEAMS.find((t) => t.id === id);
 
 export function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

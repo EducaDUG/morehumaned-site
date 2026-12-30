@@ -4,9 +4,9 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
-import * as M from "./sim.js?v=6";
-import { CALLS } from "./commentary.js?v=5";
-import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=7";
+import * as M from "./sim.js?v=7";
+import { CALLS } from "./commentary.js?v=6";
+import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=8";
 
 const G = createGame({ id: "golazo-cup", name: { en: "Golazo Global Cup", es: "Golazo Copa Mundial" }, levels: 4 });
 const T = (en, es) => (G.lang === "es" ? es : en), L = T;
@@ -184,15 +184,14 @@ function boot() {
   const dirOf = (side) => (side === "you" ? -1 : 1);
   const other = (side) => (side === "you" ? "opp" : "you");
   const clearPlayers = () => { [...sides.you, ...sides.opp, ...extras, ref].forEach((p) => p && p.remove()); sides = { you: [], opp: [] }; extras = []; ref = null; };
-  const footballer = (t, i, seed) => make({ kit: i === 0 ? (t.id.charCodeAt(0) % 2 ? "#ff7a1a" : "#3ddc84") : t.kit, trim: t.trim, shorts: i === 0 ? "#1a1c22" : t.shorts, look: t.look, name: t.names[i], num: i === 0 ? 1 : i + 1, seed, keeper: i === 0 });
+  const footballer = (t, i, seed, k = t.home, keeper = "#3ddc84") => make({ ...(i === 0 ? { kit: keeper, trim: "#1a1c22", shorts: "#1a1c22", socks: keeper } : k), look: t.look, name: t.names[i], num: i === 0 ? 1 : i + 1, seed, keeper: i === 0 });
   function teamsOn(you, opp) {
     clearPlayers();
-    /* if both away shirts look alike, the rival wears its trim colour */
-    const near = (a, b) => [1, 3, 5].reduce((s, i) => s + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0) < 130;
-    const rival = near(you.kit, opp.kit) ? { ...opp, kit: opp.trim, trim: opp.kit } : opp;
-    sides.you = you.names.map((_, i) => footballer(you, i, i * 3 + you.rating)); sides.opp = rival.names.map((_, i) => footballer(rival, i, i * 5 + opp.rating + 1));
-    ref = make({ kit: "#ffe94a", trim: "#111111", shorts: "#15171c", look: "mix", name: "REF", num: "", seed: 6 });
-    ref.g.position.set(6, 0, 6); W.dress(you, opp);
+    const k = M.matchKits(you, opp, store.get("kit") === "away" ? "away" : "home");
+    const KEEP = ["#3ddc84", "#ff7a1a", "#b44bff", "#19c2d6", "#ff4fa0"], g1 = M.spare(KEEP, [k.you, k.opp]), g2 = M.spare(KEEP, [k.you, k.opp, { kit: g1 }]);
+    sides.you = you.names.map((_, i) => footballer(you, i, i * 3 + you.rating, k.you, g1)); sides.opp = opp.names.map((_, i) => footballer(opp, i, i * 5 + opp.rating + 1, k.opp, g2));
+    ref = make({ kit: M.spare(["#ffe94a", "#15171c", "#19c2d6", "#ff4fa0"], [k.you, k.opp, { kit: g1 }, { kit: g2 }]), trim: "#111111", shorts: "#15171c", look: "mix", name: "REF", num: "", seed: 6 });
+    ref.g.position.set(6, 0, 6); W.dress({ ...you, ...k.you }, { ...opp, ...k.opp });
   }
   const onPitch = (side) => sides[side].filter((p) => p.g.visible);
   const face = (p, x, z) => (p.g.rotation.y = Math.atan2(x - p.g.position.x, z - p.g.position.z));
@@ -766,6 +765,10 @@ function boot() {
   }
 
   /* ---------- the draw: officials, the glass bowl, a name on a card ---------- */
+  /* your shirt for the next match: the real home or away colours */
+  const swatch = (k) => `<i style="background:${k.pat && k.pat[0] === "v" ? `repeating-linear-gradient(90deg,${k.kit} 0 4px,${k.pat[1]} 4px 8px)` : k.pat && k.pat[0] === "h" ? `repeating-linear-gradient(0deg,${k.kit} 0 4px,${k.pat[1]} 4px 8px)` : k.kit};border-bottom:8px solid ${k.shorts}"></i>`;
+  const kitPicker = () => { const t = M.team(cup.you), on = store.get("kit") === "away" ? "away" : "home"; return `<div class="gz-kits" role="group">${["home", "away"].map((c) => `<button type="button" data-kit="${c}" aria-pressed="${c === on}">${swatch(t[c])}<span>${c === "home" ? T("Home kit", "Local") : T("Away kit", "Visitante")}</span></button>`).join("")}</div>`; };
+  addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-kit]"); if (!b) return; store.set("kit", b.dataset.kit); b.parentElement.querySelectorAll("[data-kit]").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
   async function draw() {
     reset(); crowdMode(false); clearPlayers();
     const rival = M.team(M.opponentOf(cup)), you = M.team(cup.you); W.dress(you, rival);
@@ -794,7 +797,7 @@ function boot() {
     await anim(0.8, (f) => { paper.position.set(0, lerp(2.9, 2.55, f), lerp(0.8, 2.2, f)); paper.scale.set(1.5 * f + 0.1, 0.94 * f + 0.06, 1); shot([0, 2.6, 6.4], [0, 2.2, 0], 3); });
     await wait(1.4);
     const rows = []; for (let i = 0; i < cup.alive.length; i += 2) { const a = M.team(cup.alive[i]), b = M.team(cup.alive[i + 1]); rows.push(`<div class="${i ? "" : "me"}">${flag(a)} ${a.id} <em>v</em> ${b.id} ${flag(b)}</div>`); }
-    await press(`<h3>${M.ROUNDS[cup.round][G.lang]}</h3><div class="gz-ties">${rows.join("")}</div><button type="button" class="gz-go" data-v="go">▶ ${T("Play the match", "Jugar el partido")}</button>`);
+    await press(`<h3>${M.ROUNDS[cup.round][G.lang]}</h3>${kitPicker()}<div class="gz-ties">${rows.join("")}</div><button type="button" class="gz-go" data-v="go">▶ ${T("Play the match", "Jugar el partido")}</button>`);
     spin.on = false; scene.remove(g); extras = []; hosts.forEach((p) => p.remove()); paper.visible = false;
   }
 
