@@ -236,6 +236,7 @@ const run = (i, from) => { startLevel(i, from); init.own(); paintStat(); demo = 
   const s0 = G.screen(`<div class="hr-intro"><h2>${G.t({ en: "Heart Racer", es: "Carrera cardíaca" })}</h2>${diagram(G.lang, true)}<button class="pk-btn" id="hr-go">${T("go")}</button></div>`);
   const svg = s0.querySelector("svg"); let k = 0, f = 0; const tour = setInterval(() => { if (!svg.isConnected) return clearInterval(tour); f += 0.09; if (f > 1) { f = 0; k = (k + 1) % ORDER.length; } mark(svg, ORDER[k], f); }, 90);
   s0.querySelector("#hr-go").onclick = () => { G.sfx.play("levelup"); music.start(); const menu = () => G.menu((n) => run(n), G.t({ en: "Ride the blood round your body", es: "Viaja en la sangre por tu cuerpo" })); if (firstTime("heart-racer")) { G.closeScreen(); heartStory(G, THREE, menu); } else menu(); }; })();
+G.lesson = (back) => heartStory(G, THREE, back);
 /* menu and win screens call startLevel directly, so give it the lights and the meter too */
 const baseStart = startLevel; startLevel = function (i, from) { baseStart(i, from); init.own(); paintStat(); };
 science(G, () => { if (!running || !S || S.over) return null; const bpm = S.L.bpm;

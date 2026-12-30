@@ -69,6 +69,7 @@ function show(kind, id, o = {}) {
 }
 const meet = (id) => show("meet", id, { ok: G.lang === "es" ? "¡A por ella!" : "Get it!" });
 const why = () => show("why");
+G.lesson = (back) => show("meet", "A", { done: () => show("why", null, { done: back }) });
 /* very ill: the doctor visit and the antibiotic are shown, then they clear the germs. Never a fail */
 const doctor = () => show("doctor", null, { ok: WORDS[G.lang].take, done: cure });
 function cure() {
