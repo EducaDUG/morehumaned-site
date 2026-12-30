@@ -1,5 +1,6 @@
 /* Explore the seas: swim as a whale that really lives there, along reefs, meadows, caves and ice: eat, breathe, steer round rocks. Tap a label to discover it.
    createExplorer(G, { THREE, renderer, lin, music }) returns { menu(back), stop(), frame-free }. It runs its own scene and loop. */
+import { say as sayClip, hush as hushClip } from "../../engine/pl-say.js";
 import { kit } from "./life.js?v=2";
 import { ITEMS, SEAS } from "./seas.js?v=2";
 import { SPECIES, buildWhale } from "./whales.js?v=2";
@@ -78,14 +79,14 @@ export function createExplorer(G, { THREE, renderer, lin, music, seat = { i: 0 }
     count(); music.start(); camera.position.set(0, -9, 10); raf = requestAnimationFrame(frame);
   }
   const count = () => (root.querySelector(".ex-n").textContent = `\u2605 ${T().found} ${E.all.filter((k) => E.found.has(k)).length}/${E.all.length}`);
-  function hush() { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); }
+  function hush() { hushClip(); }
   function open(type) {
     if (!E || E.show) return; const fresh = !E.found.has(type); E.found.add(type); save(E.sea.id, E.found); count(); info(name(type), fact(type), fresh ? "coin" : "click");
   }
   function info(title, text, sound = "click") {
     if (!E || E.show) return; if (E.card) E.card.remove(); hush(); G.sfx.play(sound);
     const card = (E.card = document.createElement("div")); card.className = "ex-card"; card.setAttribute("role", "dialog"); card.innerHTML = `<h3>${title}</h3><div>${text}</div><button type="button" data-say>\uD83D\uDD0A ${T().listen}</button><button type="button" data-ok>${T().ok}</button>`; root.append(card);
-    card.querySelector("[data-say]").onclick = () => { if (!G.sfx.isOn() || typeof speechSynthesis === "undefined") return G.toast("\uD83D\uDD07", 1200); hush(); const u = new SpeechSynthesisUtterance(`${title}. ${text}`); u.lang = G.lang === "es" ? "es-ES" : "en-GB"; u.rate = 0.95; speechSynthesis.speak(u); };
+    card.querySelector("[data-say]").onclick = () => { if (!G.sfx.isOn()) return G.toast("\uD83D\uDD07", 1200); sayClip(`${title}. ${text}`, G.lang); };
     card.querySelector("[data-ok]").onclick = () => { hush(); card.remove(); E.card = null; if (E.all.every((k) => E.found.has(k)) && !E.done) celebrate(); };
   }
   /* everything found: the camera flies all the way round your submarine while the sea lights up */

@@ -2,6 +2,7 @@
    comic(stage, scenes, o)  full-screen animated pictures, one idea each, a few words. scene: { art: "<svg>..", line, small?, icon? }
    tour(stage, steps, o)    a spotlight on the real game: each step zooms the game camera (step.enter) and circles a thing (step.at -> [x,y,r] in stage px).
    Both: tap to go on, Skip, spoken aloud only if sound is on. o = { lang, sfx, buttons: [[label, fn]], done } */
+import { say as sayClip, hush as hushClip } from "./pl-say.js";
 const css = document.createElement("style"); css.textContent = `
 .tr{position:absolute;inset:0;z-index:30;box-sizing:border-box;color:#fff;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:pointer;overflow:hidden}
 .tr-comic{padding-bottom:70px;background:radial-gradient(circle at 50% 30%,#2a2a6a,#0a0720 75%)}
@@ -24,11 +25,11 @@ const css = document.createElement("style"); css.textContent = `
 document.head.append(css);
 
 const WORD = { en: { next: "Next \u25B6", skip: "Skip", say: "\uD83D\uDD0A" }, es: { next: "Sigue \u25B6", skip: "Saltar", say: "\uD83D\uDD0A" } };
-const speak = (text, o) => { if (!o.sfx?.isOn?.() || typeof speechSynthesis === "undefined") return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, "").replace(/\p{Extended_Pictographic}/gu, "")); u.lang = o.lang === "es" ? "es-ES" : "en-GB"; u.rate = 0.95; speechSynthesis.speak(u); };
+const speak = (text, o) => { if (o.sfx?.isOn?.()) sayClip(text, o.lang); };
 
 function run(stage, list, o, paint, cls) {
   let i = 0, raf = 0; const W = WORD[o.lang] || WORD.en, el = document.createElement("div"); el.className = "tr " + cls; el.setAttribute("role", "dialog"); el.tabIndex = -1; stage.append(el);
-  const close = () => { cancelAnimationFrame(raf); if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); el.remove(); api.open = false; };
+  const close = () => { cancelAnimationFrame(raf); hushClip(); el.remove(); api.open = false; };
   const finish = (fn) => { close(); o.sfx?.play?.("click"); (fn || o.done)?.(); };
   function step() {
     const s = list[i], last = i === list.length - 1; el.innerHTML = list.length > 1 ? `<div class="tr-dots">${list.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>` : "";

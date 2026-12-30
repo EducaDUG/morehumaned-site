@@ -463,7 +463,19 @@ function tweens(dt) {
 function start(i) {
   lvl = i; cut(() => { clearRoom(); cnt = null; build(i); st = mkState(); phase = "menu"; bike.position.set(X(0) + LANE, 0, 0); G.closeScreen(); ticket.hidden = tally.hidden = pumpUI.hidden = check.hidden = true; dash.hidden = true; coach.hidden = true; startCounter(); G.toast(`<b>${LEVELS[i].name[G.lang]}</b>`, 2200); music.start(); }, 250);
 }
-const menu = () => { phase = "menu"; live = false; ticket.hidden = tally.hidden = pumpUI.hidden = check.hidden = mapc.hidden = dash.hidden = coach.hidden = true; G.bar.innerHTML = ""; G.menu(start, { en: TX.en.intro, es: TX.es.intro }); shot = { p: () => pizzeria.localToWorld(new (V3())(10, 5, 24)), at: () => pizzeria.localToWorld(new (V3())(-1, 4, 0)) }; };
+/* this game has a trailer, so its start screen offers it (standards 3vv) */
+function trailerButton() {
+  const card = G.stage.querySelector(".pk-screen .pk-card"); if (!card) return;
+  const b = document.createElement("button"); b.type = "button"; b.className = "pk-btn"; b.textContent = "\u25B6 Trailer"; card.append(b);
+  b.onclick = () => {
+    const box = document.createElement("div"), v = document.createElement("video"), x = document.createElement("button");
+    box.style.cssText = "position:fixed;inset:0;z-index:60;background:rgba(5,8,14,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px";
+    v.src = `../../trailers/outback-pizza/trailer-${G.lang}.mp4`; v.controls = v.autoplay = v.playsInline = true; v.style.cssText = "max-width:100%;max-height:80vh;border-radius:12px";
+    x.type = "button"; x.className = "pk-btn"; x.textContent = G.lang === "es" ? "Cerrar" : "Close"; x.onclick = () => { v.pause(); box.remove(); };
+    box.append(v, x); document.body.append(box);
+  };
+}
+const menu = () => { phase = "menu"; live = false; ticket.hidden = tally.hidden = pumpUI.hidden = check.hidden = mapc.hidden = dash.hidden = coach.hidden = true; G.bar.innerHTML = ""; G.menu(start, { en: TX.en.intro, es: TX.es.intro }); trailerButton(); shot = { p: () => pizzeria.localToWorld(new (V3())(10, 5, 24)), at: () => pizzeria.localToWorld(new (V3())(-1, 4, 0)) }; };
 
 function engine() { if (engineA) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = new C(), o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = "sawtooth"; o.frequency.value = 50; f.type = "lowpass"; f.frequency.value = 320; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(c.destination); o.start(); engineA = { c, o, g }; }
 
