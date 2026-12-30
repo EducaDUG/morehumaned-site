@@ -1,5 +1,5 @@
 /* The commentator's lines that name a team, in Diego's voice. tools/voice-lines.mjs reads all of them for recording. */
-import { TEAMS } from "./sim.js?v=9";
+import { TEAMS, PITCH } from "./sim.js?v=10";
 
 const THE = ["USA", "UAE", "PHI"];
 const en = (t) => (THE.includes(t.id) ? "the " : "") + t.en, cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -30,4 +30,4 @@ export const CHAT = {
   late: [["Final minutes now!", "¡Últimos minutos!"], ["Hearts are racing.", "Corazones a mil."], ["One last push!", "¡Un último esfuerzo!"]],
   half: [["Time to breathe.", "A tomar aire."], ["Plenty to talk about.", "Hay mucho que comentar."]],
 };
-export const LINES = [...TEAMS.flatMap((t) => Object.values(CALLS).map((f) => f(t))), ...Object.values(CHAT).flat()];
+export const LINES = [...TEAMS.flatMap((t) => Object.values(CALLS).map((f) => f(t))), ...Object.values(CHAT).flat(), ...PITCH.map((p) => p.q)];

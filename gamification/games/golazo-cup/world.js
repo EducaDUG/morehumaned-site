@@ -60,6 +60,7 @@ export function stadium(S) {
 
   /* stands all round, two tiers, and the crowd (instanced, eight groups that jump in turn) */
   const concrete = std(0x2a3346, { roughness: 1 }), seats = [];
+  const roofSkin = std(0x3f4a66, { roughness: 0.9, metalness: 0.1, emissive: 0x0c1020 }), steel = std(0xc9d2e4, { roughness: 0.4, metalness: 0.4, emissive: 0x202838 });
   const stand = (len, x, z, ry) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
     for (let row = 0; row < 16; row++) {
@@ -67,11 +68,32 @@ export function stadium(S) {
       mesh(new THREE.BoxGeometry(len, 0.75, 1.1), concrete, 0, y - 0.5, -d, g);
       for (let px = -len / 2 + 0.5; px < len / 2 - 0.4; px += 0.82) if (Math.random() < 0.93) seats.push({ p: new THREE.Vector3(px + rand(-0.1, 0.1), y + rand(-0.05, 0.08), -d).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry).add(g.position), ry });
     }
-    mesh(new THREE.BoxGeometry(len, 0.5, 9), std(0x10162a), 0, 17.5, -15.5, g);
-    mesh(new THREE.BoxGeometry(len, 0.18, 0.25), basic({ color: 0xbfe0ff }), 0, 17.2, -11, g);
+    /* a cantilever roof over the whole stand: sheeting, steel ribs and a lit front edge */
+    mesh(new THREE.BoxGeometry(len, 0.3, 19.6), roofSkin, 0, 18.5, -10.2, g).rotation.x = -0.09;
+    for (let px = -len / 2; px <= len / 2; px += len / 8) mesh(new THREE.BoxGeometry(0.35, 0.7, 19.6), steel, px, 18.1, -10.2, g).rotation.x = -0.09;
+    mesh(new THREE.BoxGeometry(len, 0.55, 0.4), steel, 0, 19.25, -0.45, g);
+    mesh(new THREE.BoxGeometry(len, 0.16, 0.2), basic({ color: 0xeaf6ff }), 0, 18.9, -0.4, g);
     mesh(new THREE.BoxGeometry(len, 16, 0.5), concrete, 0, 8, -19.5, g);
   };
   stand(88, 0, -60.5, 0); stand(88, 0, 60.5, Math.PI); stand(116, -42, 0, Math.PI / 2); stand(116, 42, 0, -Math.PI / 2);
+  /* the four corners are roofed too */
+  for (const [cx, cz] of [[-52, -70.5], [52, -70.5], [-52, 70.5], [52, 70.5]]) { mesh(new THREE.BoxGeometry(20, 0.3, 21), roofSkin, cx, 18.3, cz); mesh(new THREE.BoxGeometry(20, 18, 0.5), concrete, cx, 9, cz + Math.sign(cz) * 10); mesh(new THREE.BoxGeometry(0.5, 18, 21), concrete, cx + Math.sign(cx) * 10, 9, cz); }
+  /* a fully closed arena, like the great covered grounds: a vaulted roof with trusses and lamps, and a skin of silver bands outside */
+  const lid = new THREE.Group(), shell = new THREE.Group(); lid.visible = shell.visible = false; scene.add(lid, shell);
+  for (let i = 0; i < 6; i++) {
+    const half = (u) => ({ x: -62 + u * 124, y: 20 + Math.sin(u * Math.PI) * 13 }), a = half(i / 6), b = half((i + 1) / 6), len = Math.hypot(b.x - a.x, b.y - a.y), tilt = Math.atan2(b.y - a.y, b.x - a.x);
+    mesh(new THREE.BoxGeometry(len, 0.3, 161), roofSkin, (a.x + b.x) / 2, (a.y + b.y) / 2, 0, lid).rotation.z = tilt;
+    for (let z = -72; z <= 72; z += 18) { mesh(new THREE.BoxGeometry(len, 0.8, 0.5), steel, (a.x + b.x) / 2, (a.y + b.y) / 2 - 0.6, z, lid).rotation.z = tilt; }
+  }
+  for (const x of [-30, -10, 10, 30]) for (let z = -63; z <= 63; z += 9) mesh(new THREE.BoxGeometry(3.2, 0.25, 1.1), basic({ color: 0xf4faff }), x, 20 + Math.sin(((x + 62) / 124) * Math.PI) * 13 - 1.3, z, lid);
+  for (const z of [-80.5, 80.5]) { const gable = new THREE.Shape(); gable.moveTo(-62, 0); for (let i = 0; i <= 12; i++) gable.lineTo(-62 + (i / 12) * 124, 20 + Math.sin((i / 12) * Math.PI) * 13); gable.lineTo(62, 0); mesh(new THREE.ShapeGeometry(gable), std(0x222b40, { side: THREE.DoubleSide }), 0, 0, z, lid); }
+  for (const x of [-62, 62]) mesh(new THREE.BoxGeometry(0.4, 20, 161), concrete, x, 10, 0, lid);
+  /* round-cornered silver bands wrapped about the whole ground, some of them lit */
+  const loop = (path, w, h, r) => { path.moveTo(-w + r, -h); path.lineTo(w - r, -h); path.quadraticCurveTo(w, -h, w, -h + r); path.lineTo(w, h - r); path.quadraticCurveTo(w, h, w - r, h); path.lineTo(-w + r, h); path.quadraticCurveTo(-w, h, -w, h - r); path.lineTo(-w, -h + r); path.quadraticCurveTo(-w, -h, -w + r, -h); return path; };
+  const ring = loop(new THREE.Shape(), 66, 85, 12); ring.holes.push(loop(new THREE.Path(), 63.8, 82.8, 10));
+  const bandGeo = new THREE.ExtrudeGeometry(ring, { depth: 1.15, bevelEnabled: false, curveSegments: 16 }); bandGeo.rotateX(-Math.PI / 2);
+  const silver = std(0x9aa6bd, { roughness: 0.45, metalness: 0.5, emissive: 0x151b2b }), neon = basic({ color: 0x5ec8ff });
+  for (let k = 0; k < 9; k++) mesh(bandGeo, k % 3 === 2 ? neon : silver, 0, 1.6 + k * 2.3, 0, shell);
   const person = merge(THREE, [
     [new THREE.CylinderGeometry(0.2, 0.26, 0.6, 7), 0, 0.3, 0, 0xffffff], [new THREE.SphereGeometry(0.15, 8, 6), 0, 0.76, 0, 0xc99a78],
     [new THREE.CylinderGeometry(0.05, 0.05, 0.42, 5), -0.27, 0.62, 0, 0xffffff], [new THREE.CylinderGeometry(0.05, 0.05, 0.42, 5), 0.27, 0.62, 0, 0xffffff],
@@ -98,10 +120,11 @@ export function stadium(S) {
     m.rotation.y = s.ry; mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 5), white, -1.35, -0.9, 0, m); flags.push({ m, g, base: g.attributes.position.array.slice(), side: i % 2, ph: rand(0, TAU) });
   }
   /* floodlight towers */
+  const towers = new THREE.Group(); scene.add(towers);
   const glow = tex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.3, "rgba(200,225,255,.45)"); g.addColorStop(1, "rgba(200,225,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
   for (const [fx, fz] of [[-52, -70], [52, -70], [-52, 70], [52, 70]]) {
-    mesh(new THREE.CylinderGeometry(0.5, 0.9, 34, 8), concrete, fx, 17, fz); mesh(new THREE.BoxGeometry(7, 4, 0.8), basic({ color: 0xf2f8ff }), fx, 35, fz).lookAt(0, 0, 0);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); sp.position.set(fx * 0.98, 35, fz * 0.98); sp.scale.set(26, 26, 1); scene.add(sp);
+    mesh(new THREE.CylinderGeometry(0.5, 0.9, 34, 8), concrete, fx, 17, fz, towers); mesh(new THREE.BoxGeometry(7, 4, 0.8), basic({ color: 0xf2f8ff }), fx, 35, fz, towers).lookAt(0, 0, 0);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); sp.position.set(fx * 0.98, 35, fz * 0.98); sp.scale.set(26, 26, 1); towers.add(sp);
   }
   /* confetti for goals and wins */
   const N = 500, cp = new Float32Array(N * 3), cc = new Float32Array(N * 3), cv = [];
@@ -120,6 +143,9 @@ export function stadium(S) {
       const hang = (side) => (ratio) => flags.forEach((f) => f.side === side && (f.m.scale.x = ratio / (2.6 / 1.7)));
       const ta = flagTex(a, hang(0)), tb = flagTex(b, hang(1)); flags.forEach((f) => { f.m.material.map = f.side ? tb : ta; f.m.material.needsUpdate = true; });
     },
+    /* open sky, or a closed roof for this match; lid(false) lifts it off while something is viewed from high up */
+    cover(on) { this.covered = on; lid.visible = shell.visible = on; towers.visible = !on; },
+    lid(on) { lid.visible = on && !!this.covered; },
     cheer(v) { excite = Math.max(excite, v); },
     confetti(x, z, cols) {
       confT = 3.2; confetti.visible = true; cv.length = 0;
