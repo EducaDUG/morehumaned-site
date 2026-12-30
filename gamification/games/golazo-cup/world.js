@@ -116,7 +116,7 @@ export function stadium(S) {
     flagPic,
     /* paint the crowd and flags in the two teams' colours */
     dress(a, b) {
-      for (const { im, list } of groups) { list.forEach((s, i) => { const r = Math.random(); colour.set(r < 0.36 ? a.kit : r < 0.56 ? a.flag[1] : r < 0.74 ? b.kit : r < 0.82 ? b.flag[1] : ["#d8d8e0", "#3a4a6a", "#20242e", "#b0782f"][i % 4]).multiplyScalar(0.9); im.setColorAt(i, colour); }); im.instanceColor.needsUpdate = true; }
+      for (const { im, list } of groups) { list.forEach((s, i) => { const r = Math.random(); colour.set(r < 0.36 ? (a.pat && i % 2 ? a.pat[1] : a.kit) : r < 0.56 ? a.flag[1] : r < 0.74 ? (b.pat && i % 2 ? b.pat[1] : b.kit) : r < 0.82 ? b.flag[1] : ["#d8d8e0", "#3a4a6a", "#20242e", "#b0782f"][i % 4]).multiplyScalar(0.9); im.setColorAt(i, colour); }); im.instanceColor.needsUpdate = true; }
       const hang = (side) => (ratio) => flags.forEach((f) => f.side === side && (f.m.scale.x = ratio / (2.6 / 1.7)));
       const ta = flagTex(a, hang(0)), tb = flagTex(b, hang(1)); flags.forEach((f) => { f.m.material.map = f.side ? tb : ta; f.m.material.needsUpdate = true; });
     },
@@ -182,7 +182,16 @@ export function makePlayers(S) {
   const shadowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const blob = new THREE.PlaneGeometry(1.3, 1.3), blobMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
 
-  function make({ kit, trim, shorts, look = "mix", name = "", num = "", seed = 0, keeper = false }) {
+  /* stripes sit just over the shirt, which widens from waist (r 0.155) to chest (r 0.235) */
+  const shell = (r1, r2, h, from = 0, len = TAU) => new THREE.CylinderGeometry(r1 * 1.02, r2 * 1.02, h, len < TAU ? 2 : 14, 1, true, from, len);
+  const girth = (y) => 0.155 + ((y - 0.08) / 0.5) * 0.08;
+  const pattern = (pat) => {
+    if (!pat) return [];
+    if (pat[0] === "v") return [0, 1, 2, 3, 4, 5].map((i) => [shell(0.235, 0.155, 0.5, i * (TAU / 6) - TAU / 24, TAU / 12), 0, 0.33, 0, pat[1], [1, 1, 0.68]]);
+    const ys = pat[0] === "h" ? [0.18, 0.31, 0.44, 0.55] : [0.47, 0.43, 0.39], h = pat[0] === "h" ? 0.055 : 0.04;
+    return ys.map((y, i) => [shell(girth(y + h / 2), girth(y - h / 2), h), 0, y, 0, pat[0] === "h" ? pat[1] : pat[1 + i], [1, 1, 0.68]]);
+  };
+  function make({ kit, trim, shorts, socks = kit, pat = null, look = "mix", name = "", num = "", seed = 0, keeper = false }) {
     const L = LOOKS[look], skin = L.skin[seed % L.skin.length], hair = L.hair[(seed * 7 + 1) % L.hair.length], boots = ["#111418", "#e8f23a", "#ff5a2a", "#f4f4f4"][seed % 4];
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body); scene.add(g);
     const part = (parts, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(merge(THREE, parts), mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
@@ -190,7 +199,7 @@ export function makePlayers(S) {
     part([[cyl(0.155, 0.17, 0.2), 0, 0, 0, shorts, [1, 1, 0.78]]], hips);
     const torso = new THREE.Group(); hips.add(torso);
     part([[cyl(0.235, 0.155, 0.5), 0, 0.33, 0, kit, [1, 1, 0.68]], [ball(0.235), 0, 0.56, 0, kit, [1, 0.48, 0.68]], [cyl(0.155, 0.155, 0.09), 0, 0.085, 0, kit, [1, 1, 0.72]],
-      [cyl(0.07, 0.078, 0.035), 0, 0.665, 0, trim], [cyl(0.052, 0.06, 0.1), 0, 0.71, 0, skin], [cyl(0.157, 0.157, 0.035), 0, 0.05, 0, trim, [1, 1, 0.74]]], torso);
+      [cyl(0.07, 0.078, 0.035), 0, 0.665, 0, trim], [cyl(0.052, 0.06, 0.1), 0, 0.71, 0, skin], [cyl(0.157, 0.157, 0.035), 0, 0.05, 0, trim, [1, 1, 0.74]], ...pattern(pat)], torso);
     const back = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ map: backTex(name, num, lum(kit) > 0.55 ? "#14182a" : "#ffffff"), transparent: true }));
     back.position.set(0, 0.4, -0.152); back.rotation.y = Math.PI; torso.add(back);
     const head = new THREE.Group(); head.position.y = 0.86; torso.add(head);
@@ -204,7 +213,7 @@ export function makePlayers(S) {
       const hip = new THREE.Group(); hip.position.set(sx * 0.095, -0.03, 0); hips.add(hip);
       part([[cyl(0.108, 0.094, 0.22), 0, -0.11, 0, shorts], [cyl(0.09, 0.064, 0.24), 0, -0.32, 0, skin], [ball(0.064), 0, -0.44, 0, skin]], hip);
       const knee = new THREE.Group(); knee.position.y = -0.44; hip.add(knee);
-      part([[cyl(0.072, 0.047, 0.38), 0, -0.2, 0, kit], [cyl(0.075, 0.072, 0.05), 0, -0.05, 0, trim], [ball(0.062), 0, -0.415, 0.035, boots, [1, 0.72, 1.9]]], knee);
+      part([[cyl(0.072, 0.047, 0.38), 0, -0.2, 0, socks], [cyl(0.075, 0.072, 0.05), 0, -0.05, 0, trim], [ball(0.062), 0, -0.415, 0.035, boots, [1, 0.72, 1.9]]], knee);
       const sh = new THREE.Group(); sh.position.set(sx * 0.248, 0.55, 0); torso.add(sh);
       part([[ball(0.088), -sx * 0.012, 0, 0, kit], [cyl(0.075, 0.062, 0.2), 0, -0.1, 0, kit], [cyl(0.056, 0.048, 0.12), 0, -0.25, 0, keeper ? kit : skin]], sh);
       const el = new THREE.Group(); el.position.y = -0.3; sh.add(el);

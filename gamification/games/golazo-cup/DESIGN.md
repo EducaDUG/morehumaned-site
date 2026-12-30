@@ -4,7 +4,7 @@
 Football game with a 2027 console feel. National teams (his list, plus Uruguay, Portugal and later the Philippines), away kits, Spain best then Germany, France, Argentina, Brazil. You watch the match from several cameras until the whistle; free kicks and penalties are played by working out speed and velocity, with kinetic energy shown. You choose the size of your wall (too many and they pass). Tight, thrilling matches, late drama, red and yellow cards with the referee running, slowing and stopping. 60 s per half (changed to 45 s the same day, Diego), stoppage time 2-3 and 5-9 minutes, extra time 15 + 15 and penalties. Maths stops you answer by typing. Half-time crowd and flags, an exciting draw, round of 16 to final, lose and start again, a back button. About 60 wins in 100. His pictures (broadcast penalty and free-kick views, curved ball path) were inspiration.
 
 ## Changed on purpose
-- Own name, "Global Cup" not the governing body's names, invented squads, away-style colours with no crests or sponsor marks.
+- Own name, "Global Cup" not the governing body's names, invented squads, real home and away colours (from each team's Wikipedia kit, 2026-12-31) with no crests or sponsor marks.
 - "Round of 8" and "round of 16/4/semi" in the brief became four rounds: 16, quarter, semi, final.
 - Team strengths are game numbers in Diego's order, not an official ranking.
 - No five-concept round: Diego specified the concept in detail.
