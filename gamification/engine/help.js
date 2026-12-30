@@ -9,6 +9,8 @@ export const HELP = {
     "Gana cuatro eliminatorias y levanta la copa.", "En una falta, arrastra para la dirección, elige la rapidez y chuta.", "Velocidad es rapidez y dirección. Un balón rápido da menos tiempo al portero."),
   "reef-that-sings": card("Sail a storm, follow a giant manta and bring a reef back to life.", "Drag left and right to steer. When the buoys sing, tap them in the same order.", "Stuck on a song? Tap the round arrow to hear it again.",
     "Navega una tormenta, sigue a una manta gigante y devuelve la vida a un arrecife.", "Arrastra para dirigir. Cuando las boyas canten, tócalas en el mismo orden.", "¿Se te olvida la canción? Toca la flecha redonda."),
+  "sunwing-run": card("Surf a leaf sail and turn air into a treetop village.", "Drag to bank. Hold Fold to dive, let go to rise.", "Missed a ring? A warm updraft brings it round again.",
+    "Surfea en una hoja y convierte el aire en una aldea.", "Arrastra para girar. Mantén Plegar para bajar y suelta para subir.", "¿Fallaste un aro? El aire cálido lo trae de vuelta."),
   "seam-riders": card("Mend a knitted model of living tissue as a felt robot.", "Drag to walk. Hold Grapple and let go when the thread turns gold.", "Fell? The soft fibre catches you. Just try again.",
     "Repara un modelo tejido de tejido vivo como un robot de fieltro.", "Arrastra para caminar. Mantén Gancho y suelta cuando el hilo sea dorado.", "¿Te caíste? La fibra te atrapa. Prueba otra vez."),
   "lumen-drift": card("Fly a glass glider through a giant model of a cell.", "Drag to bank. Hold Fold to dive narrow and fast.", "Missed a gate? It drifts round again.",

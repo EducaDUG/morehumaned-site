@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import * as M from "./sim.js";
+const s = { y: 4, vy: 0, speed: 9 };
+for (let i = 0; i < 60; i++) M.glide(s, true, 1 / 60);
+assert.ok(s.y < 4 && s.speed > 12, "folding sinks and speeds up");
+const low = s.y; for (let i = 0; i < 60; i++) M.glide(s, false, 1 / 60);
+assert.ok(s.y > low + 1.5, "releasing rises");
+for (let i = 0; i < 900; i++) M.glide(s, false, 1 / 60); assert.equal(s.y, M.BOUNDS.hi);
+const k = M.stock();
+assert.ok(!M.shine(k, true)); M.gather(k, "co2"); assert.ok(!M.shine(k, true)); M.gather(k, "water");
+assert.ok(!M.shine(k, false), "no light, no sugar"); assert.ok(M.shine(k, true)); assert.deepEqual(k, { co2: 0, water: 0, sugar: 1, oxygen: 1 });
+for (let i = 0; i < 9; i++) M.gather(k, "water"); assert.equal(k.water, M.CAP);
+assert.ok(M.seed(1).fresh > M.seed(0).fresh && M.seed(1).dry < M.seed(0).dry);
+assert.ok(M.lit("shelter", 1) && !M.lit("shelter", 3) && M.lit("ridge", 5));
+console.log("sunwing sim ok");
