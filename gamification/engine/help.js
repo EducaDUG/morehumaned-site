@@ -21,6 +21,8 @@ export const HELP = {
     "Conduce hasta Salamanca y aprende los sonidos del español.", "Escucha la letra y desliza para pasar bajo su farol.", "La tortuga lo dice despacio. Repite en voz alta."),
   "gran-mural": card("Bring colour back to a city by painting in Spanish.", "Listen, load the paint machine, then rub the wall until the shape is full.", "Every thing is an el word or a la word, and the colour must match it.",
     "Devuelve el color a la ciudad pintando en español.", "Escucha, carga la máquina de pintura y frota el muro hasta llenar la figura.", "Cada cosa es de el o de la, y el color tiene que concordar."),
+  "las-trajineras": card("Find your friends on the canals of Mexico City.", "Touch the water to row. Listen to a description, or shout one clue at a time until only one boat stands.", "Ella goes with alta, él with alto. Two friends? Ellos son altos.",
+    "Busca a tus amigos en los canales de Ciudad de México.", "Toca el agua para remar. Escucha la descripción o grita pistas hasta que quede una barca en pie.", "Ella es alta, él es alto. ¿Dos amigos? Ellos son altos."),
   "plaza-mayor": card("Talk your way round the great square of Salamanca.", "Touch the ground to walk to the golden arrow, then choose what to say.", "Think about the time of day, and whether it is tú or usted.",
     "Habla con la gente de la Plaza Mayor.", "Toca el suelo para caminar hasta la flecha y elige qué decir.", "Piensa en la hora y en tú o usted."),
   "nature-positive": card("Grow a happy town and leave the valley wilder than you found it, in 50 years.", "Drag on the world to ride. Stand on a plot, choose what to do there, then press 5 years.", "Saplings are not a forest yet. Restore early, and let healthy nature bring visitors.",

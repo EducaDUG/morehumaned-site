@@ -162,6 +162,10 @@ const T = [
   ["Leaf Sail Morning", 112, 57, "lydian", [0, 1, 4, 3], "pizz", "flute", "shaker", "bounce", "up", "none", 1701, "quest"],
   ["Green Harbour Strings", 92, 55, "major", [0, 3, 4, 0], "pizz", "vibes", "shaker", "half", "up", "none", 1702, "quest"],
   ["Treetop Lanterns", 104, 50, "lydian", [0, 4, 3, 4], "pizz", "bells", "shaker", "bounce", "up", "none", 1703, "quest"],
+  // Mexico City canals (Las trajineras): soft mariachi strings
+  ["Strings on the Water", 92, 55, "ion", [0, 3, 4, 0], "strings", "guitar", "brush", "son", "roll", "stream", 1801, "spain"],
+  ["Marigold Canal", 84, 50, "ion", [0, 4, 4, 0], "guitar", "strings", "shaker", "son", "up", "stream", 1802, "spain"],
+  ["Lanterns on the Trajinera", 76, 53, "mix", [0, 3, 6, 0], "strings", "harp", "soft", "son", "wave", "none", 1803, "spain"],
 ];
 
 export const TRACKS = T.map((r, i) => ({ id: i + 1, title: r[0], family: r[12] || FAMILIES[Math.floor(i / 10)][0], bpm: r[1], key: r[2], mode: r[3], chords: r[4], lead: r[5], lead2: r[6], drums: r[7], bass: r[8], arp: r[9], air: r[10], seed: r[11] }));
@@ -180,7 +184,7 @@ export const PLAYLISTS = {
   "dig-site": [81, 82, 89], "fault-line": [83, 10, 76], "selection-pressure": [85, 87, 12], "carbon-valley": [90, 86, 69],
   "slice-shop": [91, 98, 17], "reaction-rush": [92, 97, 99], "resonance-run": [93, 74],
   "canopy-courier": [107, 108, 109], "lumen-drift": [116, 117, 118], "seam-riders": [119, 120, 121], "sunwing-run": [126, 127, 128], "reef-that-sings": [113, 114, 115], "golazo-cup": [110, 111, 112],
-  "gran-mural": [122, 123, 124, 125],
+  "gran-mural": [122, 123, 124, 125], "las-trajineras": [129, 130, 131],
   "tren-de-las-letras": [101, 102, 103], "plaza-mayor": [104, 105, 106]
 };
 
