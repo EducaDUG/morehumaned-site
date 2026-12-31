@@ -22,9 +22,9 @@ const ICON = {
   play: '<path d="M7 4l13 8-13 8z"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 const T = {
-  en: { home: "Home", browse: "Browse", surprise: "Surprise me", favs: "Favourites", play: "Play", featured: "Spotlight", again: "Jump back in", all: "All games", pick: "Choose your kind of game",
+  en: { fresh: "New games", home: "Home", browse: "Browse", surprise: "Surprise me", favs: "Favourites", play: "Play", featured: "Spotlight", again: "Jump back in", all: "All games", pick: "Choose your kind of game",
     search: "Search games", none: "Nothing here yet.", noFav: "Tap the heart on a game to keep it here.", soon: "Coming soon", min: "min", games: "games", game: "game", fav: "Add to favourites", unfav: "Remove from favourites", close: "Close", other: "ES", seeAll: "See all", age: "Age", anyAge: "All ages", byAge: "Games by age", guide: "Ages are a guide only." },
-  es: { home: "Inicio", browse: "Explorar", surprise: "Sorpréndeme", favs: "Favoritos", play: "Jugar", featured: "Destacado", again: "Sigue jugando", all: "Todos los juegos", pick: "Elige tu tipo de juego",
+  es: { fresh: "Juegos nuevos", home: "Inicio", browse: "Explorar", surprise: "Sorpréndeme", favs: "Favoritos", play: "Jugar", featured: "Destacado", again: "Sigue jugando", all: "Todos los juegos", pick: "Elige tu tipo de juego",
     search: "Buscar juegos", none: "Todavía no hay nada.", noFav: "Toca el corazón de un juego para guardarlo aquí.", soon: "Próximamente", min: "min", games: "juegos", game: "juego", fav: "Añadir a favoritos", unfav: "Quitar de favoritos", close: "Cerrar", other: "EN", seeAll: "Ver todos", age: "Edad", anyAge: "Todas las edades", byAge: "Juegos por edad", guide: "Las edades son solo una guía." },
 };
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } } };
@@ -37,6 +37,8 @@ const reg = await (await fetch("../data/games.json")).json();
 const live = reg.games.filter((g) => g.status === "live"), soon = reg.games.filter((g) => g.status !== "live");
 // a kind of game the app has no look for yet must never stop the app: borrow the puzzle look under its own name
 for (const g of reg.games) GENRE[g.genre] ||= { ...GENRE.puzzle, en: reg.taxonomy.genres[g.genre]?.en || g.genre, es: reg.taxonomy.genres[g.genre]?.es || g.genre };
+// the latest arrivals go first on the home screen, so a new game is never buried (games.json "added")
+const newest = () => live.filter((g) => g.added).sort((a, b) => b.added.localeCompare(a.added) || reg.games.indexOf(b) - reg.games.indexOf(a)).slice(0, 8);
 const byId = (id) => reg.games.find((g) => g.id === id);
 const t = () => T[lang], L = (o) => o[lang] || o.en;
 const G = (g) => GENRE[g.genre] || GENRE.puzzle;
@@ -63,6 +65,7 @@ function home() {
       <article class="slide" style="${tint(g.genre)}">${art(g, i === 0)}<div class="slide__text">${badge(g)}<h2>${L(g.name)}</h2><p>${L(g.blurb)}</p>
       <div class="slide__go"><a class="go" href="../games/${g.id}/?app=1" data-play="${g.id}">${svg(ICON.play)}${t().play}</a><button type="button" class="info" data-open="${g.id}" aria-label="${L(g.name)}">i</button></div></div></article>`).join("")}
     </div><div class="dots">${spotlight.map((g, i) => `<button type="button" data-slide="${i}" style="${tint(g.genre)}" aria-label="${L(g.name)}"${i ? "" : ' class="on"'}></button>`).join("")}</div></section>
+    ${row(t().fresh, newest())}
     <h2 class="pick">${t().pick}</h2><div class="tiles">${genresInUse().map((k) => `<button type="button" class="tile" style="${tint(k)}" data-genre="${k}">${svg(GENRE[k].i)}<b>${gName(k)}</b><small>${count(live.filter((g) => g.genre === k).length)}</small></button>`).join("")}</div>
     ${row(t().again, recent)}<h2 class="pick">${t().byAge}</h2><p class="guide">${t().guide}</p>${groups.map(([k, a]) => row(L(a), live.filter((g) => inAge(g, k)).sort((x, y) => x.fromAge - y.fromAge))).join("")}${genresInUse().map((k) => row(gName(k), live.filter((g) => g.genre === k), k)).join("")}${row(t().soon, soon)}`;
 }
