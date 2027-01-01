@@ -1,6 +1,6 @@
 /* The canals: water, floating gardens with tall thin willows, flower fields, houses, food canoes, ducks, herons,
    a volcano, papel picado, lanterns and stars. mood(0..5) takes the day from morning to fiesta night. */
-import { water, glow } from "../../engine/pl-detail.js";
+import { water, glow } from "../../engine/pl-detail.js?v=2";
 import { bake } from "../../engine/pl-bake.js?v=1";
 export const AREA = { x: 14, z0: 12, z1: -50 };
 /* sky top, horizon, sun colour, sun strength, ambient, water deep, water light, lanterns */

@@ -2,6 +2,7 @@
    Engineering only: each game keeps its own rules, layout and art. Textures are near white, so each material keeps its own colour. */
 function rng(seed) { let s = seed >>> 0 || 7; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
+import { mirrorWater } from "./pl-water.js?v=3";
 export function grain(THREE, kind, { repeat = [1, 1], seed = 3 } = {}) {
   const S = 256, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), R = rng(seed);
   const dot = (n, a, r0, r1) => { for (let i = 0; i < n; i++) { const v = R() < 0.5 ? 0 : 255; x.fillStyle = `rgba(${v},${v},${v},${R() * a})`; x.beginPath(); x.arc(R() * S, R() * S, r0 + R() * (r1 - r0), 0, 7); x.fill(); } };
@@ -51,7 +52,9 @@ export function water(THREE, { size = 900, y = 0, deep = 0x0d5c8f, light = 0x35b
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShaderMaterial({ uniforms: u,
     vertexShader: "varying vec3 w; varying float d; void main(){ vec4 p = modelMatrix*vec4(position,1.0); w = p.xyz; vec4 v = viewMatrix*p; d = -v.z; gl_Position = projectionMatrix*v; }",
     fragmentShader: "uniform float t; uniform vec3 a; uniform vec3 b; uniform vec3 f; uniform float n; uniform float fr; varying vec3 w; varying float d; void main(){ float s = sin(w.x*0.55+t*1.1+sin(w.z*0.31+t*0.7)*1.8) * sin(w.z*0.72-t*0.9+sin(w.x*0.23)*2.0); float s2 = sin((w.x+w.z)*1.7+t*2.3)*sin((w.x-w.z)*1.3-t*1.7); vec3 c = mix(a, b, 0.5+0.34*s+0.16*s2); c += vec3(1.0,0.96,0.85)*smoothstep(0.72,1.0,s*0.6+s2*0.55)*0.6; gl_FragColor = vec4(mix(c, f, smoothstep(n, fr, d)), 1.0); }" }));
-  mesh.rotation.x = -Math.PI / 2; mesh.position.y = y; return { mesh, tick: (t) => (u.t.value = t) };
+  mesh.rotation.x = -Math.PI / 2; mesh.position.y = y;
+  mirrorWater(THREE, mesh, { strength: 0.85, wobble: 0.02, ripple: "vec2(s, s2)" });
+  return { mesh, tick: (t) => (u.t.value = t) };
 }
 
 /* a soft round glow */

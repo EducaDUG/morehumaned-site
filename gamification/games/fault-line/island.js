@@ -1,6 +1,6 @@
 /* The living island: beaches, fields, forests, roads, houses, sensor stations, boats and a far volcano on a rippling sea.
    The middle stays flat so the distance rings the player reads are never hidden. */
-import { grain, water, shade } from "../../engine/pl-detail.js?v=1";
+import { grain, water, shade } from "../../engine/pl-detail.js?v=2";
 
 import { bake } from "../../engine/pl-bake.js?v=1";
 

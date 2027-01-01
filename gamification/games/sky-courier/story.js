@@ -1,6 +1,6 @@
 /* Pilot school (standards 3v): one real thing, one short line, one voice, then the next. */
 import { story3d } from "../../engine/pl-story3d.js?v=1";
-import { kit, plane, jet, gull, cumulus, storm, lens, island, runway, pine } from "./world.js?v=2";
+import { kit, plane, jet, gull, cumulus, storm, lens, island, runway, pine } from "./world.js?v=3";
 
 export function skyStory(G, THREE, done) {
   const make = (fn) => (k) => { const K = kit(THREE, (h) => k.lin(h)), group = new THREE.Group(); const tick = fn(K, group); return { group, tick: tick || (() => {}) }; };

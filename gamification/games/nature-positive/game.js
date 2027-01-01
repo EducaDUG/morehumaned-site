@@ -7,7 +7,7 @@ import { createMusic } from "../../engine/pl-music.js?v=4";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { unbox } from "../../engine/pl-mystery.js?v=1";
 import * as M from "./sim.js?v=2";
-import { valley, centre, cellAt, CELL, HALF } from "./world.js?v=3";
+import { valley, centre, cellAt, CELL, HALF } from "./world.js?v=4";
 
 const G = createGame({ id: "nature-positive", name: { en: "Nature Positive", es: "Naturaleza Positiva" }, levels: 3 });
 const L = (en, es) => (G.lang === "es" ? es : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (cls, html = "", host = G.stage) => { const d = G.el(html, cls); host.append(d); return d; };

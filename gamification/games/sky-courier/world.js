@@ -1,6 +1,6 @@
 /* Sky Courier scenery, aircraft and effects, built straight from three.js so the lesson can use the same models.
    K = kit(THREE, col): col turns a hex number into a colour for whichever renderer is drawing. */
-import { mirrorWater } from "../../engine/pl-water.js?v=2";
+import { mirrorWater } from "../../engine/pl-water.js?v=3";
 import { relief } from "../../engine/pl-relief.js?v=3";
 
 export function kit(THREE, col = (h) => new THREE.Color(h)) {

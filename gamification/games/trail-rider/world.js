@@ -1,4 +1,5 @@
 /* The mountain: road ribbon, rock wall on one side, a long drop on the other, bridges, tunnels, traffic and goats. */
+import { mirrorWater, ripples } from "../../engine/pl-water.js?v=3";
 import { island, pine, tree, cumulus } from "../sky-courier/world.js?v=2";
 import { HALF, STEP, at, sideAt, safeSpeed } from "./sim.js?v=2";
 
@@ -77,7 +78,7 @@ export function mountain(K, road, obs, scene) {
   /* finish arch */
   { const g = group(); for (const x of [-HALF - 0.3, HALF + 0.3]) box(0.4, 5, 0.4, 0xffffff, x, 2.5, 0, g); for (let i = 0; i < 18; i++) box(0.5, 0.5, 0.2, i % 2 ? 0x15151a : 0xffffff, -HALF + 0.2 + i * 0.47, 5 - (i % 2) * 0.5, 0, g); put(g, len - 6, 0); }
   /* far peaks, a river far below, clouds in the valley */
-  const mid = at(road, len / 2), river = mesh(new THREE.CircleGeometry(900, 48), new THREE.MeshStandardMaterial({ color: col(0x2f8f9f), roughness: 0.2, metalness: 0.4 }), mid.x, -42, mid.z, world, false); river.rotation.x = -Math.PI / 2;
+  const mid = at(road, len / 2), river = mesh(new THREE.CircleGeometry(900, 48), new THREE.MeshStandardMaterial({ color: col(0x2f8f9f), roughness: 0.2, metalness: 0.4, normalMap: ripples(THREE, 90), normalScale: new THREE.Vector2(0.3, 0.3) }), mid.x, -42, mid.z, world, false); river.rotation.x = -Math.PI / 2; mirrorWater(THREE, river);
   for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283, d = len * 0.55 + 90 + R() * 120, g = island(K, { r: 40 + R() * 40, high: 55 + R() * 70, snow: 62, seed: i * 3 }); g.userData.foam.visible = false; g.position.set(mid.x + Math.cos(a) * d, -42, mid.z + Math.sin(a) * d); world.add(g); }
   for (let s = 30; s < len; s += 55) { const c = cumulus(K, { r: 7 + R() * 6, seed: Math.round(s) }); put(c, s, -sideAt(road, s) * (30 + R() * 30), -16 - R() * 12); }
   return { world, models, signs, signAt };
