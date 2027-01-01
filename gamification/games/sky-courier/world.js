@@ -1,5 +1,8 @@
 /* Sky Courier scenery, aircraft and effects, built straight from three.js so the lesson can use the same models.
    K = kit(THREE, col): col turns a hex number into a colour for whichever renderer is drawing. */
+import { mirrorWater } from "../../engine/pl-water.js?v=2";
+import { relief } from "../../engine/pl-relief.js?v=3";
+
 export function kit(THREE, col = (h) => new THREE.Color(h)) {
   const mats = new Map();
   const mat = (h, o = {}) => { const k = h + JSON.stringify(o); if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({ color: col(h), roughness: 0.75, ...o, ...(o.emissive != null ? { emissive: col(o.emissive) } : {}) })); return mats.get(k); };
@@ -38,8 +41,9 @@ export function jet(K) {
 }
 export function gull(K) {
   const { group, box, ball, cone } = K, g = group(); const b = ball(0.3, 0xffffff, 0, 0, 0, g); b.scale.set(1.7, 0.8, 0.8); ball(0.18, 0xffffff, 0.55, 0.12, 0, g); const beak = cone(0.07, 0.3, 0xffa52a, 0.82, 0.1, 0, g); beak.rotation.z = -Math.PI / 2;
-  const wings = [-1, 1].map((s) => { const w = group(0, 0.05, s * 0.15, g); box(0.45, 0.05, 0.7, 0xf2f4f8, 0, 0, s * 0.35, w); box(0.3, 0.04, 0.6, 0x8b95a5, -0.08, 0, s * 0.98, w); w.userData.s = s; return w; });
-  g.userData.flap = (t) => wings.forEach((w) => (w.rotation.x = -w.userData.s * Math.sin(t) * 0.7)); return g;
+  const wings = [-1, 1].map((s) => { const w = group(0, 0.05, s * 0.15, g); box(0.45, 0.05, 0.7, 0xf2f4f8, 0, 0, s * 0.35, w); const tip = group(0, 0, s * 0.7, w); box(0.3, 0.04, 0.6, 0x8b95a5, -0.08, 0, s * 0.28, tip); return { w, tip, s }; });
+  /* the shoulder leads, the wingtip trails behind it */
+  g.userData.flap = (t) => wings.forEach(({ w, tip, s }) => { w.rotation.x = -s * Math.sin(t) * 0.55; tip.rotation.x = -s * Math.sin(t - 1.1) * 0.6; }); return g;
 }
 export function cumulus(K, { r = 5, grey = 0xffffff, seed = 1 } = {}) {
   const g = K.group(); let a = seed;
@@ -92,7 +96,7 @@ export function island(K, { r = 6, high = 2, flat = 0, seed = 0, stretch = 1, sn
   }
   for (let i = 0; i < rings; i++) for (let j = 0; j < segs; j++) { const a = i * segs + j, b = i * segs + ((j + 1) % segs), c = a + segs, d = b + segs; idx.push(a, b, c, b, d, c); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const g = K.group(); mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 0, 0, 0, g).castShadow = high > 3;
+  const g = K.group(); mesh(geo, relief(THREE, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })), 0, 0, 0, g).castShadow = high > 1.5;
   /* surf around the shore */
   const foam = mesh(new THREE.RingGeometry(r * 1.02, r * 1.14, 48), new THREE.MeshBasicMaterial({ color: col(0xffffff), transparent: true, opacity: 0.45, depthWrite: false }), 0, 0.04, 0, g, false); foam.rotation.x = -Math.PI / 2; foam.scale.x = stretch;
   g.userData = { foam, at: (a, k) => { const i = Math.round(k * rings), [h, edge] = height(i, a), d = (i / rings) * r * 1.16 * edge; return [Math.cos(a) * d * stretch, h, Math.sin(a) * d]; } };
@@ -117,18 +121,23 @@ export function runway(K, { len = 22, wide = 5 } = {}) {
 }
 export function cottage(K, g, x, y, z, wall, roofc, yaw) { const h = K.group(x, y, z, g); h.rotation.y = yaw; K.box(1.5, 1.2, 1.4, wall, 0, 0.6, 0, h); const roof = K.cone(1.3, 0.95, roofc, 0, 1.65, 0, h, 4); roof.rotation.y = Math.PI / 4; K.box(0.32, 0.6, 0.08, 0x6a4428, 0, 0.3, 0.72, h); for (const wx of [-0.48, 0.48]) K.box(0.3, 0.3, 0.06, 0xffe27a, wx, 0.72, 0.72, h, { emissive: 0x886a10 }); K.box(0.22, 0.6, 0.22, 0x8a5a48, 0.45, 1.8, -0.2, h); }
 
+/* golden hour: where the low sun stands, and the colours of the sky */
+export const SUN = [0.74, 0.38, 0.44];
+const SKY = { top: 0x3a6fc4, hor: 0xf6d3a4 };
+
 /* the sea and the sky: moving ripples that catch the sun, and a sky that pales to the horizon */
 export function sea(K, scene) {
   const { THREE, col, mesh } = K;
-  const nm = K.tex(256, 256, (x, w) => { const img = x.createImageData(w, w), h = (u, v) => { let s = 0; for (const [a, b, p, amp] of [[3, 1, 0, 1], [1, 4, 2, 0.8], [7, 5, 1, 0.45], [11, -8, 4, 0.3], [-5, 13, 3, 0.25]]) s += Math.sin(((a * u + b * v) / w) * 6.2832 + p) * amp; return s; };
+  const nm = K.tex(256, 256, (x, w) => { const img = x.createImageData(w, w), h = (u, v) => { let s = 0; for (const [a, b, p, amp] of [[3, 1, 0, 1], [1, 4, 2, 0.8], [7, 5, 1, 0.6], [11, -8, 4, 0.5], [-5, 13, 3, 0.45], [17, 9, 5, 0.35], [-19, -6, 2, 0.3]]) s += Math.sin(((a * u + b * v) / w) * 6.2832 + p) * amp; return s; };
     for (let v = 0; v < w; v++) for (let u = 0; u < w; u++) { const i = (v * w + u) * 4, dx = (h(u + 1, v) - h(u - 1, v)) * 2.2, dy = (h(u, v + 1) - h(u, v - 1)) * 2.2, n = Math.hypot(dx, dy, 1); img.data.set([128 - (dx / n) * 127, 128 - (dy / n) * 127, 128 + (1 / n) * 127, 255], i); } x.putImageData(img, 0, 0); });
-  nm.wrapS = nm.wrapT = THREE.RepeatWrapping; nm.repeat.set(70, 70);
-  const water = mesh(new THREE.CircleGeometry(520, 64), new THREE.MeshStandardMaterial({ color: col(0x11679a), roughness: 0.22, metalness: 0.35, normalMap: nm, normalScale: new THREE.Vector2(0.55, 0.55) }), 0, -0.05, 0, scene, false); water.rotation.x = -Math.PI / 2; water.receiveShadow = true;
-  const dome = mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: col(0x2f7fd6) }, hor: { value: col(0xcfe6f5) }, sun: { value: new THREE.Vector3(0.45, 0.42, 0.3).normalize() } },
+  nm.wrapS = nm.wrapT = THREE.RepeatWrapping; nm.repeat.set(46, 46);
+  const water = mesh(new THREE.CircleGeometry(520, 64), new THREE.MeshStandardMaterial({ color: col(0x11679a), roughness: 0.3, metalness: 0.35, normalMap: nm, normalScale: new THREE.Vector2(0.24, 0.24) }), 0, -0.05, 0, scene, false); water.rotation.x = -Math.PI / 2; water.receiveShadow = true;
+  const mirror = mirrorWater(THREE, water);
+  const dome = mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: col(SKY.top) }, hor: { value: col(SKY.hor) }, sun: { value: new THREE.Vector3(...SUN).normalize() } },
     vertexShader: "varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
-    fragmentShader: "uniform vec3 top, hor, sun; varying vec3 d; void main(){ vec3 c = mix(hor, top, pow(clamp(d.y,0.,1.), .55)); float s = max(dot(d, sun), 0.); c += vec3(1.,.92,.7) * (pow(s, 600.) * 1.2 + pow(s, 14.) * .22); gl_FragColor = vec4(c,1.); }" }), 0, 0, 0, scene, false);
-  scene.background = col(0xcfe6f5); scene.fog = new THREE.Fog(col(0xcfe6f5), 90, 380);
-  return { tick(t) { nm.offset.set((t * 0.012) % 1, (t * 0.02) % 1); }, follow(x, z) { dome.position.set(x, 0, z); }, gloom(k) { dome.material.uniforms.top.value.copy(col(0x2f7fd6)).lerp(col(0x39425a), k); dome.material.uniforms.hor.value.copy(col(0xcfe6f5)).lerp(col(0x7a8497), k); scene.fog.color.copy(dome.material.uniforms.hor.value); scene.background.copy(dome.material.uniforms.hor.value); } };
+    fragmentShader: "uniform vec3 top, hor, sun; varying vec3 d; void main(){ vec3 c = mix(hor, top, pow(clamp(d.y,0.,1.), .55)); float s = max(dot(d, sun), 0.); c += vec3(1.,.8,.48) * (pow(s, 500.) * 1.3 + pow(s, 12.) * .35); gl_FragColor = vec4(c,1.); }" }), 0, 0, 0, scene, false);
+  scene.background = col(SKY.hor); scene.fog = new THREE.Fog(col(SKY.hor), 90, 380);
+  return { mirror, tick(t) { nm.offset.set((t * 0.012) % 1, (t * 0.02) % 1); }, follow(x, z) { dome.position.set(x, 0, z); }, gloom(k) { dome.material.uniforms.top.value.copy(col(SKY.top)).lerp(col(0x39425a), k); dome.material.uniforms.hor.value.copy(col(SKY.hor)).lerp(col(0x7a8497), k); scene.fog.color.copy(dome.material.uniforms.hor.value); scene.background.copy(dome.material.uniforms.hor.value); } };
 }
 
 /* one pool for spray, smoke, fire and dust */

@@ -7,8 +7,9 @@ import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { science } from "../../engine/pl-science.js?v=1";
 import { firstTime } from "../../engine/pl-story3d.js?v=1";
 import { LEVELS, RADIUS, METRE, RUNWAYS, windAt, newFlight, step, drop, landing, stars, ground, nearest, air } from "./sim.js?v=3";
-import { kit, plane, jet, gull, cumulus, storm, lens, island, pine, tree, palm, runway, cottage, sea, particles } from "./world.js?v=1";
-import { skyStory } from "./story.js?v=1";
+import { kit, plane, jet, gull, cumulus, storm, lens, island, pine, tree, palm, runway, cottage, sea, particles, SUN } from "./world.js?v=2";
+import { rimLight } from "../../engine/pl-relief.js?v=3";
+import { skyStory } from "./story.js?v=2";
 import { unbox } from "../../engine/pl-mystery.js?v=1";
 
 const G = createGame({ id: "sky-courier", name: { en: "Sky Courier", es: "Mensajero del cielo" }, levels: LEVELS.length, theme: { bg: "#2a6fb0", sig: "#ffd54a" } });
@@ -70,7 +71,7 @@ function build(i) {
   lenses = (L.waves || []).map(([x, y]) => { add(island(K, { r: 7, high: 13, snow: 9, seed: 21 }), x, y); return { g: add(lens(K), x, y, 19), x, y }; });
   flocks = s.birds.map((b) => { const g = new THREE.Group(); world.add(g); const list = [0, 1, 2, 3, 4].map((n) => { const q = gull(K); q.position.set(-n * 0.5 + (n % 2), (n % 3) * 0.35, (n - 2) * 0.9); g.add(q); return q; }); return { g, b, list }; });
   if (s.jet) { airliner = jet(K); world.add(airliner); }
-  craft = plane(K); world.add(craft.g);
+  craft = plane(K); rimLight(S3.THREE, craft.g); world.add(craft.g);
   ringM = K.mesh(new THREE.TorusGeometry(RADIUS * 0.55, 0.22, 8, 36), new THREE.MeshBasicMaterial({ color: 0xffd54a }), 0, 0, 0, world, false); ringM.rotation.x = -Math.PI / 2;
   pathPts = []; for (let k = 0; k < 14; k++) pathPts.push(K.ball(0.18, 0xffffff, 0, 0, 0, world, { emissive: 0x888888, transparent: true, opacity: 0.75 }));
   fx = particles(K, world);
@@ -142,13 +143,13 @@ function update(dt) {
   if (s.hz === "storm" && Math.random() < dt * 30) fx.add(s.x + Math.random() * 8 - 4, s.alt + Math.random() * 4 - 1, -s.y + Math.random() * 8 - 4, { color: 0xcfd8ea, size: 0.5, vy: -9, life: 0.5, opacity: 0.7 });
   for (let i = rings.length - 1; i >= 0; i--) { const q = rings[i]; q.userData.a += dt; q.visible = q.userData.a > 0; q.scale.setScalar(1 + Math.max(0, q.userData.a) * 4); q.material.opacity = Math.max(0, 0.8 - q.userData.a * 0.6); if (q.userData.a > 1.4) { q.parent && q.parent.remove(q); rings.splice(i, 1); } }
   fx.tick(dt); ocean.tick(tm); ocean.follow(s.x, -s.y); ocean.gloom(Math.max(0, gloom) * 0.85);
-  S3.sun.intensity = 0.95 - Math.max(0, gloom) * 0.55; S3.hemi.intensity = 0.75 - Math.max(0, gloom) * 0.25;
+  S3.sun.intensity = 1.35 - Math.max(0, gloom) * 0.9; S3.hemi.intensity = 0.6 - Math.max(0, gloom) * 0.12;
   /* chase camera behind the plane */
   const tall = S3.aspect < 1, c = S3.camera, far = tall ? 10 : 11, ux = Math.cos(s.hd), uz = -Math.sin(s.hd), want = new S3.THREE.Vector3(s.x - ux * far, s.alt + (tall ? 4.2 : 3.6) + (s.roll ? 2 : 0), -s.y - uz * far);
   if (!camPos) camPos = want.clone(); else camPos.lerp(want, Math.min(1, dt * 4)); c.position.copy(camPos);
   shake = Math.max(0, shake - dt); const k = still ? 0 : Math.min(0.5, shake + rough * 0.8); c.position.x += Math.sin(tm * 37) * k * 0.5; c.position.y += Math.sin(tm * 29) * k * 0.5;
   c.lookAt(s.x + ux * 13, s.alt * 0.72, -s.y + uz * 13);
-  S3.sun.position.set(s.x + 14, 40, -s.y + 10); S3.sun.target.position.set(s.x, 0, -s.y);
+  S3.sun.position.set(s.x + SUN[0] * 45, SUN[1] * 45, -s.y + SUN[2] * 45); S3.sun.target.position.set(s.x, 0, -s.y);
 }
 
 /* drag anywhere on the sky: the further from where you touched, the harder the plane turns, climbs or dives */
@@ -162,7 +163,7 @@ function touchFlying(el) {
 
 (async () => {
   S3 = await stage3d(G, { sky: 0xcfe6f5, fov: 55, sun: 0.95, amb: 0.75, shadow: 36 }); if (!S3) return;
-  S3.camera.far = 900; S3.camera.updateProjectionMatrix(); K = kit(S3.THREE); ocean = sea(K, S3.scene);
+  S3.camera.far = 900; S3.camera.updateProjectionMatrix(); S3.sun.color.set(0xffcf8a); S3.hemi.color.set(0xc4d8ff); S3.hemi.groundColor.set(0x5a5068); K = kit(S3.THREE); ocean = sea(K, S3.scene);
   B = buttons(G, [{ id: "left", label: "◀", aria: T("left"), hold: true, alt: true }, { id: "down", label: "▼", aria: T("down"), hold: true, alt: true }, { id: "drop", label: "📦 " + T("drop"), tap: release }, { id: "up", label: "▲", aria: T("up"), hold: true, alt: true }, { id: "right", label: "▶", aria: T("right"), hold: true, alt: true }]);
   for (const id of ["left", "down", "up", "right"]) B.els[id].style.minWidth = "52px";
   B.show(false); h.show(false); down = keys({ " ": release }); touchFlying(S3.el); addEventListener("pointerdown", () => { audio(); ac && ac.resume(); });
