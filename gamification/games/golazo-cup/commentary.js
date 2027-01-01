@@ -1,5 +1,5 @@
 /* The commentator's lines that name a team, in Diego's voice. tools/voice-lines.mjs reads all of them for recording. */
-import { TEAMS, PITCH, HANDS } from "./sim.js?v=15";
+import { TEAMS, PITCH, HANDS } from "./sim.js?v=16";
 
 const THE = ["USA", "UAE", "PHI"];
 const en = (t) => (THE.includes(t.id) ? "the " : "") + t.en, cap = (s) => s[0].toUpperCase() + s.slice(1);

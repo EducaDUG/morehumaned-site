@@ -49,8 +49,8 @@ const report = (a, b) => {
   console.log(JSON.stringify(o)); return o;
 };
 const even = report("URU", "ECU"), strong = report("ESP", "IND"), weak = report("IND", "ESP");
-assert(even.win > 0.54 && even.win < 0.68, "even match should be about 60% win: " + even.win);
-assert(strong.win > 0.68 && weak.win < 0.5 && weak.win > 0.25);
+assert(even.win > 0.62 && even.win < 0.82, "an even match should be winnable, about 70%: " + even.win);
+assert(strong.win > 0.75 && weak.win < 0.7 && weak.win > 0.3);
 assert(even.extra < 0.4, "too many draws");
 
 for (let i = 0; i < 200; i++) { const e = S.handball(S.mulberry(i), "you"), h = S.HANDS.find((x) => x.id === e.id); assert(h.hot || e.pen === h.pen, "clear handballs are judged by the rule"); }
@@ -62,6 +62,14 @@ assert.equal(S.mathsStop({ period: 0 }, 22, 0, () => 0).answer, 600);
 assert(S.PITCH.every((p) => Number.isInteger(p.answer) && !/\d[.,]\d/.test(p.q.join(" ") + p.how)), "maths stays in whole numbers");
 assert.equal(S.mathsStop({ period: 1 }, 66, 0, () => 0, ["half", "pitch"]).id, "circle");
 for (const p of S.PITCH) assert(Math.abs(Function(`return ${p.how.split("=")[0].replaceAll("×", "*")}`)() - p.answer) < 1e-9, p.id);
+/* playable chances: well over a hundred different goals, and a good choice beats a bad one */
+const kinds = S.PASSES.flatMap((p) => S.finishesFor(p).map((f) => p + f)).length * S.DRIBBLES.length;
+assert(kinds >= 100, "kinds of goal " + kinds);
+const m0 = S.newMatch("ESP", "FRA", 0, S.mulberry(1));
+const rate = (o) => { const r = S.mulberry(5); let n = 0; for (let i = 0; i < 4000; i++) if (S.finishResult(m0, o, r) === "goal") n++; return n / 4000; };
+const good = rate({ finish: "chip", zone: { x: 1, high: true }, speed: 24, keeper: "rush", open: 5, dist: 12 }), bad = rate({ finish: "chip", zone: { x: 0, high: false }, speed: 24, keeper: "line", open: 2, dist: 18 });
+assert(good > 0.7 && bad < 0.35, `choices matter: ${good} ${bad}`);
+console.log("kinds of goal", kinds, "good", good.toFixed(2), "bad", bad.toFixed(2));
 console.log("all checks passed");
 /* kits: every team has a real home and away, and no pairing can be confused */
 {

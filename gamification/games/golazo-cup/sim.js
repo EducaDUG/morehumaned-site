@@ -152,7 +152,7 @@ export function judge(shot, { wall = 0, keeper, penalty = false }) {
   return { res: d < reach ? "save" : "goal", pts, hit: p, needs, time: p.t };
 }
 export function keeperFor(rating, round, penalty, kind, rng) {
-  const skill = clamp((rating - 48) / 48, 0, 1) * 0.6 + round * 0.12 + (kind ? -0.12 : 0.18);
+  const skill = clamp((rating - 48) / 48, 0, 1) * 0.6 + round * 0.05 + (kind ? -0.16 : 0.08);
   return penalty
     ? { x: 0, react: 0.27 - 0.06 * skill, dive: 4 + 1.6 * skill, guess: rng() < 0.5 ? -1 : 1 }
     : { x: 0, react: 0.52 - 0.14 * skill, dive: 3.4 + 1.6 * skill };
@@ -162,7 +162,7 @@ export function keeperFor(rating, round, penalty, kind, rng) {
 export function newMatch(youId, oppId, round, rng) {
   const you = team(youId), opp = team(oppId);
   /* about 6 matches in 10 lean your way, more if you are much stronger */
-  const kind = rng() < clamp(0.42 + (you.rating - opp.rating) * 0.006, 0.18, 0.75);
+  const kind = rng() < clamp(0.62 + (you.rating - opp.rating) * 0.006, 0.4, 0.9);
   return { you, opp, round, kind, comfort: kind && rng() < 0.14, goals: { you: 0, opp: 0 }, men: { you: 11, opp: 11 }, period: 0, log: [] };
 }
 /* 45 minutes of football in 30 seconds */
@@ -183,10 +183,46 @@ export function handball(rng, side) {
   /* what the referee gives on the pitch, before looking again */
   return { k: "hand", side, id: h.id, pen, first: rng() < (h.hot ? 0.5 : 0.35) ? !pen : pen };
 }
+/* ---------- open play you take part in ---------- */
+export const PASSES = ["through", "cross", "cutback", "onetwo", "long", "flick"];
+export const HIGH_PASS = ["cross", "long"];
+export const DRIBBLES = ["none", "stepover", "inside", "nutmeg", "roulette", "burst", "sombrero"];
+export const finishesFor = (pass) => (HIGH_PASS.includes(pass) ? ["header", "volley", "bicycle", "diving"] : ["place", "power", "curl", "chip", "round", "megs", "backheel"]);
+/* a marked man may lose the pass */
+export const cutOut = (open) => (open <= 1 ? 0.35 : open === 2 ? 0.15 : 0);
+/* keeper: line | rush | left | right. zone: x -1 0 1 as you see it, high true/false */
+export function finishResult(m, { finish, zone, speed, keeper, open, dist }, rng) {
+  const lean = keeper === "left" ? -1 : keeper === "right" ? 1 : 0, rush = keeper === "rush";
+  let p = 0.66 + (m.kind ? 0.08 : 0) - m.round * 0.03 + (open - 3) * 0.04 - Math.max(0, dist - 12) * 0.012 + (11 - m.men.opp) * 0.06 - (11 - m.men.you) * 0.05;
+  if (finish === "chip" || finish === "round") p += rush ? 0.22 : -0.28;
+  else if (rush) p -= finish === "megs" ? -0.08 : 0.12;
+  else if (finish === "megs") p -= 0.18;
+  if (finish === "bicycle") p -= 0.12; if (finish === "backheel") p -= 0.15; if (finish === "header") p += 0.04;
+  if (finish !== "megs" && finish !== "round") p += lean ? (zone.x === -lean ? 0.18 : zone.x === lean ? -0.32 : -0.08) : zone.x === 0 ? -0.22 : 0.06;
+  p += (speed - 24) * 0.012;
+  /* the harder you hit it, the easier it is to miss the goal altogether */
+  const miss = speed >= 32 ? 0.16 : speed >= 24 ? 0.06 : 0.02;
+  if (rng() < miss) return zone.high ? "over" : "wide";
+  if (rng() < clamp(p, 0.1, 0.94)) return "goal";
+  return rng() < 0.18 ? "post" : "save";
+}
+export function theirFinish(m, pass, rng) {
+  const finish = pick(rng, finishesFor(pass)), x = finish === "megs" ? 0 : pick(rng, [-1, -1, 1, 1, 0]), high = rng() < 0.35 && finish !== "megs" && finish !== "round";
+  return { finish, x, high, speed: finish === "chip" ? 16 : pick(rng, [20, 24, 28]), tell: rng() < (m.kind ? 0.9 : 0.75) ? x : pick(rng, [-1, 0, 1].filter((v) => v !== x)), lofty: finish === "chip" && rng() < 0.85 };
+}
+/* move: "rush" or {x, high} */
+export function saveChance(m, shot, move) {
+  const help = (m.kind ? 0.06 : 0) - m.round * 0.02;
+  if (move === "rush") return shot.finish === "chip" ? 0.08 : (shot.finish === "round" ? 0.45 : 0.72) + help;
+  if (shot.finish === "chip") return move.x === shot.x && move.high ? 0.85 : 0.4;
+  if (move.x !== shot.x) return 0.2 + help;
+  return (move.high === shot.high ? 0.92 : 0.68) + help;
+}
+
 export function periodPlan(m, rng) {
   const P = PERIODS[m.period], stop = P.stop[0] + Math.floor(rng() * (P.stop[1] - P.stop[0] + 1)), j = () => Math.floor(rng() * 4);
-  const s = m.period === 0 ? [[13 + j(), "us"], [22 + j(), "maths"], [31 + j(), rng() < 0.5 ? "them" : "swing"]]
-    : m.period === 1 ? [[49 + j(), "maths"], [57 + j(), "them"], [78 + j(), "swing"], [84 + j(), "offside"], [90 + stop - 1, "last"]]
+  const s = m.period === 0 ? [[8 + j(), "chance"], [16 + j(), "us"], [24 + j(), "maths"], [32 + j(), rng() < 0.5 ? "them" : "swing"], [39 + j(), "theirchance"]]
+    : m.period === 1 ? [[49 + j(), "maths"], [55 + j(), "them"], [63 + j(), "chance"], [72 + j(), "theirchance"], [78 + j(), "swing"], [84 + j(), "offside"], [90 + stop - 1, "last"]]
     : [[P.from + 6 + j(), m.period === 2 ? "us" : "them"], ...(m.period === 2 ? [[P.from + 11, "maths"]] : []), [P.to, "swing"]];
   /* a shout for handball now and then */
   if (m.period < 2 && rng() < 0.45) s.splice(s.findIndex(([min]) => min > (m.period ? 66 : 38) + 3) >>> 0, 0, [(m.period ? 66 : 38) + j(), "hand"]);
@@ -208,10 +244,12 @@ export function decide(m, slot, rng) {
   return events;
 }
 /* a second ball in the area after a block: how often the attacker scores from it */
-export const reboundChance = (m, side) => (side === "you" ? (m.kind ? 0.28 : 0.12) : m.kind ? 0.1 : 0.26);
+export const reboundChance = (m, side) => (side === "you" ? (m.kind ? 0.28 : 0.12) : m.kind ? 0.08 : 0.18);
 function plan(m, slot, rng) {
   const d = m.goals.you - m.goals.opp, late = slot.min >= 70;
   if (slot.kind === "maths") return [{ k: "maths" }];
+  if (slot.kind === "chance") return [ourRun()];
+  if (slot.kind === "theirchance") return [theirRun()];
   /* the biggest goal there could be: the side that is behind levels, or a level match gets a "winner" */
   if (slot.kind === "offside") return [{ k: "offside", side: d < 0 ? "you" : d > 0 ? "opp" : rng() < 0.5 ? "you" : "opp" }];
   if (slot.kind === "hand") return [handball(rng, rng() < 0.5 ? "you" : "opp")];
@@ -237,14 +275,14 @@ function plan(m, slot, rng) {
 }
 /* chance that an open-play or passed-free-kick attack of theirs ends in a goal */
 export function attackChance(m, wall = 0) {
-  let p = 0.36 + (m.opp.rating - m.you.rating) * 0.004 + (11 - m.men.you) * 0.11 - (11 - m.men.opp) * 0.1 + (m.kind ? -0.14 : 0.16);
+  let p = 0.27 + (m.opp.rating - m.you.rating) * 0.004 + (11 - m.men.you) * 0.11 - (11 - m.men.opp) * 0.1 + (m.kind ? -0.14 : 0.16);
   if (wall >= 5) p = 0.56 + (wall - 5) * 0.14 + (m.kind ? -0.06 : 0.08);
   return clamp(p, 0.08, 0.92);
 }
 /* chance that one of your open-play attacks ends in a goal */
-export const runChance = (m) => clamp(0.55 + (m.you.rating - m.opp.rating) * 0.004 + (11 - m.men.opp) * 0.11 - (11 - m.men.you) * 0.1 + (m.kind ? 0.14 : -0.14), 0.08, 0.85);
+export const runChance = (m) => clamp(0.62 + (m.you.rating - m.opp.rating) * 0.004 + (11 - m.men.opp) * 0.11 - (11 - m.men.you) * 0.1 + (m.kind ? 0.14 : -0.14), 0.08, 0.85);
 /* their direct free kick: how likely it beats your wall of n */
-export const directChance = (m, n) => clamp([0, 0.55, 0.42, 0.28, 0.2][Math.min(4, n)] + (m.opp.rating - m.you.rating) * 0.003 + (m.kind ? -0.08 : 0.1), 0.06, 0.8);
+export const directChance = (m, n) => clamp([0, 0.48, 0.34, 0.22, 0.15][Math.min(4, n)] + (m.opp.rating - m.you.rating) * 0.003 + (m.kind ? -0.08 : 0.1), 0.06, 0.8);
 /* a real, physical shot that ends the way the director rolled it */
 export function theirShot(dist, x0, wall, keeper, wantGoal, penalty, rng) {
   /* a miss of theirs often rattles the frame */
