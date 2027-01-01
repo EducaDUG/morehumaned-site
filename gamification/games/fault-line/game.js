@@ -6,7 +6,7 @@ import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { landscape, orbit } from "../../engine/pl-world.js?v=1";
 import { softShadows, shade } from "../../engine/pl-detail.js?v=1";
-import { island } from "./island.js?v=1";
+import { island } from "./island.js?v=2";
 let isle = null;
 import { LEVELS, SENS, KD, VP, VS, create, buy, readings, resolve, dist, dangerR, gapFor } from "./sim.js?v=1";
 

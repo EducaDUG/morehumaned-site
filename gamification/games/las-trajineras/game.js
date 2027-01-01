@@ -9,7 +9,7 @@ import { unbox } from "../../engine/pl-mystery.js";
 import { bake } from "../../engine/pl-bake.js?v=1";
 import { TRAITS, PRONS, LEVELS, SAYS, form, slotOf, sentence, english, notMe, fits, cluesFor, wordsOf, tx } from "./words.js?v=1";
 import { kit, makePerson, makeBoat } from "./people.js?v=1";
-import { canalWorld, AREA } from "./world.js?v=1";
+import { canalWorld, AREA } from "./world.js?v=2";
 
 const G = createGame({ id: "las-trajineras", name: { en: "Las trajineras", es: "Las trajineras" }, levels: LEVELS.length, theme: { bg: "#14605c", sig: "#ffd23f" }, only: "en" });
 const music = createMusic(G, {}); addEventListener("pointerdown", () => music.start(), { once: true });

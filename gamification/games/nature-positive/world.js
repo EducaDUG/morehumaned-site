@@ -1,6 +1,7 @@
 /* The valley in 3D: ground, river, trees that mature, buildings, people, wildlife, the founder on horseback and a hawk.
    It only reads the model (sim.js) and draws it; sync() is called whenever the model changes. */
 import { N, O, ROAD, idx, inside, riverX } from "./sim.js?v=2";
+import { mirrorWater } from "../../engine/pl-water.js?v=3";
 import { wildWater, plantWilds } from "./wilds.js?v=1";
 
 export const CELL = 11, HALF = (N * CELL) / 2;
@@ -66,7 +67,7 @@ export function valley(S, sim) {
     const m = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, c: { value: C(0x2e8fc4) } },
       vertexShader: "varying vec2 v; uniform float t; void main(){ v=uv; vec3 p=position; p.y+=sin(p.z*0.35+t*1.6)*0.08+sin(p.x*0.9+t*2.3)*0.06; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }",
       fragmentShader: "varying vec2 v; uniform float t; uniform vec3 c; void main(){ float r=sin((v.y*6.0-t*1.4)+sin(v.x*9.0)*2.0)*sin(v.x*14.0+v.y*2.0+t*0.6); float foam=smoothstep(0.38,0.5,abs(v.x-0.5)); vec3 k=c+smoothstep(0.72,1.0,r)*0.5+foam*0.25; gl_FragColor=vec4(k,0.9); }" });
-    const w = new THREE.Mesh(g, m); scene.add(w); return m.uniforms;
+    const w = new THREE.Mesh(g, m); w.position.y = -1.15; g.translate(0, 1.15, 0); scene.add(w); mirrorWater(THREE, w, { colour: "k", wobble: 0.014, ripple: "vec2(r, sin(v.y*23.0-t*2.0))" }); return m.uniforms;
   })();
   const fish = []; for (let i = 0; i < 14; i++) { const f = group(); part("ball", 0xf2a23a, 0.16, 0.16, 0.5, 0, 0, 0, f); part("cone", 0xf2a23a, 0.22, 0.35, 0.06, 0, 0, -0.55, f).rotation.x = Math.PI / 2; f.userData = { z: -HALF + i * 12, k: hash(i, 2) }; fish.push(f); }
 
