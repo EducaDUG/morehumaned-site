@@ -12,7 +12,18 @@ export function stadium(S) {
   const basic = (o) => new THREE.MeshBasicMaterial(o);
 
   /* sky and light */
-  mesh(new THREE.SphereGeometry(320, 24, 16), basic({ side: THREE.BackSide, fog: false, map: tex(8, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#050a22"); g.addColorStop(0.38, "#1a2c66"); g.addColorStop(0.5, "#5a4a8a"); g.addColorStop(1, "#0a0f18"); x.fillStyle = g; x.fillRect(0, 0, w, h); }) }));
+  const skyDome = mesh(new THREE.SphereGeometry(320, 24, 16), basic({ side: THREE.BackSide, fog: false, map: tex(8, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#050a22"); g.addColorStop(0.38, "#1a2c66"); g.addColorStop(0.5, "#5a4a8a"); g.addColorStop(1, "#0a0f18"); x.fillStyle = g; x.fillRect(0, 0, w, h); }) }));
+  /* a different sky and light for each match: night, a sunny afternoon, sunset or an overcast evening */
+  const SKIES = {
+    night: { stops: ["#050a22", "#1a2c66", "#5a4a8a"], hemi: 0xdfeaff, power: 0.78, sun: 0xfff6e6, shine: 0.95 },
+    day: { stops: ["#2f7fe0", "#7cc2ff", "#e4f4ff"], hemi: 0xffffff, power: 0.95, sun: 0xffffff, shine: 1.15 },
+    sunset: { stops: ["#2a2266", "#c8527a", "#ffb35c"], hemi: 0xffe0c4, power: 0.8, sun: 0xffb070, shine: 1.05 },
+    grey: { stops: ["#3a4658", "#6f7f94", "#aab6c4"], hemi: 0xdbe4ee, power: 0.9, sun: 0xdfe8f5, shine: 0.6 },
+  };
+  const setSky = (name) => {
+    const k = SKIES[name]; skyDome.material.map = tex(8, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, k.stops[0]); g.addColorStop(0.38, k.stops[1]); g.addColorStop(0.5, k.stops[2]); g.addColorStop(1, "#0a0f18"); x.fillStyle = g; x.fillRect(0, 0, w, h); }); skyDome.material.needsUpdate = true;
+    S.hemi.color.set(k.hemi); S.hemi.intensity = k.power; S.sun.color.set(k.sun); S.sun.intensity = k.shine;
+  };
   S.hemi.color.set(0xdfeaff); S.hemi.groundColor.set(0x2d4a2a); S.hemi.intensity = 0.78; S.sun.color.set(0xfff6e6); S.sun.intensity = 0.95;
   const fill = new THREE.DirectionalLight(0xa8c4ff, 0.45); fill.position.set(-30, 20, -20); scene.add(fill);
 
@@ -147,6 +158,7 @@ export function stadium(S) {
       const ta = flagTex(a, hang(0)), tb = flagTex(b, hang(1)); flags.forEach((f) => { f.m.material.map = f.side ? tb : ta; f.m.material.needsUpdate = true; });
     },
     /* open sky, or a closed roof for this match; lid(false) lifts it off while something is viewed from high up */
+    sky: setSky,
     cover(on) {
       this.covered = on; lid.visible = shell.visible = on; towers.visible = !on; this.slide(0);
       /* under a closed arena the stand roofs are glass as well */
