@@ -1,7 +1,7 @@
 /* Two kinds of energy, shown one at a time (standards 3v). */
 import { story3d } from "../../engine/pl-story3d.js?v=1";
-import { kit, island } from "../sky-courier/world.js?v=1";
-import { motorbike } from "./world.js?v=1";
+import { kit, island } from "../sky-courier/world.js?v=2";
+import { motorbike } from "./world.js?v=2";
 
 export function energyStory(G, THREE, done) {
   const hill = (x) => 3.2 * Math.exp(-((x + 5) ** 2) / 16) - 2.5; /* a hill on the left, valley on the right */

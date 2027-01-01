@@ -5,10 +5,10 @@ import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { units } from "../../engine/pl-science.js?v=1";
 import { firstTime } from "../../engine/pl-story3d.js?v=1";
 import { unbox } from "../../engine/pl-mystery.js?v=1";
-import { kit, particles } from "../sky-courier/world.js?v=1";
+import { kit, particles } from "../sky-courier/world.js?v=2";
 import { LEVELS, STEP, HALF, buildRoad, obstacles, newRide, step, at, safeSpeed, ke, pe, stars } from "./sim.js?v=2";
-import { mountain, motorbike, place } from "./world.js?v=1";
-import { energyStory } from "./story.js?v=1";
+import { mountain, motorbike, place } from "./world.js?v=2";
+import { energyStory } from "./story.js?v=2";
 
 const G = createGame({ id: "trail-rider", name: { en: "Trail Rider", es: "Rutas en moto" }, levels: LEVELS.length, theme: { bg: "#1c3550", sig: "#ffb545" } });
 const music = createMusic(G, {});

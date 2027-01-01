@@ -1,5 +1,5 @@
 /* The mountain: road ribbon, rock wall on one side, a long drop on the other, bridges, tunnels, traffic and goats. */
-import { island, pine, tree, cumulus } from "../sky-courier/world.js?v=1";
+import { island, pine, tree, cumulus } from "../sky-courier/world.js?v=2";
 import { HALF, STEP, at, sideAt, safeSpeed } from "./sim.js?v=2";
 
 const noise = (a, b) => Math.sin(a * 0.91 + b * 0.37) * 0.5 + Math.sin(a * 0.23 - b * 1.7 + 2) * 0.33 + Math.sin(a * 2.7 + b * 0.9) * 0.17;
