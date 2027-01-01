@@ -166,6 +166,9 @@ const T = [
   ["Strings on the Water", 92, 55, "ion", [0, 3, 4, 0], "strings", "guitar", "brush", "son", "roll", "stream", 1801, "spain"],
   ["Marigold Canal", 84, 50, "ion", [0, 4, 4, 0], "guitar", "strings", "shaker", "son", "up", "stream", 1802, "spain"],
   ["Lanterns on the Trajinera", 76, 53, "mix", [0, 3, 6, 0], "strings", "harp", "soft", "son", "wave", "none", 1803, "spain"],
+  ["Harbour Lights", 88, 50, "dor", [0, 3, 6, 0], "bandurria", "guitar", "bomba", "son", "roll", "ocean", 1901, "spain"],
+  ["Cuatro Under Stars", 80, 55, "ion", [0, 4, 5, 3], "bandurria", "celesta", "bomba", "son", "ripple", "ocean", 1902, "spain"],
+  ["The Old Fort", 94, 52, "mix", [0, 6, 3, 0], "guitar", "bandurria", "bomba", "son", "up", "ocean", 1903, "spain"],
   ["Brass Rails at Sunrise", 100, 50, "mix", [0, 6, 3, 0], "guitar", "flute", "shaker", "bounce", "up", "wind", 2001, "road"],
   ["Canyon Shade", 86, 52, "dor", [0, 3, 6, 3], "kalimba", "guitar", "tribal", "walk", "wave", "wind", 2002, "road"],
   ["Lantern Bloom", 108, 55, "lyd", [0, 1, 4, 0], "marimba", "flute", "shaker", "bounce", "ripple", "none", 2003, "road"],
@@ -176,7 +179,7 @@ export const TRACKS = T.map((r, i) => ({ id: i + 1, title: r[0], family: r[12] |
 /* Each game owns its tracks (never shared). A new game takes unused ones or adds new rows above.
    tiny-electron has no list on purpose: it keeps its original relaxing sound. */
 export const PLAYLISTS = {
-  "dune-tram": [132, 133, 134],
+  "dune-tram": [135, 136, 137],
   "whale-song": [11, 15, 19], "reef-keeper": [13, 16, 18], "lightkeeper": [20, 71, 77],
   "ant-trails": [22, 21, 30], "honey-keeper": [24, 26, 1], "nature-positive": [27, 25, 100], "gather-grove": [94, 28, 29],
   "slingshot-solar": [31, 32, 38], "seasons-orbit": [37, 33, 40],
@@ -188,7 +191,7 @@ export const PLAYLISTS = {
   "dig-site": [81, 82, 89], "fault-line": [83, 10, 76], "selection-pressure": [85, 87, 12], "carbon-valley": [90, 86, 69],
   "slice-shop": [91, 98, 17], "reaction-rush": [92, 97, 99], "resonance-run": [93, 74],
   "canopy-courier": [107, 108, 109], "lumen-drift": [116, 117, 118], "seam-riders": [119, 120, 121], "sunwing-run": [126, 127, 128], "reef-that-sings": [113, 114, 115], "golazo-cup": [110, 111, 112],
-  "gran-mural": [122, 123, 124, 125], "las-trajineras": [129, 130, 131],
+  "gran-mural": [122, 123, 124, 125], "las-trajineras": [129, 130, 131], "el-faro": [132, 133, 134],
   "tren-de-las-letras": [101, 102, 103], "plaza-mayor": [104, 105, 106]
 };
 
@@ -293,6 +296,7 @@ export function createPlayer(ctx, out) {
     else if (kind === "brush") { if (k === 0 || k === 8) kick(0.08); if (k === 4 || k === 12) noise(d, t, 0.2, 0.02, 3200, "bandpass"); if (k % 2) hat(0.004); }
     else if (kind === "palmas") { if (k === 4 || k === 12) noise(d, t, 0.05, 0.03, 1400, "bandpass"); if (k === 10) noise(d, t, 0.04, 0.014, 1600, "bandpass"); if (k === 0 || k === 8) kick(0.06); }
     else if (kind === "jarocho") { if (k === 0 || k === 6 || k === 12) kick(0.055); if ([2, 3, 5, 8, 9, 11, 14].includes(k)) noise(d, t, 0.035, k === 3 || k === 9 ? 0.022 : 0.011, 4200, "bandpass"); }
+    else if (kind === "bomba") { if (k === 0 || k === 3 || k === 8) sweep(d, 130, 78, t, 0.24, 0.05); if (k === 6 || k === 11 || k === 14) sweep(d, 210, 150, t, 0.14, 0.022); if (k % 4 === 2) noise(d, t, 0.03, 0.009, 5200, "bandpass"); }
     else if (kind === "shaker") noise(d, t, 0.05, k % 4 === 2 ? 0.022 : 0.008, 6000);
     else if (kind === "tribal") { if (k === 0 || k === 3 || k === 8) sweep(d, 150, 90, t, 0.25, 0.1); if (k === 11 || k === 14) sweep(d, 230, 160, t, 0.15, 0.055); }
     else if (kind === "heart") { if (k === 0 || k === 8) kick(0.2); if (k === 2 || k === 10) kick(0.12); }
