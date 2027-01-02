@@ -1,5 +1,5 @@
 /* before kick-off: the walk-out, the anthems and the starting-eleven photo */
-export const ANTHEMS = ["ESP", "GER", "POR", "URU", "USA", "AUS", "KOR", "NZL"];
+export const ANTHEMS = ["ARG", "AUS", "BRA", "CHN", "CRC", "ECU", "ENG", "ESP", "FRA", "GER", "IDN", "IND", "JPN", "KOR", "MEX", "NZL", "PAR", "PHI", "POR", "QAT", "UAE", "URU", "USA"];
 
 export function makeCeremony(c) {
   const { T, nm, flag, ui, anim, cut, shot, go, face, ball, G, scene, THREE } = c;

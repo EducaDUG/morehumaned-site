@@ -6,7 +6,7 @@ import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
 import * as M from "./sim.js?v=17";
 import { makePlays } from "./plays.js?v=2";
-import { makeCeremony } from "./ceremony.js?v=1";
+import { makeCeremony } from "./ceremony.js?v=2";
 import { CALLS, CHAT } from "./commentary.js?v=18";
 import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=14";
 
