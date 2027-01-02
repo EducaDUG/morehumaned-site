@@ -214,8 +214,8 @@ export function theirFinish(m, pass, rng) {
 export function saveChance(m, shot, move) {
   const help = (m.kind ? 0.06 : 0) - m.round * 0.02;
   if (move === "rush") return shot.finish === "chip" ? 0.08 : (shot.finish === "round" ? 0.45 : 0.72) + help;
-  if (shot.finish === "chip") return move.x === shot.x && move.high ? 0.85 : 0.4;
-  if (move.x !== shot.x) return 0.2 + help;
+  if (move.x !== shot.x) return 0; /* the wrong side never saves it */
+  if (shot.finish === "chip") return move.high ? 0.85 : 0.4;
   return (move.high === shot.high ? 0.92 : 0.68) + help;
 }
 

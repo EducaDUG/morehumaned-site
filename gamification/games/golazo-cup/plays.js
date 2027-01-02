@@ -113,15 +113,18 @@ export function makePlays(c) {
     const stop = result === "save" ? 0.82 : 1, reachFrac = result === "save" ? 1 : finish === "chip" || finish === "round" || finish === "megs" ? 0.35 : 0.75;
     const ctrl = from.clone().lerp(target, 0.5).add(new THREE.Vector3(-F.s * bend, lob, 0));
     const aim = from.clone().lerp(target, result === "save" ? 0.82 : 0.9);
+    const d = opt.dive, chosen = !d ? null : d === "rush" ? W3(F.local(gk).x, 0.4, F.local(gk).z + 0.4) : W3(d.x * 2.6, d.high ? 1.9 : d.x ? 0.45 : 1.2, 0.3);
     if (result === "goal") aim.x += Math.sign(gk.g.position.x - aim.x || 1) * 1.1;
     await anim(secs * stop, (f, dt) => {
       const u = f * stop, v = 1 - u;
       ball.position.set(v * v * from.x + 2 * v * u * ctrl.x + u * u * target.x, v * v * from.y + 2 * v * u * ctrl.y + u * u * target.y, v * v * from.z + 2 * v * u * ctrl.z + u * u * target.z);
       ball.rotation.x -= dt * 13; strikePose(f);
-      if (result === "save") gk.reach(ball.position.clone(), f); else if (finish !== "round") gk.reach(aim, f * reachFrac);
+      /* your keeper goes exactly where you sent him; a save means that was the ball's side */
+      if (result === "save") gk.reach(ball.position.clone(), f); else if (chosen) gk.reach(chosen, f); else if (finish !== "round") gk.reach(aim, f * reachFrac);
       behind();
     });
     c.tension(0);
+    if (window.__gzqa && opt.dive) { const h = F.local(gk.hands ? { g: { position: gk.hands() } } : gk); window.__gzqa.push({ dive: opt.dive === "rush" ? "rush" : [opt.dive.x, opt.dive.high], hands: [+h.x.toFixed(2), +gk.hands().y.toFixed(2)], result }); }
     if (result === "goal") c.erupt(side);
     const get = gk.fall(), net = c.WP(F.s, 0, 0, -1.6)[2], vel = new THREE.Vector3((rng() - 0.5) * 7, 3, -F.s * (3 + rng() * 3));
     const held = result === "save" && speed < 22;
@@ -153,7 +156,7 @@ export function makePlays(c) {
     await buildUp(F, a, back[0], w);
     /* the runners arrive and each defender takes up his distance */
     const marks = back.slice(1, 4);
-    await anim(1.1, (f, dt) => { runners.forEach((p, i) => move(p, spots[i].x, spots[i].z, 10, dt)); marks.forEach((p, i) => move(p, spots[i].x - Math.sign(spots[i].x || 1) * spots[i].open, spots[i].z - 0.6, 8, dt)); move(a, -8 * w, 25, 3, dt); feet(a); look(-F.s * 0 - 6 * w, 17, 42, 0, 0, 15); });
+    await anim(1.7, (f, dt) => { runners.forEach((p, i) => move(p, spots[i].x, spots[i].z, 11, dt)); marks.forEach((p, i) => move(p, spots[i].x - Math.sign(spots[i].x || 1) * spots[i].open, spots[i].z - 0.6, 8, dt)); move(a, -8 * w, 25, 3, dt); feet(a); look(-F.s * 0 - 6 * w, 17, 42, 0, 0, 15); });
     marks.forEach((p, i) => { const q = W3(spots[i].x - Math.sign(spots[i].x || 1) * spots[i].open, 0, spots[i].z - 0.6); p.g.position.set(q.x, 0, q.z); c.face(p, ball.position.x, ball.position.z); p.pose("ready", 0); });
     runners.forEach((p, i) => { const q = W3(spots[i].x, 0, spots[i].z); p.g.position.set(q.x, 0, q.z); c.face(p, ball.position.x, ball.position.z); p.pose("stand"); });
     return side === "you" ? ours(F, a, runners, spots, marks, gk, w) : theirs(F, a, runners, spots, gk, w);
@@ -229,12 +232,8 @@ export function makePlays(c) {
     const dive = move === "rush" ? "rush" : { x: +move.split(",")[0], high: move.endsWith(",1") };
     const saved = rng() < M.saveChance(c.match(), shot, dive), result = window.__result || (saved ? "save" : rng() < 0.08 ? "wide" : "goal");
     if (dive === "rush") await anim(0.45, (f, dt) => { F.move(gk, spot.x * 0.7, spot.z * 0.6, 14, dt); F.look(spot.x * 0.7 + 1, 4.4, spot.z + 11, 0, 0.8, 0, 4); });
-    else if (result !== "save") {
-      /* the wrong way: he commits where you sent him */
-      const q = F.W3(dive.x * 1.2, 0, 1.2); gk.g.position.set(q.x, 0, q.z);
-    }
     const zone = { x: shot.x, high: shot.high };
-    await shootAt(F, "opp", k, gk, { finish: shot.finish, zone, speed: shot.speed, result });
+    await shootAt(F, "opp", k, gk, { finish: shot.finish, zone, speed: shot.speed, result, dive });
     c.keep(0);
     if (result === "goal") { await c.goal("opp", k); return; }
     c.banner(result === "save" ? T("YOU SAVED IT!", "¡LO PARASTE!") : T("They miss!", "¡Fallan!"), L(shot.finish), 2, "good"); c.cheer(1.4); c.say(c.react(result === "save" ? "ourSave" : "theyMiss"));
