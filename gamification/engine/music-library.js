@@ -193,6 +193,9 @@ const T = [
   ["Fox by the Still Water", 66, 53, "ion", [0, 3, 0, 4], "kalimba", "flute", "none", "two", "ripple", "wind", 2401, "night"],
   ["A Lamp for the Deer", 60, 50, "lyd", [0, 1, 0, 3], "harp", "celesta", "none", "two", "roll", "wind", 2402, "night"],
   ["Petals Going Home", 72, 55, "ion", [0, 5, 3, 0], "marimba", "harp", "soft", "two", "ripple", "none", 2403, "night"],
+  ["Morning on the Seventh", 96, 55, "ion", [0, 3, 4, 0], "marimba", "flute", "cumbia", "two", "roll", "none", 2401, "spain"],
+  ["Wax Palm Breeze", 88, 50, "aeo", [0, 3, 4, 0], "flute", "guitar", "cumbia", "two", "ripple", "wind", 2402, "spain"],
+  ["Monserrate Sun", 102, 53, "mix", [0, 3, 6, 0], "kalimba", "marimba", "cumbia", "two", "wave", "none", 2403, "spain"],
 ];
 
 export const TRACKS = T.map((r, i) => ({ id: i + 1, title: r[0], family: r[12] || FAMILIES[Math.floor(i / 10)][0], bpm: r[1], key: r[2], mode: r[3], chords: r[4], lead: r[5], lead2: r[6], drums: r[7], bass: r[8], arp: r[9], air: r[10], seed: r[11] }));
@@ -201,7 +204,7 @@ export const TRACKS = T.map((r, i) => ({ id: i + 1, title: r[0], family: r[12] |
    tiny-electron has no list on purpose: it keeps its original relaxing sound. */
 export const PLAYLISTS = {
   "roofs-of-the-aurora": [147, 148, 149], "lantern-fox": [153, 154, 155],
-  "foldwater": [141, 142, 143], "el-tablao": [144, 145, 146], "la-feria": [150, 151, 152],
+  "foldwater": [141, 142, 143], "el-tablao": [144, 145, 146], "la-feria": [150, 151, 152], "la-ciclovia": [156, 157, 158],
   "dune-tram": [135, 136, 137], "la-torre-del-reloj": [138, 139, 140],
   "whale-song": [11, 15, 19], "reef-keeper": [13, 16, 18], "lightkeeper": [20, 71, 77],
   "ant-trails": [22, 21, 30], "honey-keeper": [24, 26, 1], "nature-positive": [27, 25, 100], "gather-grove": [94, 28, 29],
@@ -319,6 +322,7 @@ export function createPlayer(ctx, out) {
     else if (kind === "brush") { if (k === 0 || k === 8) kick(0.08); if (k === 4 || k === 12) noise(d, t, 0.2, 0.02, 3200, "bandpass"); if (k % 2) hat(0.004); }
     else if (kind === "palmas") { if (k === 4 || k === 12) noise(d, t, 0.05, 0.03, 1400, "bandpass"); if (k === 10) noise(d, t, 0.04, 0.014, 1600, "bandpass"); if (k === 0 || k === 8) kick(0.06); }
     else if (kind === "jarocho") { if (k === 0 || k === 6 || k === 12) kick(0.055); if ([2, 3, 5, 8, 9, 11, 14].includes(k)) noise(d, t, 0.035, k === 3 || k === 9 ? 0.022 : 0.011, 4200, "bandpass"); }
+    else if (kind === "cumbia") { if (k % 4 === 0) noise(d, t, 0.09, 0.016, 5600, "bandpass"); if (k % 4 > 1) noise(d, t, 0.03, 0.01, 6400, "bandpass"); if (k === 0 || k === 8) kick(0.07); if (k === 4 || k === 12) sweep(d, 220, 150, t, 0.13, 0.03); if (k === 14 || k === 15) sweep(d, 130, 80, t, 0.18, 0.035); }
     else if (kind === "bomba") { if (k === 0 || k === 3 || k === 8) sweep(d, 130, 78, t, 0.24, 0.05); if (k === 6 || k === 11 || k === 14) sweep(d, 210, 150, t, 0.14, 0.022); if (k % 4 === 2) noise(d, t, 0.03, 0.009, 5200, "bandpass"); }
     else if (kind === "shaker") noise(d, t, 0.05, k % 4 === 2 ? 0.022 : 0.008, 6000);
     else if (kind === "tribal") { if (k === 0 || k === 3 || k === 8) sweep(d, 150, 90, t, 0.25, 0.1); if (k === 11 || k === 14) sweep(d, 230, 160, t, 0.15, 0.055); }
