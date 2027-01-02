@@ -9,6 +9,7 @@ export const FACTS = {
   "roofs-of-the-aurora": { ok: [], bad: [], up: [] },
   "foldwater": { ok: [], bad: [], up: [] },
   "dune-tram": { ok: [], bad: [], up: [] },
+  "lantern-fox": { ok: [], bad: [], up: [] },
   "sunwing-run": { ok: [], bad: [], up: [] },
   "seam-riders": { ok: [], bad: [], up: [] },
   "lumen-drift": { ok: [], bad: [], up: [] },
