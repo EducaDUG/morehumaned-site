@@ -4,7 +4,7 @@ import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
 import * as M from "./sim.js?v=1";
-import { world } from "./world.js?v=1";
+import { world } from "./world.js?v=2";
 
 const G = createGame({ id: "roofs-of-the-aurora", name: { en: "Roofs of the Aurora", es: "Tejados de la aurora" }, levels: 5 });
 const L = (en, es) => (G.lang === "es" ? es : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -19,7 +19,7 @@ const S = await stage3d(G, { sky: 0x14244a, fov: 52 });
 if (S) boot();
 
 function boot() {
-  const { THREE, camera } = S, W = world(S);
+  const { THREE, camera } = S, W = world(S, { still });
   const music = createMusic(G, { vol: 0.3 });
   addEventListener("pointerdown", () => music.start(), { once: true });
   let hero = W.otter(W.group());
@@ -336,7 +336,7 @@ function boot() {
     if (lowT > 0 && (lowT -= dt) <= 0) bLow.classList.remove("on"); hero.low(lowT > 0);
     for (const f of ticks) f(dt);
     for (const w of waits.slice()) if (w.g === gen && w.test(dt)) { waits.splice(waits.indexOf(w), 1); w.res(); }
-    for (const f of flyers.slice()) { f.t += dt; f.m.position.set(f.x + f.v * f.t, f.y + Math.sin(f.t * 3) * 0.5, f.z); f.m.rotation.set(f.t * 3, f.t * 2, f.t * 4); if (f.t * f.v > 8.5) { f.m.parent && f.m.parent.remove(f.m); flyers.splice(flyers.indexOf(f), 1); } }
+    for (const f of flyers.slice()) { f.t += dt; f.m.position.set(f.x + f.v * f.t, f.y + Math.sin(f.t * 3) * 0.5, f.z); if (!still) f.m.rotation.set(f.t * 3, f.t * 2, f.t * 4); if (f.t * f.v > 8.5) { f.m.parent && f.m.parent.remove(f.m); flyers.splice(flyers.indexOf(f), 1); } }
     const dx = goal.x - P.x, dz = goal.z - P.z, d = Math.hypot(dx, dz), step = Math.min(d, Math.min(lowT > 0 ? 1.4 : 3.6, d * 3) * dt);
     if (d > 0.04) { P.x += (dx / d) * step; P.z += (dz / d) * step; if (d > 0.25) { const want = Math.atan2(-dx, -dz), diff = Math.atan2(Math.sin(want - hero.g.rotation.y), Math.cos(want - hero.g.rotation.y)); hero.g.rotation.y += diff * Math.min(1, dt * 7); } }
     hero.g.position.set(P.x, mode === "menu" ? 0 : P.y, P.z); if (mode === "menu") hero.g.rotation.y = 0.5; hero.pose(t, dt ? step / dt : 0);

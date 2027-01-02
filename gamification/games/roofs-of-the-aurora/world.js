@@ -1,7 +1,7 @@
 /* Roofs of the Aurora: a gouache fjord at the end of the day. Drawing only; sim.js has the rules. */
 import { grain, glow } from "../../engine/pl-detail.js?v=3";
 
-export function world(S) {
+export function world(S, { still = false } = {}) {
   const { THREE, scene } = S, V = THREE.Vector3;
   let root = new THREE.Group(); scene.add(root);
   let anim = [];
@@ -72,9 +72,9 @@ export function world(S) {
   const N = 420, sp = new Float32Array(N * 3); for (let i = 0; i < N; i++) sp.set([(rnd(i) - 0.5) * 30, rnd(i + 1) * 12, (rnd(i + 2) - 0.5) * 30], i * 3);
   const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
   const dotT = (() => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
-  const snow = new THREE.Points(sg, new THREE.PointsMaterial({ map: dotT, color: 0xeaf6ff, size: 0.11, transparent: true, opacity: 0.8, depthWrite: false })); snow.frustumCulled = false; scene.add(snow);
+  const snow = new THREE.Points(sg, new THREE.PointsMaterial({ map: dotT, color: 0xeaf6ff, size: 0.11, transparent: true, opacity: 0.8, depthWrite: false })); snow.frustumCulled = false; snow.visible = !still; scene.add(snow);
   const splashes = [];
-  function splash(x, z, n = 22) { for (let i = 0; i < n; i++) { const h = glow(THREE, 0xdff2ff, 0.5 + rnd(i) * 0.7, 0.85); h.position.set(x + (rnd(i + 3) - 0.5), -0.4, z + (rnd(i + 5) - 0.5)); scene.add(h); splashes.push({ h, vx: -Math.sign(x || 1) * (1 + rnd(i + 7) * 3), vy: 3 + rnd(i + 9) * 4, vz: (rnd(i + 11) - 0.5) * 2, t: 1.2 }); } }
+  function splash(x, z, n = 22) { if (still) return; for (let i = 0; i < n; i++) { const h = glow(THREE, 0xdff2ff, 0.5 + rnd(i) * 0.7, 0.85); h.position.set(x + (rnd(i + 3) - 0.5), -0.4, z + (rnd(i + 5) - 0.5)); scene.add(h); splashes.push({ h, vx: -Math.sign(x || 1) * (1 + rnd(i + 7) * 3), vy: 3 + rnd(i + 9) * 4, vz: (rnd(i + 11) - 0.5) * 2, t: 1.2 }); } }
 
   /* ---------- the rock shelf, its rope posts and warm lamps ---------- */
   function causeway(z0 = 8, z1 = -40, gap = null) {
