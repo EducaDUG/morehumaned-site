@@ -13,6 +13,7 @@ export const FACTS = {
   "tren-de-las-letras": { ok: [], bad: [], up: [] },
   "plaza-mayor": { ok: [], bad: [], up: [] },
   "gran-mural": { ok: [], bad: [], up: [] },
+  "la-torre-del-reloj": { ok: [], bad: [], up: [] },
   "el-faro": { ok: [], bad: [], up: [] },
   "las-trajineras": { ok: [], bad: [], up: [] },
   "packet-post": { ok: [["Routers read addresses", "Los routers leen direcciones"], ["Data travels in pieces", "Los datos viajan en trozos"], ["Packets choose different routes", "Cada paquete elige su ruta"]], bad: [["Noise corrupts packets", "El ruido daña paquetes"], ["Lost packets get resent", "Lo perdido se reenvía"]], up: [["Packets reassemble at arrival", "Se reensamblan al llegar"]] },
