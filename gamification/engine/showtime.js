@@ -3,7 +3,7 @@
    Games with their own finale, or whose world is a closed tunnel or house, are listed in SKIP. */
 import { loadThree } from "./game/assets.js?v=29";
 
-const SKIP = new Set(["wire-works", "tiny-electron", "cell-squad", "heart-racer", "resonance-run", "packet-post", "blackout-house"]);
+const SKIP = new Set(["wire-works", "tiny-electron", "cell-squad", "heart-racer", "resonance-run", "packet-post", "blackout-house", "foldwater"]);
 let T = null, last = null, show = null, ours = false;
 
 export function watch(id) {
