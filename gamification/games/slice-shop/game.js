@@ -4,7 +4,7 @@
 import { room } from "../../engine/pl-rooms.js?v=3";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d } from "../../engine/pl-3d.js?v=1";
-import { landscape, orbit } from "../../engine/pl-world.js?v=1";
+import { landscape, orbit } from "../../engine/pl-world.js?v=6";
 import { grain, reflections } from "../../engine/pl-detail.js?v=1";
 import { shopKit } from "./shop.js?v=1";
 let rm = () => {};

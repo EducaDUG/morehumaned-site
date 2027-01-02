@@ -1,6 +1,7 @@
 /* Above the water: sky and sun, a rolling sea, the coast of each place on the horizon, seabirds and the whale's blow.
    createSurface(THREE, parent, kind, lin) -> { tick(dt, t, x, z), view(scene, above), blow(x, z, sperm), remove() } */
 import { basque } from "./basque.js?v=1";
+import { mirrorWater, ripples } from "../../engine/pl-water.js?v=4";
 export function createSurface(THREE, parent, kind, lin) {
   const root = new THREE.Group(), above = new THREE.Group(), land = new THREE.Group(); parent.add(root); root.add(above); above.add(land); above.visible = false;
   let r = 29; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, movers = [];
@@ -52,12 +53,13 @@ export function createSurface(THREE, parent, kind, lin) {
     for (let i = 0; i < 16; i++) floe(...spot(-180 + rnd() * 360, 24 + rnd() * 60), 0.7 + rnd() * 1.4, "");
   }
   /* seabirds */
-  for (let i = 0; i < 11; i++) { const g = new THREE.Group(); land.add(g); const w = [-1, 1].map((e) => { const p = new THREE.Group(); g.add(p); put(box(1.2, 0.07, 0.34), M(0xffffff, { emissive: lin(0x606870) }), e * 0.6, 0, 0, p); return p; }); const [cx, cz] = spot(-40 + rnd() * 70, 26 + rnd() * 40), y = 7 + rnd() * 12, rr = 5 + rnd() * 9;
-    movers.push((t) => { const a = t * 0.35 + i; g.position.set(cx + Math.cos(a) * rr, y + Math.sin(t + i) * 0.8, cz + Math.sin(a) * rr); g.rotation.y = -a; w[0].rotation.z = Math.sin(t * 5 + i) * 0.45; w[1].rotation.z = -w[0].rotation.z; }); }
+  for (let i = 0; i < 11; i++) { const g = new THREE.Group(); land.add(g); const w = [-1, 1].map((e) => { const p = new THREE.Group(), tip = new THREE.Group(), white = M(0xffffff, { emissive: lin(0x606870) }); g.add(p); p.add(tip); tip.position.x = e * 0.65; put(box(0.65, 0.07, 0.36), white, e * 0.32, 0, 0, p); put(box(0.65, 0.05, 0.24), white, e * 0.32, 0, 0.05, tip); return p; }); const [cx, cz] = spot(-40 + rnd() * 70, 26 + rnd() * 40), y = 7 + rnd() * 12, rr = 5 + rnd() * 9;
+    movers.push((t) => { const a = t * 0.35 + i; g.position.set(cx + Math.cos(a) * rr, y + Math.sin(t + i) * 0.8, cz + Math.sin(a) * rr); g.rotation.y = -a; w[0].rotation.z = Math.sin(t * 5 + i) * 0.4; w[1].rotation.z = -w[0].rotation.z; w[0].children[0].rotation.z = Math.sin(t * 5 + i - 1.1) * 0.55; w[1].children[0].rotation.z = -w[0].children[0].rotation.z; }); }
   /* ---- the rolling sea ---- */
   const N = 88, SIZE = 190, wg = new THREE.PlaneGeometry(SIZE, SIZE, N, N); wg.rotateX(-Math.PI / 2); const wp = wg.attributes.position, wn = wg.attributes.normal, wc = new Float32Array(wp.count * 3); wg.setAttribute("color", new THREE.BufferAttribute(wc, 3));
   const sea = lin(SEA), deep = sea.clone().multiplyScalar(0.7), foam = lin(0xe8fbff);
   const water = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18, metalness: 0.25, emissive: lin(SEA).multiplyScalar(0.22), transparent: true, opacity: 0.94 })); water.frustumCulled = false; above.add(water);
+  const ripple = ripples(THREE, 17); water.material.normalMap = ripple; water.material.normalScale.set(0.11, 0.11); mirrorWater(THREE, water, { strength: 0.9, wobble: 0.03, reach: 100 });
   const far = put(new THREE.RingGeometry(SIZE * 0.49, 640, 64), new THREE.MeshStandardMaterial({ color: sea, roughness: 0.25, metalness: 0.25, emissive: lin(SEA).multiplyScalar(0.22), side: THREE.DoubleSide }), 0, 0.42, 0, above); far.rotation.x = -Math.PI / 2;
   const WAVE = [[0.34, 0.09, 1.25, 0.2], [-0.08, 0.27, -1.05, 0.15], [0.62, 0.55, 2.1, 0.07], [-0.9, 1.3, -2.7, 0.035]];
   const roll = (t, cx, cz) => { water.position.set(cx, 0.5, cz); for (let i = 0; i < wp.count; i++) { const x = wp.getX(i), z = wp.getZ(i), gx = x + cx, gz = z + cz; let h = 0, dx = 0, dz = 0; for (const [a, b, s, amp] of WAVE) { const q = a * gx + b * gz + s * t, c = Math.cos(q) * amp; h += Math.sin(q) * amp; dx += c * a; dz += c * b; } const edge = Math.min(1, Math.max(0, (SIZE / 2 - Math.max(Math.abs(x), Math.abs(z))) / 20)); h *= edge; wp.setY(i, h); const l = Math.hypot(dx, 1, dz); wn.setXYZ(i, -dx / l, 1 / l, -dz / l);
@@ -77,7 +79,7 @@ export function createSurface(THREE, parent, kind, lin) {
       isAbove = on; above.visible = on; if (!on) coast = null; if (on) { scene.background = low; scene.fog.color.copy(low); scene.fog.near = 90; scene.fog.far = 560; }
     },
     tick(dt, t, x, z) {
-      if (above.visible) { const step = SIZE / N, cx = Math.round(x / step) * step, cz = Math.round(z / step) * step; roll(t, cx, cz); far.position.x = cx; far.position.z = cz; if (coast === null || Math.abs(z - coast) > 250) coast = z; land.position.set(0, 0, coast); movers.forEach((f) => f(t, dt)); rings.forEach((m, i) => { const u = (t * 0.45 + i / 3) % 1; m.position.set(x, 0.62 + 0.18, z); m.scale.set(1.3 + u * 4, 2.6 + u * 4.6, 1); m.material.opacity = 0.5 * (1 - u); }); }
+      if (above.visible) { const step = SIZE / N, cx = Math.round(x / step) * step, cz = Math.round(z / step) * step; roll(t, cx, cz); ripple.offset.set((cx / SIZE) * 17 + t * 0.03, (-cz / SIZE) * 17 + t * 0.018); far.position.x = cx; far.position.z = cz; if (coast === null || Math.abs(z - coast) > 250) coast = z; land.position.set(0, 0, coast); movers.forEach((f) => f(t, dt)); rings.forEach((m, i) => { const u = (t * 0.45 + i / 3) % 1; m.position.set(x, 0.62 + 0.18, z); m.scale.set(1.3 + u * 4, 2.6 + u * 4.6, 1); m.material.opacity = 0.5 * (1 - u); }); }
       mist.visible = !!B; if (!B) return; B.t += dt; if (B.t > 2.4) { B = null; mist.visible = false; return; }
       for (let i = 0; i < NB; i++) { const [a, u, v, w] = seeds[i], age = Math.max(0, B.t - u * 0.7), up = 7.5 + v * 3, y = 0.8 + up * age - 4.6 * age * age, spread = (0.15 + w * 0.9) * age; bp[i * 3] = B.x + Math.cos(a) * spread - (B.sperm ? age * 2.2 : 0); bp[i * 3 + 1] = age > 0 && y > 0.4 ? y : -40; bp[i * 3 + 2] = B.z - 1.4 + Math.sin(a) * spread - (B.sperm ? age * 2.2 : 0); }
       mist.material.opacity = Math.min(1, (2.4 - B.t) * 1.2); bg.attributes.position.needsUpdate = true;

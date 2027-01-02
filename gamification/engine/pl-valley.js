@@ -132,7 +132,7 @@ export function valley(THREE, scene, { w = 14, d = 13, cz = 0, s = 1, lin = fals
     for (const ax of [-0.25, 0.25]) part("box", 0xe8d9b8, 0.08, 0.6, 0.08, ax, 2.55, 1.1, g);
     herd.push({ g, x, z, ph: i * 1.7 });
   }
-  const birds = Array.from({ length: 12 }, (_, i) => { const g = group(); const wings = [-1, 1].map((q) => part("box", 0xfdfdf8, 0.55 * s, 0.05, 0.2 * s, q * 0.3 * s, 0, 0, g)); part("ball", 0xfdfdf8, 0.14 * s, 0.12 * s, 0.3 * s, 0, 0, 0, g); return { g, wings, i }; });
+  const birds = Array.from({ length: 12 }, (_, i) => { const g = group(); const wings = [-1, 1].map((q) => { const p = group(0, 0, 0, g); part("box", 0xfdfdf8, 0.34 * s, 0.05, 0.22 * s, q * 0.17 * s, 0, 0, p); const tip = group(q * 0.34 * s, 0, 0, p); part("box", 0xfdfdf8, 0.34 * s, 0.04, 0.15 * s, q * 0.17 * s, 0, 0.02 * s, tip); p.userData.tip = tip; return p; }); part("ball", 0xfdfdf8, 0.14 * s, 0.12 * s, 0.3 * s, 0, 0, 0, g); return { g, wings, i }; });
   for (const m of Object.values(V)) m.instanceMatrix.needsUpdate = true; firs.instanceMatrix.needsUpdate = true;
 
   let last = 0;
@@ -145,7 +145,7 @@ export function valley(THREE, scene, { w = 14, d = 13, cz = 0, s = 1, lin = fals
       spin.forEach((r) => (r.rotation.z += dt * 2.2));
       for (const p of puffs) { const u = (t * 0.28 + p.o) % 1; p.m.position.set(p.x + u * 1.3 + Math.sin(t + p.o * 9) * 0.1, p.y + u * 2.2, p.z); p.m.scale.setScalar(0.18 + u * 0.55); p.m.material.opacity = 0.65 * (1 - u); }
       for (const a of herd) { const u = t * 0.2 + a.ph, x = a.x + Math.cos(u) * 1.6 * s, z = a.z + Math.sin(u) * 1.6 * s; a.g.position.set(x, height(x, z), z); a.g.rotation.y = -u; }
-      for (const b of birds) { const u = t * 0.14 + b.i * 0.13 + (b.i > 5 ? 2.6 : 0); b.g.position.set(Math.cos(u) * (w + 9 * s), (9 + (b.i % 4)) * s, cz - d - 4 * s + Math.sin(u) * 7 * s - (b.i > 5 ? 6 * s : 0)); b.g.rotation.y = -u; b.wings.forEach((q, j) => (q.rotation.z = Math.sin(t * 7 + b.i) * (j ? -0.6 : 0.6))); }
+      for (const b of birds) { const u = t * 0.14 + b.i * 0.13 + (b.i > 5 ? 2.6 : 0); b.g.position.set(Math.cos(u) * (w + 9 * s), (9 + (b.i % 4)) * s, cz - d - 4 * s + Math.sin(u) * 7 * s - (b.i > 5 ? 6 * s : 0)); b.g.rotation.y = -u; b.wings.forEach((q, j) => { const e = j ? 1 : -1; q.rotation.z = e * Math.sin(t * 7 + b.i) * 0.5; q.userData.tip.rotation.z = e * Math.sin(t * 7 + b.i - 1.1) * 0.65; }); }
     }
   };
 }

@@ -2,7 +2,8 @@
    landscape(THREE, scene, kind, opts) -> { tick(t) }      kinds: meadow, sunset, canyon, sea, night, cell
    orbit(THREE, camera, el, opts) -> ctl                   low tilted camera, drag to look around, ctl.moved tells taps from drags
    Engineering only: each game keeps its own rules, board and art. Nothing here is a flat view. */
-import { decorate } from "./pl-decor.js?v=2";
+import { decorate } from "./pl-decor.js?v=3";
+import { relief } from "./pl-relief.js?v=3";
 
 const KINDS = {
   meadow: { top: 0x4fa6ee, hor: 0xdcf1ff, ground: 0x62a64c, hill: [0x4f9a46, 0x3f8a46, 0x6aae52], fog: [70, 260], trees: 150, cloud: 0xffffff, sun: 0xfff2d8 },
@@ -19,6 +20,8 @@ export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30,
   const K = KINDS[kind] || KINDS.meadow, R = rng(seed), grp = new THREE.Group(); grp.position.set(center[0], 0, center[1]); scene.add(grp);
   scene.background = new THREE.Color(K.hor); scene.fog = new THREE.Fog(K.hor, K.fog[0], K.fog[1]);
   const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true, ...o });
+  const stony = (c) => relief(THREE, std(c), { scale: 0.05, bump: 0.6, shade: 0.5 });
+  if (kind === "sunset" || kind === "canyon") { const low = new THREE.DirectionalLight(0xff9a4a, kind === "sunset" ? 0.38 : 0.24); low.position.set(-60, 14, 18); grp.add(low, low.target); }
   /* sky dome: horizon colour near the ground, deeper colour overhead */
   const dome = new THREE.Mesh(new THREE.SphereGeometry(520, 24, 14), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color(K.top) }, hor: { value: new THREE.Color(K.hor) } },
     vertexShader: "varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
@@ -34,13 +37,13 @@ export function landscape(THREE, scene, kind = "meadow", { y = -0.1, inner = 30,
      and the game fixes its own scenery in the world, so mountains can be reached and passed */
   const place = (d0, d1, n, fn) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + R() * 0.4, d = d0 + R() * (d1 - d0); fn(Math.cos(a) * d, Math.sin(a) * d, i); } };
   if (travel) { /* scenery belongs to the game */ } else if (K.mesa) {
-    place(Math.max(100, inner * 2.2), 230, 22, (x, z, i) => { const h = 14 + R() * 30, r = 8 + R() * 14, m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r, h, 7), std(K.hill[i % 3])); m.position.set(x, y + h / 2 - 1, z); m.rotation.y = R() * 3; grp.add(m);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.78, r * 0.78, 2.4, 7), std(0xe0b078)); cap.position.set(x, y + h - 0.2, z); cap.rotation.y = m.rotation.y; grp.add(cap); });
-    place(inner + 25, 90, 30, (x, z, i) => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(2 + R() * 3.5), std(K.hill[i % 3])); m.position.set(x, y + 0.8, z); m.scale.y = 0.6; m.rotation.set(R() * 3, R() * 3, 0); grp.add(m); });
+    place(Math.max(100, inner * 2.2), 230, 22, (x, z, i) => { const h = 14 + R() * 30, r = 8 + R() * 14, m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r, h, 7), stony(K.hill[i % 3])); m.position.set(x, y + h / 2 - 1, z); m.rotation.y = R() * 3; grp.add(m);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.78, r * 0.78, 2.4, 7), stony(0xe0b078)); cap.position.set(x, y + h - 0.2, z); cap.rotation.y = m.rotation.y; grp.add(cap); });
+    place(inner + 25, 90, 30, (x, z, i) => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(2 + R() * 3.5), stony(K.hill[i % 3])); m.position.set(x, y + 0.8, z); m.scale.y = 0.6; m.rotation.set(R() * 3, R() * 3, 0); grp.add(m); });
   } else {
-    place(Math.max(120, inner * 2.6), 260, 22, (x, z, i) => { const r = 26 + R() * 44, m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), std(K.hill[i % 3])); m.scale.set(r, r * (0.35 + R() * 0.4), r * 0.9); m.position.set(x, y - 2, z); m.rotation.y = R() * 3; grp.add(m); });
-    if (kind === "sea") place(Math.max(150, inner * 3), 260, 8, (x, z, i) => { const h = 16 + R() * 26, m = new THREE.Mesh(new THREE.ConeGeometry(18 + R() * 12, h, 7), std(i % 2 ? 0x6f7f8a : 0x4f8a46)); m.position.set(x, y + h / 2 - 1, z); grp.add(m); });
-    place(inner + 22, 100, 14, (x, z, i) => { const r = 6 + R() * 10, m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), std(K.hill[i % 3])); m.scale.set(r, r * (0.2 + R() * 0.25), r); m.position.set(x, y - 0.4, z); grp.add(m); });
+    place(Math.max(120, inner * 2.6), 260, 22, (x, z, i) => { const r = 26 + R() * 44, m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), stony(K.hill[i % 3])); m.scale.set(r, r * (0.35 + R() * 0.4), r * 0.9); m.position.set(x, y - 2, z); m.rotation.y = R() * 3; grp.add(m); });
+    if (kind === "sea") place(Math.max(150, inner * 3), 260, 8, (x, z, i) => { const h = 16 + R() * 26, m = new THREE.Mesh(new THREE.ConeGeometry(18 + R() * 12, h, 7), stony(i % 2 ? 0x6f7f8a : 0x4f8a46)); m.position.set(x, y + h / 2 - 1, z); grp.add(m); });
+    place(inner + 22, 100, 14, (x, z, i) => { const r = 6 + R() * 10, m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), stony(K.hill[i % 3])); m.scale.set(r, r * (0.2 + R() * 0.25), r); m.position.set(x, y - 0.4, z); grp.add(m); });
   }
   /* trees: instanced trunks + two foliage shapes */
   if (K.trees && !travel) {

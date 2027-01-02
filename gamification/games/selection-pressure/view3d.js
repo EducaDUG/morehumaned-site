@@ -2,8 +2,8 @@
    Ground and beetle shells use the same unlit-ramp colours and the same material, so camouflage on screen matches the sim. */
 import { W, H, GW, GH } from "./sim.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
-import { landscape } from "../../engine/pl-world.js?v=3";
-import { valley } from "../../engine/pl-valley.js?v=1";
+import { landscape } from "../../engine/pl-world.js?v=6";
+import { valley } from "../../engine/pl-valley.js?v=2";
 import { grain } from "../../engine/pl-detail.js?v=1";
 
 const S = 0.1; // world units -> scene units (board is 100 x 70)

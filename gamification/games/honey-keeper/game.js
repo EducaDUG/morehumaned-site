@@ -4,7 +4,7 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { stage3d, buttons } from "../../engine/pl-3d.js?v=1";
-import { landscape } from "../../engine/pl-world.js?v=4";
+import { landscape } from "../../engine/pl-world.js?v=6";
 import { lookAround } from "../../engine/pl-view.js?v=3";
 import { science, units } from "../../engine/pl-science.js?v=1";
 import { unbox } from "../../engine/pl-mystery.js?v=1";

@@ -1,7 +1,7 @@
 /* Whale Song: swim forward, seen from behind your whale, through a living ocean. Four species, each with its own body,
    food and way of hunting. Level 1 explains the two kinds of mouth. No fail state: out of air, the whale simply rises. */
 import { lookAround } from "../../engine/pl-view.js?v=3";
-import { createSurface } from "./surface.js?v=3";
+import { createSurface } from "./surface.js?v=4";
 import { createLesson } from "./lesson3d.js?v=1";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
@@ -9,7 +9,7 @@ import { science } from "../../engine/pl-science.js?v=1";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { SPECIES, ORDER, buildWhale } from "./whales.js?v=2";
-import { createExplorer } from "./explore.js?v=6";
+import { createExplorer } from "./explore.js?v=7";
 
 const G = createGame({ id: "whale-song", name: { en: "Whale Song", es: "Canto de ballena" }, levels: 5, theme: { bg: "#031424", sig: "#5ef2ff" }, help: {
   en: { title: "How to play", ok: "Got it", items: [["Goal", "Feed your whale. Each species eats its own food."], ["Do this", "Drag to steer while you swim forward. Press the big button to hunt. Swim up to breathe."], ["Tip", "The arrow points to the nearest food."]] },

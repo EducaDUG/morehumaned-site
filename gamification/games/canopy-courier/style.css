@@ -8,7 +8,7 @@
 .cp-pop{position:absolute;left:0;right:0;top:92px;text-align:center;z-index:9;pointer-events:none;color:#ffe27a;font:900 24px system-ui;text-shadow:0 3px 0 #000,0 0 14px #000;opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s}
 .cp-pop.on{opacity:1;transform:scale(1)}.cp-pop.bad{color:#ff9a7a}.cp-pop.note{color:#ff9ae0}
 .cp-pause{position:absolute;right:8px;bottom:8px;z-index:11;width:52px;height:52px;border-radius:16px;border:2px solid rgba(255,255,255,.6);background:rgba(8,22,30,.8);color:#fff;font-size:18px;cursor:pointer}
-.cc-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,340px);max-height:94%;overflow:auto;background:rgba(14,46,56,.95);border:3px solid var(--sig);border-radius:24px;padding:14px 16px;text-align:center;z-index:25;color:#fff}
+.cc-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,340px);max-height:94%;overflow-x:hidden;overflow-y:auto;background:rgba(14,46,56,.95);border:3px solid var(--sig);border-radius:24px;padding:14px 16px;text-align:center;z-index:25;color:#fff}
 .cc-card h3{margin:6px 0;font-size:22px;line-height:1.3}.cc-card p{margin:2px 0 10px;opacity:.85}
 .cc-card .pk-btn{min-height:52px;min-width:130px;font-size:18px}
 .cp-big{font-size:52px}
