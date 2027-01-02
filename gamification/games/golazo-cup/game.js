@@ -4,10 +4,11 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
-import * as M from "./sim.js?v=16";
-import { makePlays } from "./plays.js?v=1";
-import { CALLS, CHAT } from "./commentary.js?v=17";
-import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=13";
+import * as M from "./sim.js?v=17";
+import { makePlays } from "./plays.js?v=2";
+import { makeCeremony } from "./ceremony.js?v=1";
+import { CALLS, CHAT } from "./commentary.js?v=18";
+import { stadium, makePlayers, makeBall, HALF_L } from "./world.js?v=14";
 
 const G = createGame({ id: "golazo-cup", name: { en: "Golazo Global Cup", es: "Golazo Copa Mundial" }, levels: 4 });
 const T = (en, es) => (G.lang === "es" ? es : en), L = T;
@@ -78,7 +79,8 @@ function boot() {
   const glass = document.createElement("canvas"), gx = glass.getContext("2d"), view = G.stage.querySelector("canvas");
   glass.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0"; view.after(glass);
   let fading = 0;
-  const fade = () => { if (fading <= 0 && glass.width > 1) { fading = 1; glass.style.opacity = 1; } };
+  let cuts = 0;
+  const fade = () => { cuts++; if (fading <= 0 && glass.width > 1) { fading = 1; glass.style.opacity = 1; } };
   const blend = () => {
     let last = performance.now();
     const f = (n) => {
@@ -297,8 +299,15 @@ function boot() {
   const put = (p, x, z, lx, lz) => { p.g.position.set(x, 0, z); if (lx !== undefined) face(p, lx, lz); p.pose("stand"); };
   /* walk or run towards a point; returns the distance left */
   function go(p, x, z, v, dt) {
-    const dx = x - p.g.position.x, dz = z - p.g.position.z, d = Math.hypot(dx, dz), step = Math.min(d, v * dt);
-    if (d > 0.15) { p.g.position.x += (dx / d) * step; p.g.position.z += (dz / d) * step; const want = Math.atan2(dx, dz); let a = want - p.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); p.g.rotation.y += a * Math.min(1, dt * 9); }
+    const dx = x - p.g.position.x, dz = z - p.g.position.z, d = Math.hypot(dx, dz);
+    let step = 0;
+    if (d > 0.15) {
+      /* turn into the run first, then push off, and ease down on arrival: nobody runs backwards or stops dead */
+      let a = Math.atan2(dx, dz) - p.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a));
+      const turned = a * Math.min(1, dt * 12); p.g.rotation.y += turned;
+      step = Math.min(d, v * dt, (1.6 + d * 4) * dt) * clamp(Math.cos(a - turned), 0.15, 1);
+      p.g.position.x += (dx / d) * step; p.g.position.z += (dz / d) * step;
+    }
     p.run(dt, dt ? step / dt : 0); return d - step;
   }
 
@@ -368,7 +377,13 @@ function boot() {
         if (play.fly && p === play.fly.to) { x = p.g.position.x; z = p.g.position.z; } /* waits and watches it arrive */
         if (play.tap && (p === play.carrier || p === play.tap) && !play.wind) { p.pose("stand"); face(p, b.x, b.z); return; }
         if (play.wind && p === play.wind.p) { p.pose("kick", 0.2 + Math.min(1, play.wind.t / 0.32) * 0.55); return; }
-        if (go(p, x, z, v, dt) < 0.3) face(p, b.x, b.z);
+        const off = Math.hypot(x - p.g.position.x, z - p.g.position.z);
+        if (i === 0 && p !== play.carrier && off < 4) { /* the keeper side-steps with his eyes on the ball */
+          const step = off < 0.2 ? 0 : Math.min(off, v * dt, (0.6 + off * 3) * dt);
+          if (step) { p.g.position.x += ((x - p.g.position.x) / off) * step; p.g.position.z += ((z - p.g.position.z) / off) * step; p.run(dt, step / dt); } else p.pose("stand");
+          turn(p, b.x, b.z, dt); return;
+        }
+        if (go(p, x, z, v, dt) < 0.3) turn(p, b.x, b.z, dt);
       });
     }
     /* referee keeps up, a few metres off the ball */
@@ -462,6 +477,7 @@ function boot() {
     await anim(1.3, (f, dt) => { go(scorer, spotX, spotZ, 8, dt); chase(dt, 4); party(); orbit(heading + 0.5, 8, 2.4); });
     scorer.g.rotation.y = heading; const c = scorer.g.position.clone();
     /* the camera cuts to the team sprinting in from behind the scorer */
+    fade();
     mates.forEach((p, i) => { if (p.g.position.distanceTo(c) < 8) return; const q = heading + Math.PI + (i - mates.length / 2) * 0.34; p.g.position.set(clamp(c.x + Math.sin(q) * (7 + (i % 3)), -33, 33), 0, clamp(c.z + Math.cos(q) * (7 + (i % 3)), -52, 52)); });
     await anim(1.7, (f, dt) => {
       if (style === "slide") { const u = 1 - (1 - f) * (1 - f); scorer.g.position.z = c.z - d * u * 5; scorer.pose("stand"); arms(scorer, -0.3, 1.9); const k = Math.min(1, f * 4); for (const l of [scorer.limbs.L, scorer.limbs.R]) { l.knee.rotation.x = 2.3 * k; l.hip.rotation.x = 0.25 * k; } scorer.torso.rotation.x = -0.4 * k; rest(scorer); }
@@ -492,7 +508,11 @@ function boot() {
       const half = i ? -1 : 1, side = dirOf("you") === half ? "opp" : "you", def = onPitch(side).slice(1);
       let z = 0; def.forEach((p) => { if (p.g.position.z * half > z) z = p.g.position.z * half; });
       const x = i ? -34.6 : 34.6;
-      if (go(a, x, half * clamp(z, 0, 50), 6, dt) < 0.25) { a.pose("stand"); face(a, 0, a.g.position.z); }
+      /* he shuffles sideways along the line, always facing the pitch, legs going whenever he moves */
+      const gap = half * clamp(z, 0, 50) - a.g.position.z, step = Math.abs(gap) < 0.3 ? 0 : Math.sign(gap) * Math.min(Math.abs(gap), 6 * dt, (1 + Math.abs(gap) * 3) * dt);
+      a.g.position.x = x; a.g.position.z += step;
+      if (step) a.run(dt, Math.abs(step) / dt); else a.pose("stand");
+      face(a, 0, a.g.position.z);
     });
   }
   const flagUp = (a) => { a.pose("stand"); face(a, 0, a.g.position.z); const r = a.limbs.R; r.sh.rotation.set(0, 0, r.sx * 3.05); r.el.rotation.x = 0; };
@@ -527,6 +547,7 @@ function boot() {
     banner(T("OFFSIDE! NO GOAL", "¡FUERA DE JUEGO! NO ES GOL"), T("The goal does not count", "El gol no vale"), 3, side === "you" ? "bad" : "good");
     say(SAY.offside, react("furious")); await wait(2.4);
     /* the scorer cannot believe it, and the team goes to argue */
+    fade();
     const r = ref.g.position, losers = onPitch(side).slice(1).filter((p) => p !== runner).slice(0, 4);
     losers.forEach((p, i) => { const q = -1.2 + i * 0.8 + ref.g.rotation.y; p.g.position.set(r.x + Math.sin(q) * 6, 0, r.z + Math.cos(q) * 6); face(p, r.x, r.z); });
     runner.g.position.set(r.x + 3.5 * (r.x > 0 ? -1 : 1), 0, r.z + 3); face(runner, r.x, r.z);
@@ -612,7 +633,8 @@ function boot() {
       if (f > 0.12 && !m.shoot) runners.forEach((p, k) => go(p, goals[k][0], goals[k][2], 6, dt));
       wall.forEach((pl) => pl.pose("wall", Math.max(0, Math.sin(clamp(t / 0.75, 0, 1) * Math.PI))));
       if (most && t > start) { dived = true; gk.reach(aim, clamp((t - start) / (end - start), 0, 1) * most); }
-      if (camBehind) shot([w[0] * 0.6, Math.max(2.4, w[1] + 1.4), w[2] - s * Math.max(9.5, Math.abs(w[2] - s * HALF_L) * 0.5 + 6)], [w[0], w[1] * 0.7 + 0.4, s * HALF_L], 6);
+      if (choice) shot(WP(s, 0, 3.6, -7.5), WP(s, 0, 1, 11), 4);
+      else if (camBehind) shot([w[0] * 0.6, Math.max(2.4, w[1] + 1.4), w[2] - s * Math.max(9.5, Math.abs(w[2] - s * HALF_L) * 0.5 + 6)], [w[0], w[1] * 0.7 + 0.4, s * HALF_L], 6);
     });
     tension = 0; if (res.res === "goal") erupt(s === dirOf("you") ? "you" : "opp");
     if (window.__gzqa) window.__gzqa.push({ res: res.res, gap: +gk.hands().distanceTo(ball.position).toFixed(2), x: +hit.x.toFixed(2), y: +hit.y.toFixed(2), end: +end.toFixed(2), pen: !!choice });
@@ -1073,21 +1095,44 @@ function boot() {
     });
     const ground = (p) => { p.body.position.y = 0; p.g.updateMatrixWorld(true); p.body.position.y = 0.02 - new THREE.Box3().setFromObject(p.body).min.y; };
     const run = async (slow, look) => {
-      spot(victim, s, fx, fd, x, dist); spot(foul, s, tx, td, x, dist); foul.body.rotation.x = 0; victim.body.rotation.x = 0;
+      for (const p of [victim, foul]) { p.body.rotation.set(0, 0, 0); p.body.position.set(0, 0, 0); } spot(victim, s, fx, fd, x, dist); spot(foul, s, tx, td, x, dist);
       const from = victim.g.position.clone(), chaser = foul.g.position.clone(); play.fly = null; play.wind = null;
       await anim(1.1 * slow, (f, dt) => {
         victim.g.position.lerpVectors(from, at, f); victim.run(dt, 5.5); foul.g.position.lerpVectors(chaser, at, f * 0.9); face(foul, at.x, at.z); foul.run(dt, 6);
         ball.position.set(victim.g.position.x + Math.sin(victim.g.rotation.y) * 0.55, 0.13, victim.g.position.z + Math.cos(victim.g.rotation.y) * 0.55); look(f);
       });
       ball.position.set(at.x, 0.13, at.z); thud(9);
-      await anim(0.55 * slow, (f) => { victim.body.rotation.x = Math.min(1, f * 1.8) * 1.45; victim.body.position.y = 0.06; foul.body.rotation.x = -Math.min(1, f * 2) * 1.45;
-        /* the tackler slides on his back, front leg out, other knee up. The fouled player lands flat, arms ahead */
-        const k = Math.min(1, f * 2), lie = (p, torso, legs, arms) => {
-          p.torso.rotation.set(torso * k, 0, 0);
-          ["L", "R"].forEach((id, n) => { const l = p.limbs[id]; l.hip.rotation.set(legs[n][0] * k, 0, l.sx * 0.08); l.knee.rotation.x = legs[n][1] * k; l.sh.rotation.set(arms[0] * k, 0, l.sx * arms[1]); l.el.rotation.x = -0.15; });
-        };
-        lie(foul, 0.05, [[-0.95, 1.5], [-0.12, 0.05]], [0, 1.15]); lie(victim, -0.05, [[0.05, 0.55], [-0.05, 0.25]], [-2.95, 0.35]);
-        ground(victim); ground(foul); look(1); });
+      /* a real trip: the runner's speed carries him forward over the leg, onto his hands and into a roll on to one side.
+         The tackler stays low, sliding feet first on his hip with one hand down behind him */
+      const vy = victim.g.rotation.y, fy = foul.g.rotation.y, v0 = victim.g.position.clone(), f0 = foul.g.position.clone(), H = 0.95;
+      const limb = (p, n, k, hip, knee, sh, out) => { const l = p.limbs[n]; l.hip.rotation.set(hip * k, 0, l.sx * 0.08); l.knee.rotation.x = knee * k + 0.04; l.sh.rotation.set(sh * k, 0, l.sx * (0.13 + out * k)); l.el.rotation.x = -0.3 * k; };
+      await anim(0.95 * slow, (f) => {
+        const fly = clamp(f / 0.5, 0, 1), roll = clamp((f - 0.55) / 0.45, 0, 1), go_ = 1 - Math.pow(1 - clamp(f / 0.75, 0, 1), 2);
+        victim.g.position.set(v0.x + Math.sin(vy) * 2.1 * go_, 0, v0.z + Math.cos(vy) * 2.1 * go_);
+        const pitch = 1.5 * (fly * fly * (3 - 2 * fly));
+        victim.body.rotation.set(pitch, 0, 0); victim.body.position.set(0, 0, -H * Math.sin(pitch));
+        victim.torso.rotation.set(-0.15 * fly + 0.35 * roll, 0, 0);
+        limb(victim, "L", fly, 0.35 - 0.7 * roll, 1.5 - 0.5 * roll, -2.7 + 1.4 * roll, 0.35);
+        limb(victim, "R", fly, -0.25 - 0.5 * roll, 0.6 + 1.1 * roll, -2.5 + 1.6 * roll, 0.5);
+        ground(victim); victim.body.position.y += Math.sin(fly * Math.PI) * 0.4; /* in the air for a moment */
+        victim.body.rotation.y = roll * 0.9; if (roll > 0) { const air = victim.body.position.y; ground(victim); victim.body.position.y = Math.min(air, victim.body.position.y); }
+        const k = clamp(f / 0.3, 0, 1), sl = 1 - Math.pow(1 - clamp(f / 0.6, 0, 1), 2);
+        foul.g.position.set(f0.x + Math.sin(fy) * 0.9 * sl, 0, f0.z + Math.cos(fy) * 0.9 * sl);
+        foul.body.rotation.set(-0.75 * k, 0, 0.35 * k); foul.body.position.set(0, 0, H * 0.7 * Math.sin(k * 0.75)); foul.torso.rotation.set(0.35 * k, 0, 0);
+        limb(foul, "L", k, -0.75, 0.05, 0.9, 0.35); limb(foul, "R", k, -0.35, 1.9, -0.7, 0.7);
+        ground(foul); ball.position.set(at.x + Math.sin(fy) * 3.5 * sl, 0.13, at.z + Math.cos(fy) * 3.5 * sl); look(1);
+      });
+    };
+    /* both get up in their own time instead of popping upright */
+    const getUp = async (list) => {
+      const from = list.map((p) => ({ p, r: p.body.rotation.clone(), y: p.body.position.y, z: p.body.position.z, t: p.torso.rotation.x }));
+      await anim(0.8, (f) => from.forEach(({ p, r, y, z, t: tx0 }) => {
+        const u = f * f * (3 - 2 * f), v = 1 - u; p.body.rotation.set(r.x * v, r.y * v, r.z * v); p.body.position.z = z * v;
+        p.torso.rotation.x = tx0 * v + Math.sin(u * Math.PI) * 0.5;
+        ["L", "R"].forEach((id) => { const l = p.limbs[id]; for (const j of ["hip", "knee", "sh", "el"]) { l[j].rotation.x *= 0.9; } l.knee.rotation.x = Math.max(l.knee.rotation.x, Math.sin(u * Math.PI) * 1.2); });
+        p.body.position.y = 0; ground(p); p.body.position.y = lerp(y, p.body.position.y, u);
+      }));
+      list.forEach((p) => { p.body.rotation.set(0, 0, 0); p.body.position.set(0, 0, 0); p.pose("stand"); });
     };
     cut(WP(s, x + 8 * camSide, 3.6, dist + 5), WP(s, x, 0.5, dist));
     await run(1, () => shot(WP(s, x + 7 * camSide, 3, dist + 3), WP(s, x, 0.5, dist), 4));
@@ -1100,7 +1145,7 @@ function boot() {
     whistle(1); banner(call(first), check ? "" : where, 1.4, e.side === "you" ? "good" : "bad");
     await wait(check ? 1.1 : 0.7);
     if (check) { skipOn(); await varCheck(s, x, dist, pen, overturned, where, run); skipOff(); }
-    victim.body.rotation.x = foul.body.rotation.x = 0; victim.body.position.y = foul.body.position.y = 0; victim.pose("stand"); foul.pose("stand");
+    await getUp([victim, foul]);
   }
   /* the referee runs to the screen beside the pitch */
   async function toScreen(s, x, dist) {
@@ -1312,18 +1357,11 @@ function boot() {
     const sky = ["night", "day", "sunset", "grey"][Math.floor(rng() * 4)]; W.sky(sky); weather(sky === "grey" && !W.covered);
     tune("entrance");
     try { await flyover(); } catch (err) { console.error(err); ui.innerHTML = ""; banner(""); [...sides.you, ...sides.opp, ref].forEach((p) => (p.g.visible = true)); } /* the show must never block the match */
-    cut([-30, 18, 40], [0, 2, 0]);
-    /* the walk-out: two files from the touchline to their places, with the entrance music */
+    /* the walk-out, anthems and team photos */
     say(call("plays", m.you), call("against", m.opp));
-    banner(`${nm(m.you)} v ${nm(m.opp)}`, M.ROUNDS[cup.round][G.lang], 4);
-    const walk = ["you", "opp"].flatMap((side, k) => onPitch(side).map((p, i) => ({ p, ax: -34 - i * 1.3, az: k ? 1.6 : -1.6, bx: p.g.position.x, bz: p.g.position.z, turn: p.g.rotation.y })));
-    await anim(6.4, (f, dt) => {
-      for (const w of walk) {
-        const u = clamp(f * 1.12, 0, 1), x = lerp(w.ax, w.bx, u), z = lerp(w.az, w.bz, clamp((u - 0.45) / 0.55, 0, 1));
-        w.p.g.position.set(x, w.p.g.position.y, z); w.p.g.rotation.y = u < 0.98 ? Math.atan2(w.bx - w.ax, (w.bz - w.az) * 0.3) : w.turn; if (u < 0.98) w.p.run(dt, 3.2); else w.p.pose("stand");
-      }
-      shot([-46 + f * 34, 6 - f, 17 - f * 3], [-30 + f * 30, 1.2, 0], 2);
-    });
+    music.stop && music.stop(); tuneOff();
+    try { await ceremony(m, sides, ref, assistants); } catch (err) { console.error(err); ui.innerHTML = ""; banner(""); ball.visible = true; kickoff("you"); } /* the show must never block the match */
+    cut([-30, 18, 40], [0, 2, 0]);
     if (!store.get("lesson")) await lesson();
     m.period = 0; await runPeriod(); await halfTime(T("HALF TIME", "DESCANSO"));
     m.period = 1; await runPeriod();
@@ -1497,6 +1535,8 @@ function boot() {
     cleanup(); cleanup = null; scene.remove(g); extras = []; hosts.forEach((p) => p.remove()); stage = null;
   }
 
+  const ceremony = makeCeremony({ T, nm, flag, ui, anim, cut, shot, go, face, ball, G, scene, THREE, banner, fade, era: () => era, click: () => { tone(2600, 0.05, 0.18, "square"); tone(1500, 0.06, 0.12, "square", 0.07); } });
+
   /* ---------- menus ---------- */
   function trailer() {
     const box = document.createElement("div"), v = document.createElement("video"), x = document.createElement("button");
@@ -1534,6 +1574,30 @@ function boot() {
     cup = M.newCup(id, rng); store.set("cup", cup); await draw(); match();
   }
 
+  /* the last word on every body, each frame: no instant about-turns, and nobody stands inside anybody else */
+  let seenCuts = -1;
+  function tidy(dt) {
+    const all = [...sides.you, ...sides.opp, ref, ...assistants].filter((p) => p && p.g.visible), jumped = cuts !== seenCuts; seenCuts = cuts;
+    const upright = (p) => Math.abs(p.body.rotation.x) < 0.3 && Math.abs(p.body.rotation.z) < 0.3 && Math.abs(p.body.position.x) < 0.2 && p.body.position.y > -0.2;
+    for (let i = 0; i < all.length; i++) {
+      const a = all[i]; if (!upright(a)) continue;
+      for (let j = i + 1; j < all.length; j++) {
+        const b = all[j], dx = b.g.position.x - a.g.position.x, dz = b.g.position.z - a.g.position.z, d = Math.hypot(dx, dz);
+        if (d >= 0.6 || !upright(b)) continue;
+        const push = Math.min((0.6 - d) / 2, 2.5 * dt), ux = d > 0.01 ? dx / d : Math.cos(i), uz = d > 0.01 ? dz / d : Math.sin(i);
+        a.g.position.x -= ux * push; a.g.position.z -= uz * push; b.g.position.x += ux * push; b.g.position.z += uz * push;
+      }
+    }
+    for (const p of all) {
+      const was = p.was, x = p.g.position.x, z = p.g.position.z;
+      if (was && !jumped && Math.hypot(x - was.x, z - was.z) < 0.9) {
+        const d = Math.atan2(Math.sin(p.g.rotation.y - was.ry), Math.cos(p.g.rotation.y - was.ry)), most = 12 * dt;
+        if (Math.abs(d) > most) p.g.rotation.y = was.ry + Math.sign(d) * most;
+      }
+      p.was = { x, z, ry: p.g.rotation.y };
+    }
+  }
+
   const postAt = new THREE.Vector3();
   let lift = 0;
   G.onLang = () => title();
@@ -1543,6 +1607,7 @@ function boot() {
     if (G.paused) return;
     dt *= SPEEDUP * ff; now += dt;
     const live = tasks; tasks = []; const keep = live.filter((k) => k.era === era && !k.fn(dt)); tasks = keep.concat(tasks).filter((k) => k.era === era);
+    tidy(dt);
     if (bannerT > 0 && (bannerT -= dt) <= 0) banner("");
     const k = Math.min(1, dt * cam.k); cam.p.lerp(cam.tp, k); cam.look.lerp(cam.tl, k); camera.position.copy(cam.p); camera.lookAt(cam.look);
     S.sun.target.position.copy(cam.look); S.sun.position.set(cam.look.x + 12, 30, cam.look.z + 14);
@@ -1575,6 +1640,8 @@ function boot() {
   /* play-testing: jump straight to any moment with ?test */
   if (qs.has("test")) window.__gz = {
     state: () => ({ m, clock, cup }),
+    /* where every body is and how it moves, for the movement check */
+    people: () => ({ c: cuts, p: [...sides.you, ...sides.opp, ref, ...assistants].filter(Boolean).map((p) => [+p.g.position.x.toFixed(3), +p.g.position.z.toFixed(3), +p.g.rotation.y.toFixed(3), p.g.visible ? 1 : 0, +p.limbs.L.hip.rotation.x.toFixed(3), +(p.g.position.y + p.body.position.y).toFixed(3)]) }),
     /* skip drawing while a test runs many shots */
     quiet(on) { const r = S.renderer; this.draw = this.draw || r.render.bind(r); r.render = on ? () => {} : this.draw; },
     /* play-testing one shot: aim point on the goal, speed and curl (tools/qa-golazo-keeper.py) */

@@ -15,6 +15,7 @@
 .gz-flag{width:24px;height:16px;object-fit:contain;vertical-align:middle}
 .gz-banner{position:absolute;left:50%;top:19%;transform:translate(-50%,10px);z-index:11;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;width:max-content;max-width:94%}
 .gz-banner.on{opacity:1;transform:translate(-50%,0)}
+.gz-banner.low{top:auto;bottom:62px}.gz-banner.low b{font-size:clamp(20px,5.5vw,32px)}.gz-banner.low span{max-width:92vw;line-height:1.5}.gz-banner.low img{height:.8em;vertical-align:baseline}
 .gz-banner b{display:block;font:italic 900 clamp(24px,7vw,46px) var(--font-display,system-ui);color:#fff;text-shadow:0 3px 0 #0009,0 0 24px #000a;letter-spacing:.01em}
 .gz-banner span{display:inline-block;margin-top:4px;background:#0a1030e6;border:1px solid #ffffff2e;border-radius:10px;padding:5px 12px;font:700 13px system-ui;color:#fff}
 .gz-banner.good b{color:#ffe36b}.gz-banner.bad b{color:#ff8a9c}
