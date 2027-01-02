@@ -15,6 +15,8 @@ export const HELP = {
     "Clasifica animales de papel mirando dentro de ellos.", "Toca el agua para navegar. Pulsa el haz de luz para ver dentro de una figura.", "¿Sitio equivocado? Vuelve flotando como barquito de papel."),
   "dune-tram": card("Bring a desert town back to life from a brass tram.", "Swipe to change track. Hold Brake to slow. Slide to set each control.", "Missed one? The slow lane brings it round again.",
     "Devuelve la vida a un pueblo del desierto desde un tranvía de latón.", "Desliza para cambiar de vía. Mantén Frena para ir despacio. Mueve cada control.", "¿Te saltaste uno? La vía lenta lo trae de vuelta."),
+  "lantern-fox": card("Walk a little fox through four lantern lands.", "Slide your finger to steer. Then watch, listen and touch.", "Missed one? The fox just walks on. Try the next.",
+    "Acompaña a un zorrito por cuatro tierras de faroles.", "Desliza el dedo para guiarlo. Luego mira, escucha y toca.", "¿Se te escapó? El zorro sigue. Prueba la siguiente."),
   "sunwing-run": card("Surf a leaf sail and turn air into a treetop village.", "Drag to bank. Hold Fold to dive, let go to rise.", "Missed a ring? A warm updraft brings it round again.",
     "Surfea en una hoja y convierte el aire en una aldea.", "Arrastra para girar. Mantén Plegar para bajar y suelta para subir.", "¿Fallaste un aro? El aire cálido lo trae de vuelta."),
   "seam-riders": card("Mend a knitted model of living tissue as a felt robot.", "Drag to walk. Hold Grapple and let go when the thread turns gold.", "Fell? The soft fibre catches you. Just try again.",
