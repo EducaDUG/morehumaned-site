@@ -6,6 +6,7 @@ export const FACTS = {
   "golazo-cup": { ok: [], bad: [], up: [] },
   "canopy-courier": { ok: [], bad: [], up: [] },
   "reef-that-sings": { ok: [], bad: [], up: [] },
+  "roofs-of-the-aurora": { ok: [], bad: [], up: [] },
   "foldwater": { ok: [], bad: [], up: [] },
   "dune-tram": { ok: [], bad: [], up: [] },
   "sunwing-run": { ok: [], bad: [], up: [] },
