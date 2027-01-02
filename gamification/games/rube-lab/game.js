@@ -6,7 +6,7 @@ import { science } from "../../engine/pl-science.js?v=1";
 import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { room } from "../../engine/pl-rooms.js?v=3";
-import { landscape, orbit } from "../../engine/pl-world.js?v=1";
+import { landscape, orbit } from "../../engine/pl-world.js?v=6";
 import { grain, softShadows, shade, reflections, glow } from "../../engine/pl-detail.js?v=1";
 let woodTex, boardTex, roughTex, shine;
 import { LEVELS, R, create, release, step, pieceSeg } from "./sim.js?v=1";

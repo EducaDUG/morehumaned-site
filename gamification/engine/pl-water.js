@@ -1,7 +1,7 @@
 /* Water that reflects what stands beside it, broken up by the moving ripples of its own normal map (standards 3bbb).
    mirrorWater(THREE, water) on a flat, level mesh whose MeshStandardMaterial has a normalMap. The reflection draws the
    scene a second time, so it runs on computers only and switches itself off if frames get slow. */
-export function mirrorWater(THREE, water, { strength = 1.0, wobble = 0.022, force = null, colour = "c", ripple = null } = {}) {
+export function mirrorWater(THREE, water, { strength = 1.0, wobble = 0.022, force = null, colour = "c", ripple = null, reach = 1e6 } = {}) {
   const weak = matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 4) <= 4;
   let pref = "auto"; try { pref = localStorage.getItem("dl-gfx") || "auto"; } catch {}
   if (!(force ?? (pref === "high" || (pref === "auto" && !weak)))) return null;
@@ -23,9 +23,9 @@ export function mirrorWater(THREE, water, { strength = 1.0, wobble = 0.022, forc
     sh.fragmentShader = "uniform sampler2D mirrorMap; uniform float mirrorAmount, mirrorWobble; varying vec4 vMirror; varying vec3 vSeen;\n" + sh.fragmentShader.replace("#include <tonemapping_fragment>",
       "vec2 rip = texture2D(normalMap, vUv).xy * 2.0 - 1.0; vec2 muv = vMirror.xy / vMirror.w + rip * mirrorWobble;\n" +
       " float fres = 0.3 + 0.7 * pow(1.0 - clamp(normalize(vSeen).y, 0.0, 1.0), 3.0);\n" +
-      " gl_FragColor.rgb = mix(gl_FragColor.rgb, texture2D(mirrorMap, muv).rgb, clamp(fres * mirrorAmount, 0.0, 1.0));\n#include <tonemapping_fragment>");
+      " gl_FragColor.rgb = mix(gl_FragColor.rgb, texture2D(mirrorMap, muv).rgb, clamp(fres * mirrorAmount, 0.0, 1.0) * (1.0 - smoothstep(" + (reach * 0.55).toFixed(1) + ", " + reach.toFixed(1) + ", length(vSeen.xz))));\n#include <tonemapping_fragment>");
   };
-  water.material.customProgramCacheKey = () => "pl-water"; water.material.needsUpdate = true;
+  water.material.customProgramCacheKey = () => "pl-water" + reach; water.material.needsUpdate = true;
   }
   const eye = new THREE.Vector3(), look = new THREE.Vector3(), up = new THREE.Vector3(), plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4(), size = new THREE.Vector2(), N = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3();
   let last = 0, slow = 0, off = false;

@@ -5,7 +5,7 @@ import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
 import * as M from "./sim.js?v=2";
-import { forest, STATIONS } from "./world.js?v=9";
+import { forest, STATIONS } from "./world.js?v=10";
 
 const G = createGame({ id: "canopy-courier", name: { en: "Canopy Courier", es: "Mensajero del Dosel" }, levels: 3 });
 const L = (en, es) => (G.lang === "es" ? es : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;

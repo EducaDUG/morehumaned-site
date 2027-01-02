@@ -91,11 +91,12 @@ export function forest(S) {
   const fallMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: uTime },
     vertexShader: "varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
     fragmentShader: "uniform float t; varying vec2 v; float h(float n){return fract(sin(n)*43758.5);} void main(){ float col=floor(v.x*26.); float s=fract(v.y*2.4+t*(.5+h(col)*.4)+h(col+3.)); float a=(smoothstep(0.,.5,s)*.55+.35)*smoothstep(0.,.18,v.x)*smoothstep(1.,.82,v.x); gl_FragColor=vec4(mix(vec3(.62,.85,.93),vec3(1.),s),a); }" });
-  const mists = [];
+  const mists = [], spray = [];
   [[-34, -70, 1], [38, -260, -1], [-36, -460, 1], [36, -640, -1], [-33, -840, 1], [40, -980, -1]].forEach(([x, z, f]) => {
     const w = new THREE.Mesh(new THREE.PlaneGeometry(9, 46), fallMat); w.position.set(x, 1, z); w.rotation.y = f * 0.7; scene.add(w);
     add(scene, "low", M(0x6d7a6a, { flatShading: true }), 9, 8, 6, x - f * 3, 25, z - 4); for (let i = 0; i < 5; i++) add(scene, "low", M(0x3f8a45, { flatShading: true }), ran(3, 5), ran(2, 3), ran(3, 5), x - f * 3 + ran(-7, 7), 33, z + ran(-7, 1));
     for (let i = 0; i < 6; i++) mists.push(glow(scene, 0xffffff, ran(8, 14), x + ran(-6, 6), ran(-20, -14), z + ran(-4, 6), 0.5, false));
+    for (let i = 0; i < 7; i++) { const m = glow(scene, 0xffffff, 6, x, -13, z, 0, false); spray.push({ m, x: x + ran(-5, 5), z: z + ran(-2, 5), o: i / 7 }); }
   });
   for (let z = 30; z > -1060; z -= 34) for (let x = -45; x <= 45; x += 45) mists.push(glow(scene, 0xf4fbff, ran(24, 40), x + ran(-10, 10), ran(-14, -8), z + ran(-7, 7), 0.55, false));
   const floorM = add(scene, "box", M(0x40685a), 500, 1, 1500, 0, -34, -500); floorM.castShadow = false;
@@ -218,6 +219,7 @@ export function forest(S) {
     motes.geometry.attributes.position.needsUpdate = true;
     birds.forEach((b) => { const u = b.userData, a = u.p + t * 0.35; let z = fz + u.z; b.position.set(Math.cos(a) * u.r, u.y + Math.sin(t + u.p) * 1.2, z + Math.sin(a) * u.r); b.rotation.y = -a; const f = Math.sin(t * 9 + u.p) * 0.7; u.a.rotation.z = f; u.b.rotation.z = -f; });
     mists.forEach((m, i) => (m.position.x += Math.sin(t * 0.15 + i) * dt * 0.35));
+      spray.forEach((p) => { const u = (t * 0.16 + p.o) % 1; p.m.position.set(p.x + Math.sin(t * 0.7 + p.o * 9) * u * 2, -14 + u * 13, p.z + u * 2); p.m.scale.setScalar(4 + u * 9); p.m.material.opacity = 0.55 * Math.sin(u * Math.PI); });
   }
   /* evening on demand, for the walk back to the first branch */
   function dusk(on) { skyU.top.value.set(on ? 0x24235c : 0x3f7fc4); skyU.mid.value.set(on ? 0x8a5a9a : 0xc4d6d2); skyU.low.value.set(on ? 0xff9a5a : 0xffbf73); scene.fog.color.set(on ? 0x8a6a8e : 0xaebfac); S.sun.color.set(on ? 0xff9a66 : 0xffdfae); S.hemi.intensity = on ? 0.45 : 0.55; }

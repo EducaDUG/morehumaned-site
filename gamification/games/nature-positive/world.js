@@ -211,7 +211,7 @@ export function valley(S, sim) {
   block(stone(0xc2b7a2, 3, 3), 6, 11, 6, 0, 5.5, 0, mill).rotation.y = 0.4; part("cone", 0x7a4a30, 4.8, 4, 4.8, 0, 13, 0, mill);
   const sails = group(3.6, 10.4, 0, mill); sails.rotation.y = Math.PI / 2; const vanes = group(0, 0, 0, sails);
   for (let k = 0; k < 4; k++) { const v = group(0, 0, 0, vanes); v.rotation.z = (k * Math.PI) / 2; part("box", 0x6a4a2c, 0.3, 9, 0.2, 0, 4.5, 0, v); part("box", 0xf2ead2, 1.7, 6.4, 0.08, 0.95, 5.4, 0, v); }
-  const fallsU = { t: { value: 0 } };
+  const fallsU = { t: { value: 0 } }; const spray = [];
   { /* a waterfall where the river comes down from the peaks */
     const z = -HALF - 52, x = riverW(z), rock = group(x, 0, z - 4);
     for (let k = 0; k < 26; k++) { const side = k % 2 ? 1 : -1; part("rock", [0x6f7a70, 0x848c7e, 0x5c665e][k % 3], 7 + hash(k, 8) * 5, 8 + hash(k, 9) * 8, 6, side * (9 + hash(k, 6) * 16), 4 + hash(k, 7) * 16, -hash(k, 5) * 8, rock); }
@@ -219,6 +219,10 @@ export function valley(S, sim) {
     const f = new THREE.Mesh(new THREE.PlaneGeometry(9, 27, 8, 24), new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: fallsU, vertexShader: "varying vec2 v; void main(){ v=uv; vec3 p=position; p.z+=(1.0-uv.y)*(1.0-uv.y)*6.0; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }",
       fragmentShader: "varying vec2 v; uniform float t; void main(){ float s=sin(v.x*38.0+sin(v.x*9.0)*3.0)*sin(v.y*14.0+t*7.0+v.x*21.0); vec3 c=mix(vec3(0.45,0.74,0.9),vec3(1.0),smoothstep(0.0,0.8,s)+smoothstep(0.25,0.0,v.y)); gl_FragColor=vec4(c,0.92*smoothstep(0.0,0.12,v.x)*smoothstep(1.0,0.88,v.x)); }" }));
     f.position.set(x, 11, z + 1); scene.add(f);
+    /* spray where it lands: puffs that rise, spread and fade */
+    const pc = document.createElement("canvas"); pc.width = pc.height = 64; const px = pc.getContext("2d"), pg = px.createRadialGradient(32, 32, 0, 32, 32, 32); pg.addColorStop(0, "rgba(255,255,255,.9)"); pg.addColorStop(1, "rgba(255,255,255,0)"); px.fillStyle = pg; px.fillRect(0, 0, 64, 64);
+    const puffT = new THREE.CanvasTexture(pc);
+    for (let i = 0; i < 12; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, transparent: true, depthWrite: false, opacity: 0 })); scene.add(m); spray.push({ m, x: x + (hash(i, 3) - 0.5) * 11, z: z + 5 + hash(i, 5) * 4, o: i / 12 }); }
   }
 
   const blocks = new Map();   // plot -> { g, key, rise }
@@ -327,7 +331,7 @@ export function valley(S, sim) {
     let grew = false; s.cells.forEach((c, i) => { const want = c.age; if (Math.abs(shown[i] - want) > 0.05) { if (want < shown[i]) shown[i] = want; else shown[i] = Math.min(want, shown[i] + dt * 2.2); grew = true; } });
     if (grew && (tick.at || 0) < t) { vegetate(); tick.at = t + 0.4; }
     blocks.forEach((b) => { if (b.rise) { b.g.scale.y = Math.min(1, b.g.scale.y + dt * 1.6); if (b.g.scale.y >= 1) b.rise = false; } });
-    spin.forEach((h) => (h.rotation.z += dt * 7)); vanes.rotation.z += dt * 0.5; fallsU.t.value = t; foams.forEach((f, k) => f.scale.setScalar(1 + Math.sin(t * 3 + k) * 0.09));
+    spin.forEach((h) => (h.rotation.z += dt * 7)); vanes.rotation.z += dt * 0.5; fallsU.t.value = t; spray.forEach((p) => { const u = (t * 0.3 + p.o) % 1; p.m.position.set(p.x + Math.sin(t + p.o * 9) * u, -0.5 + u * 6, p.z + u * 2); p.m.scale.setScalar(2 + u * 6); p.m.material.opacity = 0.6 * Math.sin(u * Math.PI); }); foams.forEach((f, k) => f.scale.setScalar(1 + Math.sin(t * 3 + k) * 0.09));
     puffs.forEach((p, k) => { const src = smoke[k % Math.max(1, smoke.length)]; p.m.visible = !!src; if (!src) return; p.t = (p.t + dt * 0.3) % 1; p.m.position.set(src.g.position.x + src.x + Math.sin(t + k) * 0.4 + p.t * 2.4, src.g.position.y + src.y + p.t * 5, src.g.position.z + src.z); p.m.scale.setScalar(0.25 + p.t * 0.9); });
     fish.forEach((f, k) => { f.visible = k < Math.round((quality - 0.45) * 30); const z = ((f.userData.z + t * (3 + f.userData.k * 3) + HALF) % (HALF * 2)) - HALF, jump = Math.max(0, Math.sin(t * 0.7 + k * 1.9) - 0.9) * 22; f.position.set(riverW(z) + Math.sin(t + k) * 2.4, -1.25 + jump, z); f.rotation.x = jump > 0 ? -Math.cos(t * 0.7 + k * 1.9) : 0; });
     herd.forEach((a, k) => { const water_ = a.kind === "otter", r = a.kind === "rabbit" ? 3 : 4.5, sp = a.kind === "rabbit" ? 0.9 : 0.35, u = t * sp + a.ph;

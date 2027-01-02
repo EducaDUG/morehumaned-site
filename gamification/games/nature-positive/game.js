@@ -2,12 +2,12 @@
    sim.js decides what happens, world.js draws it, this file is the player: riding, orders, guide, map, hawk flight and the year-50 reckoning. */
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
-import { landscape } from "../../engine/pl-world.js?v=2";
+import { landscape } from "../../engine/pl-world.js?v=6";
 import { createMusic } from "../../engine/pl-music.js?v=4";
 import { createVoice } from "../../engine/pl-voice.js?v=3";
 import { unbox } from "../../engine/pl-mystery.js?v=1";
 import * as M from "./sim.js?v=2";
-import { valley, centre, cellAt, CELL, HALF } from "./world.js?v=4";
+import { valley, centre, cellAt, CELL, HALF } from "./world.js?v=5";
 
 const G = createGame({ id: "nature-positive", name: { en: "Nature Positive", es: "Naturaleza Positiva" }, levels: 3 });
 const L = (en, es) => (G.lang === "es" ? es : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (cls, html = "", host = G.stage) => { const d = G.el(html, cls); host.append(d); return d; };

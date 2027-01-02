@@ -4,7 +4,7 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
-import { landscape } from "../../engine/pl-world.js?v=4";
+import { landscape } from "../../engine/pl-world.js?v=6";
 import { lookAround } from "../../engine/pl-view.js?v=3";
 import * as sim from "./sim.js?v=2";
 import { kit } from "./world.js?v=3";

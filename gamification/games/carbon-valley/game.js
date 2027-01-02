@@ -2,7 +2,7 @@
    blackouts play out in a 3D valley (smoke, turbines, forests, haze, melting ice). Rules in sim.js (a policy search showed all-coal fails, naive all-renewables blacks out, a smart mix wins). Three.js. */
 import { intro } from "../../engine/pl-intro.js?v=2";
 import { lookAround } from "../../engine/pl-view.js?v=1";
-import { valley } from "../../engine/pl-valley.js?v=1";
+import { valley } from "../../engine/pl-valley.js?v=2";
 import { loadThree } from "../../engine/game/assets.js?v=29";
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=2";

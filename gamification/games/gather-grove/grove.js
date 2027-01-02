@@ -1,5 +1,5 @@
 /* Around the forest floor: far hills and village, a winding stream, paths to every patch, ferns, toadstools, rabbits and falling leaves. */
-import { landscape } from "../../engine/pl-world.js?v=3";
+import { landscape } from "../../engine/pl-world.js?v=6";
 export function grove(S3, world, patches) {
   const { THREE } = S3; let r = 23; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, movers = [];
   const calm = (m) => ((m.castShadow = false), m);

@@ -6,7 +6,7 @@ import { createGame } from "../../engine/pl-kit.js?v=9";
 import { createMusic } from "../../engine/pl-music.js?v=4";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { bake } from "../../engine/pl-bake.js?v=1";
-import { landscape } from "../../engine/pl-world.js?v=5";
+import { landscape } from "../../engine/pl-world.js?v=6";
 import { createSpeaker, chooseVariant, variantChip, chosen, getVariant, onVariant } from "../../engine/es-kit.js?v=6";
 
 const G = createGame({ id: "tren-de-las-letras", name: { en: "El tren de las letras", es: "El tren de las letras" }, levels: 5, theme: { bg: "#141838", sig: "#ffd98a" }, only: "en" });
