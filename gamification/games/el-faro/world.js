@@ -50,7 +50,7 @@ export function bayWorld(S, k, still) {
   /* ---------- the windows of the old city: dark until ships are helped ---------- */
   const lit = new T.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffb23a, emissiveIntensity: 1.1 }), dim = new T.MeshStandardMaterial({ color: 0x1c2440, roughness: 0.4 });
   const windows = [];
-  const stone = grain(T, "stone", { repeat: [3, 2] }), sand = k.M(0xc9a26a, { map: stone }), sandD = k.M(0xa07c52, { map: stone });
+  const stone = grain(T, "stone", { repeat: [3, 2] }), sand = k.M(0xc9a26a, { map: stone, bumpMap: stone, bumpScale: 0.14 }), sandD = k.M(0xa07c52, { map: stone, bumpMap: stone, bumpScale: 0.14 });
   const block = (w, h, d, m, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; land.add(b); return b; };
   const house = (x, y, z, turn) => {
     const g = grp(land, x, y, z); g.rotation.y = turn;

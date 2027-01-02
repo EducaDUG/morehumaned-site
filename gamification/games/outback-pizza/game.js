@@ -4,10 +4,11 @@
 import { createGame } from "../../engine/pl-kit.js?v=8";
 import { createMusic } from "../../engine/pl-music.js?v=3";
 import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
+import { relief } from "../../engine/pl-relief.js?v=4";
 import { landscape } from "../../engine/pl-world.js?v=6";
 import { lookAround } from "../../engine/pl-view.js?v=3";
 import * as sim from "./sim.js?v=2";
-import { kit } from "./world.js?v=3";
+import { kit } from "./world.js?v=4";
 
 const { LEVELS, KM, TANK_PRICE, PIZZA_PRICE, TYRE_PRICE, DOCTOR, MECH, TOW, FLAVOURS, money, txt, val } = sim, TAU = Math.PI * 2;
 const G = createGame({ id: "outback-pizza", name: { en: "Outback Pizza Express", es: "Pizza Express del Outback" }, levels: LEVELS.length, theme: { bg: "#c8743a", sig: "#ffd24a" } });
@@ -110,14 +111,14 @@ function build(i) {
   inst(trunk, S3.mat(0xe8e2d0, { roughness: 1 }), T1.length, (d, k) => { const [s, side, o] = T1[k], sc = 0.8 + rr() * 0.9; d.position.set(X(s) + side * o, 2.1 * sc, -s); d.scale.set(sc, sc, sc); d.rotation.set(0, rr() * 6, (rr() - 0.5) * 0.2); });
   inst(leaf, S3.mat(0x7c8f56, { roughness: 1, flatShading: true }), T1.length, (d, k) => { const [s, side, o] = T1[k], sc = 0.8 + rr() * 0.9; d.position.set(X(s) + side * o, 4.6 * sc, -s); d.scale.set(sc * 1.1, sc * 0.8, sc * 1.1); d.rotation.set(0, rr() * 6, 0); });
   const R1 = spots(Math.round(len / 7), 6, 120);
-  inst(new THREE.DodecahedronGeometry(1, 0), S3.mat(0xa5603a, { flatShading: true, roughness: 1 }), R1.length, (d, k) => { const [s, side, o] = R1[k], sc = 0.4 + rr() * rr() * 3; d.position.set(X(s) + side * o, sc * 0.4, -s); d.scale.set(sc, sc * 0.7, sc); d.rotation.set(rr(), rr() * 6, rr()); });
+  inst(new THREE.DodecahedronGeometry(1, 0), relief(THREE, S3.mat(0xa5603a, { flatShading: true, roughness: 1 }), { scale: 0.22, bump: 0.6, shade: 0.55 }), R1.length, (d, k) => { const [s, side, o] = R1[k], sc = 0.4 + rr() * rr() * 3; d.position.set(X(s) + side * o, sc * 0.4, -s); d.scale.set(sc, sc * 0.7, sc); d.rotation.set(rr(), rr() * 6, rr()); });
   const U1 = spots(Math.round(len / 2.2), 5.5, 60);
   inst(new THREE.ConeGeometry(0.5, 0.9, 5), S3.mat(0xb8a24a, { flatShading: true, roughness: 1 }), U1.length, (d, k) => { const [s, side, o] = U1[k], sc = 0.6 + rr(); d.position.set(X(s) + side * o, 0.35 * sc, -s); d.scale.set(sc, sc, sc); d.rotation.set(0, rr() * 6, 0); });
   /* mesas, cacti, rock arches and balloons are fixed in the world (never carried with the camera), so the rider really reaches and passes them */
   const along = (n, min, max) => Array.from({ length: n }, (_, k) => [-360 + ((k + rr()) / n) * (len + 820), k % 2 ? 1 : -1, min + rr() * (max - min)]);
   const M1 = along(Math.round((len + 820) / 24), 85, 250).map(([s, side, o]) => [s, side, o, 14 + rr() * 30, 12 + rr() * 16, rr() * 6]);
-  inst(new THREE.CylinderGeometry(0.75, 1, 1, 7), S3.mat(0xc2623a, { flatShading: true, roughness: 1 }), M1.length, (d, k) => { const [s, side, o, h, w, a] = M1[k]; d.position.set(X(s) + side * o, h / 2, -s); d.scale.set(w, h, w); d.rotation.set(0, a, 0); });
-  inst(new THREE.CylinderGeometry(0.78, 0.78, 1, 7), S3.mat(0xe0b078, { flatShading: true, roughness: 1 }), M1.length, (d, k) => { const [s, side, o, h, w, a] = M1[k]; d.position.set(X(s) + side * o, h, -s); d.scale.set(w, 2.2, w); d.rotation.set(0, a, 0); });
+  inst(new THREE.CylinderGeometry(0.75, 1, 1, 7), relief(THREE, S3.mat(0xc2623a, { flatShading: true, roughness: 1 }), { scale: 0.05, bump: 0.6, shade: 0.55 }), M1.length, (d, k) => { const [s, side, o, h, w, a] = M1[k]; d.position.set(X(s) + side * o, h / 2, -s); d.scale.set(w, h, w); d.rotation.set(0, a, 0); });
+  inst(new THREE.CylinderGeometry(0.78, 0.78, 1, 7), relief(THREE, S3.mat(0xe0b078, { flatShading: true, roughness: 1 }), { scale: 0.08, bump: 0.5, shade: 0.4 }), M1.length, (d, k) => { const [s, side, o, h, w, a] = M1[k]; d.position.set(X(s) + side * o, h, -s); d.scale.set(w, 2.2, w); d.rotation.set(0, a, 0); });
   const C1 = spots(Math.round(len / 16), 10, 55).map((c) => [...c, 0.8 + rr() * 0.9]), green = S3.mat(0x3f8a52, { flatShading: true, roughness: 0.9 });
   const cactus = (geo, x, y) => inst(geo, green, C1.length, (d, k) => { const [s, side, o, sc] = C1[k]; d.position.set(X(s) + side * o + x * sc, y * sc, -s); d.scale.setScalar(sc); d.rotation.set(0, 0, 0); });
   cactus(new THREE.CylinderGeometry(0.45, 0.5, 3.4, 8), 0, 1.7); cactus(new THREE.BoxGeometry(2, 0.4, 0.4), 0, 1.7); cactus(new THREE.CylinderGeometry(0.22, 0.22, 1.3, 8), -0.95, 2.3); cactus(new THREE.CylinderGeometry(0.22, 0.22, 1.3, 8), 0.95, 2.3);
@@ -143,6 +144,13 @@ function build(i) {
 }
 
 /* ---------- the counter ---------- */
+let eagles = [];
+/* wedge-tailed eagles soaring ahead (the canyon sky already brings the low warm sun) */
+function makeEagles() {
+  eagles = [0, 1, 2].map(() => { const g = S3.group(0, 0, 0), dark = 0x4a2e1c; S3.box(0.4, 0.3, 1.4, dark, 0, 0, 0, g);
+    const w = [-1, 1].map((q) => { const p = S3.group(q * 0.15, 0, 0, g), tip = S3.group(q * 1.3, 0, 0, p); S3.box(1.3, 0.08, 0.7, dark, q * 0.65, 0, 0, p); S3.box(1.1, 0.06, 0.45, dark, q * 0.55, 0, 0.1, tip); return p; });
+    return { g, w }; });
+}
 const clearRoom = () => { kept.forEach((o) => room.remove(o)); kept = []; };
 let cnt = null; const board = { x: 0, y: 3.55, z: 4.4, sc: 1.15 }, boxAt = { x: 0, y: 3.55, z: 8.9, sc: 0.85 }, SHELF = [-3.4, 0, 3.4];
 const rayc = () => new (S3.THREE.Raycaster)(), ptr = new (class { constructor() { this.x = 0; this.y = 0; } })();
@@ -259,6 +267,8 @@ function camera(dt) {
   c.far = 900;
   const cx = shot === "counter" ? 700 : camPos.z; land.grp.position.set(shot === "counter" ? 0 : camPos.x, 0, cx);
   S3.sun.position.set(camPos.x + 14, 40, camPos.z + 10); S3.sun.target.position.set(camPos.x, 0, camPos.z - 10);
+  eagles.forEach((e, i) => { const a = tm * 0.22 + i * 2.1; e.g.visible = shot !== "counter"; e.g.position.set(camPos.x + (i - 1) * 16 + Math.cos(a) * 9, 13 + i * 2.5 + Math.sin(a * 2) * 0.8, camPos.z - 62 - i * 9 + Math.sin(a) * 9); e.g.rotation.y = -a;
+    e.w.forEach((w, j) => { const q = j ? 1 : -1, beat = Math.max(0, Math.sin(tm * 0.7 + i)) * 0.8 + 0.2; w.rotation.z = q * Math.sin(tm * 4 + i) * 0.35 * beat; w.children[0].rotation.z = q * Math.sin(tm * 4 + i - 1.1) * 0.5 * beat; }); });
 }
 
 /* ---------- riding ---------- */
@@ -480,7 +490,7 @@ const menu = () => { phase = "menu"; live = false; ticket.hidden = tally.hidden 
 function engine() { if (engineA) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = new C(), o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = "sawtooth"; o.frequency.value = 50; f.type = "lowpass"; f.frequency.value = 320; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(c.destination); o.start(); engineA = { c, o, g }; }
 
 (async () => {
-  S3 = await stage3d(G, { sky: 0xf0d3a6, fov: 58, sun: 1.15, amb: 0.8, shadow: 40 }); if (!S3) return; S3.camera.far = 900; S3.camera.updateProjectionMatrix(); K = kit(S3); down = keys({ " ": () => 0 });
+  S3 = await stage3d(G, { sky: 0xf0d3a6, fov: 58, sun: 1.15, amb: 0.8, shadow: 40 }); if (!S3) return; makeEagles(); S3.camera.far = 900; S3.camera.updateProjectionMatrix(); K = kit(S3); down = keys({ " ": () => 0 });
   view = lookAround(G, S3.renderer, { modes: [{ en: "Behind the bike", es: "Detrás de la moto" }, { en: "From above", es: "Desde arriba" }, { en: "Through the rider's eyes", es: "Con los ojos del motorista" }] });
   addEventListener("pointerdown", () => { engine(); engineA && engineA.c.resume(); }, { once: true });
   fingerOn(S3.el); G.pointer(S3.el, { down: (x, y) => { ptr.x = x; ptr.y = y; ptr.d = performance.now(); }, up: (x, y) => { if (phase === "counter" && Math.hypot(x - ptr.x, y - ptr.y) < 14) counterTap(x, y); } });

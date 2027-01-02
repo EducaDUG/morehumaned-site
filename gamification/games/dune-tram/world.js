@@ -2,6 +2,7 @@
    wakes under the stars. Real lights, shadows, textured rock and reflective brass. Drawing only; sim.js holds the rules. */
 import { grain, softShadows, reflections, glow } from "../../engine/pl-detail.js?v=3";
 import { mirrorWater, ripples } from "../../engine/pl-water.js?v=3";
+import { rimLight } from "../../engine/pl-relief.js?v=4";
 
 export function world(S, { shadows = true } = {}) {
   const { THREE, scene, renderer } = S;
@@ -97,6 +98,7 @@ export function world(S, { shadows = true } = {}) {
     for (const x of [-0.12, 0.12]) { mesh(head, ball(0.085, 12), std(0xffffff, { roughness: 0.2 }), x, 0.04, -0.23); mesh(head, ball(0.045, 10), dark, x, 0.04, -0.3); }
     const feelers = [-1, 1].map((k) => { const a = group(head, k * 0.12, 0.22, 0); mesh(a, cyl(0.022, 0.03, 0.34, 6), dark, 0, 0.17, 0); const b = group(a, 0, 0.34, 0); mesh(b, cyl(0.018, 0.022, 0.28, 6), dark, 0, 0.14, 0); mesh(b, ball(0.07, 10), shellM, 0, 0.3, 0); a.rotation.z = -k * 0.5; return [a, b, k]; });
     const arms = [-1, 1].map((k) => { const a = group(g, k * 0.42, 0.72, -0.1); mesh(a, cyl(0.07, 0.08, 0.5, 8), dark, 0, 0, -0.22).rotation.x = Math.PI / 2.3; mesh(a, ball(0.1, 10), dark, 0, -0.07, -0.46); return a; });
+    rimLight(THREE, g, 0xffb45a, 0.7);
     return { g, head, pose(t, { lean = 0, idle = false } = {}) { g.rotation.z = lean; head.rotation.y = idle ? Math.sin(t * 0.8) * 0.35 : -lean * 1.5; feelers.forEach(([a, b, k]) => { a.rotation.x = Math.sin(t * 5 + k) * 0.12 + 0.15; b.rotation.x = Math.sin(t * 5 + k - 0.9) * 0.28; }); arms.forEach((a, i) => (a.rotation.y = (i ? -1 : 1) * 0.12 + lean)); } };
   }
   function lizard(parent, x, y, z) {

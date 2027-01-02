@@ -3,6 +3,7 @@
 
 const WAVES = [[0.09, 0.55, 1, 0.25, 1.1], [0.17, 0.26, -0.6, 1, 1.7], [0.31, 0.12, 0.3, -1, 2.3]];
 /* the same three swells the water shader draws, so boats and buoys ride them */
+import { relief } from "../../engine/pl-relief.js?v=4";
 export const swell = (x, z, t, rough) => WAVES.reduce((h, [k, a, dx, dz, w]) => { const l = Math.hypot(dx, dz); return h + Math.sin((x * dx + z * dz) / l * k * 6.283 * 0.35 + t * w) * a * rough; }, 0);
 
 export const REEF = { x: 600, z: 0 };
@@ -71,14 +72,15 @@ export function world(S) {
 
   /* lighthouses, rock stacks, a harbour: fixed landmarks along the whole route */
   const rockM = M(0x4a4f57, { flatShading: true, roughness: 0.95 }), grassM = M(0x4c7a44, { flatShading: true, roughness: 0.9 }), white = M(0xf4efe4), red = M(0xc9402f), wood = M(0x8a5a34, { roughness: 0.85 });
+  relief(THREE, rockM, { scale: 0.18, bump: 0.5, shade: 0.55 }); relief(THREE, grassM, { scale: 0.12 });
   for (let i = 0; i < 46; i++) { const side = i % 2 ? 1 : -1, x = side * ran(24, 120), z = 60 - i * 24 + ran(-9, 9), r = ran(3, 11), g = group(surface, x, 0, z); add(g, "rock", rockM, r, r * ran(0.5, 1.3), r, 0, -r * 0.15, 0).rotation.y = ran(0, TAU); if (i % 3 === 0) add(g, "rock", grassM, r * 0.7, r * 0.25, r * 0.7, 0, r * 0.62, 0); }
   const gulls = [];
-  { const basalt = M(0x343c4a, { flatShading: true, roughness: 0.95 }), hex = new THREE.CylinderGeometry(1, 1.08, 1, 6), fall = new THREE.MeshBasicMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.55, depthWrite: false });
+  { const basalt = relief(THREE, M(0x343c4a, { flatShading: true, roughness: 0.95 }), { scale: 0.22, bump: 0.5, shade: 0.5 }), hex = new THREE.CylinderGeometry(1, 1.08, 1, 6), fall = new THREE.MeshBasicMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.55, depthWrite: false });
     for (const [x, z] of [[26, -270], [-30, -620], [24, -980]]) { const g = group(surface, x, 0, z); if (z > -300) g.scale.setScalar(1.6);
       for (let i = 0; i < 90; i++) { const dx = ran(-13, 13), dz = ran(-7, 7), h = Math.max(3, 22 - Math.abs(dx) * 1.25 - Math.abs(dz) * 0.7 + ran(-3, 3)); add(g, hex, basalt, ran(1.2, 2), h, ran(1.2, 2), dx, h / 2 - 1, dz).rotation.y = ran(0, TAU); if (i % 4 === 0) add(g, "rock", grassM, 1.7, 0.7, 1.7, dx, h - 0.8, dz); }
       for (let k = 0; k < 4; k++) add(g, "cyl", k % 2 ? red : white, 1.5 - k * 0.15, 2, 1.5 - k * 0.15, 0, 23 + k * 2, 0); add(g, "cone", red, 1.3, 1.2, 1.3, 0, 31.6, 0); glow(g, 0xffe7a0, 14, 0, 30, 0);
       for (const fx of [-6, 5]) { const w = add(g, "box", fall, 0.9, 13, 0.15, fx, 6, 7.6); w.castShadow = false; glow(g, 0xeaf8ff, 5, fx, 0.6, 8, 0.5); }
-      const flock = group(g, 0, 24, 6); for (let i = 0; i < 7; i++) { const bird = group(flock); for (const s2 of [-1, 1]) add(bird, "box", white, 1.1, 0.07, 0.28, s2 * 0.52, 0, 0); gulls.push({ bird, i }); } } }
+      const flock = group(g, 0, 24, 6); for (let i = 0; i < 7; i++) { const bird = group(flock); for (const s2 of [-1, 1]) { const w = group(bird), tip = group(w, s2 * 0.58, 0, 0); add(w, "box", white, 0.6, 0.07, 0.3, s2 * 0.3, 0, 0); add(tip, "box", white, 0.55, 0.05, 0.2, s2 * 0.27, 0, 0.04); } gulls.push({ bird, i }); } } }
   const beams = [];
   for (const [x, z] of [[-34, -150], [40, -520], [-42, -900]]) { const g = group(surface, x, 0, z); add(g, "rock", rockM, 9, 4, 9); for (let k = 0; k < 5; k++) add(g, "cyl", k % 2 ? red : white, 2.1 - k * 0.2, 2.4, 2.1 - k * 0.2, 0, 4 + k * 2.4, 0); add(g, "cyl", M(0xfff3b0, { emissive: 0xffd45a }), 1.2, 1.3, 1.2, 0, 16.4, 0); add(g, "cone", red, 1.7, 1.4, 1.7, 0, 17.7, 0); glow(g, 0xffe7a0, 9, 0, 16.4, 0);
     const beam = group(g, 0, 16.4, 0), cone = add(beam, new THREE.ConeGeometry(4, 46, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.09, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 1, 1, 1, 23, 0, 0); cone.rotation.z = Math.PI / 2; cone.castShadow = false; beams.push(beam); }
@@ -179,12 +181,14 @@ export function world(S) {
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 cw;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n#ifdef USE_INSTANCING\ncw=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\ncw=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 cw; uniform float ct;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{ vec2 p=cw.xz*.75; float k=abs(sin(p.x+sin(p.y*1.3+ct)+ct*.7)+sin(p.y*1.1-ct*.9+sin(p.x*.8))); totalEmissiveRadiance+=vec3(.25,.55,.6)*pow(max(0.,1.-k),3.)*.55; }"); };
     return m; };
+  /* rock that is both caustic lit and rough to the eye */
+  const craggy = (m) => { relief(THREE, m, { scale: 0.2, bump: 0.45, shade: 0.5 }); const rough = m.onBeforeCompile; lit(m); const light = m.onBeforeCompile; m.onBeforeCompile = (sh) => { light(sh); rough(sh); }; m.customProgramCacheKey = () => "pl-relief-lit"; return m; };
   const sandM = lit(M(0x9c8a66, { roughness: 1 })), floor = new THREE.PlaneGeometry(220, 220, 90, 90); floor.rotateX(-Math.PI / 2);
   { const p = floor.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.sin(p.getX(i) * 0.22) * Math.cos(p.getZ(i) * 0.19) * 0.9 + Math.sin(p.getX(i) * 0.9 + p.getZ(i)) * 0.1); floor.computeVertexNormals(); }
   add(reef, floor, sandM, 1, 1, 1, 0, -12, 0).castShadow = false;
-  const stone = lit(M(0x6d6a63, { flatShading: true, roughness: 1 }));
+  const stone = craggy(M(0x6d6a63, { flatShading: true, roughness: 1 }));
   /* the rock arch: the landmark that is the same before and after */
-  const hexG = new THREE.CylinderGeometry(1, 1, 1, 6), columnM = lit(M(0x3f4a52, { flatShading: true, roughness: 0.95 }));
+  const hexG = new THREE.CylinderGeometry(1, 1, 1, 6), columnM = craggy(M(0x3f4a52, { flatShading: true, roughness: 0.95 }));
   for (let i = 0; i <= 26; i++) { const a = (i / 26) * Math.PI; for (let k = 0; k < 6; k++) { const R = 7.4 + ran(-0.5, 1.1), h = ran(1.3, 2.9) * (i < 3 || i > 23 ? 1.8 : 1); add(reef, hexG, columnM, ran(0.36, 0.62), h, ran(0.36, 0.62), -Math.cos(a) * R + ran(-0.25, 0.25), -12 + Math.sin(a) * R + ran(-0.2, 0.5), -13.4 + ran(-1.2, 0.7)).rotation.set(ran(-0.08, 0.08), ran(0, TAU), ran(-0.1, 0.1)); } }
   for (let i = 0; i < 60; i++) { const a = ran(0, TAU), d = ran(9, 46), r = ran(0.5, 2.6); add(reef, "rock", stone, r, r * ran(0.4, 0.9), r, Math.cos(a) * d, -12, Math.sin(a) * d - 8).rotation.y = a; }
 
@@ -259,9 +263,10 @@ export function world(S) {
   const mix = (u, a, b, k) => u.value.copy(lin(a)).lerp(lin(b), k);
   function dive(on) {
     under = on; surface.visible = !on; reef.visible = on; dome.visible = !on; scene.fog = on ? fogReef : fogSea; scene.background = on ? lin(0x0f6478) : null;
-    S.hemi.color.set(on ? 0x9fe8ff : 0xc4d2f0); S.hemi.groundColor.set(on ? 0x2a4a3a : 0x1d2a38); S.hemi.intensity = on ? 0.75 : 0.7; S.sun.intensity = on ? 0.95 : 1.25;
+    S.hemi.color.set(on ? 0x9fe8ff : 0xc4d2f0); S.hemi.groundColor.set(on ? 0x2a4a3a : 0x1d2a38); S.hemi.intensity = on ? 0.75 : 0.7; S.sun.intensity = on ? 0.95 : 1.25; dusk.intensity = on ? 0 : 0.3;
   }
-  S.sun.shadow.camera.far = 120; dive(false);
+  S.sun.shadow.camera.far = 120;
+  const dusk = new THREE.DirectionalLight(0xff9a4a, 0.3); dusk.position.set(-40, 8, 6); scene.add(dusk); dive(false);
 
   function update(dt, t, focus, still) {
     rough += (roughGoal - rough) * Math.min(1, dt * 0.6); const c = 1 - (rough - 0.45) / 0.55;
@@ -272,7 +277,7 @@ export function world(S) {
       dome.position.set(camera.position.x, 0, camera.position.z); water.position.set(Math.round(focus.x / 4) * 4, 0, Math.round(focus.z / 4) * 4);
       rain.visible = c < 0.7 && !still; if (rain.visible) { for (let i = 0; i < DROPS; i++) { const s = rseed[i], y = ((s[1] - t * 17) % 18 + 18) % 18, o = i * 6; rp[o] = focus.x + s[0] - y * 0.12; rp[o + 1] = y; rp[o + 2] = focus.z + s[2]; rp[o + 3] = rp[o] + 0.08; rp[o + 4] = y + 0.55; rp[o + 5] = rp[o + 2]; } rain.geometry.attributes.position.needsUpdate = true; rain.material.opacity = 0.32 * (1 - c); }
       beams.forEach((b, i) => (b.rotation.y = t * 0.45 + i * 2));
-      gulls.forEach(({ bird, i }) => { const a = t * 0.35 + i * 0.9; bird.position.set(Math.cos(a) * (9 + i), Math.sin(t + i) * 1.5 + i * 0.6, Math.sin(a) * 6); bird.rotation.y = -a; bird.children.forEach((w, k) => (w.rotation.z = (k ? -1 : 1) * Math.sin(t * 5 + i) * 0.45)); });
+      gulls.forEach(({ bird, i }) => { const a = t * 0.35 + i * 0.9; bird.position.set(Math.cos(a) * (9 + i), Math.sin(t + i) * 1.5 + i * 0.6, Math.sin(a) * 6); bird.rotation.y = -a; bird.children.forEach((w, k) => { const e = k ? 1 : -1; w.rotation.z = e * Math.sin(t * 5 + i) * 0.4; w.children[0].rotation.z = e * Math.sin(t * 5 + i - 1.1) * 0.55; }); });
       S.sun.position.set(focus.x + 14, 24, focus.z - 30); S.sun.target.position.set(focus.x, 0, focus.z);
     } else {
       S.sun.position.set(REEF.x + 6, 14, 10); S.sun.target.position.set(REEF.x, -12, -6);
