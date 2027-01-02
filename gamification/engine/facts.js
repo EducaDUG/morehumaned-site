@@ -14,6 +14,7 @@ export const FACTS = {
   "tren-de-las-letras": { ok: [], bad: [], up: [] },
   "plaza-mayor": { ok: [], bad: [], up: [] },
   "gran-mural": { ok: [], bad: [], up: [] },
+  "el-tablao": { ok: [], bad: [], up: [] },
   "la-torre-del-reloj": { ok: [], bad: [], up: [] },
   "el-faro": { ok: [], bad: [], up: [] },
   "las-trajineras": { ok: [], bad: [], up: [] },
