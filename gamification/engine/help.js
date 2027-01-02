@@ -9,6 +9,8 @@ export const HELP = {
     "Gana cuatro eliminatorias y levanta la copa.", "En una falta, arrastra para la dirección, elige la rapidez y chuta.", "Velocidad es rapidez y dirección. Un balón rápido da menos tiempo al portero."),
   "reef-that-sings": card("Sail a storm, follow a giant manta and bring a reef back to life.", "Drag left and right to steer. When the buoys sing, tap them in the same order.", "Stuck on a song? Tap the round arrow to hear it again.",
     "Navega una tormenta, sigue a una manta gigante y devuelve la vida a un arrecife.", "Arrastra para dirigir. Cuando las boyas canten, tócalas en el mismo orden.", "¿Se te olvida la canción? Toca la flecha redonda."),
+  "roofs-of-the-aurora": card("Put strong roofs on a village before the storm.", "Touch the path to walk. Upgrade two parts, then send the storm.", "Read the centimetres: they tell you what to change.",
+    "Pon tejados fuertes a una aldea antes de la tormenta.", "Toca el camino para andar. Mejora dos piezas y manda la tormenta.", "Lee los centímetros: te dicen qué cambiar."),
   "foldwater": card("Sort folded animals by looking inside them.", "Touch the water to steer. Press the light beam to see inside a model.", "Wrong place? It floats back as a paper boat.",
     "Clasifica animales de papel mirando dentro de ellos.", "Toca el agua para navegar. Pulsa el haz de luz para ver dentro de una figura.", "¿Sitio equivocado? Vuelve flotando como barquito de papel."),
   "dune-tram": card("Bring a desert town back to life from a brass tram.", "Swipe to change track. Hold Brake to slow. Slide to set each control.", "Missed one? The slow lane brings it round again.",
