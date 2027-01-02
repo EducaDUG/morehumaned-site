@@ -27,6 +27,8 @@ export const HELP = {
     "Conduce hasta Salamanca y aprende los sonidos del español.", "Escucha la letra y desliza para pasar bajo su farol.", "La tortuga lo dice despacio. Repite en voz alta."),
   "gran-mural": card("Bring colour back to a city by painting in Spanish.", "Listen, load the paint machine, then rub the wall until the shape is full.", "Every thing is an el word or a la word, and the colour must match it.",
     "Devuelve el color a la ciudad pintando en español.", "Escucha, carga la máquina de pintura y frota el muro hasta llenar la figura.", "Cada cosa es de el o de la, y el color tiene que concordar."),
+  "la-feria": card("Take your friends on the fair rides.", "Tap a ride, build the sentence and tap ¡Vamos! Right words get you aboard.", "The thing decides: one gusta, several gustan.",
+    "Lleva a tus amigos a las atracciones.", "Toca una atracción, forma la frase y toca ¡Vamos! Con las palabras justas, subes.", "Manda la cosa: una gusta, varias gustan."),
   "el-tablao": card("Call the dance in a Seville patio.", "Pick what they do and the verb ending, then ¡Olé! Clap in time for roses.", "The ending says who: -o is me, -as is you, -amos is us.",
     "Dirige el baile en un patio de Sevilla.", "Elige la acción y la terminación y toca ¡Olé! Da palmas a compás para ganar rosas.", "La terminación dice quién: -o yo, -as tú, -amos nosotros."),
   "la-torre-del-reloj": card("Keep the great clock of the square.", "Drag the hands, or use the buttons, then ring the bell. Turn the calendar for months and dates.", "Long hand: minutes. Short hand: hours. Y media is half past.",
