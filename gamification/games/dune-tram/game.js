@@ -5,7 +5,7 @@ import { stage3d, keys } from "../../engine/pl-3d.js?v=2";
 import { createMusic } from "../../engine/pl-music.js?v=5";
 import { unbox } from "../../engine/pl-mystery.js?v=1";
 import * as M from "./sim.js?v=1";
-import { world } from "./world.js?v=2";
+import { world } from "./world.js?v=3";
 
 const G = createGame({ id: "dune-tram", name: { en: "Dune Tram", es: "Tranvía de las dunas" }, levels: 6 });
 const L = (en, es) => (G.lang === "es" ? es : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;

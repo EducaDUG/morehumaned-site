@@ -2,6 +2,7 @@
    buildCity(S3, C, L, world, pos, STEP) -> tick(dt, t). Junction i is at pos(i). */
 import { N, adjacent } from "./sim.js?v=1";
 
+import { relief } from "../../engine/pl-relief.js?v=4";
 export function buildCity(S3, C, L, world, pos, STEP) {
   const { THREE } = S3, movers = [];
   let r = L.seed * 7 + 3; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -16,6 +17,8 @@ export function buildCity(S3, C, L, world, pos, STEP) {
     const k = rnd(); if (k < 0.3) S3.cone(Math.min(w, d) * 0.7, 2.2, pick([0xb8442f, 0x2f7f8a, 0x7a4a9a]), x, top + 1.1, z, world, 4).rotation.y = Math.PI / 4; else if (k < 0.6) { S3.box(w * 0.5, 0.8, d * 0.5, 0x3a4270, x, top + 0.4, z, world); S3.cyl(0.05, 0.05, 2, 0x9aa4c8, x, top + 1.8, z, world); S3.ball(0.16, 0xff4a5a, x, top + 2.9, z, world, { emissive: 0xff2030 }); }
     else S3.box(w + 0.2, 0.3, d + 0.2, pick([0x34d399, 0xff5a9a, 0x5ef2ff, 0xffd54a]), x, top + 0.15, z, world, { emissive: 0x333333 }); };
   /* ground well below, streets as sloped ribbons, junction squares */
+  for (const c of [0x3b3f55, 0x70769a, 0x454a63]) relief(S3.THREE, S3.mat(c), { scale: 0.5, bump: 0.07, shade: 0.1 });
+  { const low = new S3.THREE.DirectionalLight(0xff9a4a, 0.32); low.position.set(-60, 16, 20); world.add(low, low.target); }
   S3.box(600, 1, 600, 0x141833, 0, -5, 0, world);
   const ribbon = (A, B, w, color, lift, o) => { const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), m = S3.box(1, 1, 1, color, 0, 0, 0, world, o); m.scale.set(w, 0.3, a.distanceTo(b)); m.position.copy(a).add(b).multiplyScalar(0.5); m.position.y += lift; m.lookAt(b.x, b.y + lift, b.z); m.castShadow = false; return m; };
   for (let a = 0; a < N * N; a++) for (const b of [a + 1, a + N]) if (b < N * N && adjacent(a, b)) { const A = pos(a), B = pos(b), side = b === a + 1 ? [0, 1] : [1, 0];

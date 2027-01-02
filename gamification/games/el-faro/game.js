@@ -8,7 +8,7 @@ import { softShadows, glow } from "../../engine/pl-detail.js?v=2";
 import { unbox } from "../../engine/pl-mystery.js";
 import { bake } from "../../engine/pl-bake.js?v=1";
 import { LEVELS, SAYS, ITEMS, MAX, word, cap, need, there, howMany, age, gap, phoneLine, tx } from "./words.js?v=1";
-import { kit, captain, bayWorld, AREA } from "./world.js?v=1";
+import { kit, captain, bayWorld, AREA } from "./world.js?v=2";
 
 const G = createGame({ id: "el-faro", name: { en: "El faro", es: "El faro" }, levels: LEVELS.length, theme: { bg: "#0b1238", sig: "#ffd23f" }, only: "en" });
 const music = createMusic(G, {}); addEventListener("pointerdown", () => music.start(), { once: true });
@@ -123,11 +123,15 @@ function critter(item) {
     for (const s of [-1, 1]) { cone(0.11, 0.24, c, s * 0.18, 1.38, 0.1, g, 6); ball(0.055, 0xd8ff60, s * 0.11, 1.12, 0.39, g, { emissive: 0x90c020, emissiveIntensity: 0.9 }); cyl(0.09, 0.09, 0.28, c, s * 0.18, 0.14, 0.34, g); }
     ball(0.05, 0xe06a7a, 0, 1.01, 0.42, g); const tl = cyl(0.07, 0.1, 0.9, c, 0.32, 0.4, -0.3, g); tl.rotation.z = -1;
   } else if (item === "delfin") {
-    const b = K.grp(g, 0, 0.6, 0); ball(0.5, 0x7a9ad0, 0, 0, 0, b).scale.set(0.75, 0.8, 1.9); ball(0.42, 0xd8e4f8, 0, -0.13, 0.15, b).scale.set(0.7, 0.6, 1.6); cone(0.13, 0.55, 0x7a9ad0, 0, -0.02, 1.15, b).rotation.x = Math.PI / 2; cone(0.18, 0.5, 0x6080b8, 0, 0.5, -0.1, b).rotation.x = -0.6; for (const s of [-1, 1]) { ball(0.05, 0x101018, s * 0.3, 0.1, 0.68, b); box(0.55, 0.06, 0.28, 0x6080b8, s * 0.35, -0.05, -1.05, b).rotation.y = s * 0.5; }
+    const b = K.grp(g, 0, 0.6, 0); ball(0.5, 0x7a9ad0, 0, 0, 0, b).scale.set(0.75, 0.8, 1.9); ball(0.42, 0xd8e4f8, 0, -0.13, 0.15, b).scale.set(0.7, 0.6, 1.6); cone(0.13, 0.55, 0x7a9ad0, 0, -0.02, 1.15, b).rotation.x = Math.PI / 2; cone(0.18, 0.5, 0x6080b8, 0, 0.5, -0.1, b).rotation.x = -0.6; for (const s of [-1, 1]) { ball(0.05, 0x101018, s * 0.3, 0.1, 0.68, b); }
   } else {
     const h = hull([0xe8504a, 0x30a8c0, 0xf0b030, 0x8060d0][(Math.random() * 4) | 0], 1.7, 0.85); h.position.y = -0.2; g.add(h); cyl(0.04, 0.04, 1.4, 0x8a6a44, 0, 1.4, 0, g); cone(0.45, 1.1, 0xfff4e0, 0, 1.5, 0.05, g, 4).scale.z = 0.15; ball(0.12, 0xffd890, 0, 2.2, 0, g, { emissive: 0xffb040, emissiveIntensity: 1.2 });
   }
-  bake(T, g); return g;
+  bake(T, g);
+  if (item === "delfin") { /* the tail is its own joint, so it can beat after the body */
+    const tail = K.grp(g, 0, 0.6, -0.75); cone(0.2, 0.55, 0x7a9ad0, 0, 0, -0.18, tail).rotation.x = -Math.PI / 2; for (const s of [-1, 1]) box(0.55, 0.06, 0.28, 0x6080b8, s * 0.3, 0, -0.45, tail).rotation.y = s * 0.5; g.userData.tail = tail;
+  }
+  return g;
 }
 function clearShow() { show.forEach((o) => S.scene.remove(o.g)); show = []; }
 function buildShow(tk) {
@@ -284,6 +288,7 @@ function start(i) {
   S.camera.far = 900; S.camera.updateProjectionMatrix();
   S.sun.color.set(0xb8c8ff); S.hemi.color.set(0x8a9aff); S.hemi.groundColor.set(0x5a3a5a);
   K = kit(T); W = bayWorld(S, K, still); me = buildMe(); buildShips(); softShadows(T, S.renderer, S.sun, 26, 2048);
+  { const town = new T.DirectionalLight(0xff9a4a, 0.24); town.position.set(30, 9, -40); S.scene.add(town); }
   const rg = new T.TorusGeometry(0.6, 0.06, 6, 28);
   ripples = Array.from({ length: 16 }, () => { const m = new T.Mesh(rg, new T.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.06; S.scene.add(m); return { m, a: 1 }; });
   booms = Array.from({ length: 100 }, () => { const h = glow(T, 0xffffff, 3.8, 0); h.material.fog = false; S.scene.add(h); return { h, a: 1, v: new T.Vector3() }; });
@@ -340,13 +345,13 @@ function start(i) {
     for (const l of lanterns) if (l.g.visible) { l.g.position.y = 0.62 + Math.sin(t * 2 + l.x) * 0.1; l.g.rotation.y = t * 0.5; }
     ships.forEach((s, i) => { s.g.position.y = Math.sin(t * 1.2 + i * 2) * 0.08; s.cap.userData.wave(t + i, s.beam.visible || phase === "fiesta"); if (s.ring.visible) { s.ring.scale.setScalar(1 + Math.sin(t * 4) * 0.04); s.beam.material.opacity = 0.55 + Math.sin(t * 3) * 0.2; } });
     for (const o of show.slice(1)) {
-      if (o.item === "delfin") { o.g.position.y = o.y + Math.sin(t * 1.6 + o.p) * 0.22; o.g.rotation.x = Math.cos(t * 1.6 + o.p) * 0.14; } else if (o.item === "barco") o.g.rotation.z = Math.sin(t * 1.5 + o.p) * 0.07; else o.g.rotation.y = Math.sin(t * 0.8 + o.p) * 0.3;
+      if (o.item === "delfin") { o.g.position.y = o.y + Math.sin(t * 1.6 + o.p) * 0.22; o.g.rotation.x = Math.cos(t * 1.6 + o.p) * 0.14; o.g.userData.tail.rotation.x = Math.sin(t * 5 + o.p) * 0.35; } else if (o.item === "barco") o.g.rotation.z = Math.sin(t * 1.5 + o.p) * 0.07; else o.g.rotation.y = Math.sin(t * 0.8 + o.p) * 0.3;
       o.g.scale.setScalar(o.counted ? 1.15 : 1);
     }
     /* a dolphin leaps ahead now and then: sail close to greet it */
     if (run && phase === "gather") dolphin.t -= dt;
     if (dolphin.t <= 0) { dolphin.t = 7 + Math.random() * 5; dolphin.got = false; dolphin.age = 0; dolphin.x = Math.max(-AREA.x, Math.min(AREA.x, me.x + Math.sin(me.h) * 7 + (Math.random() - 0.5) * 6)); dolphin.z = Math.max(AREA.z1, Math.min(AREA.z0, me.z + Math.cos(me.h) * 7)); ripple(dolphin.x, dolphin.z); }
-    if (dolphin.age < 1.7) { if (run) dolphin.age += dt; const k = dolphin.age / 1.7; dolphin.g.visible = k < 1; dolphin.g.position.set(dolphin.x + (k - 0.5) * 5, Math.sin(k * Math.PI) * 3 - 0.9, dolphin.z); dolphin.g.rotation.set(-Math.cos(k * Math.PI) * 0.9, Math.PI / 2, 0, "YXZ"); if (phase === "gather" && !dolphin.got && Math.hypot(dolphin.x - me.x, dolphin.z - me.z) < 5) { dolphin.got = true; st.dolphins++; G.sfx.play("splash"); paintScore(); } } else dolphin.g.visible = false;
+    if (dolphin.age < 1.7) { if (run) dolphin.age += dt; const k = dolphin.age / 1.7; dolphin.g.visible = k < 1; dolphin.g.userData.tail.rotation.x = Math.sin(dolphin.age * 11) * 0.45; dolphin.g.position.set(dolphin.x + (k - 0.5) * 5, Math.sin(k * Math.PI) * 3 - 0.9, dolphin.z); dolphin.g.rotation.set(-Math.cos(k * Math.PI) * 0.9, Math.PI / 2, 0, "YXZ"); if (phase === "gather" && !dolphin.got && Math.hypot(dolphin.x - me.x, dolphin.z - me.z) < 5) { dolphin.got = true; st.dolphins++; G.sfx.play("splash"); paintScore(); } } else dolphin.g.visible = false;
     marker.visible = !!me.aim && phase === "gather"; if (me.aim) { marker.position.set(me.aim.x, 0.12, me.aim.z); marker.scale.setScalar(1 + Math.sin(t * 6) * 0.1); }
     for (const r of ripples) { if (r.a >= 1) continue; r.a += dt * 0.7; r.m.scale.setScalar(1 + r.a * 3.4); r.m.material.opacity = Math.max(0, 0.4 * (1 - r.a)); }
     for (const d of wakeDots) { if (d.a >= 1) continue; d.a += dt * 0.6; d.h.material.opacity = Math.max(0, 0.75 * (1 - d.a)); }

@@ -34,7 +34,7 @@ export function world(S) {
     vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
     fragmentShader: "uniform vec3 top,low;varying vec3 p;void main(){vec3 d=normalize(p);vec3 c=mix(low,top,smoothstep(0.02,0.5,d.y));float s=max(dot(d,normalize(vec3(-0.45,0.32,-0.83))),0.0);c+=vec3(1.0,0.82,0.4)*(step(0.9985,s)*0.8+pow(s,40.0)*0.5);float ray=step(0.6,sin(atan(d.y-0.32,d.x+0.45)*22.0))*pow(s,6.0);c+=vec3(1.0,0.9,0.6)*ray*0.16;gl_FragColor=vec4(c,1.0);}" }));
   scene.add(sky); scene.background = new THREE.Color(0xbfe4e0); scene.fog = new THREE.Fog(0xcdeccf, 45, 130);
-  S.hemi.color.set(0xfff8e0); S.hemi.groundColor.set(0x3f7a55); S.hemi.intensity = 0.62; S.sun.color.set(0xfff0c0); S.sun.intensity = 0.8; renderer.shadowMap.enabled = false;
+  S.hemi.color.set(0xfff8e0); S.hemi.groundColor.set(0x3f7a55); S.hemi.intensity = 0.62; S.sun.color.set(0xffdc96); S.sun.intensity = 0.95; renderer.shadowMap.enabled = false;
   const far = group(scene);
   for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1; const m = mesh(far, new THREE.ConeGeometry(10 + rnd(i) * 9, 18 + rnd(i + 3) * 16, 7), toon(i % 3 ? 0x6fb59a : 0x8fcbb0), s * (24 + rnd(i + 1) * 30), -10, -40 - rnd(i + 2) * 70); m.rotation.y = rnd(i) * 3; }
   const clouds = group(scene); for (let i = 0; i < 9; i++) { const c = group(clouds, (rnd(i) - 0.5) * 90, 14 + rnd(i + 1) * 12, -30 - rnd(i + 2) * 70); for (let k = 0; k < 5; k++) mesh(c, ball(2 + rnd(i * 7 + k) * 1.6, 12), flat(0xffffff, { fog: false }), k * 2.4 - 5, rnd(k + i) * 1.2, rnd(k) * 2).scale.y = 0.6; }
@@ -62,8 +62,9 @@ export function world(S) {
     const scarf = outlined(body, new THREE.TorusGeometry(0.24, 0.085, 8, 20), toon(0x2c5fb8), 0, 0.72, 0.12); scarf.rotation.x = Math.PI / 2;
     const tail = outlined(body, new THREE.ConeGeometry(0.17, 0.75, 4), toon(0x2c5fb8), 0, 0.6, 0.55); tail.rotation.x = 1.35; tail.scale.z = 0.25;
     /* wings: a scalloped membrane, the thing that makes this a bat */
-    const ws = new THREE.Shape(); ws.moveTo(0, 0.2); ws.lineTo(0.55, 0.5); ws.lineTo(1.05, 0.24); ws.quadraticCurveTo(0.82, 0.14, 0.82, -0.16); ws.quadraticCurveTo(0.62, -0.02, 0.5, -0.3); ws.quadraticCurveTo(0.3, -0.1, 0, -0.24);
-    const wings = [-1, 1].map((s) => { const p = group(body, s * 0.24, 0.52, 0.18), m = outlined(p, new THREE.ShapeGeometry(ws), wing, 0, 0, 0, 1.0); m.scale.x = s; return p; });
+    const ws = new THREE.Shape(); ws.moveTo(0, 0.2); ws.lineTo(0.55, 0.5); ws.lineTo(0.5, -0.3); ws.quadraticCurveTo(0.3, -0.1, 0, -0.24);
+    const wt = new THREE.Shape(); wt.moveTo(0, 0.5); wt.lineTo(0.5, 0.24); wt.quadraticCurveTo(0.27, 0.14, 0.27, -0.16); wt.quadraticCurveTo(0.07, -0.02, -0.05, -0.3);
+    const wings = [-1, 1].map((s) => { const p = group(body, s * 0.24, 0.52, 0.18), m = outlined(p, new THREE.ShapeGeometry(ws), wing, 0, 0, 0, 1.0); m.scale.x = s; const tip = group(p, s * 0.55, 0, 0); outlined(tip, new THREE.ShapeGeometry(wt), wing, 0, 0, 0, 1.0).scale.x = s; p.userData.tip = tip; return p; });
     for (const s of [-1, 1]) outlined(body, ball(0.11, 10), fur, s * 0.18, 0.1, 0.2);
     const mast = group(body, 0, 0, -0.55); outlined(mast, cyl(0.045, 0.055, 2.5), toon(0x8a5a2a), 0, 1.25, 0, 1.3);
     const sail = group(mast, 0, 1.55, 0); const lean = group(sail, 0.8, 0.35, -0.05); lean.rotation.z = -0.5; const blade = leaf(lean, 1.7, 2.6, 0xf5650f, 0xffc04a); blade.rotation.x = Math.PI / 2 - 0.15; blade.children[0].material.emissive.set(0x2a0a00); blade.children[1].visible = false; /* the flat ink edge would hide the sail from in front */
@@ -71,7 +72,7 @@ export function world(S) {
       pose(t, { fold = 0, bank = 0, pitch = 0, idle = false } = {}) {
         body.rotation.z = bank; body.rotation.x = pitch;
         sail.scale.set(1 - fold * 0.55, 1 - fold * 0.2, 1); sail.rotation.y = Math.sin(t * 2.4) * 0.1;
-        wings.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * (fold > 0.5 ? -0.7 : 0.18 + Math.sin(t * (idle ? 2 : 6)) * 0.14)));
+        wings.forEach((w, i) => { const e = i ? 1 : -1, f = idle ? 2 : 6; w.rotation.z = e * (fold > 0.5 ? -0.7 : 0.18 + Math.sin(t * f) * 0.18); w.userData.tip.rotation.z = e * (fold > 0.5 ? -0.5 : Math.sin(t * f - 1.1) * 0.32); });
         head.rotation.y = idle ? Math.sin(t * 0.9) * 0.3 : bank * -0.5;
       } };
   }
@@ -155,7 +156,7 @@ export function world(S) {
   /* a ribbon of carbon dots winding into the wood */
   function ribbon(pts, n = 40) { const g = group(root), c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), dots = []; for (let i = 0; i < n; i++) dots.push(outlined(g, ball(0.17, 8), toon(i % 5 ? 0x39424a : 0xffd23f), 0, 0, 0, 1.15)); anim.push((t) => dots.forEach((d, i) => d.position.copy(c.getPoint((i / n + t * 0.07) % 1)))); return g; }
   /* a flock of little birds wheeling, and petals from the pup's sneeze */
-  function flock(x, y, z, n = 16) { const birds = []; for (let i = 0; i < n; i++) { const b = group(root, x, y, z); mesh(b, ball(0.16, 8), toon([0xffd23f, 0xff6f7d, 0x45b8ff, 0xffffff][i % 4])).scale.z = 1.5; birds.push([b, [-1, 1].map((s) => { const w = group(b); mesh(w, new THREE.BoxGeometry(0.44, 0.03, 0.2), toon(0xffffff), s * 0.24, 0, 0); return w; })]); } anim.push((t) => birds.forEach(([b, w], i) => { const a = t * 0.8 + (i / n) * Math.PI * 2; b.position.set(x + Math.cos(a) * (4 + rnd(i) * 3), y + Math.sin(a * 2 + i) * 1.2 + rnd(i + 1) * 2, z + Math.sin(a) * 3); b.rotation.y = -a; w[0].rotation.z = -Math.sin(t * 13 + i) * 0.7; w[1].rotation.z = Math.sin(t * 13 + i) * 0.7; })); }
+  function flock(x, y, z, n = 16) { const birds = []; for (let i = 0; i < n; i++) { const b = group(root, x, y, z); mesh(b, ball(0.16, 8), toon([0xffd23f, 0xff6f7d, 0x45b8ff, 0xffffff][i % 4])).scale.z = 1.5; birds.push([b, [-1, 1].map((s) => { const w = group(b); mesh(w, new THREE.BoxGeometry(0.26, 0.03, 0.22), toon(0xffffff), s * 0.13, 0, 0); const tip = group(w, s * 0.26, 0, 0); mesh(tip, new THREE.BoxGeometry(0.26, 0.025, 0.14), toon(0xffffff), s * 0.13, 0, 0.02); w.userData.tip = tip; return w; })]); } anim.push((t) => birds.forEach(([b, w], i) => { const a = t * 0.8 + (i / n) * Math.PI * 2; b.position.set(x + Math.cos(a) * (4 + rnd(i) * 3), y + Math.sin(a * 2 + i) * 1.2 + rnd(i + 1) * 2, z + Math.sin(a) * 3); b.rotation.y = -a; w.forEach((q, j) => { const e = j ? 1 : -1; q.rotation.z = e * Math.sin(t * 13 + i) * 0.55; q.userData.tip.rotation.z = e * Math.sin(t * 13 + i - 1.1) * 0.75; }); })); }
   function sneeze(x, y, z) { const g = group(root, x, y, z), ps = []; for (let i = 0; i < 40; i++) { const p = mesh(g, new THREE.CircleGeometry(0.11, 7), flat([0xff9ec4, 0xffffff, 0xffd1e2][i % 3], { side: THREE.DoubleSide })); ps.push(p); } let born = null; anim.push((t) => { born ??= t; const a = t - born; g.visible = a < 3; ps.forEach((p, i) => { const s = rnd(i) * 6.3, v = 1 + rnd(i + 1) * 2.5; p.position.set(Math.cos(s) * v * a, (rnd(i + 2) * 3) * a - 1.3 * a * a, -a * (1 + rnd(i + 3) * 2)); p.rotation.set(t * 5 + i, t * 3, 0); }); }); return g; }
 
   function clear() { scene.remove(root); root.traverse((o) => o.geometry && o.geometry.dispose()); root = new THREE.Group(); scene.add(root); anim.length = 0; }

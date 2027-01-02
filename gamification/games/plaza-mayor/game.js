@@ -7,7 +7,7 @@ import { stage3d, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { landscape } from "../../engine/pl-world.js?v=6";
 import { createSpeaker, chooseVariant, variantChip, chosen, es, other, getVariant, onVariant } from "../../engine/es-kit.js?v=6";
 import { PH, LEVELS, WHO, WEATHER, COUNTRIES } from "./lines.js?v=2";
-import { plazaWorld } from "./world.js?v=2";
+import { plazaWorld } from "./world.js?v=3";
 import { plazaLife } from "./life.js?v=1";
 import { bake } from "../../engine/pl-bake.js?v=1";
 

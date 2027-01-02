@@ -5,7 +5,7 @@ import { createMusic } from "../../engine/pl-music.js?v=2";
 import { createVoice } from "../../engine/pl-voice.js?v=5";
 import { stage3d, hud, buttons, keys } from "../../engine/pl-3d.js?v=1";
 import { LEVELS, N, MODES, city, adjacent, leg, stars } from "./sim.js?v=1";
-import { buildCity } from "./city3d.js?v=1";
+import { buildCity } from "./city3d.js?v=2";
 import { unbox } from "../../engine/pl-mystery.js?v=1";
 const G = createGame({ id: "volt-courier", name: { en: "Volt Courier", es: "Repartidor eléctrico" }, levels: LEVELS.length, theme: { bg: "#10122b", sig: "#34d399" } });
 const music = createMusic(G, { root: 48, bpm: 90, scale: [0, 3, 5, 7, 10], prog: [[0, [0, 3, 7, 10]], [-4, [0, 4, 7, 11]], [3, [0, 4, 7]], [-2, [0, 4, 7]]], pad: 0.035, bass: 0.09, bassType: "sine", arp: { p: 0.55, every: 2, pattern: [0, 2, 1, 3], type: "triangle", vol: 0.035 }, hat: 0.014, reverb: 0.45, vol: 0.5 });
@@ -19,7 +19,7 @@ const TX = {
     b: ["Cada metro cuesta energía: las ruedas ruedan y el aire empuja.", "Ir rápido choca con mucho más aire. La resistencia crece con la velocidad al cuadrado.", "Subir guarda energía en forma de altura. Rodear puede ganar a pasar por encima.", "Planifica el orden. Baja con carga y sube ligero.", "Más masa exige más energía para rodar y subir.", "Un cargador llena la batería pero lleva tiempo.", "Cuesta abajo el motor hace de generador y devuelve algo de energía.", "Masa, cuestas, velocidad y cargadores. Ya lo sabes todo."] },
 };
 const T = (k) => TX[G.lang][k];
-const h = hud(G); let S3, L, C, lvl = 0, world, bike, wheels = [], town, mode = 1, beacons = [], live = false, st = null, tm = 0, B, map, camPos = null;
+const h = hud(G); let S3, L, C, lvl = 0, world, bike, wheels = [], town, mode = 1, scarf = [], beacons = [], live = false, st = null, tm = 0, B, map, camPos = null;
 const STEP = 16, HS = 0.14, pos = (i) => [((i % N) - (N - 1) / 2) * STEP, C.h[i] * HS, (Math.floor(i / N) - (N - 1) / 2) * STEP];
 /* headings: 0 north, 1 east, 2 south, 3 west */
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -35,6 +35,8 @@ function makeBike() {
   for (const x of [-0.18, 0.18]) S3.box(0.2, 0.75, 0.24, 0x24314f, x, 1.1, -0.05, g).rotation.x = -0.5;
   S3.box(0.6, 0.85, 0.4, 0x3a7ae8, 0, 1.75, 0.0, g).rotation.x = 0.35; S3.ball(0.31, 0xffd9a8, 0, 2.38, 0.22, g); S3.ball(0.34, 0xff5a6a, 0, 2.46, 0.2, g).scale.y = 0.75;
   for (const x of [-0.38, 0.38]) S3.box(0.13, 0.13, 0.75, 0x3a7ae8, x, 1.75, 0.42, g).rotation.x = 0.35;
+  scarf = []; let joint = S3.group(0, 2.12, -0.02, g);
+  for (let k = 0; k < 4; k++) { S3.box(0.24 - k * 0.03, 0.05, 0.3, 0xffd54a, 0, 0, -0.15, joint); scarf.push(joint); joint = S3.group(0, 0, -0.3, joint); }
   return g;
 }
 function beacon(node, color, icon) {
@@ -86,6 +88,7 @@ function update(dt) {
   if (!C || !bike) return; tm += dt; town && town(dt, tm);
   const a = pos(st.at); let x = a[0], y = a[1], z = a[2], pitch = 0, wh = st.wh;
   if (st.to >= 0) { const b = pos(st.to); st.u += (dt * MODES[mode].v * 1.5) / STEP; const u = Math.min(1, st.u); x += (b[0] - a[0]) * u; y += (b[1] - a[1]) * u; z += (b[2] - a[2]) * u; pitch = -Math.atan2(b[1] - a[1], STEP); wh = st.wh0 - st.spent * u; wheels.forEach((w) => (w.rotation.x += dt * MODES[mode].v * 2.4)); }
+  { const air = st.to >= 0 ? 1 : 0.25; scarf.forEach((j, k) => { j.rotation.x = Math.sin(tm * 9 - k * 1.2) * 0.22 * air - (k ? 0 : 0.15) + (1 - air) * (k ? 0.1 : -0.5); j.rotation.y = Math.sin(tm * 6 - k) * 0.16 * air; }); }
   const yaw = Math.atan2(DIR[st.head][0], DIR[st.head][1]); bike.position.set(x, y, z); let dy = yaw - bike.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); bike.rotation.order = "YXZ"; bike.rotation.y += dy * Math.min(1, dt * 6); bike.rotation.x = pitch; bike.rotation.z = -dy * 0.35;
   /* chase camera */
   const tall = S3.aspect < 1, back = tall ? 8.5 : 9, hy = bike.rotation.y, want = new S3.THREE.Vector3(x - Math.sin(hy) * back, y + (tall ? 5.6 : 4.6), z - Math.cos(hy) * back);
