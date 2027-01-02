@@ -172,6 +172,9 @@ const T = [
   ["Brass Rails at Sunrise", 100, 50, "mix", [0, 6, 3, 0], "guitar", "flute", "shaker", "bounce", "up", "wind", 2001, "road"],
   ["Canyon Shade", 86, 52, "dor", [0, 3, 6, 3], "kalimba", "guitar", "tribal", "walk", "wave", "wind", 2002, "road"],
   ["Lantern Bloom", 108, 55, "lyd", [0, 1, 4, 0], "marimba", "flute", "shaker", "bounce", "ripple", "none", 2003, "road"],
+  ["Danza of the Blue Stones", 72, 53, "ion", [0, 4, 4, 0], "piano", "bandurria", "bomba", "son", "wave", "none", 2101, "spain"],
+  ["Bells over the Plaza", 66, 55, "ion", [0, 5, 3, 4], "celesta", "guitar", "soft", "son", "ripple", "none", 2102, "spain"],
+  ["Evening Danza", 76, 50, "dor", [0, 3, 4, 0], "guitar", "piano", "brush", "son", "roll", "crickets", 2103, "spain"],
 ];
 
 export const TRACKS = T.map((r, i) => ({ id: i + 1, title: r[0], family: r[12] || FAMILIES[Math.floor(i / 10)][0], bpm: r[1], key: r[2], mode: r[3], chords: r[4], lead: r[5], lead2: r[6], drums: r[7], bass: r[8], arp: r[9], air: r[10], seed: r[11] }));
@@ -179,7 +182,7 @@ export const TRACKS = T.map((r, i) => ({ id: i + 1, title: r[0], family: r[12] |
 /* Each game owns its tracks (never shared). A new game takes unused ones or adds new rows above.
    tiny-electron has no list on purpose: it keeps its original relaxing sound. */
 export const PLAYLISTS = {
-  "dune-tram": [135, 136, 137],
+  "dune-tram": [135, 136, 137], "la-torre-del-reloj": [138, 139, 140],
   "whale-song": [11, 15, 19], "reef-keeper": [13, 16, 18], "lightkeeper": [20, 71, 77],
   "ant-trails": [22, 21, 30], "honey-keeper": [24, 26, 1], "nature-positive": [27, 25, 100], "gather-grove": [94, 28, 29],
   "slingshot-solar": [31, 32, 38], "seasons-orbit": [37, 33, 40],
